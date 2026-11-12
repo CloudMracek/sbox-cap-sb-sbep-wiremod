@@ -110,6 +110,8 @@ public sealed class WireWorld
 	public Action<string>? Log { get; set; }
 	/// <summary>The server's local wall clock (os.date); replaceable for tests.</summary>
 	public Func<DateTime> LocalTime { get; set; } = () => DateTime.Now;
+	/// <summary>util.IsInWorld(pos): the engine layer supplies the map test; without a map every point counts as inside.</summary>
+	public Func<Vec3, bool> IsInWorld { get; set; } = _ => true;
 
 	public IReadOnlyList<WireNode> Nodes => nodes;
 

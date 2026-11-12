@@ -131,7 +131,7 @@ public class CorpusTests
 		["regressions/3195.txt"] = "noegpobject (egp) not ported",
 		["regressions/2876.txt"] = "changed (selfaware.lua) not ported",
 		["regressions/2958.txt"] = "soundDuration (sound.lua) not ported",
-		["runtime/libraries/serialization.txt"] = "serialization.lua not ported",
+		["runtime/libraries/serialization.txt"] = "noentity() (entity.lua) not ported",
 		["runtime/strict.txt"] = "entity.lua not ported",
 		["runtime/types/entity.txt"] = "entity.lua not ported",
 		["runtime/types/number/index.txt"] = "wirelink.lua not ported",

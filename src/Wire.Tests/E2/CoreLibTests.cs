@@ -185,6 +185,7 @@ public class CoreLibTests
 			MatrixLibTests.TableCases, MatrixLibTests.ApproxCases, MatrixLibTests.Cases, MatrixLibTests.StrCases,
 			GlobalVarsLibTests.Cases, GlobalVarsLibTests.StrCases,
 			SteamIdConvLibTests.StrCases, FunctionsLibTests.StrCases, DebugLibTests.Cases,
+			SerializationLibTests.StrCases, SerializationLibTests.Cases,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 

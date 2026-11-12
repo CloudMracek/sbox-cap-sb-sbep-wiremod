@@ -295,4 +295,5 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 		} ) ) );
 	public void E2SetClipboardText( string text ) => Log.Info( $"[{Nick()} clipboard] {text}" );
 	public void E2Caption( string text, double duration, bool fromPlayer ) => Log.Info( $"[{Nick()} caption {duration:0.##}s] {text}" );
+	public void WireClientError( string message ) => Log.Warning( $"[{Nick()} wire error] {message}" );
 }

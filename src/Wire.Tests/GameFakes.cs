@@ -168,6 +168,8 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public void E2SetClipboardText( string text ) => Clipboard.Add( text );
 	public readonly List<(string Text, double Duration, bool FromPlayer)> Captions = new();
 	public void E2Caption( string text, double duration, bool fromPlayer ) => Captions.Add( (text, duration, fromPlayer) );
+	public readonly List<string> ClientErrors = new();
+	public void WireClientError( string message ) => ClientErrors.Add( message );
 }
 
 /// <summary>A game world whose every wire node is one entity, owned by <see cref="GateOwner"/>.</summary>

@@ -11,7 +11,7 @@ namespace Wire.Sbox;
 [Icon( "〰️" )]
 [ClassName( "wiremod_wire" )]
 [Group( "Wire" )]
-public sealed class WireLinkTool : ToolMode
+public sealed class WireLinkTool : ToolMode, IWireTool
 {
 	GameObject _input;
 	string _inputName, _inputType;

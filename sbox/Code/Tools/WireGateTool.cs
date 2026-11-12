@@ -9,7 +9,7 @@ namespace Wire.Sbox;
 [Icon( "🔀" )]
 [ClassName( "wiremod_gate" )]
 [Group( "Wire" )]
-public sealed class WireGateTool : ToolMode
+public sealed class WireGateTool : ToolMode, IWireTool
 {
 	[Property, Title( "Gate" )]
 	public string Gate { get; set; } = "and";

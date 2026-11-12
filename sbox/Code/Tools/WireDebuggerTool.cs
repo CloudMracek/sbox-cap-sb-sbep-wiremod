@@ -8,7 +8,7 @@ namespace Wire.Sbox;
 [Icon( "🔍" )]
 [ClassName( "wiremod_debugger" )]
 [Group( "Wire" )]
-public sealed class WireDebuggerTool : ToolMode
+public sealed class WireDebuggerTool : ToolMode, IWireTool
 {
 	public override string Description => "Look at a wire device";
 

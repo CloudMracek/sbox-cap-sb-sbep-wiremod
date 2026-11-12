@@ -92,10 +92,19 @@ def scan(addon, root):
 
     gates = os.path.join(lua, "wire", "gates")
     if os.path.isdir(gates):
-        gre = re.compile(r'^GateActions\["([^"]+)"\]', re.M)
+        gre = re.compile(r'^\s*GateActions\["([^"]+)"\]\s*=', re.M)
+        # Keys built in a loop: `for v, _ in pairs( T ) do ... GateActions["prefix" .. v] = {` (array.lua).
+        loop = re.compile(r'for\s+(\w+)\s*,\s*\w+\s+in\s+pairs\(\s*(\w+)\s*\)')
         for path in lua_files(gates):
-            for m in gre.finditer(read(path)):
+            text = re.sub(r"--\[(=*)\[.*?\]\1\]", "", read(path), flags=re.S)  # Lua block comments
+            for m in gre.finditer(text):
                 add("gate", m.group(1), path)
+            for var, table in loop.findall(text):
+                body = re.search(r"local\s+" + table + r"\s*=\s*\{(.*?)\n\}", text, re.S)
+                keys = re.findall(r"^\s*(\w+)\s*=", body.group(1), re.M) if body else []
+                for prefix in re.findall(r'GateActions\["([^"]+)"\s*\.\.\s*' + var + r"\s*\]", text):
+                    for k in keys:
+                        add("gate", prefix + k, path)
 
     # Assets are tracked as counts per top-level folder, not per file.
     return items

@@ -9,3 +9,5 @@ obj/
 build/*/bin/
 build/*/obj/
 build/*/gen/
+/build/server-game/
+/build/server-game.log

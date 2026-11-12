@@ -28,6 +28,12 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	WireColor GetColor();
 	/// <summary>Entity:SetColor(Color(r, g, b, a)); components are already at most 255 (Color() clamps).</summary>
 	void SetColor( WireColor color );
+	/// <summary>Entity:GetRenderMode(): RENDERMODE_* (0 NORMAL ... 4 TRANSALPHA ... 10 NONE).</summary>
+	int GetRenderMode();
+	void SetRenderMode( int mode );
+	/// <summary>Entity:GetRenderFX(): kRenderFx* (0 none ... 16 hologram, 24 pulse fast wider).</summary>
+	int GetRenderFX();
+	void SetRenderFX( int fx );
 
 	Vec3 GetPos();
 	Ang GetAngles();
@@ -109,6 +115,12 @@ public interface IGamePlayer : IGameEntity
 	TraceResult GetEyeTraceNoCursor();
 	/// <summary>Player:ChatPrint(text): a line in the player's chat.</summary>
 	void ChatPrint( string text );
+	/// <summary>Player:GetPlayerColor(): components in 0..1.</summary>
+	Vec3 GetPlayerColor();
+	void SetPlayerColor( Vec3 color );
+	/// <summary>Player:GetWeaponColor(): components in 0..1.</summary>
+	Vec3 GetWeaponColor();
+	void SetWeaponColor( Vec3 color );
 }
 
 /// <summary>

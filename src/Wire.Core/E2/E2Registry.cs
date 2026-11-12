@@ -46,6 +46,8 @@ public sealed class E2Type
 	public Func<E2Context?, object?, object?>? InputSerialize { get; init; }
 	/// <summary>The output serializer ([4]), or null.</summary>
 	public Func<E2Context?, object?, object?>? OutputSerialize { get; init; }
+	/// <summary>type_check: true when the value is NOT of this type.</summary>
+	public Func<object?, bool>? TypeCheck { get; init; }
 }
 
 public sealed record E2EventArg( string Placeholder, string Type );
@@ -97,10 +99,10 @@ public sealed class E2Registry : IE2Registry
 	public E2Function? GetFunction( string signature ) => Funcs.TryGetValue( signature, out var f ) ? f : null;
 
 	/// <summary>registerType(name, id, def, input_serialize, output_serialize, type_check, is_invalid)</summary>
-	public void RegisterType( string name, string id, Func<object?> def, Func<E2Context?, object?, object?>? inputSerialize = null, Func<E2Context?, object?, object?>? outputSerialize = null )
+	public void RegisterType( string name, string id, Func<object?> def, Func<E2Context?, object?, object?>? inputSerialize = null, Func<E2Context?, object?, object?>? outputSerialize = null, Func<object?, bool>? typeCheck = null )
 	{
 		if ( id.Length != (id[0] == 'x' ? 3 : 1) ) throw new ArgumentException( $"malformed type ID '{id}' - type IDs must be one character long, or three characters long starting with an x" );
-		var t = new E2Type { Name = name.ToUpperInvariant(), Id = id, Default = def, InputSerialize = inputSerialize, OutputSerialize = outputSerialize };
+		var t = new E2Type { Name = name.ToUpperInvariant(), Id = id, Default = def, InputSerialize = inputSerialize, OutputSerialize = outputSerialize, TypeCheck = typeCheck };
 		typesByName[t.Name] = t;
 		typesById[id] = t;
 	}
@@ -323,6 +325,9 @@ public sealed class E2Registry : IE2Registry
 		Lib.VectorLib.Register( r );
 		Lib.AngleLib.Register( r );
 		Lib.Vector2Lib.Register( r );
+		Lib.ArrayLib.Register( r );
+		// "postinit" callbacks: loops over every registered type
+		Lib.ArrayLib.PostInit( r );
 		Lib.CoreLib.PostInit( r );
 		return r;
 	}

@@ -43,3 +43,7 @@ sealed class GateHarness
 
 	public void Tick( int n = 1 ) { for ( int i = 0; i < n; i++ ) World.Tick(); }
 }
+
+/// <summary>Tests that flip the static WireGate.LabelShowsInputNames run alone, after the parallel ones, so other overlay tests never see it off.</summary>
+[Xunit.CollectionDefinition( "GlobalLabelSetting", DisableParallelization = true )]
+public sealed class GlobalLabelSettingCollection { }

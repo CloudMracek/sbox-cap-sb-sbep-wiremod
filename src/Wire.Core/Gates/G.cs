@@ -87,7 +87,7 @@ static class G
 	{
 		if ( double.IsNaN( d ) ) return double.IsNegative( d ) ? "-nan" : "nan";
 		if ( double.IsInfinity( d ) ) return d > 0 ? "inf" : "-inf";
-		return d.ToString( "F" + prec, CultureInfo.InvariantCulture );
+		return (double.IsNegative( d ) ? "-" : "") + CPrintf.F( Math.Abs( d ), prec );
 	}
 
 	static double FmtNum( object? v, int arg )
@@ -217,45 +217,12 @@ static class G
 		bool upper = char.IsUpper( conv );
 		if ( double.IsInfinity( d ) ) return upper ? "INF" : "inf";
 		if ( double.IsNaN( d ) ) return upper ? "NAN" : "nan";
-		switch ( char.ToLowerInvariant( conv ) )
+		return char.ToLowerInvariant( conv ) switch
 		{
-			case 'f':
-			{
-				var s = d.ToString( "F" + prec, CultureInfo.InvariantCulture );
-				return alt && prec == 0 ? s + "." : s;
-			}
-			case 'e':
-				return CExp( d, prec, upper, alt );
-			default:
-			{
-				int p = prec == 0 ? 1 : prec;
-				int x = d == 0 ? 0 : (int)Math.Floor( Math.Log10( d ) );
-				// The exponent after rounding to p significant digits decides the style.
-				var e = CExp( d, p - 1, false, false );
-				x = int.Parse( e.Substring( e.IndexOf( 'e' ) + 1 ), CultureInfo.InvariantCulture );
-				string r;
-				if ( x < -4 || x >= p ) r = CExp( d, p - 1, upper, alt );
-				else r = d.ToString( "F" + (p - 1 - x), CultureInfo.InvariantCulture );
-				if ( !alt )
-				{
-					int ei = r.IndexOfAny( new[] { 'e', 'E' } );
-					string mant = ei >= 0 ? r.Substring( 0, ei ) : r, rest = ei >= 0 ? r.Substring( ei ) : "";
-					if ( mant.Contains( '.' ) ) mant = mant.TrimEnd( '0' ).TrimEnd( '.' );
-					r = mant + rest;
-				}
-				return r;
-			}
-		}
-	}
-
-	static string CExp( double d, int prec, bool upper, bool alt )
-	{
-		var s = d.ToString( (upper ? "E" : "e") + prec, CultureInfo.InvariantCulture ); // 1.5e+003
-		int ei = s.IndexOfAny( new[] { 'e', 'E' } );
-		var mant = s.Substring( 0, ei );
-		int exp = int.Parse( s.Substring( ei + 1 ), CultureInfo.InvariantCulture );
-		if ( alt && prec == 0 ) mant += ".";
-		return mant + (upper ? "E" : "e") + (exp < 0 ? "-" : "+") + Math.Abs( exp ).ToString( "00", CultureInfo.InvariantCulture );
+			'f' => CPrintf.F( d, prec, alt ),
+			'e' => CPrintf.E( d, prec, upper, alt ),
+			_ => CPrintf.G( d, prec, upper, alt ),
+		};
 	}
 
 	/// <summary>GMod math.Clamp(v, lo, hi) = math.min(math.max(v, lo), hi), with LuaJIT NaN behaviour.</summary>

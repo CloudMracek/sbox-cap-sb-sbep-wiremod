@@ -4,6 +4,7 @@ using Xunit;
 
 namespace Wire.Tests;
 
+[Xunit.Collection( "GlobalLabelSetting" )]
 public class VectorGateTests
 {
 	static Vec3 V( double x, double y, double z ) => new( x, y, z );

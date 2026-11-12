@@ -4,6 +4,7 @@ using Xunit;
 
 namespace Wire.Tests;
 
+[Xunit.Collection( "GlobalLabelSetting" )]
 public class AngleGateTests
 {
 	static Ang Ang( double p, double y, double r ) => new( p, y, r );

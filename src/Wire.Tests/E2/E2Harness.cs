@@ -33,6 +33,21 @@ public static class E2Harness
 	public static string Str( string expr, string prelude = "" ) => (string)Eval( "string", expr, prelude )!;
 	public static List<object?> Arr( string expr, string prelude = "" ) => (List<object?>)Eval( "array", expr, prelude )!;
 
+	/// <summary>Runs "@persist Out:type\nOut = expr" and returns Out (for types without a wire port).</summary>
+	public static object? Persist( string type, string expr, string prelude = "" )
+	{
+		var chip = Ok( "@persist Out:" + type + "\n" + prelude + "\nOut = " + expr );
+		return chip.GetVar( "Out" );
+	}
+
+	/// <summary>The compile error of the code (asserts compiling failed).</summary>
+	public static string CompileError( string code )
+	{
+		var (ok, err, _) = E2Script.Compile( code );
+		Assert.False( ok, "compiled, expected an error" );
+		return err!;
+	}
+
 	/// <summary>Runs the code through E2Lib.compileScript semantics; returns the error or null.</summary>
 	public static string? Run( string code )
 	{

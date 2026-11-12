@@ -3,6 +3,7 @@ using Xunit;
 
 namespace Wire.Tests;
 
+[Xunit.Collection( "GlobalLabelSetting" )]
 public class LogicGateTests
 {
 	[Theory]

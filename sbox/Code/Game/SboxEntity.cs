@@ -435,6 +435,17 @@ class SboxEntity : IGameEntity
 
 	/// <summary>ENT.PrintName: "Wire Gate" for gates; props and other plain objects have none, like engine entities.</summary>
 	public string GetPrintName() => Get<GateEntity>() != null ? "Wire Gate" : null;
+
+	/// <summary>Non-players: the object's angles (GMod's EyeAngles for most entities).</summary>
+	public virtual Ang EyeAngles() => GetAngles();
+	/// <summary>Non-players: the eye position, i.e. the origin; S&amp;box NPCs expose no muzzle / eye point.</summary>
+	public virtual Vec3 GetShootPos() => EyePos();
+
+	/// <summary>
+	/// Approximate GetPhysicsObjectNum: one physics object per entity (its Rigidbody, index 0). Multi-body
+	/// ModelPhysics ragdolls are not split into bones.
+	/// </summary>
+	public IGamePhysics GetPhysicsObjectNum( int index ) => index == 0 ? GetPhysicsObject() : null;
 }
 
 /// <summary>
@@ -445,6 +456,12 @@ class SboxEntity : IGameEntity
 /// - TimeConnected: from the connection's ConnectionTime (Connection.Time is always 0).
 /// - WaterLevel: 3 (submerged) while swimming, otherwise 0; S&amp;box has no partial levels for players.
 /// - GetMoveType: NOCLIP (8) while noclipping, WALK (2) otherwise.
+/// - Usergroup: the host is "superadmin", connections with the gamemode's "admin" permission "admin", else "user".
+/// - Keys: the connection's input actions (KeyDown); IN_LEFT / IN_RIGHT / IN_ZOOM have no action and read up.
+///   Raw button state (GetKeyState) is not sent by S&amp;box clients, so keyPressed(string) is always 0.
+/// - IsSpeaking: the Voice component is playing something. IsTyping: no chatbox state, always false.
+/// - UserID: a per-world counter handed out per connection.
+/// - God mode: the gamemode's PlayerData.IsGodMode.
 /// </summary>
 sealed class SboxPlayer : SboxEntity, IGamePlayer
 {
@@ -553,4 +570,41 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 		if ( Inventory is not { } inv ) return;
 		foreach ( var w in inv.Weapons.ToList() ) inv.Remove( w );
 	}
+
+	// ---- player.lua ----
+
+	public override Ang EyeAngles() => P != null ? ToW( P.EyeTransform.Rotation ) : GetAngles();
+	public override Vec3 GetShootPos() => EyePos();
+
+	public string GetUserGroup() => IsSuperAdmin() ? "superadmin" : Permissions.Has( Conn, Permissions.Admin ) ? "admin" : "user";
+	public bool IsAdmin() => Permissions.Has( Conn, Permissions.Admin );
+	public bool IsSuperAdmin() => Conn is { IsHost: true };
+
+	/// <summary>The eye angles relative to the seat while seated, the world eye angles otherwise.</summary>
+	public Ang LocalEyeAngles() => (Seat as Component)?.GameObject is { } seat && World.Wrap( seat ) is { } veh ? veh.WorldToLocalAngles( EyeAngles() ) : EyeAngles();
+
+	public string SteamID64() => Conn == null ? "" : Conn.SteamId.ValueUnsigned.ToString();
+	public double AccountID() => Conn == null ? -1 : (double)(Conn.SteamId.ValueUnsigned & 0xFFFFFFFFUL);
+	public int UserID() => World.UserIdOf( Conn );
+	public bool FlashlightIsOn() => Go.IsValid() && Go.GetComponentInChildren<PlayerFlashlight>( true ) is { IsOn: true };
+	public bool IsSpeaking() => Go.IsValid() && Go.GetComponentInChildren<Voice>( true ) is { } v && v.Amplitude > 0;
+	public bool IsBot() => Conn == null;
+	public bool IsTyping() => false;
+
+	/// <summary>IN_* bits to the Sandbox gamemode's input actions.</summary>
+	static string ActionOf( int inKey ) => inKey switch
+	{
+		1 => "attack1", 2 => "Jump", 4 => "Duck", 8 => "Forward", 16 => "Backward", 32 => "Use", 512 => "Left",
+		1024 => "Right", 2048 => "attack2", 8192 => "Reload", 65536 => "Score", 131072 => "Run", 262144 => "Walk",
+		_ => null,
+	};
+
+	public bool KeyDown( int inKey ) => Conn != null && ActionOf( inKey ) is { } a && Conn.Down( a );
+	/// <summary>Held in the previous command: down now and not pressed this tick, or released this tick.</summary>
+	public bool KeyDownLast( int inKey ) => Conn != null && ActionOf( inKey ) is { } a && ((Conn.Down( a ) && !Conn.Pressed( a )) || Conn.Released( a ));
+	public IReadOnlyCollection<int> GetKeyState() => null;
+	public double Ping() => Conn?.Ping ?? 0;
+	public bool HasGodMode() => P?.PlayerData is { IsGodMode: true };
+	/// <summary>No CPPI prop protection in S&amp;box.</summary>
+	public IReadOnlyList<IGameEntity> CPPIGetFriends() => null;
 }

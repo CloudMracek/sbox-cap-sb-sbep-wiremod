@@ -182,6 +182,12 @@ public sealed class SboxGameWorld : IGameWorld
 	public bool CanProperty( IGamePlayer player, IGameEntity ent, string property ) => true;
 	public bool CanEditVariable( IGameEntity ent, IGamePlayer player, string key, string value, string editType ) => true;
 	public bool WireCanName( string name, IGameEntity ent, IGamePlayer player ) => true;
+	/// <summary>No GravGunPickupAllowed / GravGunPunt / PlayerUse / PlayerShouldTakeDamage / CanDrive hooks: allowed.</summary>
+	public bool CanPickup( IGamePlayer player, IGameEntity ent ) => true;
+	public bool CanPunt( IGamePlayer player, IGameEntity ent ) => true;
+	public bool CanUse( IGamePlayer player, IGameEntity ent ) => true;
+	public bool CanDamage( IGamePlayer player, IGameEntity ent ) => true;
+	public bool CanDrive( IGamePlayer player, IGameEntity ent ) => true;
 
 	// ---- server ----
 
@@ -191,7 +197,25 @@ public sealed class SboxGameWorld : IGameWorld
 	public int MaxPlayers() => Networking.MaxPlayers;
 	public bool IsDedicated() => Application.IsDedicatedServer;
 	public string ActiveGamemode() => "sandbox";
-	public string TeamGetName( int index ) => index == TeamUnassigned ? "Unassigned" : "";
+	/// <summary>No teams in S&amp;box: GMod's three default teams (TEAM_CONNECTING, TEAM_UNASSIGNED, TEAM_SPECTATOR).</summary>
+	public string TeamGetName( int index ) => index switch { 0 => "Joining/Connecting", TeamUnassigned => "Unassigned", 1002 => "Spectator", _ => "" };
+	public double TeamGetScore( int index ) => 0;
+	/// <summary>team.GetColor: the default teams and unknown ones are all team.lua's DefaultColor.</summary>
+	public WireColor TeamGetColor( int index ) => new( 255, 255, 100, 255 );
+	public IReadOnlyList<int> TeamGetAllTeams() => new[] { 0, TeamUnassigned, 1002 };
+
+	readonly Dictionary<Guid, int> userIds = new();
+	int nextUserId = 1;
+
+	/// <summary>Player:UserID(): handed out in order per connection, like GMod's per-server user ids; -1 for none.</summary>
+	internal int UserIdOf( Connection conn )
+	{
+		if ( conn == null ) return -1;
+		if ( !userIds.TryGetValue( conn.Id, out var id ) ) userIds[conn.Id] = id = nextUserId++;
+		return id;
+	}
+
+	public IGamePlayer GetPlayerByUserID( int id ) => GetAllPlayers().FirstOrDefault( p => p.UserID() == id );
 
 	public double GetAirDensity() => scene.PhysicsWorld.AirDensity;
 	public Vec3 GetGravity() => ToW( scene.PhysicsWorld.Gravity );

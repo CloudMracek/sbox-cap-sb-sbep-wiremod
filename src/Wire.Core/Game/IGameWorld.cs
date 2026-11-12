@@ -73,6 +73,30 @@ public interface IGameWorld
 	/// directly or not; null (no value) for an invalid entity.
 	/// </summary>
 	IReadOnlyList<IGameEntity>? GetAllConstrainedEntities( IGameEntity ent );
+
+	// ---- player.lua (E2) ----
+
+	/// <summary>Player(userID): the player with that <see cref="IGamePlayer.UserID"/>, null (NULL) for none.</summary>
+	IGamePlayer? GetPlayerByUserID( int userID );
+	/// <summary>team.GetScore(index): the team's score (GetGlobalInt("Team.&lt;index&gt;.Score", 0)).</summary>
+	double TeamGetScore( int index );
+	/// <summary>team.GetColor(index): the team's colour, GMod's default (255, 255, 100, 255) for an unknown team.</summary>
+	WireColor TeamGetColor( int index );
+	/// <summary>team.GetAllTeams(): the indexes of the set-up teams (GMod sets up TEAM_CONNECTING 0, TEAM_UNASSIGNED 1001 and TEAM_SPECTATOR 1002).</summary>
+	IReadOnlyList<int> TeamGetAllTeams();
+	/// <summary>WireLib.CanPickup(player, target): hook.Run("GravGunPickupAllowed", ...) ~= false / CPPI.</summary>
+	bool CanPickup( IGamePlayer player, IGameEntity target );
+	/// <summary>WireLib.CanPunt(player, target): hook.Run("GravGunPunt", ...) ~= false / CPPI.</summary>
+	bool CanPunt( IGamePlayer player, IGameEntity target );
+	/// <summary>WireLib.CanUse(player, target): hook.Run("PlayerUse", ...) ~= false / CPPI (E2's own PlayerUse hook is run by the caller).</summary>
+	bool CanUse( IGamePlayer player, IGameEntity target );
+	/// <summary>
+	/// WireLib.CanDamage(player, target): hook.Run("PlayerShouldTakeDamage", target, player) ~= false for a player target,
+	/// WireLib.CanTool(player, target, "") otherwise / CPPI.
+	/// </summary>
+	bool CanDamage( IGamePlayer player, IGameEntity target );
+	/// <summary>WireLib.CanDrive(player, target): hook.Run("CanDrive", ...) ~= false / CPPI.</summary>
+	bool CanDrive( IGamePlayer player, IGameEntity target );
 }
 
 /// <summary>The util.TraceLine / util.TraceHull argument table.</summary>
@@ -170,4 +194,13 @@ public sealed class EmptyGameWorld : IGameWorld
 	public Vec3 GetGravity() => new( 0, 0, -600 );
 	public double GetMaxVelocity() => 4000;
 	public IReadOnlyList<IGameEntity>? GetAllConstrainedEntities( IGameEntity ent ) => ent.IsValid ? new[] { ent } : null;
+	public IGamePlayer? GetPlayerByUserID( int userID ) => null;
+	public double TeamGetScore( int index ) => 0;
+	public WireColor TeamGetColor( int index ) => new( 255, 255, 100, 255 );
+	public IReadOnlyList<int> TeamGetAllTeams() => new[] { 0, 1001, 1002 };
+	public bool CanPickup( IGamePlayer player, IGameEntity target ) => true;
+	public bool CanPunt( IGamePlayer player, IGameEntity target ) => true;
+	public bool CanUse( IGamePlayer player, IGameEntity target ) => true;
+	public bool CanDamage( IGamePlayer player, IGameEntity target ) => true;
+	public bool CanDrive( IGamePlayer player, IGameEntity target ) => true;
 }

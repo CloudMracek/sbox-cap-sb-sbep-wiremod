@@ -231,6 +231,13 @@ class FakeEntity : IGameEntity
 	public void SetNW2String( string key, string value ) => NW2[key] = value;
 	public string? PrintName;
 	public string? GetPrintName() => PrintName;
+	public Ang EyeAng;
+	public Vec3 ShootPos;
+	public Ang EyeAngles() => EyeAng;
+	public Vec3 GetShootPos() => ShootPos;
+	public List<FakePhysics?> PhysObjects = new();
+	public int PhysLookups;
+	public IGamePhysics? GetPhysicsObjectNum( int index ) { PhysLookups++; return index >= 0 && index < PhysObjects.Count ? PhysObjects[index] : null; }
 }
 
 class FakePlayer : FakeEntity, IGamePlayer
@@ -291,6 +298,32 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public void ExitVehicle() { Exits++; InVeh = false; }
 	public int Strips;
 	public void StripWeapons() { Weapons.Clear(); Strips++; }
+
+	public string UserGroup = "user", Steam64 = "76561197960265728";
+	public bool Admin, SuperAdmin, Flashlight, Speaking, Bot, Typing, God;
+	public Ang LocalEye;
+	public double Account = 4690, PingValue;
+	public int User = 1;
+	public readonly HashSet<int> Keys = new(), KeysLast = new();
+	public HashSet<int>? KeyState;
+	public List<IGameEntity>? CppiFriends;
+	public string GetUserGroup() => UserGroup;
+	public bool IsAdmin() => Admin;
+	public bool IsSuperAdmin() => SuperAdmin;
+	public Ang LocalEyeAngles() => LocalEye;
+	public string SteamID64() => Steam64;
+	public double AccountID() => Account;
+	public int UserID() => User;
+	public bool FlashlightIsOn() => Flashlight;
+	public bool IsSpeaking() => Speaking;
+	public bool IsBot() => Bot;
+	public bool IsTyping() => Typing;
+	public bool KeyDown( int inKey ) => Keys.Contains( inKey );
+	public bool KeyDownLast( int inKey ) => KeysLast.Contains( inKey );
+	public IReadOnlyCollection<int>? GetKeyState() => KeyState;
+	public double Ping() => PingValue;
+	public bool HasGodMode() => God;
+	public IReadOnlyList<IGameEntity>? CPPIGetFriends() => CppiFriends;
 }
 
 /// <summary>A game world whose every wire node is one entity, owned by <see cref="GateOwner"/>.</summary>
@@ -359,4 +392,21 @@ class FakeWorld : IGameWorld
 	public bool CanProperty( IGamePlayer? player, IGameEntity ent, string property ) { PropertyChecks.Add( property ); return AllowProperty; }
 	public bool CanEditVariable( IGameEntity ent, IGamePlayer? player, string key, string value, string editType ) => AllowEditVariable;
 	public bool WireCanName( string name, IGameEntity ent, IGamePlayer? player ) => AllowName;
+
+	public IGamePlayer? GetPlayerByUserID( int id )
+	{
+		foreach ( var p in Players ) if ( p.UserID() == id ) return p;
+		return null;
+	}
+	public readonly Dictionary<int, double> TeamScores = new();
+	public double TeamGetScore( int index ) => TeamScores.TryGetValue( index, out var v ) ? v : 0;
+	public WireColor TeamGetColor( int index ) => index == 1001 ? new WireColor( 255, 255, 100 ) : new WireColor( index, 2, 3 );
+	public List<int> Teams = new() { 1002, 0, 1001, 1 };
+	public IReadOnlyList<int> TeamGetAllTeams() => Teams;
+	public bool AllowPickup = true, AllowPunt = true, AllowUse = true, AllowDamage = true, AllowDrive = true;
+	public bool CanPickup( IGamePlayer p, IGameEntity e ) => AllowPickup;
+	public bool CanPunt( IGamePlayer p, IGameEntity e ) => AllowPunt;
+	public bool CanUse( IGamePlayer p, IGameEntity e ) => AllowUse;
+	public bool CanDamage( IGamePlayer p, IGameEntity e ) => AllowDamage;
+	public bool CanDrive( IGamePlayer p, IGameEntity e ) => AllowDrive;
 }

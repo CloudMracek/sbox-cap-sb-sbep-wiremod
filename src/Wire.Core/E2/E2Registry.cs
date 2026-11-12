@@ -198,6 +198,7 @@ public sealed class E2Registry : IE2Registry
 
 	// ---- extpp ----
 
+	static readonly Regex CommentRx = new( @"^(.*?\))\s*--.*$", RegexOptions.CultureInvariant );
 	static readonly Regex AliasRx = new( @"^(.*?\))\s*=\s*e2function\s+.*$", RegexOptions.CultureInvariant );
 	static readonly Regex HeaderRx = new( @"^([a-z][a-z0-9]*)\s+([a-z0-9]*?)\s*(:?)\s*([-+*%/^=!><&|$\[\]A-Za-z0-9_]*)\((.*)\)$", RegexOptions.CultureInvariant );
 	static readonly Regex VarTblRx = new( @"^\s*\.\.\.([A-Za-z0-9]+)\s*$", RegexOptions.CultureInvariant );
@@ -269,8 +270,11 @@ public sealed class E2Registry : IE2Registry
 	E2Function DefCore( string header, E2Fn? fn, E2LazyFn? lazy, string? attributes )
 	{
 		// extpp alias "e2function A = e2function B": A is registered with B's body (fn here); the header keeps both.
-		var alias = AliasRx.Match( header );
-		var m = HeaderRx.Match( alias.Success ? alias.Groups[1].Value : header );
+		// a trailing Lua comment on the header line ("e2function ... -- note") is not part of it
+		var comment = CommentRx.Match( header );
+		var bare = comment.Success ? comment.Groups[1].Value : header;
+		var alias = AliasRx.Match( bare );
+		var m = HeaderRx.Match( alias.Success ? alias.Groups[1].Value : bare );
 		if ( !m.Success ) throw new ArgumentException( "PP syntax error: bad e2function header " + header );
 		string ret = m.Groups[1].Value, thistype = m.Groups[2].Value, colon = m.Groups[3].Value, name = m.Groups[4].Value, args = m.Groups[5].Value;
 		if ( thistype != "" && colon == "" ) throw new ArgumentException( "PP syntax error: Function names may not start with a number. " + header );
@@ -331,7 +335,10 @@ public sealed class E2Registry : IE2Registry
 	/// <summary>The registry with every ported extension (core, number, string) loaded.</summary>
 	public static E2Registry Standard => standard ??= CreateStandard();
 
-	public static E2Registry CreateStandard()
+	public static E2Registry CreateStandard() => CreateStandard( Lib.PlayerLib.CppiFriends );
+
+	/// <param name="cppiFriends">Whether a CPPI prop protection is installed (player.lua's friends() / trusts()).</param>
+	public static E2Registry CreateStandard( bool cppiFriends )
 	{
 		var r = new E2Registry();
 		Lib.E2Types.Register( r );
@@ -360,6 +367,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.GameTickLib.Register( r );
 		Lib.EntityLib.Register( r );
 		Lib.SelfAwareLib.Register( r );
+		Lib.PlayerLib.Register( r, cppiFriends );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

@@ -17,8 +17,24 @@ namespace Wire.Sbox;
 /// - OnPlayerPhysicsPickup / OnPlayerPhysicsDrop: polled from PlayerCarry.Held. S&amp;box gives no
 ///   "thrown" flag, so drops always report not thrown.
 /// - GravGunOnPickedUp / GravGunOnDropped: there is no gravity gun in the Sandbox gamemode, so never called.
+///
+/// And the ones player.lua listens to (<see cref="PlayerLib"/>'s entry points):
+/// - PlayerInitialSpawn: a connection's first IPlayerEvents.OnPlayerSpawned (IConnectionEvents.OnPlayerJoined comes
+///   before the player object exists). The client's "wire_expression2_friend_status" is sent then too, empty: S&amp;box
+///   does not tell the server who a client's Steam friends are.
+/// - PlayerSpawn: every OnPlayerSpawned. Players are new objects each life, so per-player records follow the object.
+/// - PlayerDeath: OnPlayerDied; S&amp;box gives only the attacker, which is also passed as the inflictor.
+/// - PlayerDisconnected: IConnectionEvents.OnPlayerLeft, with the connection's last player object.
+/// - PlayerBindDown / PlayerBindUp: polled from each connection's input actions, mapped to the GMod bind and button
+///   code of the default key for it. S&amp;box sends actions, not raw keys, so unbound keys never fire.
+/// - SetupMove: every tick per player, from the controller's wish velocity, eye angles and run speed; the mouse
+///   deltas are not sent to the server, so they read 0.
+/// - PlayerUse: S&amp;box's IPressable presses are not broadcast, so this only runs from E2's own canUse.
+/// - PlayerChangedTeam: S&amp;box has no teams, so never called.
+/// - A chip's Use (runOnUse / chipUsed): PlayerLib.ChipUse; the addon has no pressable E2 chip entity yet.
 /// </summary>
-public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEvents, Global.IControlEvents
+public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEvents, Global.IControlEvents,
+	Global.IPlayerEvents, Global.IConnectionEvents
 {
 	public WireWorld World { get; } = new();
 	readonly SboxGameWorld game;
@@ -37,6 +53,7 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 	{
 		if ( !Networking.IsHost ) return;
 		PollHolds();
+		PollPlayers();
 		foreach ( var dead in game.Reap() ) EntityLib.EntityRemoved( World, dead );
 		World.TickInterval = Time.Delta;
 		World.Tick();
@@ -81,6 +98,86 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 			if ( !holds.TryGetValue( h, out var old ) || old.Ent != cur.Ent ) pickup( World, cur.Player, cur.Ent );
 		holds.Clear();
 		foreach ( var kv in now ) holds[kv.Key] = kv.Value;
+	}
+
+	// ---- players ----
+
+	/// <summary>Input action to the GMod bind and the button code of its default key.</summary>
+	static readonly (string Action, string Bind, int Button)[] Binds =
+	{
+		("Forward", "forward", 33), ("Backward", "back", 29), ("Left", "moveleft", 11), ("Right", "moveright", 14),
+		("Jump", "jump", 65), ("Run", "speed", 79), ("Walk", "walk", 81), ("Duck", "duck", 83),
+		("attack1", "attack", 107), ("attack2", "attack2", 108), ("Reload", "reload", 28), ("Use", "use", 15),
+		("Flashlight", "impulse 100", 16), ("Noclip", "noclip", 32), ("Score", "showscores", 67),
+		("SlotPrev", "invprev", 112), ("SlotNext", "invnext", 113),
+	};
+
+	readonly Dictionary<System.Guid, HashSet<string>> downActions = new();
+	readonly Dictionary<System.Guid, IGamePlayer> lastPlayer = new();
+
+	void PollPlayers()
+	{
+		foreach ( var p in Scene.GetAll<Player>() )
+		{
+			if ( !p.IsValid() || game.Wrap( p.GameObject ) is not IGamePlayer ply ) continue;
+			var conn = p.Network.Owner;
+			if ( conn != null )
+			{
+				if ( !downActions.TryGetValue( conn.Id, out var down ) ) downActions[conn.Id] = down = new();
+				foreach ( var (action, bind, button) in Binds )
+				{
+					bool now = conn.Down( action );
+					if ( now && down.Add( action ) ) PlayerLib.PlayerBindDown( World, ply, bind, button );
+					else if ( !now && down.Remove( action ) ) PlayerLib.PlayerBindUp( World, ply, bind, button );
+				}
+			}
+			if ( p.Controller is { } c ) PlayerLib.SetupMove( World, ply, MoveData( c ), new GameUserCmd() );
+		}
+	}
+
+	static GameMoveData MoveData( PlayerController c )
+	{
+		var rot = c.EyeAngles.WithPitch( 0 ).ToRotation();
+		var wish = c.WishVelocity;
+		return new GameMoveData
+		{
+			ForwardSpeed = Vector3.Dot( wish, rot.Forward ),
+			SideSpeed = Vector3.Dot( wish, rot.Right ),
+			UpSpeed = wish.z,
+			MaxSpeed = c.RunSpeed,
+			MoveAngles = SboxConvert.ToW( c.EyeAngles ),
+		};
+	}
+
+	void Global.IPlayerEvents.OnPlayerSpawned( Player player )
+	{
+		if ( !Networking.IsHost || game.Wrap( player?.GameObject ) is not IGamePlayer ply ) return;
+		var conn = player.Network.Owner;
+		bool first = conn != null && !lastPlayer.ContainsKey( conn.Id );
+		if ( conn != null ) lastPlayer[conn.Id] = ply;
+		if ( first )
+		{
+			PlayerLib.FriendStatus( World, ply, "" );
+			PlayerLib.PlayerInitialSpawn( World, ply );
+		}
+		PlayerLib.PlayerSpawn( World, ply );
+	}
+
+	void Global.IPlayerEvents.OnPlayerDied( Player player, PlayerDiedParams args )
+	{
+		if ( !Networking.IsHost || game.Wrap( player?.GameObject ) is not IGamePlayer ply ) return;
+		var attacker = game.Wrap( args.Attacker );
+		PlayerLib.PlayerDeath( World, ply, attacker, attacker );
+	}
+
+	void Global.IConnectionEvents.OnPlayerLeft( PlayerData playerData )
+	{
+		var conn = playerData?.Network.Owner;
+		if ( !Networking.IsHost || conn == null ) return;
+		downActions.Remove( conn.Id );
+		var ply = game.Wrap( Player.FindForConnection( conn )?.GameObject ) as IGamePlayer;
+		if ( lastPlayer.Remove( conn.Id, out var last ) ) ply ??= last;
+		if ( ply != null ) PlayerLib.PlayerDisconnected( World, ply );
 	}
 
 	// ---- gamemode events ----

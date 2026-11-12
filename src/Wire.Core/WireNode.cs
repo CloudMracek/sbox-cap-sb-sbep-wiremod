@@ -121,7 +121,22 @@ public sealed class WireWorld
 	/// <summary>util.IsInWorld(pos): asks <see cref="Game"/> by default; without one every point counts as inside.</summary>
 	public Func<Vec3, bool> IsInWorld { get; set; }
 
-	public WireWorld() => IsInWorld = pos => GameOrEmpty.IsInWorld( pos );
+	/// <summary>The server's wall clock with its UTC offset (os.time / os.date); replaceable for tests.</summary>
+	public Func<DateTimeOffset> Clock { get; set; } = () => DateTimeOffset.Now;
+	/// <summary>RealTime(): seconds since the world started, unaffected by the tick clock; replaceable for tests.</summary>
+	public Func<double> RealTime { get; set; }
+	/// <summary>SysTime(): a high resolution monotonic clock in seconds; replaceable for tests.</summary>
+	public Func<double> SysTime { get; set; } = () => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
+	/// <summary>GMod's timer library, run on <see cref="CurTime"/> by <see cref="Tick"/>.</summary>
+	public WireTimers Timers { get; }
+
+	public WireWorld()
+	{
+		IsInWorld = pos => GameOrEmpty.IsInWorld( pos );
+		long start = System.Diagnostics.Stopwatch.GetTimestamp();
+		RealTime = () => (System.Diagnostics.Stopwatch.GetTimestamp() - start) / (double)System.Diagnostics.Stopwatch.Frequency;
+		Timers = new WireTimers( () => CurTime );
+	}
 
 	/// <summary>Server-global (Lua file-local) state of E2 extensions, e.g. globalvars.lua's gvars; keyed by extension.</summary>
 	public Dictionary<string, object> Globals { get; } = new();
@@ -135,6 +150,8 @@ public sealed class WireWorld
 	public void Tick()
 	{
 		CurTime += TickInterval;
+		// The timer library runs from the Think hook, before the entities think.
+		Timers.Run( ( name, e ) => Log?.Invoke( $"Timer '{name}' Failed: {e.Message}" ) );
 		foreach ( var n in nodes.ToArray() )
 		{
 			if ( !n.IsValid || !n.WantsThink || CurTime < n.NextThinkTime ) continue;

@@ -186,6 +186,7 @@ public class CoreLibTests
 			GlobalVarsLibTests.Cases, GlobalVarsLibTests.StrCases,
 			SteamIdConvLibTests.StrCases, FunctionsLibTests.StrCases, DebugLibTests.Cases,
 			SerializationLibTests.StrCases, SerializationLibTests.Cases,
+			TimerLibTests.Cases, TimerLibTests.Errors,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 

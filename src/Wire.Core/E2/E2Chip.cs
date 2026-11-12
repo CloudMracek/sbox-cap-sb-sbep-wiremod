@@ -151,11 +151,11 @@ public class E2Chip : WireNode
 
 	// ---- execution ----
 
-	/// <summary>ENT:Execute()</summary>
-	public void Execute()
+	/// <summary>ENT:Execute(script): runs the main script, or another one (a timer callback) the same way.</summary>
+	public void Execute( E2Op? script = null )
 	{
 		var context = Context;
-		var script = Script;
+		script ??= Script;
 		if ( context == null || script == null || HasError || context.Resetting ) return;
 
 		double bench = SysTime();

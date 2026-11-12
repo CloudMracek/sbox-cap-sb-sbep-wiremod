@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>package.facepunch.sandbox</AssemblyName>
+		<LangVersion>14</LangVersion>
+		<Nullable>disable</Nullable>
+		<DefineConstants>SANDBOX;SERVER</DefineConstants>
+		<AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+		<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+		<SandboxCodegen>true</SandboxCodegen>
+		<NoWarn>1701;1702;1591;CS8632</NoWarn>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Include="/home/kompatiq/work/gmod-sbox/sources/Facepunch_sandbox/Code/**/*.cs" />
+		<Compile Include="gen/*.g.cs" />
+		<Reference Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Microsoft.AspNetCore.Components.dll" />
+		<Using Include="Microsoft.AspNetCore.Components" />
+		<Using Include="Microsoft.AspNetCore.Components.Rendering" />
+		<Using Include="Sandbox.Internal.GlobalGameNamespace" Static="true" /><Using Include="System" /><Using Include="Sandbox" /><Using Include="System.Linq" /><Using Include="System.Collections.Generic" /><Using Include="System.Threading.Tasks" />
+		<Analyzer Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Sandbox.CodeUpgrader.dll" />
+		<Analyzer Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Sandbox.Generator.dll" />
+		<CompilerVisibleProperty Include="SandboxCodegen" />
+		<Reference Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Sandbox.System.dll" />
+		<Reference Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Sandbox.Engine.dll" />
+		<Reference Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Sandbox.Filesystem.dll" />
+		<Reference Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Sandbox.Reflection.dll" />
+		<Reference Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Sandbox.Mounting.dll" />
+	</ItemGroup>
+</Project>

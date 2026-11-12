@@ -6,3 +6,6 @@ bin/
 obj/
 *.user
 .vs/
+build/*/bin/
+build/*/obj/
+build/*/gen/

@@ -153,6 +153,23 @@ public sealed class E2Registry : IE2Registry
 		Events[name] = new E2Event { Name = name, Args = list, Constructor = constructor, Destructor = destructor };
 	}
 
+	/// <summary>E2Lib.GetExtensions(): extension names in registration order (sorted once every extension has loaded).</summary>
+	public List<string> Extensions { get; } = new();
+	/// <summary>extensions.status: enabled flags by lowercased name.</summary>
+	public Dictionary<string, bool> ExtensionStatus { get; } = new();
+
+	/// <summary>E2Lib.RegisterExtension(name, default): there is no saved status, so the default applies.</summary>
+	public void RegisterExtension( string name, bool enabledByDefault )
+	{
+		name = Lua.Lower( E2Debug.Trim( name ) );
+		if ( !ExtensionStatus.ContainsKey( name ) ) ExtensionStatus[name] = enabledByDefault;
+		Extensions.Add( name );
+	}
+
+	/// <summary>E2Lib.GetExtensionStatus(name): null (nil) for an unknown extension.</summary>
+	public bool? GetExtensionStatus( string name )
+		=> ExtensionStatus.TryGetValue( Lua.Lower( E2Debug.Trim( name ) ), out var v ) ? v : null;
+
 	/// <summary>registerCallback(event, callback)</summary>
 	public void RegisterCallback( string hook, Func<E2Context, object?> callback )
 	{
@@ -344,6 +361,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.DataSignalLib.Register( r );
 		Lib.GameTickLib.Register( r );
 		Lib.EntityLib.Register( r );
+		Lib.SelfAwareLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );
@@ -351,6 +369,9 @@ public sealed class E2Registry : IE2Registry
 		Lib.GlobalVarsLib.PostInit( r );
 		Lib.DataSignalLib.PostInit( r );
 		Lib.EntityLib.PostInit( r );
+		Lib.SelfAwareLib.PostInit( r );
+		// wire_expression2_PostLoadExtensions: table.sort(extensions.list)
+		r.Extensions.Sort( string.CompareOrdinal );
 		return r;
 	}
 }

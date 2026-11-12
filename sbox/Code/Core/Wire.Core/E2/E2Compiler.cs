@@ -1740,12 +1740,13 @@ public sealed class E2Compiler
 			var argSig = "(" + typeSig + ")";
 			var metaArgSig = argTypes.Count >= 1 ? "(" + argTypes[0] + ":" + string.Concat( argTypes.Skip( 1 ) ) + ")" : "()";
 			var reg = registry;
+			// One arg_types table per call site, as upstream's upvalue (changed() keys its state by it).
+			var types = argTypes.ToArray();
 
 			return (state =>
 			{
 				var rargs = new object?[nargs];
 				for ( int k = 0; k < nargs; k++ ) rargs[k] = a0[k]( state );
-				var types = argTypes.ToArray();
 
 				var fnName = (string)expr( state )!;
 				string sig = fnName + argSig, metaSig = fnName + metaArgSig;

@@ -81,6 +81,7 @@ public static class GlobalVarsLib
 
 	public static void Register( E2Registry r )
 	{
+		r.RegisterExtension( "gtable", true );
 		r.RegisterType( "gtable", "xgt", () => new GTable(),
 			inputSerialize: ( s, v ) => { s?.Entity?.Error( "You may not input a gtable." ); return null; },
 			outputSerialize: ( s, v ) => { s?.Entity?.Error( "You may not output a gtable." ); return null; },

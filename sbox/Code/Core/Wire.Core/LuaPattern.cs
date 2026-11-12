@@ -303,6 +303,23 @@ public static class LuaPattern
 		return (b.ToString(), n);
 	}
 
+	/// <summary>string.match(src, pattern) ~= nil (str_find_aux without init): tries each start position, only the first when anchored.</summary>
+	public static bool Matches( string src, string pattern )
+	{
+		var pat = PatternOf( pattern );
+		int p = 0;
+		bool anchor = pat.Length > 0 && pat[0] == '^';
+		if ( anchor ) p = 1;
+		var ms = new State { Src = src, Pat = pat };
+		int s = 0;
+		do
+		{
+			ms.Level = 0; ms.Depth = 0;
+			if ( Match( ms, s, p ) != -1 ) return true;
+		} while ( s++ < src.Length && !anchor );
+		return false;
+	}
+
 	static void AddS( State ms, StringBuilder b, string news, int s, int e )
 	{
 		int l = news.Length;

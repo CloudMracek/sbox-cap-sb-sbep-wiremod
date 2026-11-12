@@ -44,6 +44,7 @@ public static class WireTypes
 	public const string Array = "ARRAY";
 	public const string BidirArray = "BIDIRARRAY";
 	public const string Wirelink = "WIRELINK";
+	public const string Ranger = "RANGER";
 
 	static readonly Dictionary<string, WireDataType> types = new();
 
@@ -64,6 +65,9 @@ public static class WireTypes
 		Add( new( BidirArray, () => new List<object>(), v => v is List<object>, biDir: true ) );
 		// E2's registerType("wirelink", "xwl", nil, ...): zero is nil, anything validates.
 		Add( new( Wirelink, () => null!, _ => true ) );
+		// E2's registerType("ranger", "xrd", nil, ..., function(v) return not istable(v) or not v.HitPos end):
+		// zero is nil, only trace tables validate.
+		Add( new( Ranger, () => null!, v => v is TraceResult ) );
 	}
 
 	static void Add( WireDataType t ) => types[t.Name] = t;

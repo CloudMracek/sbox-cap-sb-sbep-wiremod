@@ -56,6 +56,10 @@ public abstract class WireNode : IWireEntity
 	public virtual string WireDebugName => ClassName;
 	/// <summary>Owner, for error reporting (WireLib.GetOwner).</summary>
 	public object? Owner { get; set; }
+	/// <summary>The engine entity carrying this node ("self" in Lua), or null without one.</summary>
+	public IGameEntity? GameEntity => World.Game?.EntityOf( this );
+	/// <summary>self:GetPlayer(): the player who spawned this node's entity, or null (NULL).</summary>
+	public IGamePlayer? GetPlayer() => GameEntity?.GetPlayer();
 
 	protected WireNode( WireWorld world )
 	{
@@ -112,8 +116,14 @@ public sealed class WireWorld
 	public Action<string>? Log { get; set; }
 	/// <summary>The server's local wall clock (os.date); replaceable for tests.</summary>
 	public Func<DateTime> LocalTime { get; set; } = () => DateTime.Now;
-	/// <summary>util.IsInWorld(pos): the engine layer supplies the map test; without a map every point counts as inside.</summary>
-	public Func<Vec3, bool> IsInWorld { get; set; } = _ => true;
+	/// <summary>The game around the wire nodes (entities, players, traces, server info); null without an engine.</summary>
+	public IGameWorld? Game { get; set; }
+	/// <summary><see cref="Game"/>, or <see cref="EmptyGameWorld"/> when there is none.</summary>
+	public IGameWorld GameOrEmpty => Game ?? EmptyGameWorld.Instance;
+	/// <summary>util.IsInWorld(pos): asks <see cref="Game"/> by default; without one every point counts as inside.</summary>
+	public Func<Vec3, bool> IsInWorld { get; set; }
+
+	public WireWorld() => IsInWorld = pos => GameOrEmpty.IsInWorld( pos );
 
 	public IReadOnlyList<WireNode> Nodes => nodes;
 
@@ -127,7 +137,14 @@ public sealed class WireWorld
 		foreach ( var n in nodes.ToArray() )
 		{
 			if ( !n.IsValid || !n.WantsThink || CurTime < n.NextThinkTime ) continue;
-			var custom = n.Think();
+			bool custom;
+			try { custom = n.Think(); }
+			catch ( Exception e )
+			{
+				// A Lua error in ENT:Think is reported and the entity thinks again later.
+				OnError?.Invoke( n, $"Wire error ({n}): {e.Message}" );
+				custom = false;
+			}
 			if ( !custom ) n.NextThink( CurTime + WireNode.DefaultThinkInterval );
 		}
 	}

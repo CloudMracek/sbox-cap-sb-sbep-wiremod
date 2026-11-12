@@ -180,7 +180,7 @@ public class CoreLibTests
 			Vector2LibTests.Cases, Vector2LibTests.V2Cases, Vector2LibTests.V4Cases, Vector2LibTests.StrCases, Vector2LibTests.OtherSignatures,
 			ArrayLibTests.Cases, ArrayLibTests.StrCases,
 			TableLibTests.Cases, TableLibTests.StrCases,
-			ColorLibTests.Cases,
+			ColorLibTests.Cases, UnitConvLibTests.Cases,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 

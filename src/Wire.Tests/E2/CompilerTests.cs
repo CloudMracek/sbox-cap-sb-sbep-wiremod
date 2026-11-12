@@ -216,8 +216,8 @@ public class CompilerTests
 		Assert.Equal( 2.0, Num( "R", "#ifdef nope(n)\nR = 1\n#else\nR = 2\n#endif" ) );
 		Assert.Equal( 1.0, Num( "R", "@name x\n@model foo\n@autoupdate\n@trigger none\nR = 1" ) );
 		Assert.Contains( "Can only use connected (->) operator on inputs or outputs", CompileError( "X = 1\nY = ->X" ) );
-		// operators whose libraries are not ported yet resolve like upstream would without them
-		Assert.Contains( "No such operator: band (n, n)", CompileError( "X = 1 && 3" ) );
+		// operators without an implementation for the operand types
+		Assert.Contains( "No such operator: band (s, n)", CompileError( "X = \"a\" && 3" ) );
 	}
 
 	[Fact]

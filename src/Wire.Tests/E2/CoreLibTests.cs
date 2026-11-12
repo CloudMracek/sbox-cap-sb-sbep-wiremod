@@ -173,6 +173,7 @@ public class CoreLibTests
 		{
 			FirstRun, NumberLibTests.Cases, NumberLibTests.StringCases,
 			StringLibTests.NumCases, StringLibTests.StrCases, StringLibTests.ArrCases,
+			BitwiseLibTests.Cases, BitwiseLibTests.StrCases,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 

@@ -107,6 +107,8 @@ public sealed class E2Compiler
 	public IReadOnlyDictionary<string, E2VarData> GlobalVars => globalScope.Vars;
 
 	static readonly HashSet<string> BlockedArrayTypes = new() { "t", "r", "xgt" };
+	/// <summary>Types held as C# values whose indexset returns the changed copy.</summary>
+	static readonly HashSet<string> ValueTypeContainers = new() { "v", "a" };
 	static readonly HashSet<string> IOTableTypes = new() { "r", "t", "v", "xv2", "xv4", "a", "q" };
 
 	E2Compiler( E2Registry registry, PPDirectives directives, HashSet<string>? dvars, Dictionary<string, E2Include>? includes )
@@ -1035,6 +1037,11 @@ public sealed class E2Compiler
 					indices.RemoveAt( indices.Count - 1 );
 					var id = existing.Depth;
 					Func<E2Context, object?> handle = state => state.Scopes[id]!.Get( var );
+					// The container and key of the last intermediate index, for writing a value-type element back.
+					Func<E2Context, object?>? parentHandle = null;
+					E2Op? parentKey = null;
+					string? parentTy = null, parentKeyTy = null;
+					OpRef lastGet = default;
 
 					foreach ( var index in indices )
 					{
@@ -1046,6 +1053,7 @@ public sealed class E2Compiler
 							op = GetOperator( "indexget", new[] { exprTy, keyTy, ty! }, index.Trace );
 						}
 						else op = GetOperator( "indexget", new[] { exprTy, keyTy }, index.Trace );
+						(parentHandle, parentKey, parentTy, parentKeyTy, lastGet) = (handle, key, exprTy, keyTy, op);
 						exprTy = op.Ret;
 						var prev = handle;
 						handle = state => op.Fn( state, new[] { prev( state ), key( state ) }, op.Types );
@@ -1062,7 +1070,29 @@ public sealed class E2Compiler
 					else sop = GetOperator( "indexset", new[] { exprTy, skeyTy, valueTy }, setter.Trace );
 
 					var h = handle;
-					stmts.Add( ( state, val ) => sop.Fn( state, new[] { h( state ), skey( state ), val }, sop.Types ) );
+					if ( ValueTypeContainers.Contains( exprTy ) )
+					{
+						// Vectors and angles are mutable userdata upstream and indexset changes them in place. Here they
+						// are values: the operator returns the changed copy, which goes back where the original was
+						// (without marking the variable changed, as upstream's in-place write does not either).
+						if ( parentHandle == null )
+							stmts.Add( ( state, val ) => state.Scopes[id]!.Set( var, sop.Fn( state, new[] { h( state ), skey( state ), val }, sop.Types ) ) );
+						else
+						{
+							var psig = "op:indexset(" + parentTy + parentKeyTy + exprTy + ")";
+							var pset = registry.GetFunction( psig ) ?? throw Err( "No such operator: indexset (" + parentTy + ", " + parentKeyTy + ", " + exprTy + ")", ttrace );
+							var (ph, pk, get, ptypes) = (parentHandle, parentKey!, lastGet, new[] { parentTy!, parentKeyTy!, exprTy });
+							stmts.Add( ( state, val ) =>
+							{
+								var container = ph( state );
+								var k = pk( state );
+								var elem = get.Fn( state, new[] { container, k }, get.Types );
+								var changed = sop.Fn( state, new[] { elem, skey( state ), val }, sop.Types );
+								pset.Op!( state, new[] { container, k, changed }, ptypes );
+							} );
+						}
+					}
+					else stmts.Add( ( state, val ) => sop.Fn( state, new[] { h( state ), skey( state ), val }, sop.Types ) );
 				}
 				else
 				{

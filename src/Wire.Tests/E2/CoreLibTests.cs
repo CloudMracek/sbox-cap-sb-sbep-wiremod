@@ -174,6 +174,8 @@ public class CoreLibTests
 			FirstRun, NumberLibTests.Cases, NumberLibTests.StringCases,
 			StringLibTests.NumCases, StringLibTests.StrCases, StringLibTests.ArrCases,
 			BitwiseLibTests.Cases, BitwiseLibTests.StrCases,
+			VectorLibTests.Cases, VectorLibTests.ApproxCases, VectorLibTests.VecCases, VectorLibTests.VecApproxCases,
+			VectorLibTests.AngCases, VectorLibTests.StrCases, VectorLibTests.OtherSignatures,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 

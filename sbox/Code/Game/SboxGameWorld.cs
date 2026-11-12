@@ -22,6 +22,7 @@ namespace Wire.Sbox;
 ///   prop protection addon everything is allowed, except physgunning players, which follows the
 ///   gamemode's own "physgun players" permission.
 /// - IsInWorld: S&amp;box has no world bounds test; every position is in the world.
+/// - PointContents: no brush contents in S&amp;box; every point is CONTENTS_EMPTY (0).
 /// - Teams: none in S&amp;box; everyone is TEAM_UNASSIGNED ("Unassigned").
 /// - MaxVelocity: S&amp;box has no physics speed cap setting; GMod's default 4000 is used for clampForce.
 /// - GetIPAddress: the host connection's address as reported by S&amp;box (not necessarily "ip:port").
@@ -139,6 +140,7 @@ public sealed class SboxGameWorld : IGameWorld
 	}
 
 	public bool IsInWorld( Vec3 pos ) => true;
+	public int PointContents( Vec3 pos ) => 0;
 
 	// ---- permissions ----
 

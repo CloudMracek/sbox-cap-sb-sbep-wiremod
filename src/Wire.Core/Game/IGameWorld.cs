@@ -28,6 +28,8 @@ public interface IGameWorld
 	TraceResult TraceHull( TraceData data );
 	/// <summary>util.IsInWorld(pos).</summary>
 	bool IsInWorld( Vec3 pos );
+	/// <summary>util.PointContents(pos): the CONTENTS_* bit flags at a point (0 = CONTENTS_EMPTY).</summary>
+	int PointContents( Vec3 pos );
 
 	/// <summary>WireLib.CanTool(player, ent, toolname): the CanTool hook / CPPI.</summary>
 	bool CanTool( IGamePlayer player, IGameEntity ent, string toolname );
@@ -133,6 +135,7 @@ public sealed class EmptyGameWorld : IGameWorld
 	public TraceResult TraceLine( TraceData data ) => TraceResult.Miss( data );
 	public TraceResult TraceHull( TraceData data ) => TraceResult.Miss( data );
 	public bool IsInWorld( Vec3 pos ) => true;
+	public int PointContents( Vec3 pos ) => 0;
 	public bool CanTool( IGamePlayer player, IGameEntity ent, string toolname ) => true;
 	public bool CanPhysgun( IGamePlayer player, IGameEntity ent ) => true;
 	public string GetHostName() => "";

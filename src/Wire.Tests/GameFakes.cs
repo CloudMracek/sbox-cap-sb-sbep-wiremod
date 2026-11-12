@@ -174,6 +174,8 @@ class FakeWorld : IGameWorld
 	public TraceResult TraceLine( TraceData d ) { LastTrace = d; LastTraceKind = "line"; return NextTrace ?? TraceResult.Miss( d ); }
 	public TraceResult TraceHull( TraceData d ) { LastTrace = d; LastTraceKind = "hull"; return NextTrace ?? TraceResult.Miss( d ); }
 	public bool IsInWorld( Vec3 pos ) => true;
+	public Func<Vec3, int> PointContentsAt { get; set; } = _ => 0;
+	public int PointContents( Vec3 pos ) => PointContentsAt( pos );
 	public bool CanTool( IGamePlayer p, IGameEntity e, string tool ) { ToolChecks.Add( tool ); return AllowTool; }
 	public bool CanPhysgun( IGamePlayer p, IGameEntity e ) => AllowPhysgun;
 	public string GetHostName() => "Wire Test Server";

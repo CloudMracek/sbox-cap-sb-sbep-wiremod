@@ -339,6 +339,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.FunctionsLib.Register( r );
 		Lib.DebugLib.Register( r );
 		Lib.SerializationLib.Register( r );
+		Lib.TimerLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

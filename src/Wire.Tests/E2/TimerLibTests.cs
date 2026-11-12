@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Wire.E2;
 using Wire.E2.Lib;
 using Xunit;
@@ -151,9 +152,9 @@ public class TimerLibTests
 	public void DestructRemovesTheChipsTimers()
 	{
 		var (world, chip) = Start( "timer(\"a\", 100) timer(\"t\", 1, 0, " + F + ")" );
-		Assert.Equal( 2, world.Timers.Count );
+		Assert.Equal( 2, Named( world ) );
 		chip.Destruct();
-		Assert.Equal( 0, world.Timers.Count );
+		Assert.Equal( 0, Named( world ) );
 	}
 
 	[Fact]
@@ -165,7 +166,7 @@ public class TimerLibTests
 		Assert.True( chip.HasError );
 		Assert.Contains( "boom", chip.LastError );
 		// the error destructed the chip, removing the timer
-		Assert.Equal( 0, world.Timers.Count );
+		Assert.Equal( 0, Named( world ) );
 	}
 
 	[Fact]
@@ -188,6 +189,9 @@ public class TimerLibTests
 		b.Setup( "@strict\ntimer(\"t1\", 1, function() {})" );
 		Assert.False( a.HasError, a.LastError );
 		Assert.False( b.HasError, b.LastError );
-		Assert.Equal( 101, world.Timers.Count );
+		Assert.Equal( 101, Named( world ) );
 	}
+
+	/// <summary>The named timers (other libraries' timer.Simple ones, e.g. datasignal's queue runs, are not counted).</summary>
+	static int Named( WireWorld world ) => world.Timers.Names.Count( n => !n.StartsWith( '\0' ) );
 }

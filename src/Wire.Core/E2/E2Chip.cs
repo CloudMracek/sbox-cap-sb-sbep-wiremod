@@ -43,6 +43,8 @@ public class E2Chip : WireNode
 	public double? LastReset { get; internal set; }
 	/// <summary>self.original</summary>
 	public string? Original { get; private set; }
+	/// <summary>self.buffer: the preprocessed code.</summary>
+	public string? Buffer { get; private set; }
 	public Dictionary<string, string> IncludeFiles { get; private set; } = new();
 
 	E2Scope? globalScope;
@@ -265,6 +267,7 @@ public class E2Chip : WireNode
 		var (ppOk, directives, code, pp) = PreProcessor.Execute( buffer, Registry );
 		if ( !ppOk ) { Error( pp.Errors[0].Message ); return; }
 
+		Buffer = code;
 		HasError = false;
 
 		Name = directives.Name ?? "";

@@ -188,6 +188,7 @@ public class CoreLibTests
 			SerializationLibTests.StrCases, SerializationLibTests.Cases,
 			TimerLibTests.Cases, TimerLibTests.Errors,
 			SignalLibTests.Cases, SignalLibTests.StrCases,
+			DataSignalLibTests.Cases, DataSignalLibTests.StrCases,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 

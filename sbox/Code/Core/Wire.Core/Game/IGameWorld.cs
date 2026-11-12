@@ -113,6 +113,27 @@ public interface IGameWorld
 
 	/// <summary>ents.FindByClass(pattern): classes equal to the pattern, a trailing or leading "*" is a wildcard.</summary>
 	IReadOnlyList<IGameEntity> FindByClass( string pattern ) => WireGlob.FilterClass( GetAll(), pattern );
+
+	// ---- serverinfo.lua (E2) ----
+
+	/// <summary>gmod.GetGamemode().Name: the gamemode's display name (defaults to <see cref="ActiveGamemode"/>).</summary>
+	string GetGamemodeName() => ActiveGamemode();
+	/// <summary>WireLib.GetServerUUID(): the server's unique id (a random one persisted in data/wire_server_uuid.txt in GMod).</summary>
+	string GetServerUUID() => "";
+	/// <summary>GetConVar("sv_lan"):GetBool().</summary>
+	bool IsLan() => false;
+	/// <summary>GetConVar("sv_gravity"):GetFloat() (GMod default 600).</summary>
+	double GetSvGravity() => 600;
+	/// <summary>engine.TickInterval() in seconds (GMod default 66.666 tick).</summary>
+	double GetTickInterval() => 1.0 / 66.6666;
+	/// <summary>engine.AbsoluteFrameTime().</summary>
+	double GetAbsoluteFrameTime() => 1.0 / 66.6666;
+	/// <summary>physenv.GetPerformanceSettings().MaxFrictionMass (default 2500).</summary>
+	double GetMaxFrictionMass() => 2500;
+	/// <summary>physenv.GetPerformanceSettings().MinFrictionMass (default 5).</summary>
+	double GetMinFrictionMass() => 5;
+	/// <summary>physenv.GetPerformanceSettings().MaxAngularVelocity (default 3636).</summary>
+	double GetMaxAngularVelocity() => 3636;
 }
 
 /// <summary>ents.FindByClass's wildcard match (a "*" matches any run of characters), case-insensitive as the engine's.</summary>

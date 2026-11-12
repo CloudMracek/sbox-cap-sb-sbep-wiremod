@@ -49,6 +49,9 @@ public sealed class E2Include
 /// <summary>base/compiler.lua: type checks the AST and turns it into a tree of closures.</summary>
 public sealed class E2Compiler
 {
+	/// <summary>The chip's game, for constants the game provides.</summary>
+	readonly IGameWorld game;
+
 	enum Dead { No, Yes, Ret }
 
 	sealed class ScopeData
@@ -113,8 +116,9 @@ public sealed class E2Compiler
 	static readonly HashSet<string> ValueTypeContainers = new() { "v", "a" };
 	static readonly HashSet<string> IOTableTypes = new() { "r", "t", "v", "xv2", "xv4", "a", "q" };
 
-	E2Compiler( E2Registry registry, PPDirectives directives, HashSet<string>? dvars, Dictionary<string, E2Include>? includes )
+	E2Compiler( E2Registry registry, PPDirectives directives, HashSet<string>? dvars, Dictionary<string, E2Include>? includes, IGameWorld? game )
 	{
+		this.game = game ?? EmptyGameWorld.Instance;
 		this.registry = registry;
 		persist = directives.Persist; inputs = directives.Inputs; outputs = directives.Outputs; Strict = directives.Strict;
 		globalScope = new CScope();
@@ -124,9 +128,9 @@ public sealed class E2Compiler
 	}
 
 	/// <summary>Compiler.Execute(ast, directives, dvars, includes)</summary>
-	public static (bool Ok, E2Op? Script, E2Error? Error, E2Compiler Self) Execute( E2Registry registry, BlockNode ast, PPDirectives directives, HashSet<string>? dvars = null, Dictionary<string, E2Include>? includes = null )
+	public static (bool Ok, E2Op? Script, E2Error? Error, E2Compiler Self) Execute( E2Registry registry, BlockNode ast, PPDirectives directives, HashSet<string>? dvars = null, Dictionary<string, E2Include>? includes = null, IGameWorld? game = null )
 	{
-		var c = new E2Compiler( registry, directives, dvars, includes );
+		var c = new E2Compiler( registry, directives, dvars, includes, game );
 		try { return (true, c.Process( ast ), null, c); }
 		catch ( E2CompileException e ) { return (false, null, e.Error, c); }
 		catch ( Exception ) { return (false, null, new E2Error( E2Debug.InternalError, null ), c); }
@@ -1272,7 +1276,7 @@ public sealed class E2Compiler
 		var trace = node.Trace;
 		registry.Constants.TryGetValue( name, out var c );
 		Assert( c != null, "Invalid constant: " + name, trace );
-		var value = c!.Value;
+		var value = c!.Resolve( game );
 		switch ( value )
 		{
 			case double or string or WireEntityRef: return Visit( ConstNode( value, trace ), false );

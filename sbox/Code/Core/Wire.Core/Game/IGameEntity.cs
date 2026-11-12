@@ -139,6 +139,8 @@ public interface IGamePlayer : IGameEntity
 	void E2SetClipboardText( string text );
 	/// <summary>The "wire_expression2_caption" net message: a closed caption for <paramref name="duration"/> seconds.</summary>
 	void E2Caption( string text, double duration, bool fromPlayer );
+	/// <summary>WireLib.ClientError: the "wire_clienterror" net message (shown to the player as an error).</summary>
+	void WireClientError( string message );
 }
 
 /// <summary>

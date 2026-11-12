@@ -49,7 +49,7 @@ public static class Vector2Lib
 
 		r.SetCost( 2 );
 
-		r.Def( "vector2 vec2(number x,  number y)", ( s, a, t ) => V2( N( a[0] ), N( a[1] ) ) );
+		r.Def( "vector2 vec2(number x, number y)", ( s, a, t ) => V2( N( a[0] ), N( a[1] ) ) );
 		r.Def( "vector2 vec2(number xy)", ( s, a, t ) => V2( N( a[0] ), N( a[0] ) ) );
 		r.Def( "vector2 vec2(vector v)", ( s, a, t ) => { var v = Vv( a[0] ); return V2( v.X, v.Y ); } );
 		r.Def( "vector2 vec2(vector4 v4)", ( s, a, t ) => { var v = X( a[0] ); return V2( v[0], v[1] ); } );

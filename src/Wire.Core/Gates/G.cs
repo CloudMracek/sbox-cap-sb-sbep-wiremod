@@ -73,8 +73,14 @@ static class G
 		Ang a => $"{CFloat( a.P, 3 )} {CFloat( a.Y, 3 )} {CFloat( a.R, 3 )}",
 		WireEntityRef r => r.IsValid ? r.Target!.ToString()! : "[NULL Entity]",
 		IWireEntity e => e.IsValid ? e.ToString()! : "[NULL Entity]",
-		_ => "table: 0x" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode( v ).ToString( "x8" ),
+		_ => "table: 0x" + TableId( v ).ToString( "x8" ),
 	};
+
+	static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, object> tableIds = new();
+	static int nextTableId = 0x100000;
+
+	/// <summary>Stable per-object id standing in for a Lua table address.</summary>
+	static int TableId( object v ) => (int)tableIds.GetValue( v, _ => nextTableId += 0x40 );
 
 	/// <summary>C printf "%.{prec}f" (inf, -inf, nan, -nan like LuaJIT's formatter).</summary>
 	public static string CFloat( double d, int prec )

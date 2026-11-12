@@ -1910,7 +1910,7 @@ wire:e2func:number vector:isInWorld(),wire,e2func,number vector:isInWorld(),lua/
 wire:e2func:string toString(vector vec),wire,e2func,string toString(vector vec),lua/entities/gmod_wire_expression2/core/vector.lua,tested,src/Wire.Core/E2/Lib/VectorLib.cs,
 wire:e2func:string vector:toString() = e2function string toString(vector vec),wire,e2func,string vector:toString() = e2function string toString(vector vec),lua/entities/gmod_wire_expression2/core/vector.lua,tested,src/Wire.Core/E2/Lib/VectorLib.cs,
 wire:e2func:vector2 vec2(),wire,e2func,vector2 vec2(),lua/entities/gmod_wire_expression2/core/vector2.lua,tested,src/Wire.Core/E2/Lib/Vector2Lib.cs,
-"wire:e2func:vector2 vec2(number x, number y)",wire,e2func,"vector2 vec2(number x, number y)",lua/entities/gmod_wire_expression2/core/vector2.lua,ported,src/Wire.Core/E2/Lib/Vector2Lib.cs,
+"wire:e2func:vector2 vec2(number x, number y)",wire,e2func,"vector2 vec2(number x, number y)",lua/entities/gmod_wire_expression2/core/vector2.lua,tested,src/Wire.Core/E2/Lib/Vector2Lib.cs,
 wire:e2func:vector2 vec2(number xy),wire,e2func,vector2 vec2(number xy),lua/entities/gmod_wire_expression2/core/vector2.lua,tested,src/Wire.Core/E2/Lib/Vector2Lib.cs,
 wire:e2func:vector2 vec2(vector v),wire,e2func,vector2 vec2(vector v),lua/entities/gmod_wire_expression2/core/vector2.lua,tested,src/Wire.Core/E2/Lib/Vector2Lib.cs,
 wire:e2func:vector2 vec2(vector4 v4),wire,e2func,vector2 vec2(vector4 v4),lua/entities/gmod_wire_expression2/core/vector2.lua,tested,src/Wire.Core/E2/Lib/Vector2Lib.cs,

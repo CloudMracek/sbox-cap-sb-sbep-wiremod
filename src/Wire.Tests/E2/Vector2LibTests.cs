@@ -78,7 +78,7 @@ public class Vector2LibTests
 	public static readonly TheoryData<string, string, double, double> V2Cases = new()
 	{
 		{ "vector2 vec2()", "vec2()", 0, 0 },
-		{ "vector2 vec2(number x,  number y)", "vec2(1,0.2)", 1, 0.2 },
+		{ "vector2 vec2(number x, number y)", "vec2(1,0.2)", 1, 0.2 },
 		{ "vector2 vec2(number xy)", "vec2(0.1)", 0.1, 0.1 },
 		// a vector's components are floats
 		{ "vector2 vec2(vector v)", "vec2(vec(0.1,2,3))", F( 0.1 ), 2 },

@@ -69,6 +69,14 @@ public class E2Chip : WireNode
 	/// <summary>ENT:SetOverlayText(text), as selfaware.lua calls it.</summary>
 	internal void SetOverlayText( string text ) => SetOverlay( text );
 
+	/// <summary>
+	/// self.entity.Use, as player.lua sets it (runOnUse, the chipUsed event): called with the activator when a player
+	/// uses the chip (through <see cref="Lib.PlayerLib.ChipUse"/>); null when the chip does not handle use.
+	/// </summary>
+	public Action<IGameEntity?>? Use { get; internal set; }
+	/// <summary>Entity:SetUseType(): 0 CONTINUOUS_USE (the default), 3 SIMPLE_USE (once per key press).</summary>
+	public int UseType { get; internal set; }
+
 	// ---- hooks ----
 
 	void CallHook( string hook )

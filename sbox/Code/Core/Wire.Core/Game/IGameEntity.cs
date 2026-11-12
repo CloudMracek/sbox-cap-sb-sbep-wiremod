@@ -211,6 +211,15 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	void SetNW2String( string key, string value );
 	/// <summary>ENT.PrintName of a scripted entity ("Wire Gate"); null (nil) for engine entities such as props.</summary>
 	string? GetPrintName();
+
+	// ---- player.lua (E2) ----
+
+	/// <summary>Entity:EyeAngles(): a player's or NPC's view angles in degrees; other entities' own angles.</summary>
+	Ang EyeAngles();
+	/// <summary>Player/NPC:GetShootPos(): where bullets start (a player's eye position), in world inches.</summary>
+	Vec3 GetShootPos();
+	/// <summary>Entity:GetPhysicsObjectNum(index): the index-th physics object (bone) of a ragdoll, 0 being the main one; null (nil) for none.</summary>
+	IGamePhysics? GetPhysicsObjectNum( int index );
 }
 
 /// <summary>The trail tool's data table: { Color, Length, StartSize, EndSize, Material [, AttachmentID, Additive] }.</summary>
@@ -281,6 +290,67 @@ public interface IGamePlayer : IGameEntity
 	void ExitVehicle();
 	/// <summary>Player:StripWeapons().</summary>
 	void StripWeapons();
+
+	// ---- player.lua (E2) ----
+
+	/// <summary>Player:GetUserGroup(): "user", "admin", "superadmin" or a custom group.</summary>
+	string GetUserGroup();
+	/// <summary>Player:IsAdmin(): an admin or a superadmin.</summary>
+	bool IsAdmin();
+	bool IsSuperAdmin();
+	/// <summary>Player:LocalEyeAngles(): the view angles relative to the vehicle the player sits in (EyeAngles outside one), degrees.</summary>
+	Ang LocalEyeAngles();
+	/// <summary>Player:SteamID64(): the 64-bit Steam id as a decimal string.</summary>
+	string SteamID64();
+	/// <summary>Player:AccountID(): the 32-bit Steam account id (-1 for bots).</summary>
+	double AccountID();
+	/// <summary>Player:UserID(): the server's id of the connection, unique for the session (Player(id) finds it).</summary>
+	int UserID();
+	bool FlashlightIsOn();
+	/// <summary>Player:IsSpeaking(): talking over voice chat.</summary>
+	bool IsSpeaking();
+	bool IsBot();
+	/// <summary>Player:IsTyping(): the chat box is open.</summary>
+	bool IsTyping();
+	/// <summary>Player:KeyDown(IN_*): the movement/action bit (IN_ATTACK 1, IN_JUMP 2, ... IN_GRENADE2 2^24) is held in the current command.</summary>
+	bool KeyDown( int inKey );
+	/// <summary>Player:KeyDownLast(IN_*): the bit was held in the previous command.</summary>
+	bool KeyDownLast( int inKey );
+	/// <summary>
+	/// Player.keystate: the KEY_* / MOUSE_* button codes the player holds, as some addons record them; null (nil) when
+	/// nothing records them (GMod and wire set no keystate of their own).
+	/// </summary>
+	IReadOnlyCollection<int>? GetKeyState();
+	/// <summary>Player:Ping(): the latency in milliseconds.</summary>
+	double Ping();
+	bool HasGodMode();
+	/// <summary>Player:CPPIGetFriends(): the prop protection friends; null when it does not return a table.</summary>
+	IReadOnlyList<IGameEntity>? CPPIGetFriends();
+}
+
+/// <summary>GMod's CUserCmd (E2 type usercmd): the player's input for one command. Compares by reference, as the userdata.</summary>
+public sealed class GameUserCmd
+{
+	/// <summary>CUserCmd:GetMouseX() / GetMouseY(): the mouse movement this command, in raw counts.</summary>
+	public double MouseX { get; init; }
+	public double MouseY { get; init; }
+	/// <summary>CUserCmd:GetForwardMove() / GetSideMove() / GetUpMove(): the wished speeds in inches per second (side positive to the right).</summary>
+	public double ForwardMove { get; init; }
+	public double SideMove { get; init; }
+	public double UpMove { get; init; }
+}
+
+/// <summary>GMod's CMoveData (E2 type movedata): the movement being simulated. Compares by reference, as the userdata.</summary>
+public sealed class GameMoveData
+{
+	/// <summary>CMoveData:GetForwardSpeed() / GetSideSpeed() / GetUpSpeed(): the wished speeds in inches per second.</summary>
+	public double ForwardSpeed { get; init; }
+	public double SideSpeed { get; init; }
+	public double UpSpeed { get; init; }
+	/// <summary>CMoveData:GetMaxSpeed(): the speed cap in inches per second.</summary>
+	public double MaxSpeed { get; init; }
+	/// <summary>CMoveData:GetMoveAngles(): the angles the movement is relative to, degrees.</summary>
+	public Ang MoveAngles { get; init; }
 }
 
 /// <summary>
@@ -462,4 +532,7 @@ public sealed class GameWorldEntity : IGameEntity
 	public string? GetNW2String( string key ) => null;
 	public void SetNW2String( string key, string value ) { }
 	public string? GetPrintName() => null;
+	public Ang EyeAngles() => Ang.Zero;
+	public Vec3 GetShootPos() => Vec3.Zero;
+	public IGamePhysics? GetPhysicsObjectNum( int index ) => null;
 }

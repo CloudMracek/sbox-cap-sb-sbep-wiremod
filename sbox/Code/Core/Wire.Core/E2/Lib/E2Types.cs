@@ -38,7 +38,7 @@ public static class E2Types
 		// Types of unported extensions: no value of theirs exists, so only nil is checked.
 		r.RegisterType( "ranger", "xrd", () => null, typeCheck: v => v is not TraceResult );
 		r.RegisterType( "wirelink", "xwl", () => null, typeCheck: v => v == null );
-		r.RegisterType( "bone", "b", () => null, typeCheck: v => v == null );
+		r.RegisterType( "bone", "b", () => null, typeCheck: BoneLib.NotABone );
 		r.RegisterType( "effect", "xef", () => null, typeCheck: v => v == null );
 		r.RegisterType( "damage", "xdm", () => null, typeCheck: v => v == null );
 		r.RegisterType( "collision", "xcd", () => null, typeCheck: v => v == null );

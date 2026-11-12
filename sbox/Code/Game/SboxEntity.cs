@@ -277,4 +277,22 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 	public void SetPlayerColor( Vec3 c ) => playerColor = c;
 	public Vec3 GetWeaponColor() => weaponColor;
 	public void SetWeaponColor( Vec3 c ) => weaponColor = c;
+
+	/// <summary>No client convars: every Player:GetInfoNum gives its default.</summary>
+	public double GetInfoNum( string cvar, double def ) => def;
+
+	/// <summary>No HUD channels to a single player yet: logged with the HUD_PRINT* type.</summary>
+	public void PrintMessage( int type, string text ) => Log.Info( $"[{Nick()}:{type}] {text}" );
+	public void AddNotify( string text, int type, double duration ) => Log.Info( $"[{Nick()} hint {duration:0.##}s] {text}" );
+	public void E2Print( string text ) => ChatPrint( text );
+	public void E2PrintColor( IGamePlayer author, bool console, IReadOnlyList<object> parts )
+		=> Log.Info( $"[{Nick()}{(console ? " console" : "")}] " + string.Concat( parts.Select( p => p switch
+		{
+			double d => Lua.Num( d ),
+			string str => str,
+			IGameEntity e => e is IGamePlayer pl ? pl.Nick() : e.ToString(),
+			_ => "",
+		} ) ) );
+	public void E2SetClipboardText( string text ) => Log.Info( $"[{Nick()} clipboard] {text}" );
+	public void E2Caption( string text, double duration, bool fromPlayer ) => Log.Info( $"[{Nick()} caption {duration:0.##}s] {text}" );
 }

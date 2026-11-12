@@ -154,6 +154,20 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public void SetPlayerColor( Vec3 c ) => PlayerColor = c;
 	public Vec3 GetWeaponColor() => WeaponColor;
 	public void SetWeaponColor( Vec3 c ) => WeaponColor = c;
+	public readonly Dictionary<string, double> InfoNums = new();
+	public double GetInfoNum( string cvar, double def ) => InfoNums.TryGetValue( cvar, out var v ) ? v : def;
+	public readonly List<(int Type, string Text)> Messages = new();
+	public void PrintMessage( int type, string text ) => Messages.Add( (type, text) );
+	public readonly List<(string Text, int Type, double Duration)> Notifies = new();
+	public void AddNotify( string text, int type, double duration ) => Notifies.Add( (text, type, duration) );
+	public readonly List<string> Prints = new();
+	public void E2Print( string text ) => Prints.Add( text );
+	public readonly List<(IGamePlayer? Author, bool Console, IReadOnlyList<object?> Parts)> ColorPrints = new();
+	public void E2PrintColor( IGamePlayer? author, bool console, IReadOnlyList<object?> parts ) => ColorPrints.Add( (author, console, parts) );
+	public readonly List<string> Clipboard = new();
+	public void E2SetClipboardText( string text ) => Clipboard.Add( text );
+	public readonly List<(string Text, double Duration, bool FromPlayer)> Captions = new();
+	public void E2Caption( string text, double duration, bool fromPlayer ) => Captions.Add( (text, duration, fromPlayer) );
 }
 
 /// <summary>A game world whose every wire node is one entity, owned by <see cref="GateOwner"/>.</summary>

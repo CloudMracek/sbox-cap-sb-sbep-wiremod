@@ -467,6 +467,95 @@ class SboxEntity : IGameEntity
 	public void SetClip2( int amount ) { if ( Weapon is { } w ) w.Clip2 = amount; }
 	/// <summary>The tool gun's enabled ToolMode, by type name (the name Toolgun.SetToolMode takes).</summary>
 	public string GetToolMode() => Get<Toolgun>()?.GetCurrentMode()?.GetType().Name;
+
+	// ---- npc.lua ----
+	// S&box NPCs are components with schedules the NPC itself picks, not Source AI with forceable SCHED_* enums, so
+	// the NPC functions are approximated as noted per member.
+
+	Npc NpcC => Get<Npc>();
+	Vector3 lastPosition;
+
+	public void SetLastPosition( Vec3 pos ) => lastPosition = ToS( pos );
+
+	/// <summary>
+	/// SCHED_FORCED_GO / _GO_RUN: the navigation layer walks / runs to the last position; SCHED_NONE: stops it.
+	/// Approximate: the attack schedules (SCHED_MELEE_ATTACK1, SCHED_RANGE_ATTACK1) have no S&amp;box counterpart (NPCs
+	/// choose to attack from their own schedules) and do nothing.
+	/// </summary>
+	public void SetSchedule( string schedule )
+	{
+		var nav = NpcC?.Navigation;
+		if ( nav == null ) return;
+		switch ( schedule )
+		{
+			case "SCHED_FORCED_GO": nav.MoveTo( lastPosition, 10f, nav.WishSpeed ); break;
+			case "SCHED_FORCED_GO_RUN": nav.MoveTo( lastPosition, 10f, nav.RunSpeed ); break;
+			case "SCHED_NONE": nav.Stop(); break;
+		}
+	}
+
+	public void SetAngles( Ang ang ) { if ( IsValid ) Go.WorldRotation = Rot( ang ); }
+
+	/// <summary>
+	/// NPC:Give: S&amp;box CombatNpcs carry one weapon from their WeaponChoices prefabs; the weapon is not swapped
+	/// at runtime here, so this does nothing (the E2 side has already removed the old one).
+	/// </summary>
+	public void NpcGive( string weaponClass ) { }
+
+	/// <summary>Approximate GetEnemy: the nearest hostile the NPC's senses currently see (SensesLayer.Nearest).</summary>
+	public IGameEntity GetEnemy()
+	{
+		var npc = NpcC;
+		var near = npc?.Senses?.Nearest;
+		if ( !near.IsValid() || npc.GetDisposition( near ) != Sandbox.Npcs.Disposition.Hostile ) return null;
+		return World.Wrap( near );
+	}
+
+	/// <summary>Approximate SetEnemy: marks the entity hostile to the NPC (its schedules then pick it).</summary>
+	public void SetEnemy( IGameEntity enemy )
+	{
+		if ( NpcC is { } npc && enemy is SboxEntity e ) npc.SetDisposition( e.Go, Sandbox.Npcs.Disposition.Hostile );
+	}
+
+	static Sandbox.Npcs.Disposition FromD( int d ) => d switch
+	{
+		1 => Sandbox.Npcs.Disposition.Hostile,
+		2 => Sandbox.Npcs.Disposition.Fearful,
+		3 => Sandbox.Npcs.Disposition.Friendly,
+		_ => Sandbox.Npcs.Disposition.Neutral,
+	};
+
+	/// <summary>D_HT / D_FR / D_LI / D_NU map onto Hostile / Fearful / Friendly / Neutral; GMod's priority is kept as is.</summary>
+	public void AddEntityRelationship( IGameEntity target, int disposition, double priority )
+	{
+		if ( NpcC is { } npc && target is SboxEntity e ) npc.SetDisposition( e.Go, FromD( disposition ), (int)priority );
+	}
+
+	/// <summary>
+	/// NPC:AddRelationship("class D_XX priority") sets a relation toward a whole class; S&amp;box relationships are per
+	/// entity or per faction, so it is applied to every current entity of that class instead (later spawns are not covered).
+	/// </summary>
+	public void AddRelationship( string input )
+	{
+		var parts = input.Split( ' ' );
+		if ( parts.Length != 3 || NpcC is not { } npc ) return;
+		int d = parts[1] switch { "D_HT" => 1, "D_FR" => 2, "D_LI" => 3, "D_NU" => 4, _ => 0 };
+		int.TryParse( parts[2], out var prior );
+		foreach ( var e in ((IGameWorld)World).FindByClass( parts[0] ) )
+			if ( e is SboxEntity se ) npc.SetDisposition( se.Go, FromD( d ), prior );
+	}
+
+	public int Disposition( IGameEntity target )
+	{
+		if ( NpcC is not { } npc || target is not SboxEntity e ) return 0;
+		return npc.GetDisposition( e.Go ) switch
+		{
+			Sandbox.Npcs.Disposition.Hostile => 1,
+			Sandbox.Npcs.Disposition.Fearful => 2,
+			Sandbox.Npcs.Disposition.Friendly => 3,
+			_ => 4,
+		};
+	}
 }
 
 /// <summary>

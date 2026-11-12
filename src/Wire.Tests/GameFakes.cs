@@ -254,6 +254,21 @@ class FakeEntity : IGameEntity
 	public void SetClip1( int amount ) => Clip1Value = amount;
 	public void SetClip2( int amount ) => Clip2Value = amount;
 	public string? GetToolMode() => ToolMode;
+
+	/// <summary>Engine calls the library tests assert on, in order.</summary>
+	public readonly List<string> Log = new();
+	public void SetLastPosition( Vec3 pos ) => Log.Add( "lastpos " + pos );
+	public void SetSchedule( string schedule ) => Log.Add( "sched " + schedule );
+	public Ang AnglesSet;
+	public void SetAngles( Ang ang ) { AnglesSet = ang; Log.Add( "angles " + ang ); }
+	public void NpcGive( string weaponClass ) { Log.Add( "give " + weaponClass ); }
+	public IGameEntity? Enemy;
+	public IGameEntity? GetEnemy() => Enemy;
+	public void SetEnemy( IGameEntity enemy ) { Enemy = enemy; Log.Add( "enemy " + enemy.EntIndex ); }
+	public void AddEntityRelationship( IGameEntity target, int disposition, double priority ) => Log.Add( "rel " + target.EntIndex + " " + disposition + " " + priority );
+	public void AddRelationship( string input ) => Log.Add( "rel " + input );
+	public Dictionary<IGameEntity, int> Dispositions = new();
+	public int Disposition( IGameEntity target ) => Dispositions.TryGetValue( target, out var d ) ? d : 0;
 }
 
 class FakePlayer : FakeEntity, IGamePlayer

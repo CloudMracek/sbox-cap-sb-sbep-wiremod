@@ -318,6 +318,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.CoreLib.Register( r );
 		Lib.NumberLib.Register( r );
 		Lib.StringLib.Register( r );
+		Lib.BitwiseLib.Register( r );
 		Lib.CoreLib.PostInit( r );
 		return r;
 	}

@@ -108,6 +108,8 @@ public sealed class WireWorld
 	public double TickInterval { get; set; } = 1.0 / 66.6666;
 	public Action<WireNode, string>? OnError { get; set; }
 	public Action<string>? Log { get; set; }
+	/// <summary>The server's local wall clock (os.date); replaceable for tests.</summary>
+	public Func<DateTime> LocalTime { get; set; } = () => DateTime.Now;
 
 	public IReadOnlyList<WireNode> Nodes => nodes;
 

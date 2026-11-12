@@ -97,6 +97,8 @@ public interface IGameWorld
 	/// WireLib.CanTool(player, target, "") otherwise / CPPI.
 	/// </summary>
 	bool CanDamage( IGamePlayer player, IGameEntity target );
+	/// <summary>util.BlastDamage(inflictor, attacker, origin, radius, damage): radius damage to everything around the point.</summary>
+	void BlastDamage( IGameEntity? inflictor, IGamePlayer? attacker, Vec3 origin, double radius, double damage ) { }
 	/// <summary>WireLib.CanDrive(player, target): hook.Run("CanDrive", ...) ~= false / CPPI.</summary>
 	bool CanDrive( IGamePlayer player, IGameEntity target );
 

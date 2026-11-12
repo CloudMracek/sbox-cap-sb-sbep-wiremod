@@ -389,4 +389,22 @@ public sealed class SboxGameWorld : IGameWorld
 		}
 		return list;
 	}
+
+	/// <summary>
+	/// Approximate util.BlastDamage: every IDamageable whose object lies inside the sphere gets the damage, falling off
+	/// linearly to zero at the radius (Source's falloff); no line-of-sight check and no physics force.
+	/// </summary>
+	public void BlastDamage( IGameEntity inflictor, IGamePlayer attacker, Vec3 origin, double radius, double damage )
+	{
+		var center = new Vector3( (float)origin.X, (float)origin.Y, (float)origin.Z );
+		var attackerGo = (attacker as SboxEntity)?.Go;
+		var weaponGo = (inflictor as SboxEntity)?.Go;
+		foreach ( var d in scene.GetAllComponents<Component.IDamageable>().ToList() )
+		{
+			if ( d is not Component c || !c.IsValid() ) continue;
+			double dist = (c.WorldPosition - center).Length;
+			if ( dist > radius || radius <= 0 ) continue;
+			d.OnDamage( new DamageInfo { Damage = (float)(damage * (1 - dist / radius)), Attacker = attackerGo, Weapon = weaponGo, Position = center, Origin = center } );
+		}
+	}
 }

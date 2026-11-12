@@ -178,6 +178,22 @@ class SboxEntity : IGameEntity
 	public IGameEntity GetParent()
 		=> IsValid && Go.Parent.IsValid() && Go.Parent is not Scene ? World.Wrap( Go.Parent ) : null;
 
+	/// <summary>
+	/// Approximate Entity:TakeDamage: hands a DamageInfo to every IDamageable of the object; the attacker is the
+	/// object of <paramref name="attacker"/> and the weapon slot carries the inflictor (S&amp;box has no inflictor).
+	/// </summary>
+	public void TakeDamage( double amount, IGameEntity attacker, IGameEntity inflictor )
+	{
+		if ( !IsValid ) return;
+		var info = new DamageInfo
+		{
+			Damage = (float)amount,
+			Attacker = (attacker as SboxEntity)?.Go,
+			Weapon = (inflictor as SboxEntity)?.Go,
+		};
+		foreach ( var d in Go.GetComponentsInChildren<Component.IDamageable>() ) d.OnDamage( info );
+	}
+
 	/// <summary>S&amp;box has no physics-bone parenting: always the main body.</summary>
 	public int GetParentPhysNum() => 0;
 

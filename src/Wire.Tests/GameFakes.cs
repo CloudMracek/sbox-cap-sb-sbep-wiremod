@@ -275,6 +275,8 @@ class FakeEntity : IGameEntity
 
 	/// <summary>Engine calls the library tests assert on, in order.</summary>
 	public readonly List<string> Log = new();
+	public void TakeDamage( double amount, IGameEntity? attacker, IGameEntity? inflictor )
+		=> Log.Add( $"damage {amount} {attacker?.EntIndex} {inflictor?.EntIndex}" );
 	public void SetLastPosition( Vec3 pos ) => Log.Add( "lastpos " + pos );
 	public void SetSchedule( string schedule ) => Log.Add( "sched " + schedule );
 	public Ang AnglesSet;
@@ -496,6 +498,9 @@ class FakeWorld : IGameWorld
 	public bool CanPunt( IGamePlayer p, IGameEntity e ) => AllowPunt;
 	public bool CanUse( IGamePlayer p, IGameEntity e ) => AllowUse;
 	public bool CanDamage( IGamePlayer p, IGameEntity e ) => AllowDamage;
+	public readonly List<string> Blasts = new();
+	public void BlastDamage( IGameEntity? inflictor, IGamePlayer? attacker, Vec3 origin, double radius, double damage )
+		=> Blasts.Add( $"blast {inflictor?.EntIndex} {attacker?.EntIndex} {origin} {radius} {damage}" );
 	public bool CanDrive( IGamePlayer p, IGameEntity e ) => AllowDrive;
 
 	public HashSet<string> WeaponList = new() { "weapon_crowbar", "weapon_pistol", "gmod_tool" };

@@ -45,7 +45,15 @@ public sealed class WireEntityRef : IEquatable<WireEntityRef>
 	public bool Equals( WireEntityRef? other ) => other is not null && ReferenceEquals( Target, other.Target );
 	public override bool Equals( object? obj ) => obj is WireEntityRef r && Equals( r );
 	public override int GetHashCode() => Target?.GetHashCode() ?? 0;
-	public static implicit operator WireEntityRef( WireNode? n ) => n == null ? Null : new( n );
+	public static implicit operator WireEntityRef( WireNode? n ) => Of( n );
+
+	static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IWireEntity, WireEntityRef> refs = new();
+
+	/// <summary>
+	/// The reference for an entity, one per entity (GMod has one userdata per entity, so TriggerOutput's
+	/// rawequal sees the same entity as unchanged). Null gives <see cref="Null"/>.
+	/// </summary>
+	public static WireEntityRef Of( IWireEntity? e ) => e == null ? Null : refs.GetValue( e, t => new WireEntityRef( t ) );
 }
 
 /// <summary>What wire needs from a game entity; implemented by the engine layer (and by WireNode).</summary>

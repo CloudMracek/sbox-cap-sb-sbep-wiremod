@@ -18,8 +18,9 @@ sealed class GateHarness
 		public override string WireDebugName => "Constant Value";
 	}
 
-	public GateHarness( string action )
+	public GateHarness( string action, IGameWorld? game = null )
 	{
+		World.Game = game;
 		Gate = new WireGate( World, action );
 		Assert.NotNull( Gate.Action );
 	}

@@ -121,6 +121,24 @@ public interface IGamePlayer : IGameEntity
 	/// <summary>Player:GetWeaponColor(): components in 0..1.</summary>
 	Vec3 GetWeaponColor();
 	void SetWeaponColor( Vec3 color );
+
+	/// <summary>Player:GetInfoNum(cvar, default): the client's convar as a number, the default when it is unset or not numeric.</summary>
+	double GetInfoNum( string cvar, double def );
+	/// <summary>Player:PrintMessage(HUD_PRINT*, text): 1 notify, 2 console, 3 talk (chat), 4 centre of the screen.</summary>
+	void PrintMessage( int type, string text );
+	/// <summary>WireLib.AddNotify(ply, text, NOTIFY_*, duration): a hint popup (type 0 generic).</summary>
+	void AddNotify( string text, int type, double duration );
+	/// <summary>The "wire_expression2_print" net message: an E2 print() line in the chat.</summary>
+	void E2Print( string text );
+	/// <summary>
+	/// The "wire_expression2_printColor" net message (chat.AddText / MsgC when <paramref name="console"/>): parts are
+	/// numbers (double), strings, colours (<see cref="WireColor"/>, the bytes sent) and entities (IGameEntity, null for NULL).
+	/// </summary>
+	void E2PrintColor( IGamePlayer? author, bool console, IReadOnlyList<object?> parts );
+	/// <summary>The "wire_expression2_set_clipboard_text" net message.</summary>
+	void E2SetClipboardText( string text );
+	/// <summary>The "wire_expression2_caption" net message: a closed caption for <paramref name="duration"/> seconds.</summary>
+	void E2Caption( string text, double duration, bool fromPlayer );
 }
 
 /// <summary>

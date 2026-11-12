@@ -99,6 +99,15 @@ public interface IGameWorld
 	bool CanDamage( IGamePlayer player, IGameEntity target );
 	/// <summary>WireLib.CanDrive(player, target): hook.Run("CanDrive", ...) ~= false / CPPI.</summary>
 	bool CanDrive( IGamePlayer player, IGameEntity target );
+
+	// ---- weapon.lua (E2) ----
+
+	/// <summary>list.HasEntry(list, key): e.g. the "Weapon" list holds the spawnable weapon classes.</summary>
+	bool ListHasEntry( string list, string key );
+	/// <summary>hook.Run("PlayerGiveSWEP", ply, classname, list.Get("Weapon")[classname]) ~= false: may the player be given the weapon.</summary>
+	bool PlayerGiveSWEP( IGamePlayer player, string classname );
+	/// <summary>game.GetAmmoTypes(): the name of every ammo type.</summary>
+	IReadOnlyList<string> GetAmmoTypes();
 }
 
 /// <summary>The util.TraceLine / util.TraceHull argument table.</summary>
@@ -205,4 +214,8 @@ public sealed class EmptyGameWorld : IGameWorld
 	public bool CanUse( IGamePlayer player, IGameEntity target ) => true;
 	public bool CanDamage( IGamePlayer player, IGameEntity target ) => true;
 	public bool CanDrive( IGamePlayer player, IGameEntity target ) => true;
+	/// <summary>No lists without a game (no weapons to give).</summary>
+	public bool ListHasEntry( string list, string key ) => false;
+	public bool PlayerGiveSWEP( IGamePlayer player, string classname ) => true;
+	public IReadOnlyList<string> GetAmmoTypes() => Array.Empty<string>();
 }

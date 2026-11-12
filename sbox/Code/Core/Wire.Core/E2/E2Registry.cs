@@ -370,6 +370,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.EntityLib.Register( r );
 		Lib.SelfAwareLib.Register( r );
 		Lib.PlayerLib.Register( r, cppiFriends );
+		Lib.WeaponLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

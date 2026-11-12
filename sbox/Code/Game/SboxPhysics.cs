@@ -15,8 +15,14 @@ namespace Wire.Sbox;
 sealed class SboxPhysics : IGamePhysics
 {
 	readonly Rigidbody body;
+	readonly IGameEntity owner;
 
-	public SboxPhysics( Rigidbody body ) => this.body = body;
+	public SboxPhysics( Rigidbody body, IGameEntity owner = null ) { this.body = body; this.owner = owner; }
+
+	public void EnableGravity( bool enable ) => body.Gravity = enable;
+	public IGameEntity GetEntity() => owner;
+	/// <summary>One body per entity (see SboxEntity.GetPhysicsObjectNum): always index 0.</summary>
+	public int GetIndex() => 0;
 
 	public bool IsValid => body.IsValid();
 

@@ -153,7 +153,7 @@ class SboxEntity : IGameEntity
 	{
 		var rb = Get<Rigidbody>();
 		if ( rb == null ) return null;
-		return phys ??= new SboxPhysics( rb );
+		return phys ??= new SboxPhysics( rb, this );
 	}
 
 	/// <summary>The sandbox gamemode's Ownable owner, as a player.</summary>

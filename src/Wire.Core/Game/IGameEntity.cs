@@ -218,6 +218,12 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	Vec3 GetShootPos();
 	/// <summary>Entity:GetPhysicsObjectNum(index): the index-th physics object (bone) of a ragdoll, 0 being the main one; null (nil) for none.</summary>
 	IGamePhysics? GetPhysicsObjectNum( int index );
+	/// <summary>Entity:GetPhysicsObjectCount(): the number of physics objects (bones of a ragdoll; 1 for a prop).</summary>
+	int GetPhysicsObjectCount() => GetPhysicsObject() != null ? 1 : 0;
+	/// <summary>Entity:TranslatePhysBoneToBone(physBone): the model bone of a physics bone, -1 for none.</summary>
+	int TranslatePhysBoneToBone( int physBone ) => physBone == 0 ? 0 : -1;
+	/// <summary>Entity:TranslateBoneToPhysBone(bone): the physics bone of a model bone, -1 for none.</summary>
+	int TranslateBoneToPhysBone( int bone ) => bone == 0 ? 0 : -1;
 
 	// ---- weapon.lua (E2) ----
 
@@ -467,6 +473,12 @@ public interface IGamePhysics
 	Vec3 GetInvInertia();
 	/// <summary>PhysObj:AddAngleVelocity(v): adds a local angular velocity in degrees per second.</summary>
 	void AddAngleVelocity( Vec3 angVel );
+	/// <summary>PhysObj:EnableGravity(enable).</summary>
+	void EnableGravity( bool enable ) { }
+	/// <summary>PhysObj:GetEntity(): the entity the body belongs to; null (NULL) when unknown.</summary>
+	IGameEntity? GetEntity() => null;
+	/// <summary>PhysObj:GetIndex(): the index in <see cref="IGameEntity.GetPhysicsObjectNum"/>.</summary>
+	int GetIndex() => 0;
 }
 
 /// <summary>Helpers implementations share.</summary>

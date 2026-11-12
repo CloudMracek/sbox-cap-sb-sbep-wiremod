@@ -52,6 +52,13 @@ class FakePhysics : IGamePhysics
 	public (Vec3 Min, Vec3 Max)? GetAABB() => Aabb;
 	public Vec3 GetInvInertia() => InvInertia;
 	public void AddAngleVelocity( Vec3 v ) => AddedAngleVelocity.Add( v );
+	public readonly List<bool> GravitySet = new();
+	public void EnableGravity( bool enable ) { GravitySet.Add( enable ); GravityEnabled = enable; }
+	/// <summary>The entity this body belongs to and its index (set by FakeEntity.Bones).</summary>
+	public IGameEntity? Entity;
+	public int Index;
+	public IGameEntity? GetEntity() => Entity;
+	public int GetIndex() => Index;
 }
 
 /// <summary>
@@ -237,6 +244,11 @@ class FakeEntity : IGameEntity
 	public Vec3 GetShootPos() => ShootPos;
 	public List<FakePhysics?> PhysObjects = new();
 	public int PhysLookups;
+	public int GetPhysicsObjectCount() => PhysObjects.Count > 0 ? PhysObjects.Count : Phys != null ? 1 : 0;
+	/// <summary>Model bone of each physics bone (index = physics bone); -1 beyond the list.</summary>
+	public List<int> PhysToBone = new();
+	public int TranslatePhysBoneToBone( int i ) => i >= 0 && i < PhysToBone.Count ? PhysToBone[i] : -1;
+	public int TranslateBoneToPhysBone( int b ) => PhysToBone.IndexOf( b );
 	public IGamePhysics? GetPhysicsObjectNum( int index ) { PhysLookups++; return index >= 0 && index < PhysObjects.Count ? PhysObjects[index] : null; }
 
 	public IGameEntity? ActiveWeapon;

@@ -359,6 +359,16 @@ static class G
 		_ => null,
 	};
 
+	/// <summary>
+	/// ({...})[k] for a gate body's varargs after the first argument (a[1..]): only integral k in
+	/// 1..#varargs finds a value, anything else (fractions, NaN) is nil.
+	/// </summary>
+	public static object? Pick( object[] a, double k )
+	{
+		if ( !(k >= 1 && k <= a.Length - 1) || k != Math.Floor( k ) ) return null;
+		return a[(int)k];
+	}
+
 	/// <summary>Output map of a multi-output gate as passed to its label (Out.Name in Lua).</summary>
 	public static object? O( object outs, string name ) => ((IDictionary<string, object>)outs)[name];
 }

@@ -183,6 +183,7 @@ public class CoreLibTests
 			ColorLibTests.Cases, UnitConvLibTests.Cases, ComplexLibTests.StrCases, ComplexLibTests.Cases,
 			QuaternionLibTests.StrCases, QuaternionLibTests.Cases,
 			MatrixLibTests.TableCases, MatrixLibTests.ApproxCases, MatrixLibTests.Cases, MatrixLibTests.StrCases,
+			GlobalVarsLibTests.Cases, GlobalVarsLibTests.StrCases,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 

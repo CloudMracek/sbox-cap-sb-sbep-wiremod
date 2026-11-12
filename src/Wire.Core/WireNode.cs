@@ -123,6 +123,9 @@ public sealed class WireWorld
 
 	public WireWorld() => IsInWorld = pos => GameOrEmpty.IsInWorld( pos );
 
+	/// <summary>Server-global (Lua file-local) state of E2 extensions, e.g. globalvars.lua's gvars; keyed by extension.</summary>
+	public Dictionary<string, object> Globals { get; } = new();
+
 	public IReadOnlyList<WireNode> Nodes => nodes;
 
 	internal void Add( WireNode n ) => nodes.Add( n );

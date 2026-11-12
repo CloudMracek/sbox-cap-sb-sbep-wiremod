@@ -245,6 +245,27 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	void SetClip2( int amount );
 	/// <summary>SWEP.Mode of a gmod_tool: the selected tool's name, null (nil) when unset.</summary>
 	string? GetToolMode();
+
+	// ---- npc.lua (E2). Default members: an engine layer without NPC control does nothing. ----
+
+	/// <summary>NPC:SetLastPosition(pos).</summary>
+	void SetLastPosition( Vec3 pos ) { }
+	/// <summary>NPC:SetSchedule(sched), by the SCHED_* constant's name ("SCHED_FORCED_GO", "SCHED_NONE", ...).</summary>
+	void SetSchedule( string schedule ) { }
+	/// <summary>Entity:SetAngles(ang).</summary>
+	void SetAngles( Ang ang ) { }
+	/// <summary>NPC:Give(weaponClass): e.g. "ai_weapon_smg1".</summary>
+	void NpcGive( string weaponClass ) { }
+	/// <summary>NPC:GetEnemy(): null for none.</summary>
+	IGameEntity? GetEnemy() => null;
+	/// <summary>NPC:SetEnemy(ent).</summary>
+	void SetEnemy( IGameEntity enemy ) { }
+	/// <summary>NPC:AddEntityRelationship(target, disposition, priority): D_HT 1, D_FR 2, D_LI 3, D_NU 4.</summary>
+	void AddEntityRelationship( IGameEntity target, int disposition, double priority ) { }
+	/// <summary>NPC:AddRelationship("target D_XX priority") (target a class name or targetname).</summary>
+	void AddRelationship( string input ) { }
+	/// <summary>NPC:Disposition(target): 0 D_ER, 1 D_HT, 2 D_FR, 3 D_LI, 4 D_NU.</summary>
+	int Disposition( IGameEntity target ) => 0;
 }
 
 /// <summary>The trail tool's data table: { Color, Length, StartSize, EndSize, Material [, AttachmentID, Additive] }.</summary>

@@ -108,6 +108,38 @@ public interface IGameWorld
 	bool PlayerGiveSWEP( IGamePlayer player, string classname );
 	/// <summary>game.GetAmmoTypes(): the name of every ammo type.</summary>
 	IReadOnlyList<string> GetAmmoTypes();
+
+	// ---- npc.lua / find.lua (E2) ----
+
+	/// <summary>ents.FindByClass(pattern): classes equal to the pattern, a trailing or leading "*" is a wildcard.</summary>
+	IReadOnlyList<IGameEntity> FindByClass( string pattern ) => WireGlob.FilterClass( GetAll(), pattern );
+}
+
+/// <summary>ents.FindByClass's wildcard match (a "*" matches any run of characters), case-insensitive as the engine's.</summary>
+public static class WireGlob
+{
+	public static bool Match( string text, string pattern )
+	{
+		text = text.ToLowerInvariant();
+		pattern = pattern.ToLowerInvariant();
+		int t = 0, p = 0, star = -1, mark = 0;
+		while ( t < text.Length )
+		{
+			if ( p < pattern.Length && pattern[p] == '*' ) { star = p++; mark = t; }
+			else if ( p < pattern.Length && pattern[p] == text[t] ) { p++; t++; }
+			else if ( star >= 0 ) { p = star + 1; t = ++mark; }
+			else return false;
+		}
+		while ( p < pattern.Length && pattern[p] == '*' ) p++;
+		return p == pattern.Length;
+	}
+
+	public static IReadOnlyList<IGameEntity> FilterClass( IReadOnlyList<IGameEntity> all, string pattern )
+	{
+		var ret = new List<IGameEntity>();
+		foreach ( var e in all ) if ( e.IsValid && Match( e.ClassName, pattern ) ) ret.Add( e );
+		return ret;
+	}
 }
 
 /// <summary>The util.TraceLine / util.TraceHull argument table.</summary>

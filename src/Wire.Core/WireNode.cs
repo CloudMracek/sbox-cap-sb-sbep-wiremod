@@ -146,12 +146,27 @@ public sealed class WireWorld
 	internal void Add( WireNode n ) => nodes.Add( n );
 	internal void RemoveNode( WireNode n ) => nodes.Remove( n );
 
+	readonly List<(string Name, Action Fn)> thinkHooks = new();
+
+	/// <summary>hook.Add("Think", name, fn): a hook of the same name is replaced in place; run in insertion order.</summary>
+	public void AddThinkHook( string name, Action fn )
+	{
+		int i = thinkHooks.FindIndex( h => h.Name == name );
+		if ( i >= 0 ) thinkHooks[i] = (name, fn);
+		else thinkHooks.Add( (name, fn) );
+	}
+
 	/// <summary>Advances the clock by one tick and runs Think on every node that wants it.</summary>
 	public void Tick()
 	{
 		CurTime += TickInterval;
 		// The timer library runs from the Think hook, before the entities think.
 		Timers.Run( ( name, e ) => Log?.Invoke( $"Timer '{name}' Failed: {e.Message}" ) );
+		foreach ( var (name, fn) in thinkHooks.ToArray() )
+		{
+			try { fn(); }
+			catch ( Exception e ) { Log?.Invoke( $"Hook '{name}' Failed: {e.Message}" ); }
+		}
 		foreach ( var n in nodes.ToArray() )
 		{
 			if ( !n.IsValid || !n.WantsThink || CurTime < n.NextThinkTime ) continue;

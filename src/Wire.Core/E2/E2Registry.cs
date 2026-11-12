@@ -333,6 +333,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.MatrixLib.Register( r );
 		Lib.QuaternionLib.Register( r );
 		Lib.GlobalVarsLib.Register( r );
+		Lib.SteamIdConvLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

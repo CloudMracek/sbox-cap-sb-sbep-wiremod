@@ -73,7 +73,8 @@ public sealed class E2RuntimeException : Exception
 /// <summary>A runtime scope: variables by name plus vclk (and lookup for the global scope).</summary>
 public sealed class E2Scope : Dictionary<string, object?>
 {
-	public HashSet<string> Vclk { get; set; } = new();
+	/// <summary>vclk: changed variable names, and table/array objects changed in place (vclk[tbl] = true).</summary>
+	public HashSet<object> Vclk { get; set; } = new();
 	/// <summary>GlobalScope.lookup: table value -> variable names (IOTableTypes assignments).</summary>
 	public Dictionary<object, HashSet<string>>? Lookup { get; set; }
 

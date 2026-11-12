@@ -176,6 +176,7 @@ public class CoreLibTests
 			BitwiseLibTests.Cases, BitwiseLibTests.StrCases,
 			VectorLibTests.Cases, VectorLibTests.ApproxCases, VectorLibTests.VecCases, VectorLibTests.VecApproxCases,
 			VectorLibTests.AngCases, VectorLibTests.StrCases, VectorLibTests.OtherSignatures,
+			AngleLibTests.Cases, AngleLibTests.AngCases, AngleLibTests.AngApproxCases, AngleLibTests.VecCases, AngleLibTests.StrCases,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 

@@ -107,6 +107,8 @@ public interface IGamePlayer : IGameEntity
 	Vec3 GetAimVector();
 	/// <summary>Player:GetEyeTraceNoCursor(): a trace along the aim from the eyes (filtering the player).</summary>
 	TraceResult GetEyeTraceNoCursor();
+	/// <summary>Player:ChatPrint(text): a line in the player's chat.</summary>
+	void ChatPrint( string text );
 }
 
 /// <summary>

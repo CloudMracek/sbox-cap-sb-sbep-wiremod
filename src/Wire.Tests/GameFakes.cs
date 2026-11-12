@@ -238,6 +238,22 @@ class FakeEntity : IGameEntity
 	public List<FakePhysics?> PhysObjects = new();
 	public int PhysLookups;
 	public IGamePhysics? GetPhysicsObjectNum( int index ) { PhysLookups++; return index >= 0 && index < PhysObjects.Count ? PhysObjects[index] : null; }
+
+	public IGameEntity? ActiveWeapon;
+	public List<IGameEntity> Weapons = new();
+	public string? PrimaryAmmo, SecondaryAmmo, ToolMode;
+	public int Clip1Value = -1, Clip2Value = -1, MaxClip1 = -1, MaxClip2 = -1;
+	public IGameEntity? GetActiveWeapon() => ActiveWeapon;
+	public IGameEntity? GetWeapon( string classname ) => Weapons.Find( w => w.ClassName == classname );
+	public string? GetPrimaryAmmoType() => PrimaryAmmo;
+	public string? GetSecondaryAmmoType() => SecondaryAmmo;
+	public int Clip1() => Clip1Value;
+	public int Clip2() => Clip2Value;
+	public int GetMaxClip1() => MaxClip1;
+	public int GetMaxClip2() => MaxClip2;
+	public void SetClip1( int amount ) => Clip1Value = amount;
+	public void SetClip2( int amount ) => Clip2Value = amount;
+	public string? GetToolMode() => ToolMode;
 }
 
 class FakePlayer : FakeEntity, IGamePlayer
@@ -248,8 +264,7 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public bool IsAlive = true, IsCrouching, InVeh;
 	public double ArmorValue, Kills, DeathCount, Connected;
 	public int TeamIndex = 1001;
-	public IGameEntity? Vehicle_, ActiveWeapon;
-	public List<IGameEntity> Weapons = new();
+	public IGameEntity? Vehicle_;
 	public Vec3 Aim;
 	public TraceResult EyeTrace = new();
 
@@ -265,7 +280,6 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public double TimeConnected() => Connected;
 	public bool InVehicle() => InVeh;
 	public IGameEntity? GetVehicle() => Vehicle_;
-	public IGameEntity? GetActiveWeapon() => ActiveWeapon;
 	public IReadOnlyList<IGameEntity> GetWeapons() => Weapons;
 	public Vec3 GetAimVector() => Aim;
 	public TraceResult GetEyeTraceNoCursor() => EyeTrace;
@@ -324,6 +338,38 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public double Ping() => PingValue;
 	public bool HasGodMode() => God;
 	public IReadOnlyList<IGameEntity>? CPPIGetFriends() => CppiFriends;
+
+	/// <summary>Reserve ammo by type name; GiveAmmo caps each type at <see cref="MaxAmmo"/>.</summary>
+	public readonly Dictionary<string, int> Ammo = new();
+	public int MaxAmmo = 100;
+	public readonly List<(string Class, bool NoAmmo)> Given = new();
+	public readonly List<(int Amount, string Type, bool Hide)> AmmoGiven = new();
+	public readonly List<string> Selected = new();
+	public bool HasWeapon( string classname ) => Weapons.Exists( w => w.ClassName == classname );
+	public double GetAmmoCount( string ammoType ) => Ammo.TryGetValue( ammoType, out var v ) ? v : 0;
+	/// <summary>A new FakeEntity weapon (index 500 + count) of the class; null when one is already carried.</summary>
+	public IGameEntity? Give( string classname, bool noAmmo )
+	{
+		Given.Add( (classname, noAmmo) );
+		if ( HasWeapon( classname ) ) return null;
+		var w = new FakeEntity( 500 + Weapons.Count, classname ) { Weapon = true };
+		Weapons.Add( w );
+		return w;
+	}
+	public int GiveAmmo( int amount, string ammoType, bool hidePopUp )
+	{
+		AmmoGiven.Add( (amount, ammoType, hidePopUp) );
+		int have = Ammo.TryGetValue( ammoType, out var v ) ? v : 0;
+		int added = Math.Min( amount, MaxAmmo - have );
+		if ( added <= 0 ) return 0;
+		Ammo[ammoType] = have + added;
+		return added;
+	}
+	public void SelectWeapon( string classname ) { Selected.Add( classname ); if ( GetWeapon( classname ) is { } w ) ActiveWeapon = w; }
+	public void SetAmmo( int count, string ammoType ) => Ammo[ammoType] = count;
+	public void RemoveAmmo( int count, string ammoType ) => Ammo[ammoType] = Math.Max( 0, (int)GetAmmoCount( ammoType ) - count );
+	public void RemoveAllAmmo() => Ammo.Clear();
+	public void StripWeapon( string classname ) => Weapons.RemoveAll( w => w.ClassName == classname );
 }
 
 /// <summary>A game world whose every wire node is one entity, owned by <see cref="GateOwner"/>.</summary>
@@ -409,4 +455,11 @@ class FakeWorld : IGameWorld
 	public bool CanUse( IGamePlayer p, IGameEntity e ) => AllowUse;
 	public bool CanDamage( IGamePlayer p, IGameEntity e ) => AllowDamage;
 	public bool CanDrive( IGamePlayer p, IGameEntity e ) => AllowDrive;
+
+	public HashSet<string> WeaponList = new() { "weapon_crowbar", "weapon_pistol", "gmod_tool" };
+	public bool AllowGiveSWEP = true;
+	public bool ListHasEntry( string list, string key ) => list == "Weapon" && WeaponList.Contains( key );
+	public bool PlayerGiveSWEP( IGamePlayer player, string classname ) => AllowGiveSWEP;
+	public List<string> AmmoTypes = new() { "Pistol", "SMG1", "Buckshot" };
+	public IReadOnlyList<string> GetAmmoTypes() => AmmoTypes;
 }

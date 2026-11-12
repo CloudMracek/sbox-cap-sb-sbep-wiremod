@@ -35,7 +35,7 @@ class SboxEntity : IGameEntity
 
 	/// <summary>
 	/// Approximate GetClass(): "player" for players, "gmod_wire_gate" for gates, "prop_physics" for props,
-	/// otherwise the GameObject's name.
+	/// the weapon class for weapons (see SboxGameWorld), otherwise the GameObject's name.
 	/// </summary>
 	public string ClassName
 	{
@@ -45,6 +45,7 @@ class SboxEntity : IGameEntity
 			if ( Get<Player>() != null ) return "player";
 			if ( Get<GateEntity>() != null ) return "gmod_wire_gate";
 			if ( Get<Prop>() != null ) return "prop_physics";
+			if ( Get<BaseCombatWeapon>() != null ) return SboxGameWorld.WeaponClass( Go );
 			return Go.Name;
 		}
 	}
@@ -446,6 +447,26 @@ class SboxEntity : IGameEntity
 	/// ModelPhysics ragdolls are not split into bones.
 	/// </summary>
 	public IGamePhysics GetPhysicsObjectNum( int index ) => index == 0 ? GetPhysicsObject() : null;
+
+	// ---- weapon.lua ----
+
+	/// <summary>NPCs: a CombatNpc's weapon (the only NPC kind that carries one); null for other entities.</summary>
+	public virtual IGameEntity GetActiveWeapon() => World.Wrap( Get<Sandbox.Npcs.CombatNpc.CombatNpc>()?.Weapon?.GameObject );
+	/// <summary>NPCs carry at most their one weapon.</summary>
+	public virtual IGameEntity GetWeapon( string classname )
+		=> GetActiveWeapon() is { } w && w.ClassName == classname ? w : null;
+
+	BaseCombatWeapon Weapon => Get<BaseCombatWeapon>();
+	public string GetPrimaryAmmoType() => Weapon?.PrimaryAmmoType?.ResourceName;
+	public string GetSecondaryAmmoType() => Weapon?.SecondaryAmmoType?.ResourceName;
+	public int Clip1() => Weapon?.Clip1 ?? -1;
+	public int Clip2() => Weapon?.Clip2 ?? -1;
+	public int GetMaxClip1() => Weapon?.PrimaryClipSize ?? -1;
+	public int GetMaxClip2() => Weapon?.SecondaryClipSize ?? -1;
+	public void SetClip1( int amount ) { if ( Weapon is { } w ) w.Clip1 = amount; }
+	public void SetClip2( int amount ) { if ( Weapon is { } w ) w.Clip2 = amount; }
+	/// <summary>The tool gun's enabled ToolMode, by type name (the name Toolgun.SetToolMode takes).</summary>
+	public string GetToolMode() => Get<Toolgun>()?.GetCurrentMode()?.GetType().Name;
 }
 
 /// <summary>
@@ -504,7 +525,7 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 	public IGameEntity GetVehicle() => World.Wrap( (Seat as Component)?.GameObject );
 
 	PlayerInventory Inventory => Go.IsValid() ? Go.GetComponentInChildren<PlayerInventory>( true ) : null;
-	public IGameEntity GetActiveWeapon() => World.Wrap( Inventory?.ActiveWeapon?.GameObject );
+	public override IGameEntity GetActiveWeapon() => World.Wrap( Inventory?.ActiveWeapon?.GameObject );
 	public IReadOnlyList<IGameEntity> GetWeapons()
 		=> Inventory?.Weapons.Select( x => World.Wrap( x.GameObject ) ).Where( e => e != null ).ToList() ?? new List<IGameEntity>();
 
@@ -607,4 +628,69 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 	public bool HasGodMode() => P?.PlayerData is { IsGodMode: true };
 	/// <summary>No CPPI prop protection in S&amp;box.</summary>
 	public IReadOnlyList<IGameEntity> CPPIGetFriends() => null;
+
+	// ---- weapon.lua ----
+
+	BaseSandboxWeapon FindWeapon( string classname )
+		=> Inventory?.Weapons.FirstOrDefault( w => w.IsValid() && SboxGameWorld.WeaponClass( w.GameObject ) == classname );
+
+	public override IGameEntity GetWeapon( string classname ) => World.Wrap( FindWeapon( classname )?.GameObject );
+	public bool HasWeapon( string classname ) => FindWeapon( classname ) != null;
+
+	public double GetAmmoCount( string ammoType )
+		=> Inventory is { } inv && SboxGameWorld.AmmoType( ammoType ) is { } t ? inv.GetAmmo( t ) : 0;
+
+	/// <summary>
+	/// PlayerInventory.Pickup of the class's prefab. Approximate noAmmo: S&amp;box weapons carry no separate
+	/// default reserve, so the new weapon's clips are emptied instead. A class already carried is still picked
+	/// up (S&amp;box donates its ammo, as GMod does) and gives NULL.
+	/// </summary>
+	public IGameEntity Give( string classname, bool noAmmo )
+	{
+		if ( Inventory is not { } inv || !SboxGameWorld.WeaponPrefabs().TryGetValue( classname, out var path ) ) return null;
+		bool had = FindWeapon( classname ) != null;
+		if ( !inv.Pickup( path, true ) || had ) return null;
+		var weapon = FindWeapon( classname );
+		if ( weapon == null ) return null;
+		if ( noAmmo )
+		{
+			if ( weapon.Clip1 > 0 ) weapon.Clip1 = 0;
+			if ( weapon.Clip2 > 0 ) weapon.Clip2 = 0;
+		}
+		return World.Wrap( weapon.GameObject );
+	}
+
+	/// <summary>hidePopUp: the engine inventory's GiveAmmo, without the gamemode's ammo pickup notice.</summary>
+	public int GiveAmmo( int amount, string ammoType, bool hidePopUp )
+	{
+		if ( Inventory is not { } inv || SboxGameWorld.AmmoType( ammoType ) is not { } t ) return 0;
+		return hidePopUp ? ((BaseInventoryComponent)inv).GiveAmmo( t, amount ) : inv.GiveAmmo( t, amount );
+	}
+
+	public void SelectWeapon( string classname )
+	{
+		if ( Inventory is { } inv && FindWeapon( classname ) is { } w ) inv.SwitchWeapon( w );
+	}
+
+	public void SetAmmo( int count, string ammoType )
+	{
+		if ( Inventory is { } inv && SboxGameWorld.AmmoType( ammoType ) is { } t ) inv.SetAmmo( t, count );
+	}
+
+	public void RemoveAmmo( int count, string ammoType )
+	{
+		if ( Inventory is { } inv && SboxGameWorld.AmmoType( ammoType ) is { } t ) inv.TakeAmmo( t, count );
+	}
+
+	public void RemoveAllAmmo()
+	{
+		if ( Inventory is not { } inv ) return;
+		foreach ( var t in ResourceLibrary.GetAll<BaseAmmoResource>() )
+			if ( t != null ) inv.SetAmmo( t, 0 );
+	}
+
+	public void StripWeapon( string classname )
+	{
+		if ( Inventory is { } inv && FindWeapon( classname ) is { } w ) inv.Remove( w );
+	}
 }

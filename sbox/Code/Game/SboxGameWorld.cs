@@ -26,6 +26,12 @@ namespace Wire.Sbox;
 /// - Teams: none in S&amp;box; everyone is TEAM_UNASSIGNED ("Unassigned").
 /// - MaxVelocity: S&amp;box has no physics speed cap setting; GMod's default 4000 is used for clampForce.
 /// - GetIPAddress: the host connection's address as reported by S&amp;box (not necessarily "ip:port").
+/// - Weapon classes: the gamemode's weapons are scripted entities (.sent) in the "Weapon" spawn menu category;
+///   each is named "weapon_" + its lowercase resource name (weapon_crowbar, weapon_mp5, ...), except the tool gun
+///   ("gmod_tool") and the camera ("gmod_camera"). list.Get("Weapon") is that set.
+/// - PlayerGiveSWEP: the Sandbox gamemode has no such hook; every listed weapon may be given.
+/// - Ammo types: the BaseAmmoResource assets, named by resource name (e.g. "rifle", "shotgun"), not GMod's
+///   "Pistol" / "SMG1" / ... names.
 /// </summary>
 public sealed class SboxGameWorld : IGameWorld
 {
@@ -45,6 +51,9 @@ public sealed class SboxGameWorld : IGameWorld
 	/// <summary>The GameObject that stands for the entity containing <paramref name="go"/>.</summary>
 	static GameObject Canonical( GameObject go )
 	{
+		// A carried weapon is its own entity (GMod's weapon_* entities), not part of the player / NPC holding it
+		var weapon = go.GetComponentInParent<BaseCombatWeapon>( true );
+		if ( weapon != null ) return weapon.GameObject;
 		var player = go.GetComponentInParent<Player>( true );
 		if ( player != null ) return player.GameObject;
 		var body = go.GetComponentInParent<Rigidbody>( true );
@@ -188,6 +197,51 @@ public sealed class SboxGameWorld : IGameWorld
 	public bool CanUse( IGamePlayer player, IGameEntity ent ) => true;
 	public bool CanDamage( IGamePlayer player, IGameEntity ent ) => true;
 	public bool CanDrive( IGamePlayer player, IGameEntity ent ) => true;
+
+	// ---- weapon.lua ----
+
+	static string ClassOfSent( ScriptedEntity sent )
+	{
+		var name = (sent.ResourceName ?? "").ToLowerInvariant();
+		return name switch { "toolgun" => "gmod_tool", "camera" => "gmod_camera", _ => "weapon_" + name };
+	}
+
+	/// <summary>Weapon class to prefab path, for every weapon scripted entity (see the class remarks).</summary>
+	internal static Dictionary<string, string> WeaponPrefabs()
+	{
+		var map = new Dictionary<string, string>();
+		foreach ( var sent in ResourceLibrary.GetAll<ScriptedEntity>() )
+		{
+			if ( sent?.Prefab?.ResourcePath is not { Length: > 0 } path ) continue;
+			if ( !SpawnMenuCategory.Matches( sent.Category, "Weapon" ) ) continue;
+			map.TryAdd( ClassOfSent( sent ), path );
+		}
+		return map;
+	}
+
+	/// <summary>The weapon class of a weapon GameObject: its prefab's class, else from the tool gun / its name.</summary>
+	internal static string WeaponClass( GameObject go )
+	{
+		var source = go.PrefabInstanceSource;
+		if ( !string.IsNullOrEmpty( source ) )
+		{
+			foreach ( var (cls, path) in WeaponPrefabs() )
+				if ( string.Equals( path, source, StringComparison.OrdinalIgnoreCase ) ) return cls;
+		}
+		if ( go.Components.Get<Toolgun>() != null ) return "gmod_tool";
+		return "weapon_" + go.Name.ToLowerInvariant();
+	}
+
+	/// <summary>The ammo resource named <paramref name="name"/> (its resource name), null for none.</summary>
+	internal static BaseAmmoResource AmmoType( string name )
+		=> ResourceLibrary.GetAll<BaseAmmoResource>().FirstOrDefault( a => a != null && a.ResourceName == name );
+
+	/// <summary>Only the "Weapon" list exists (the weapon scripted entities); every other list is empty.</summary>
+	public bool ListHasEntry( string list, string key ) => list == "Weapon" && WeaponPrefabs().ContainsKey( key );
+	/// <summary>No PlayerGiveSWEP hook in the Sandbox gamemode: allowed.</summary>
+	public bool PlayerGiveSWEP( IGamePlayer player, string classname ) => true;
+	public IReadOnlyList<string> GetAmmoTypes()
+		=> ResourceLibrary.GetAll<BaseAmmoResource>().Where( a => a != null ).Select( a => a.ResourceName ).ToList();
 
 	// ---- server ----
 

@@ -32,6 +32,13 @@ namespace Wire.Sbox;
 /// - PlayerUse: S&amp;box's IPressable presses are not broadcast, so this only runs from E2's own canUse.
 /// - PlayerChangedTeam: S&amp;box has no teams, so never called.
 /// - A chip's Use (runOnUse / chipUsed): PlayerLib.ChipUse; the addon has no pressable E2 chip entity yet.
+///
+/// And weapon.lua's (<see cref="WeaponLib"/>'s entry points), both polled every tick: the gamemode's
+/// IPlayerEvents pickup / switch events are cancellable "about to" events, so they cannot tell a done equip
+/// or switch from a vetoed one.
+/// - WeaponEquip: a weapon newly seen in a player's inventory or in a CombatNpc's hands (or with a new owner).
+/// - PlayerSwitchWeapon: a player's active weapon changed since the last tick (NULL for none), including the
+///   first weapon drawn after spawning.
 /// </summary>
 public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEvents, Global.IControlEvents,
 	Global.IPlayerEvents, Global.IConnectionEvents
@@ -54,6 +61,7 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 		if ( !Networking.IsHost ) return;
 		PollHolds();
 		PollPlayers();
+		PollWeapons();
 		foreach ( var dead in game.Reap() ) EntityLib.EntityRemoved( World, dead );
 		World.TickInterval = Time.Delta;
 		World.Tick();
@@ -133,6 +141,45 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 			}
 			if ( p.Controller is { } c ) PlayerLib.SetupMove( World, ply, MoveData( c ), new GameUserCmd() );
 		}
+	}
+
+	// ---- weapons ----
+
+	readonly Dictionary<GameObject, GameObject> weaponOwners = new();
+	readonly Dictionary<GameObject, IGameEntity> activeWeapons = new();
+
+	void PollWeapons()
+	{
+		var owners = new Dictionary<GameObject, GameObject>();
+		var active = new Dictionary<GameObject, IGameEntity>();
+		foreach ( var p in Scene.GetAll<Player>() )
+		{
+			if ( !p.IsValid() || game.Wrap( p.GameObject ) is not IGamePlayer ply ) continue;
+			var inv = p.GameObject.GetComponentInChildren<PlayerInventory>( true );
+			if ( inv == null ) continue;
+			foreach ( var w in inv.Weapons )
+				if ( w.IsValid() ) owners[w.GameObject] = p.GameObject;
+			active[p.GameObject] = ply.GetActiveWeapon();
+		}
+		foreach ( var npc in Scene.GetAll<Sandbox.Npcs.CombatNpc.CombatNpc>() )
+			if ( npc.IsValid() && npc.Weapon.IsValid() ) owners[npc.Weapon.GameObject] = npc.GameObject;
+
+		foreach ( var (wgo, ogo) in owners )
+		{
+			if ( weaponOwners.TryGetValue( wgo, out var was ) && was == ogo ) continue;
+			if ( game.Wrap( wgo ) is { } weapon ) WeaponLib.WeaponEquip( World, weapon, game.Wrap( ogo ) );
+		}
+		weaponOwners.Clear();
+		foreach ( var kv in owners ) weaponOwners[kv.Key] = kv.Value;
+
+		foreach ( var (pgo, cur) in active )
+		{
+			activeWeapons.TryGetValue( pgo, out var old );
+			if ( old == cur ) continue;
+			if ( game.Wrap( pgo ) is IGamePlayer ply ) WeaponLib.PlayerSwitchWeapon( World, ply, old, cur );
+		}
+		activeWeapons.Clear();
+		foreach ( var kv in active ) activeWeapons[kv.Key] = kv.Value;
 	}
 
 	static GameMoveData MoveData( PlayerController c )

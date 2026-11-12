@@ -218,6 +218,31 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	Vec3 GetShootPos();
 	/// <summary>Entity:GetPhysicsObjectNum(index): the index-th physics object (bone) of a ragdoll, 0 being the main one; null (nil) for none.</summary>
 	IGamePhysics? GetPhysicsObjectNum( int index );
+
+	// ---- weapon.lua (E2) ----
+
+	/// <summary>Player/NPC:GetActiveWeapon(): the weapon in hand, null (NULL) for none; null for other entities.</summary>
+	IGameEntity? GetActiveWeapon();
+	/// <summary>Player/NPC:GetWeapon(classname): the carried weapon of that class, null (NULL) for none.</summary>
+	IGameEntity? GetWeapon( string classname );
+	/// <summary>game.GetAmmoName(Weapon:GetPrimaryAmmoType()): the name of the weapon's primary ammo type, null (nil) for none.</summary>
+	string? GetPrimaryAmmoType();
+	/// <summary>game.GetAmmoName(Weapon:GetSecondaryAmmoType()): null (nil) for none.</summary>
+	string? GetSecondaryAmmoType();
+	/// <summary>Weapon:Clip1(): the rounds in the primary clip, -1 for a weapon without one.</summary>
+	int Clip1();
+	/// <summary>Weapon:Clip2(): the rounds in the secondary clip, -1 for a weapon without one.</summary>
+	int Clip2();
+	/// <summary>Weapon:GetMaxClip1(): the primary clip size in rounds, -1 for a weapon without one.</summary>
+	int GetMaxClip1();
+	/// <summary>Weapon:GetMaxClip2(): the secondary clip size in rounds, -1 for a weapon without one.</summary>
+	int GetMaxClip2();
+	/// <summary>Weapon:SetClip1(amount): sets the rounds in the primary clip (not capped at the clip size).</summary>
+	void SetClip1( int amount );
+	/// <summary>Weapon:SetClip2(amount).</summary>
+	void SetClip2( int amount );
+	/// <summary>SWEP.Mode of a gmod_tool: the selected tool's name, null (nil) when unset.</summary>
+	string? GetToolMode();
 }
 
 /// <summary>The trail tool's data table: { Color, Length, StartSize, EndSize, Material [, AttachmentID, Additive] }.</summary>
@@ -248,7 +273,6 @@ public interface IGamePlayer : IGameEntity
 	bool InVehicle();
 	/// <summary>The seat the player sits in, null if none.</summary>
 	IGameEntity? GetVehicle();
-	IGameEntity? GetActiveWeapon();
 	IReadOnlyList<IGameEntity> GetWeapons();
 	/// <summary>Unit aim direction.</summary>
 	Vec3 GetAimVector();
@@ -324,6 +348,30 @@ public interface IGamePlayer : IGameEntity
 	bool HasGodMode();
 	/// <summary>Player:CPPIGetFriends(): the prop protection friends; null when it does not return a table.</summary>
 	IReadOnlyList<IGameEntity>? CPPIGetFriends();
+
+	// ---- weapon.lua (E2) ----
+
+	/// <summary>Player:HasWeapon(classname).</summary>
+	bool HasWeapon( string classname );
+	/// <summary>Player:GetAmmoCount(name): the reserve rounds of that ammo type, 0 for an unknown type.</summary>
+	double GetAmmoCount( string ammoType );
+	/// <summary>
+	/// Player:Give(classname, noAmmo): gives a new weapon (without its default ammo when <paramref name="noAmmo"/>);
+	/// null (NULL) when the player already has one (GMod then gives its ammo only) or the class does not exist.
+	/// </summary>
+	IGameEntity? Give( string classname, bool noAmmo );
+	/// <summary>Player:GiveAmmo(amount, type, hidePopup): the rounds actually added (capped at the type's maximum).</summary>
+	int GiveAmmo( int amount, string ammoType, bool hidePopUp );
+	/// <summary>Player:SelectWeapon(classname): switches to the carried weapon of that class, if any.</summary>
+	void SelectWeapon( string classname );
+	/// <summary>Player:SetAmmo(count, type): the reserve rounds of that type.</summary>
+	void SetAmmo( int count, string ammoType );
+	/// <summary>Player:RemoveAmmo(count, type): takes up to <paramref name="count"/> reserve rounds.</summary>
+	void RemoveAmmo( int count, string ammoType );
+	/// <summary>Player:RemoveAllAmmo(): empties every reserve.</summary>
+	void RemoveAllAmmo();
+	/// <summary>Player:StripWeapon(classname): removes the carried weapon of that class, if any.</summary>
+	void StripWeapon( string classname );
 }
 
 /// <summary>GMod's CUserCmd (E2 type usercmd): the player's input for one command. Compares by reference, as the userdata.</summary>
@@ -533,4 +581,15 @@ public sealed class GameWorldEntity : IGameEntity
 	public Ang EyeAngles() => Ang.Zero;
 	public Vec3 GetShootPos() => Vec3.Zero;
 	public IGamePhysics? GetPhysicsObjectNum( int index ) => null;
+	public IGameEntity? GetActiveWeapon() => null;
+	public IGameEntity? GetWeapon( string classname ) => null;
+	public string? GetPrimaryAmmoType() => null;
+	public string? GetSecondaryAmmoType() => null;
+	public int Clip1() => -1;
+	public int Clip2() => -1;
+	public int GetMaxClip1() => -1;
+	public int GetMaxClip2() => -1;
+	public void SetClip1( int amount ) { }
+	public void SetClip2( int amount ) { }
+	public string? GetToolMode() => null;
 }

@@ -351,8 +351,9 @@ static class G
 	/// <summary>A WIRELINK input as something with ReadCell/WriteCell, or null (nil, NULL or no memory).</summary>
 	public static IWireMemory? Mem( object? v ) => v switch
 	{
+		IWireEntity { IsValid: false } => null,
 		IWireMemory m => m,
-		WireEntityRef r => r.Target as IWireMemory,
+		WireEntityRef r => r.IsValid ? r.Target as IWireMemory : null,
 		_ => null,
 	};
 

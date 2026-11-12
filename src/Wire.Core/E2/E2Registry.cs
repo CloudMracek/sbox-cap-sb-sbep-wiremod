@@ -327,6 +327,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.Vector2Lib.Register( r );
 		Lib.ArrayLib.Register( r );
 		Lib.TableLib.Register( r );
+		Lib.ColorLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

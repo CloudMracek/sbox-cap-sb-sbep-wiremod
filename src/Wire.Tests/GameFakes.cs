@@ -67,6 +67,11 @@ class FakeEntity : IGameEntity
 	public double GetSkin() => Skin;
 	public WireColor GetColor() => Color;
 	public void SetColor( WireColor c ) => Color = c;
+	public int RenderMode, RenderFX;
+	public int GetRenderMode() => RenderMode;
+	public void SetRenderMode( int mode ) => RenderMode = mode;
+	public int GetRenderFX() => RenderFX;
+	public void SetRenderFX( int fx ) => RenderFX = fx;
 
 	double Cos => Math.Cos( Yaw * Math.PI / 180 );
 	double Sin => Math.Sin( Yaw * Math.PI / 180 );
@@ -144,6 +149,11 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public TraceResult GetEyeTraceNoCursor() => EyeTrace;
 	public readonly List<string> Chat = new();
 	public void ChatPrint( string text ) => Chat.Add( text );
+	public Vec3 PlayerColor = new( 0.24, 0.34, 0.41 ), WeaponColor = new( 0.3, 1.8, 2.1 );
+	public Vec3 GetPlayerColor() => PlayerColor;
+	public void SetPlayerColor( Vec3 c ) => PlayerColor = c;
+	public Vec3 GetWeaponColor() => WeaponColor;
+	public void SetWeaponColor( Vec3 c ) => WeaponColor = c;
 }
 
 /// <summary>A game world whose every wire node is one entity, owned by <see cref="GateOwner"/>.</summary>

@@ -79,6 +79,12 @@ class SboxEntity : IGameEntity
 		static float B( double v ) => (float)(Math.Clamp( double.IsNaN( v ) ? 0 : v, 0, 255 ) / 255);
 		r.Tint = new Color( B( c.R ), B( c.G ), B( c.B ), B( c.A ) );
 	}
+	/// <summary>S&amp;box has no render modes or render FX: the last value set is remembered and reported.</summary>
+	int renderMode, renderFX;
+	public int GetRenderMode() => renderMode;
+	public void SetRenderMode( int mode ) => renderMode = mode;
+	public int GetRenderFX() => renderFX;
+	public void SetRenderFX( int fx ) => renderFX = fx;
 
 	// ---- transform ----
 
@@ -264,4 +270,11 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 
 	/// <summary>No chat channel to a single player yet: logged.</summary>
 	public void ChatPrint( string text ) => Log.Info( $"[{Nick()}] {text}" );
+
+	/// <summary>No player/weapon colour in S&amp;box: remembered per wrapper, GMod's default (0.24, 0.34, 0.41) otherwise.</summary>
+	Vec3 playerColor = new( 0.24, 0.34, 0.41 ), weaponColor = new( 0.3, 1.8, 2.1 );
+	public Vec3 GetPlayerColor() => playerColor;
+	public void SetPlayerColor( Vec3 c ) => playerColor = c;
+	public Vec3 GetWeaponColor() => weaponColor;
+	public void SetWeaponColor( Vec3 c ) => weaponColor = c;
 }

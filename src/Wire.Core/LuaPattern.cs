@@ -318,6 +318,45 @@ public static class LuaPattern
 		return false;
 	}
 
+	/// <summary>
+	/// string.find(src, pattern, init) in pattern mode as LuaJIT's str_find_aux: init is 1-based, negative
+	/// counts from the end, below 1 is 1; past #src + 1 finds nothing. Returns the 1-based start and end and
+	/// the captures (strings, or doubles for position captures; empty when the pattern has none), or null.
+	/// </summary>
+	public static (int Start, int End, object[] Captures)? Find( string src, string pattern, int init = 1 )
+	{
+		int st = init < 0 ? src.Length + init : init - 1;
+		if ( st < 0 ) st = 0;
+		if ( st > src.Length ) return null;
+		var pat = PatternOf( pattern );
+		int p = 0;
+		bool anchor = pat.Length > 0 && pat[0] == '^';
+		if ( anchor ) p = 1;
+		var ms = new State { Src = src, Pat = pat };
+		int s = st;
+		do
+		{
+			ms.Level = 0; ms.Depth = 0;
+			int e = Match( ms, s, p );
+			if ( e != -1 )
+			{
+				var caps = new object[ms.Level];
+				for ( int i = 0; i < ms.Level; i++ ) caps[i] = OneCapture( ms, i, s, e );
+				return (s + 1, e, caps);
+			}
+		} while ( s++ < src.Length && !anchor );
+		return null;
+	}
+
+	/// <summary>string.match(src, pattern, init): the captures, or the whole match when there are none; null if no match.</summary>
+	public static object[]? Match( string src, string pattern, int init = 1 )
+	{
+		var f = Find( src, pattern, init );
+		if ( f == null ) return null;
+		var (s, e, caps) = f.Value;
+		return caps.Length > 0 ? caps : new object[] { src.Substring( s - 1, e - s + 1 ) };
+	}
+
 	static void AddS( State ms, StringBuilder b, string news, int s, int e )
 	{
 		int l = news.Length;

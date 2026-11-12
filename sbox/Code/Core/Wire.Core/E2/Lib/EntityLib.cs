@@ -264,6 +264,7 @@ public static class EntityLib
 	/// </summary>
 	public static void EntityRemoved( WireWorld w, IGameEntity ent )
 	{
+		FindLib.EntityRemoved( w, ent );
 		var st = StoreOf( w );
 		if ( st.OnRemove.TryGetValue( ent, out var fns ) )
 		{

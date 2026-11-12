@@ -113,6 +113,33 @@ public interface IGameWorld
 
 	/// <summary>ents.FindByClass(pattern): classes equal to the pattern, a trailing or leading "*" is a wildcard.</summary>
 	IReadOnlyList<IGameEntity> FindByClass( string pattern ) => WireGlob.FilterClass( GetAll(), pattern );
+	/// <summary>ents.FindByName(name): entities whose <see cref="IGameEntity.GetName"/> matches the wildcard pattern.</summary>
+	IReadOnlyList<IGameEntity> FindByName( string name )
+	{
+		var ret = new List<IGameEntity>();
+		foreach ( var e in GetAll() ) if ( e.IsValid && e.GetName() != "" && WireGlob.Match( e.GetName(), name ) ) ret.Add( e );
+		return ret;
+	}
+	/// <summary>ents.FindByModel(model): entities whose model matches the wildcard pattern.</summary>
+	IReadOnlyList<IGameEntity> FindByModel( string model )
+	{
+		var ret = new List<IGameEntity>();
+		foreach ( var e in GetAll() ) if ( e.IsValid && e.GetModel() != "" && WireGlob.Match( e.GetModel(), model ) ) ret.Add( e );
+		return ret;
+	}
+	/// <summary>player.GetBySteamID(id): the id is upper-cased first; null (false) for none.</summary>
+	IGamePlayer? GetPlayerBySteamID( string id )
+	{
+		id = id.ToUpperInvariant();
+		foreach ( var p in GetAllPlayers() ) if ( p.SteamID() == id ) return p;
+		return null;
+	}
+	/// <summary>player.GetBySteamID64(id).</summary>
+	IGamePlayer? GetPlayerBySteamID64( string id )
+	{
+		foreach ( var p in GetAllPlayers() ) if ( p.SteamID64() == id ) return p;
+		return null;
+	}
 
 	// ---- serverinfo.lua (E2) ----
 

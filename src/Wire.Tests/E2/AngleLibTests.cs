@@ -148,7 +148,7 @@ public class AngleLibTests
 	public static readonly TheoryData<string, string, string> StrCases = new()
 	{
 		{ "string toString(angle ang)", "toString(ang(1,2.5,-3))", "ang(1,2.5,-3)" },
-		{ "string angle:toString()", "ang(0.1,1234567,1e-5):toString()", "ang(0.1,1.23457e+06,1e-05)" },
+		{ "string angle:toString() = e2function string toString(angle ang)", "ang(0.1,1234567,1e-5):toString()", "ang(0.1,1.23457e+06,1e-05)" },
 		{ "string operator+(string lhs, angle rhs)", "\"a\" + ang(1,2,3)", "aang(1,2,3)" },
 		{ "string operator+(angle lhs, string rhs)", "ang(1,2,3) + \"b\"", "ang(1,2,3)b" },
 	};

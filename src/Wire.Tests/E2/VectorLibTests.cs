@@ -214,7 +214,7 @@ public class VectorLibTests
 	{
 		{ "string toString(vector vec)", "toString(vec(1,2.5,-3))", "vec(1,2.5,-3)" },
 		// %g: six significant digits of the float
-		{ "string vector:toString()", "vec(0.1,1234567,1e-5):toString()", "vec(0.1,1.23457e+06,1e-05)" },
+		{ "string vector:toString() = e2function string toString(vector vec)", "vec(0.1,1234567,1e-5):toString()", "vec(0.1,1.23457e+06,1e-05)" },
 		{ "string operator+(string lhs, vector rhs)", "\"a\" + vec(1,2,3)", "avec(1,2,3)" },
 		{ "string operator+(vector lhs, string rhs)", "vec(1,2,3) + \"b\"", "vec(1,2,3)b" },
 		{ "string pointContents(vector point)", "pointContents(vec())", "empty" },

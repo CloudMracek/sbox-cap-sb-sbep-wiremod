@@ -179,6 +179,7 @@ public sealed class E2Registry : IE2Registry
 
 	// ---- extpp ----
 
+	static readonly Regex AliasRx = new( @"^(.*?\))\s*=\s*e2function\s+.*$", RegexOptions.CultureInvariant );
 	static readonly Regex HeaderRx = new( @"^([a-z][a-z0-9]*)\s+([a-z0-9]*?)\s*(:?)\s*([-+*%/^=!><&|$\[\]A-Za-z0-9_]*)\((.*)\)$", RegexOptions.CultureInvariant );
 	static readonly Regex VarTblRx = new( @"^\s*\.\.\.([A-Za-z0-9]+)\s*$", RegexOptions.CultureInvariant );
 	static readonly Regex VarArgRx = new( @"^\s*\.\.\.\s*$", RegexOptions.CultureInvariant );
@@ -248,7 +249,9 @@ public sealed class E2Registry : IE2Registry
 
 	E2Function DefCore( string header, E2Fn? fn, E2LazyFn? lazy, string? attributes )
 	{
-		var m = HeaderRx.Match( header );
+		// extpp alias "e2function A = e2function B": A is registered with B's body (fn here); the header keeps both.
+		var alias = AliasRx.Match( header );
+		var m = HeaderRx.Match( alias.Success ? alias.Groups[1].Value : header );
 		if ( !m.Success ) throw new ArgumentException( "PP syntax error: bad e2function header " + header );
 		string ret = m.Groups[1].Value, thistype = m.Groups[2].Value, colon = m.Groups[3].Value, name = m.Groups[4].Value, args = m.Groups[5].Value;
 		if ( thistype != "" && colon == "" ) throw new ArgumentException( "PP syntax error: Function names may not start with a number. " + header );
@@ -319,6 +322,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.BitwiseLib.Register( r );
 		Lib.VectorLib.Register( r );
 		Lib.AngleLib.Register( r );
+		Lib.Vector2Lib.Register( r );
 		Lib.CoreLib.PostInit( r );
 		return r;
 	}

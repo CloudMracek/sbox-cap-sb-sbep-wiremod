@@ -154,8 +154,6 @@ public class CorpusTests
 		["runtime/types/quaternion.txt"] = "quaternion.lua not ported",
 		["runtime/types/string.txt"] = "array indexing (array.lua) not ported",
 		["runtime/types/table.txt"] = "table.lua not ported",
-		["runtime/types/vector2.txt"] = "vector2.lua not ported",
-		["runtime/types/vector4.txt"] = "vector2.lua (vec4) not ported",
 	};
 
 	/// <summary>

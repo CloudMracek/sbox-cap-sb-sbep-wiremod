@@ -342,6 +342,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.TimerLib.Register( r );
 		Lib.SignalLib.Register( r );
 		Lib.DataSignalLib.Register( r );
+		Lib.GameTickLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

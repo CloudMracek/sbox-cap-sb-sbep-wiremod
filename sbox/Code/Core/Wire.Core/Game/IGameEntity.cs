@@ -301,6 +301,8 @@ public interface IGamePlayer : IGameEntity
 	Vec3 GetAimVector();
 	/// <summary>Player:GetEyeTraceNoCursor(): a trace along the aim from the eyes (filtering the player).</summary>
 	TraceResult GetEyeTraceNoCursor();
+	/// <summary>Player:GetEyeTrace(): the same trace, aiming with the cursor when the player has one open.</summary>
+	TraceResult GetEyeTrace() => GetEyeTraceNoCursor();
 	/// <summary>Player:ChatPrint(text): a line in the player's chat.</summary>
 	void ChatPrint( string text );
 	/// <summary>Player:GetPlayerColor(): components in 0..1.</summary>

@@ -36,7 +36,7 @@ public static class E2Types
 		r.RegisterType( "complex", "c", () => new double[2], typeCheck: Len( 2 ) );
 		r.RegisterType( "quaternion", "q", () => new double[4], typeCheck: Len( 4 ) );
 		// Types of unported extensions: no value of theirs exists, so only nil is checked.
-		r.RegisterType( "ranger", "xrd", () => null, typeCheck: v => v == null );
+		r.RegisterType( "ranger", "xrd", () => null, typeCheck: v => v is not TraceResult );
 		r.RegisterType( "wirelink", "xwl", () => null, typeCheck: v => v == null );
 		r.RegisterType( "bone", "b", () => null, typeCheck: v => v == null );
 		r.RegisterType( "effect", "xef", () => null, typeCheck: v => v == null );

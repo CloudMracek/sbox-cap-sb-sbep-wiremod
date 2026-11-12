@@ -387,6 +387,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.NpcLib.Register( r );
 		Lib.ServerInfoLib.Register( r );
 		Lib.FindLib.Register( r );
+		Lib.RangerLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

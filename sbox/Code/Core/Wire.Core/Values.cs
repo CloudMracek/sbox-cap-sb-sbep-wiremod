@@ -79,23 +79,16 @@ public sealed class E2Table
 /// <summary>Lua semantics helpers used where wire behaviour depends on them.</summary>
 public static class Lua
 {
-	/// <summary>tostring(number) in Lua 5.1/LuaJIT: integers without ".0", otherwise %.14g.</summary>
+	/// <summary>tostring(number) in Lua 5.1/LuaJIT: "%.14g" (glibc rounding), "inf", "-inf", "nan"/"-nan".</summary>
 	public static string Num( double v )
 	{
 		if ( double.IsNaN( v ) ) return double.IsNegative( v ) ? "-nan" : "nan";
 		if ( v == 0 ) return double.IsNegative( v ) ? "-0" : "0";
 		if ( double.IsPositiveInfinity( v ) ) return "inf";
 		if ( double.IsNegativeInfinity( v ) ) return "-inf";
-		if ( v == Math.Floor( v ) && Math.Abs( v ) < 1e15 ) return ((long)v).ToString( System.Globalization.CultureInfo.InvariantCulture );
-		var s = v.ToString( "G14", System.Globalization.CultureInfo.InvariantCulture );
-		// .NET writes E+15, C writes e+15
-		if ( s.Contains( 'E' ) )
-		{
-			var parts = s.Split( 'E' );
-			var exp = int.Parse( parts[1], System.Globalization.CultureInfo.InvariantCulture );
-			s = parts[0] + "e" + (exp < 0 ? "-" : "+") + Math.Abs( exp ).ToString( "00" );
-		}
-		return s;
+		// Integers below 1e14 have at most 14 digits, which %.14g prints in full.
+		if ( v == Math.Floor( v ) && Math.Abs( v ) < 1e14 ) return ((long)v).ToString( System.Globalization.CultureInfo.InvariantCulture );
+		return (v < 0 ? "-" : "") + CPrintf.G( Math.Abs( v ), 14 );
 	}
 
 	/// <summary>tostring for any wire value.</summary>

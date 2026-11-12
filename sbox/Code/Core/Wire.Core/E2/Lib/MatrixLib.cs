@@ -15,6 +15,14 @@ namespace Wire.E2.Lib;
 /// </summary>
 public static class MatrixLib
 {
+	/// <summary>A copy of the matrix (Array.Clone is not whitelisted).</summary>
+	static double[] Dup( double[] m )
+	{
+		var r = new double[m.Length];
+		for ( int i = 0; i < m.Length; i++ ) r[i] = m[i];
+		return r;
+	}
+
 	static double N( object? v ) => (double)v!;
 	static double[] M( object? v ) => (double[])v!;
 	static Vec3 V( object? v ) => (Vec3)v!;
@@ -39,7 +47,7 @@ public static class MatrixLib
 	static double[] SwapElements( double[] m, int? k1, int? k2, int line )
 	{
 		int a = NotNaN( k1, line ), b = NotNaN( k2, line );
-		var r = (double[])m.Clone();
+		var r = Dup( m );
 		double va = At( m, b ), vb = At( m, a );
 		if ( a <= m.Length ) r[a - 1] = va;
 		if ( b <= m.Length ) r[b - 1] = vb;
@@ -155,7 +163,7 @@ public static class MatrixLib
 
 	public static void Register( E2Registry r )
 	{
-		static object? Copy( E2Context? s, object? input ) => input is double[] a ? (double[])a.Clone() : input;
+		static object? Copy( E2Context? s, object? input ) => input is double[] a ? Dup( a ) : input;
 		r.RegisterType( "matrix2", "xm2", () => new double[4], inputSerialize: Copy, typeCheck: v => v is not double[] a || a.Length != 4 );
 
 		// ---------------------------------------------------------------- 2x2
@@ -200,22 +208,22 @@ public static class MatrixLib
 		r.Def( "matrix2 matrix2:setRow(rv2, rv3, rv4)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 2 ), 200 ) * 2;
-			var m = (double[])M( a[0] ).Clone(); m[k - 2] = N( a[2] ); m[k - 1] = N( a[3] ); return m;
+			var m = Dup( M( a[0] ) ); m[k - 2] = N( a[2] ); m[k - 1] = N( a[3] ); return m;
 		} );
 		r.Def( "matrix2 matrix2:setRow(rv2, vector2 rv3)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 2 ), 213 ) * 2; var v = M( a[2] );
-			var m = (double[])M( a[0] ).Clone(); m[k - 2] = v[0]; m[k - 1] = v[1]; return m;
+			var m = Dup( M( a[0] ) ); m[k - 2] = v[0]; m[k - 1] = v[1]; return m;
 		} );
 		r.Def( "matrix2 matrix2:setColumn(rv2, rv3, rv4)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 2 ), 227 );
-			var m = (double[])M( a[0] ).Clone(); m[k - 1] = N( a[2] ); m[k + 1] = N( a[3] ); return m;
+			var m = Dup( M( a[0] ) ); m[k - 1] = N( a[2] ); m[k + 1] = N( a[3] ); return m;
 		} );
 		r.Def( "matrix2 matrix2:setColumn(rv2, vector2 rv3)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 2 ), 240 ); var v = M( a[2] );
-			var m = (double[])M( a[0] ).Clone(); m[k - 1] = v[0]; m[k + 1] = v[1]; return m;
+			var m = Dup( M( a[0] ) ); m[k - 1] = v[0]; m[k + 1] = v[1]; return m;
 		} );
 		r.Def( "matrix2 matrix2:swapRows()", ( s, a, t ) => { var m = M( a[0] ); return new[] { m[2], m[3], m[0], m[1] }; } );
 		r.Def( "matrix2 matrix2:swapColumns()", ( s, a, t ) => { var m = M( a[0] ); return new[] { m[1], m[0], m[3], m[2] }; } );
@@ -228,7 +236,7 @@ public static class MatrixLib
 		{
 			var i = Idx( N( a[1] ), 2 ); var j = Idx( N( a[2] ), 2 );
 			int k = NotNaN( i + (j - 1) * 2, 284 );
-			var m = (double[])M( a[0] ).Clone(); m[k - 1] = N( a[3] ); return m;
+			var m = Dup( M( a[0] ) ); m[k - 1] = N( a[3] ); return m;
 		} );
 		// clamps to 3 (upstream copy of the 3x3 version): keys up to 7 on a 4 element table
 		r.Def( "matrix2 matrix2:swapElements(rv2, rv3, rv4, rv5)", ( s, a, t ) =>
@@ -307,22 +315,22 @@ public static class MatrixLib
 		r.Def( "matrix matrix:setRow(rv2, rv3, rv4, rv5)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 3 ), 589 );
-			var m = (double[])M( a[0] ).Clone(); m[k * 3 - 3] = N( a[2] ); m[k * 3 - 2] = N( a[3] ); m[k * 3 - 1] = N( a[4] ); return m;
+			var m = Dup( M( a[0] ) ); m[k * 3 - 3] = N( a[2] ); m[k * 3 - 2] = N( a[3] ); m[k * 3 - 1] = N( a[4] ); return m;
 		} );
 		r.Def( "matrix matrix:setRow(rv2, vector rv3)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 3 ), 603 ); var v = V( a[2] );
-			var m = (double[])M( a[0] ).Clone(); m[k * 3 - 3] = v.X; m[k * 3 - 2] = v.Y; m[k * 3 - 1] = v.Z; return m;
+			var m = Dup( M( a[0] ) ); m[k * 3 - 3] = v.X; m[k * 3 - 2] = v.Y; m[k * 3 - 1] = v.Z; return m;
 		} );
 		r.Def( "matrix matrix:setColumn(rv2, rv3, rv4, rv5)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 3 ), 617 );
-			var m = (double[])M( a[0] ).Clone(); m[k - 1] = N( a[2] ); m[k + 2] = N( a[3] ); m[k + 5] = N( a[4] ); return m;
+			var m = Dup( M( a[0] ) ); m[k - 1] = N( a[2] ); m[k + 2] = N( a[3] ); m[k + 5] = N( a[4] ); return m;
 		} );
 		r.Def( "matrix matrix:setColumn(rv2, vector rv3)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 3 ), 631 ); var v = V( a[2] );
-			var m = (double[])M( a[0] ).Clone(); m[k - 1] = v.X; m[k + 2] = v.Y; m[k + 5] = v.Z; return m;
+			var m = Dup( M( a[0] ) ); m[k - 1] = v.X; m[k + 2] = v.Y; m[k + 5] = v.Z; return m;
 		} );
 		// matrix:swapRows is defined twice upstream; the second (matrix.lua:1174, 4x4 code) wins. See SwapRows4.
 		r.Def( "matrix matrix:swapRows(rv2, rv3)", ( s, a, t ) => SwapRows4( M( a[0] ), N( a[1] ), N( a[2] ) ) );
@@ -345,7 +353,7 @@ public static class MatrixLib
 		{
 			var i = Idx( N( a[1] ), 3 ); var j = Idx( N( a[2] ), 3 );
 			int k = NotNaN( i + (j - 1) * 3, 716 );
-			var m = (double[])M( a[0] ).Clone(); m[k - 1] = N( a[3] ); return m;
+			var m = Dup( M( a[0] ) ); m[k - 1] = N( a[3] ); return m;
 		} );
 		r.Def( "matrix matrix:swapElements(rv2, rv3, rv4, rv5)", ( s, a, t ) =>
 		{
@@ -506,28 +514,28 @@ public static class MatrixLib
 		r.Def( "matrix4 matrix4:setRow(rv2, rv3, rv4, rv5, rv6)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 4 ), 1122 );
-			var m = (double[])M( a[0] ).Clone();
+			var m = Dup( M( a[0] ) );
 			for ( int i = 0; i < 4; i++ ) m[k * 4 - 4 + i] = N( a[2 + i] );
 			return m;
 		} );
 		r.Def( "matrix4 matrix4:setRow(rv2, vector4 rv3)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 4 ), 1137 ); var v = M( a[2] );
-			var m = (double[])M( a[0] ).Clone();
+			var m = Dup( M( a[0] ) );
 			for ( int i = 0; i < 4; i++ ) m[k * 4 - 4 + i] = v[i];
 			return m;
 		} );
 		r.Def( "matrix4 matrix4:setColumn(rv2, rv3, rv4, rv5, rv6)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 4 ), 1152 );
-			var m = (double[])M( a[0] ).Clone();
+			var m = Dup( M( a[0] ) );
 			for ( int i = 0; i < 4; i++ ) m[k - 1 + i * 4] = N( a[2 + i] );
 			return m;
 		} );
 		r.Def( "matrix4 matrix4:setColumn(rv2, vector4 rv3)", ( s, a, t ) =>
 		{
 			int k = NotNaN( Idx( N( a[1] ), 4 ), 1167 ); var v = M( a[2] );
-			var m = (double[])M( a[0] ).Clone();
+			var m = Dup( M( a[0] ) );
 			for ( int i = 0; i < 4; i++ ) m[k - 1 + i * 4] = v[i];
 			return m;
 		} );
@@ -537,7 +545,7 @@ public static class MatrixLib
 			var r1 = Idx( N( a[1] ), 4 ); var r2 = Idx( N( a[2] ), 4 );
 			if ( r1 == r2 || r1 == null || r2 == null ) return m;
 			int c1 = r1.Value, c2 = r2.Value;
-			var o = (double[])m.Clone();
+			var o = Dup( m );
 			for ( int row = 0; row < 4; row++ ) { o[row * 4 + c1 - 1] = m[row * 4 + c2 - 1]; o[row * 4 + c2 - 1] = m[row * 4 + c1 - 1]; }
 			return o;
 		} );
@@ -550,7 +558,7 @@ public static class MatrixLib
 		{
 			var i = Idx( N( a[1] ), 4 ); var j = Idx( N( a[2] ), 4 );
 			int k = NotNaN( i + (j - 1) * 4, 1289 );
-			var m = (double[])M( a[0] ).Clone(); m[k - 1] = N( a[3] ); return m;
+			var m = Dup( M( a[0] ) ); m[k - 1] = N( a[3] ); return m;
 		} );
 		r.Def( "matrix4 matrix4:swapElements(rv2, rv3, rv4, rv5)", ( s, a, t ) =>
 		{
@@ -559,13 +567,13 @@ public static class MatrixLib
 		} );
 		r.Def( "matrix4 matrix4:setDiagonal(vector4 rv2)", ( s, a, t ) =>
 		{
-			var m = (double[])M( a[0] ).Clone(); var v = M( a[1] );
+			var m = Dup( M( a[0] ) ); var v = M( a[1] );
 			m[0] = v[0]; m[5] = v[1]; m[10] = v[2]; m[15] = v[3];
 			return m;
 		} );
 		r.Def( "matrix4 matrix4:setDiagonal(rv2, rv3, rv4, rv5)", ( s, a, t ) =>
 		{
-			var m = (double[])M( a[0] ).Clone();
+			var m = Dup( M( a[0] ) );
 			m[0] = N( a[1] ); m[5] = N( a[2] ); m[10] = N( a[3] ); m[15] = N( a[4] );
 			return m;
 		} );

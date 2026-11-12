@@ -76,6 +76,12 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	IGameEntity? GetDriver();
 	/// <summary>Entities parented to this one.</summary>
 	IReadOnlyList<IGameEntity> GetChildren();
+	/// <summary>Entity:GetParent(): the entity this one is parented to, null (NULL) for none.</summary>
+	IGameEntity? GetParent() => null;
+	/// <summary>Entity:GetParentPhysNum(): the physics bone of the parent this entity is attached to.</summary>
+	int GetParentPhysNum() => 0;
+	/// <summary>ent.Constraints: the constraint entities attached to this one (invalid ones may be listed).</summary>
+	IReadOnlyList<GameConstraint> GetConstraints() => System.Array.Empty<GameConstraint>();
 
 	/// <summary>Entity:GetAttachments(): the model's attachments, or null (GMod returns nil without a model).</summary>
 	IReadOnlyList<GameAttachment>? GetAttachments();
@@ -275,6 +281,16 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 }
 
 /// <summary>The trail tool's data table: { Color, Length, StartSize, EndSize, Material [, AttachmentID, Additive] }.</summary>
+/// <summary>A constraint entity (ent.Constraints[i]): its Type ("Weld", "Rope", ...) and Ent1..Ent6 (null when unset).</summary>
+public sealed class GameConstraint
+{
+	public string Type { get; set; } = "";
+	public bool IsValid { get; set; } = true;
+	public IGameEntity?[] Ents { get; set; } = new IGameEntity?[6];
+	public GameConstraint() { }
+	public GameConstraint( string type, IGameEntity? ent1, IGameEntity? ent2 ) { Type = type; Ents[0] = ent1; Ents[1] = ent2; }
+}
+
 public sealed record TrailData( WireColor Color, double Length, double StartSize, double EndSize, string Material, double? AttachmentID = null, bool? Additive = null );
 
 /// <summary>One entry of PhysObj:GetFrictionSnapshot(), the keys E2 keeps.</summary>

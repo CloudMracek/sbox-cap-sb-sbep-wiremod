@@ -124,4 +124,89 @@ public static class Lua
 
 	/// <summary>Lua's % operator: a - floor(a/b)*b (sign follows the divisor).</summary>
 	public static double Mod( double a, double b ) => a - Math.Floor( a / b ) * b;
+	/// <summary>
+	/// LuaJIT math.max(a, b): the interpreter folds the arguments with SSE maxsd, which yields the
+	/// accumulator only if it is strictly greater, so a NaN anywhere picks the later argument.
+	/// </summary>
+	public static double Max( double a, double b ) => a > b ? a : b;
+
+	/// <summary>LuaJIT math.min(a, b) (minsd): the accumulator only if strictly smaller.</summary>
+	public static double Min( double a, double b ) => a < b ? a : b;
+
+	public static double Max( params double[] v ) { var acc = v[0]; for ( int i = 1; i < v.Length; i++ ) acc = Max( acc, v[i] ); return acc; }
+	public static double Min( params double[] v ) { var acc = v[0]; for ( int i = 1; i < v.Length; i++ ) acc = Min( acc, v[i] ); return acc; }
+
+	/// <summary>
+	/// LuaJIT's lj_num2bit (bit.tobit): adds 2^52+2^51 and keeps the low 32 bits, i.e. rounds to
+	/// nearest and wraps modulo 2^32. NaN and infinities give 0.
+	/// </summary>
+	public static int ToBit( double v ) => unchecked( (int)BitConverter.DoubleToInt64Bits( v + 6755399441055744.0 ) );
+
+	/// <summary>
+	/// lj_num2int, the (int32_t) cast LuaJIT library functions use for integer arguments
+	/// (string.sub, string.char, string.rep...): truncates; NaN and out-of-range give INT_MIN as cvttsd2si does.
+	/// </summary>
+	public static int ToInt( double v ) => double.IsNaN( v ) || v >= 2147483648.0 || v <= -2147483649.0 ? int.MinValue : (int)v;
+
+	/// <summary>(int64_t) cast used by string.format("%d"): truncates; NaN and out-of-range give INT64_MIN.</summary>
+	public static long ToLong( double v ) => double.IsNaN( v ) || v >= 9223372036854775808.0 || v < -9223372036854775808.0 ? long.MinValue : (long)v;
+
+	static bool IsLuaSpace( char c ) => c == ' ' || (c >= '\t' && c <= '\r');
+	static int HexVal( char c ) => c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+
+	/// <summary>
+	/// tonumber(string) as LuaJIT's lj_strscan (STRSCAN_OPT_TONUM): surrounding whitespace, an optional
+	/// sign, decimal with exponent, hex "0x" with optional fraction and binary "p" exponent, "inf",
+	/// "infinity" and "nan" (case-insensitive). Anything else (including "", "0x", "1e") is nil.
+	/// </summary>
+	public static double? ToNumber( string s )
+	{
+		int p = 0, e = s.Length;
+		while ( p < e && IsLuaSpace( s[p] ) ) p++;
+		while ( e > p && IsLuaSpace( s[e - 1] ) ) e--;
+		if ( p >= e ) return null;
+		bool neg = false;
+		if ( s[p] == '-' || s[p] == '+' ) { neg = s[p] == '-'; p++; }
+		var body = s.Substring( p, e - p );
+		double v;
+		var lower = body.ToLowerInvariant();
+		if ( lower == "inf" || lower == "infinity" ) v = double.PositiveInfinity;
+		else if ( lower == "nan" ) v = double.NaN;
+		else if ( lower.StartsWith( "0x" ) )
+		{
+			int i = 2, digits = 0, fracDigits = 0;
+			System.Numerics.BigInteger mant = 0;
+			bool dot = false;
+			for ( ; i < body.Length; i++ )
+			{
+				char c = body[i];
+				if ( c == '.' && !dot ) { dot = true; continue; }
+				int h = HexVal( c );
+				if ( h < 0 ) break;
+				mant = mant * 16 + h;
+				digits++;
+				if ( dot ) fracDigits++;
+			}
+			if ( digits == 0 ) return null;
+			int exp = 0;
+			if ( i < body.Length && (body[i] == 'p' || body[i] == 'P') )
+			{
+				i++;
+				bool eneg = false;
+				if ( i < body.Length && (body[i] == '+' || body[i] == '-') ) { eneg = body[i] == '-'; i++; }
+				if ( i >= body.Length || !char.IsAsciiDigit( body[i] ) ) return null;
+				long ev = 0;
+				for ( ; i < body.Length && char.IsAsciiDigit( body[i] ); i++ ) ev = Math.Min( ev * 10 + (body[i] - '0'), 100000 );
+				exp = (int)(eneg ? -ev : ev);
+			}
+			if ( i != body.Length ) return null;
+			v = Math.ScaleB( (double)mant, exp - 4 * fracDigits );
+		}
+		else
+		{
+			if ( !System.Text.RegularExpressions.Regex.IsMatch( body, @"^([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?$" ) ) return null;
+			v = double.Parse( body, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture );
+		}
+		return neg ? -v : v;
+	}
 }

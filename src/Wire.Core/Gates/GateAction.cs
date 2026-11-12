@@ -27,7 +27,8 @@ public sealed class GateAction
 	public int CompactInputs { get; init; }
 	/// <summary>(outputs, inputs) -> overlay text. outputs is the "Out" value or a name->value map.</summary>
 	public Func<object, object[], string>? Label { get; init; }
-	public Func<WireGate, double, double>? ReadCell { get; init; }
+	/// <summary>gate.ReadCell(address); null is nil (hi-speed readers treat it as a failed read).</summary>
+	public Func<WireGate, double, double?>? ReadCell { get; init; }
 	public Func<WireGate, double, double, bool>? WriteCell { get; init; }
 	public Action<WireGate, string, string, WireNode, string, string>? OnInputWireLink { get; init; }
 	public Action<WireGate, string, string, WireNode, string, string>? OnOutputWireLink { get; init; }
@@ -41,7 +42,7 @@ public sealed class GateAction
 public static class GateActions
 {
 	static readonly Dictionary<string, GateAction> all = new();
-	static bool loaded;
+	static volatile bool loaded;
 
 	public static IReadOnlyDictionary<string, GateAction> All { get { EnsureLoaded(); return all; } }
 
@@ -70,14 +71,20 @@ public static class GateActions
 		("vector.lua", VectorGates.Register),
 	};
 
+	static readonly object loadLock = new();
+
 	static void EnsureLoaded()
 	{
 		if ( loaded ) return;
-		loaded = true;
-		// One group object for all files: the current category carries over between files, as in Lua.
-		var group = new GateGroup();
-		foreach ( var (_, reg) in files.OrderBy( f => f.File, StringComparer.Ordinal ) )
-			reg( group );
+		lock ( loadLock )
+		{
+			if ( loaded ) return;
+			// One group object for all files: the current category carries over between files, as in Lua.
+			var group = new GateGroup();
+			foreach ( var (_, reg) in files.OrderBy( f => f.File, StringComparer.Ordinal ) )
+				reg( group );
+			loaded = true;
+		}
 	}
 
 	internal static void Set( GateAction g ) => all[g.Key] = g;

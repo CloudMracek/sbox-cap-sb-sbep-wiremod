@@ -5,7 +5,7 @@ using System.Linq;
 namespace Wire.Gates;
 
 /// <summary>Port of entities/gmod_wire_gate.lua.</summary>
-public class WireGate : WireNode
+public class WireGate : WireNode, IWireMemory
 {
 	public override string ClassName => "gmod_wire_gate";
 	public string? ActionKey { get; private set; }
@@ -162,7 +162,22 @@ public class WireGate : WireNode
 		OverlayText = txt;
 	}
 
-	public double ReadCell( double address ) => Action?.ReadCell?.Invoke( this, address ) ?? 0;
+	public double? ReadCell( double address ) => Action?.ReadCell?.Invoke( this, address );
 	public bool WriteCell( double address, double value ) => Action?.WriteCell?.Invoke( this, address, value ) ?? false;
 	public bool HasMemory => Action?.ReadCell != null || Action?.WriteCell != null;
+	public bool HasReadCell => Action?.ReadCell != null;
+	public bool HasWriteCell => Action?.WriteCell != null;
+}
+
+/// <summary>
+/// The hi-speed memory interface (ENT:ReadCell / ENT:WriteCell). HasReadCell / HasWriteCell are
+/// the `ent.ReadCell` existence checks Lua callers make before calling.
+/// </summary>
+public interface IWireMemory
+{
+	bool HasReadCell { get; }
+	bool HasWriteCell { get; }
+	/// <summary>Null is nil.</summary>
+	double? ReadCell( double address );
+	bool WriteCell( double address, double value );
 }

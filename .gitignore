@@ -1,0 +1,8 @@
+# Upstream clones and downloaded tools: re-fetched by tools/fetch-sources.sh
+/sources/
+/tools/steamcmd/
+/tools/sbox-server/
+bin/
+obj/
+*.user
+.vs/

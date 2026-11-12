@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+
+namespace Wire;
+
+public abstract class WirePort
+{
+	public required WireNode Entity { get; init; }
+	public required string Name { get; init; }
+	public string? Desc { get; set; }
+	public required string Type { get; set; }
+	public object Value { get; set; } = 0.0;
+	/// <summary>Declaration order; ports are listed sorted by this (WireLib.PortComparator).</summary>
+	public int Num { get; set; }
+	internal bool Keep;
+	internal double TriggerTime = double.NaN;
+	internal int TriggerLimit = 8;
+}
+
+public sealed class WireInput : WirePort
+{
+	public WireNode? Src { get; internal set; }
+	public string? SrcId { get; internal set; }
+	public List<WirePathPoint>? Path { get; internal set; }
+	public string Material { get; set; } = "tripmine_laser";
+	public WireColor Color { get; set; } = new( 255, 255, 255, 255 );
+	public double Width { get; set; } = 1;
+}
+
+public sealed class WireOutput : WirePort
+{
+	public List<(WireNode Entity, string Name)> Connected { get; } = new();
+}
+
+/// <summary>A point of a drawn wire: entity-local position (Link_Node / Link_End).</summary>
+public readonly record struct WirePathPoint( WireNode? Entity, Vec3 Pos );
+
+/// <summary>
+/// Anything with wire ports (an entity with ENT.Inputs/ENT.Outputs in GMod). The engine layer
+/// subclasses or wraps this; Core subclasses it for gates and chips.
+/// </summary>
+public abstract class WireNode : IWireEntity
+{
+	static int nextIndex = 1;
+
+	public WireWorld World { get; }
+	public Dictionary<string, WireInput>? Inputs { get; internal set; }
+	public Dictionary<string, WireOutput>? Outputs { get; internal set; }
+	public bool IsValid { get; private set; } = true;
+	public int EntIndex { get; }
+	public virtual string ClassName => GetType().Name;
+	/// <summary>Player-set name (WireName) and the default debug name.</summary>
+	public string? WireName { get; set; }
+	public virtual string WireDebugName => ClassName;
+	/// <summary>Owner, for error reporting (WireLib.GetOwner).</summary>
+	public object? Owner { get; set; }
+
+	protected WireNode( WireWorld world )
+	{
+		World = world;
+		EntIndex = nextIndex++;
+		world.Add( this );
+	}
+
+	/// <summary>ENT:TriggerInput(name, value, iter). Default does nothing; the stored value is already set.</summary>
+	public virtual void TriggerInput( string name, object value, OutputIterator? iter ) { }
+	public virtual void OnInputWireLink( string iname, string itype, WireNode src, string oname, string otype ) { }
+	public virtual void OnOutputWireLink( string oname, string otype, WireNode dst, string iname, string itype ) { }
+	public virtual void OnInputWireUnlink( string iname, string itype, WireNode src, string oname, string otype ) { }
+	/// <summary>
+	/// ENT:Think. Return true to honour <see cref="NextThink"/> (GMod's "NextThink + return true");
+	/// otherwise the server default rate applies (GMod servers think SENTs about 5 times a second).
+	/// </summary>
+	public virtual bool Think() => false;
+	public virtual bool WantsThink => false;
+	public double NextThinkTime { get; private set; }
+	public void NextThink( double time ) => NextThinkTime = time;
+	public const double DefaultThinkInterval = 0.2;
+	/// <summary>Overlay text shown when looking at the entity.</summary>
+	public string OverlayText { get; protected set; } = "";
+
+	internal bool HasTriggerInput => true;
+
+	/// <summary>Removes the node: unlinks everything (WireLib.Remove) and drops it from the world.</summary>
+	public void Remove()
+	{
+		if ( !IsValid ) return;
+		WireLib.Remove( this );
+		OnRemove();
+		IsValid = false;
+		World.RemoveNode( this );
+	}
+
+	protected virtual void OnRemove() { }
+
+	public override string ToString() => $"Entity [{EntIndex}][{ClassName}]";
+}
+
+/// <summary>
+/// The set of wire nodes and the clock. CurTime drives the 8-triggers-per-tick limit, just as
+/// CurTime() did in GMod, so a feedback loop fires at most 8 times per tick per port.
+/// </summary>
+public sealed class WireWorld
+{
+	readonly List<WireNode> nodes = new();
+	public double CurTime { get; private set; }
+	/// <summary>Seconds per tick; GMod servers default to 66.67 ticks/s.</summary>
+	public double TickInterval { get; set; } = 1.0 / 66.6666;
+	public Action<WireNode, string>? OnError { get; set; }
+	public Action<string>? Log { get; set; }
+
+	public IReadOnlyList<WireNode> Nodes => nodes;
+
+	internal void Add( WireNode n ) => nodes.Add( n );
+	internal void RemoveNode( WireNode n ) => nodes.Remove( n );
+
+	/// <summary>Advances the clock by one tick and runs Think on every node that wants it.</summary>
+	public void Tick()
+	{
+		CurTime += TickInterval;
+		foreach ( var n in nodes.ToArray() )
+		{
+			if ( !n.IsValid || !n.WantsThink || CurTime < n.NextThinkTime ) continue;
+			var custom = n.Think();
+			if ( !custom ) n.NextThink( CurTime + WireNode.DefaultThinkInterval );
+		}
+	}
+
+	/// <summary>Sets the clock directly (tests, or an engine that owns time).</summary>
+	public void SetTime( double t ) => CurTime = t;
+}

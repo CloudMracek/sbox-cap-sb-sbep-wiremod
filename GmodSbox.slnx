@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Wire.Core/Wire.Core.csproj" />
+    <Project Path="src/Wire.Tests/Wire.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -97,7 +97,7 @@ public static class DataSignalLib
 	}
 
 	/// <summary>E2Lib.getHash(self, data): prf += #data / 10; tonumber(util.CRC(data)).</summary>
-	static double GetHash( E2Context? ctx, string? data )
+	internal static double GetHash( E2Context? ctx, string? data )
 	{
 		data ??= "";
 		if ( ctx != null ) ctx.Prf += data.Length / 10.0;
@@ -192,6 +192,7 @@ public static class DataSignalLib
 
 	public static void Register( E2Registry r )
 	{
+		r.RegisterExtension( "datasignal", true );
 		r.RegisterCallback( "postexecute", s =>
 		{
 			var w = World( s );

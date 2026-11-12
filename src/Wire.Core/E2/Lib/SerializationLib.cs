@@ -1171,6 +1171,7 @@ public static class SerializationLib
 
 	public static void Register( E2Registry r )
 	{
+		r.RegisterExtension( "serialization", true );
 		r.SetCost( 10 );
 		r.Def( "string vonEncode(array data)", ( s, a, t ) => VonEncode( s, a[0]! ) );
 		r.Def( "array vonDecode(string data)", ( s, a, t ) =>

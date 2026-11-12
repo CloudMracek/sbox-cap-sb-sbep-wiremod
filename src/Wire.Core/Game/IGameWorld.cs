@@ -67,6 +67,12 @@ public interface IGameWorld
 	Vec3 GetGravity();
 	/// <summary>physenv.GetPerformanceSettings().MaxVelocity (GMod default 4000); WireLib.clampForce derives its limit from it.</summary>
 	double GetMaxVelocity();
+
+	/// <summary>
+	/// constraint.GetAllConstrainedEntities(ent): the entity and everything joined to it through constraints,
+	/// directly or not; null (no value) for an invalid entity.
+	/// </summary>
+	IReadOnlyList<IGameEntity>? GetAllConstrainedEntities( IGameEntity ent );
 }
 
 /// <summary>The util.TraceLine / util.TraceHull argument table.</summary>
@@ -163,4 +169,5 @@ public sealed class EmptyGameWorld : IGameWorld
 	public double GetAirDensity() => 2;
 	public Vec3 GetGravity() => new( 0, 0, -600 );
 	public double GetMaxVelocity() => 4000;
+	public IReadOnlyList<IGameEntity>? GetAllConstrainedEntities( IGameEntity ent ) => ent.IsValid ? new[] { ent } : null;
 }

@@ -223,6 +223,14 @@ class FakeEntity : IGameEntity
 	public int GetBoneCount() => Bones.Count;
 	public int? LookupBone( string name ) { int i = Bones.IndexOf( name ); return i < 0 ? null : i; }
 	public string GetBoneName( int id ) => id >= 0 && id < Bones.Count ? Bones[id] : "__INVALIDBONE__";
+
+	public int Removed;
+	public void Remove() { Removed++; IsValid = false; }
+	public readonly Dictionary<string, string> NW2 = new();
+	public string? GetNW2String( string key ) => NW2.TryGetValue( key, out var v ) ? v : null;
+	public void SetNW2String( string key, string value ) => NW2[key] = value;
+	public string? PrintName;
+	public string? GetPrintName() => PrintName;
 }
 
 class FakePlayer : FakeEntity, IGamePlayer
@@ -329,6 +337,14 @@ class FakeWorld : IGameWorld
 	public double GetAirDensity() => 2;
 	public Vec3 GetGravity() => new( 0, 0, -600 );
 	public double GetMaxVelocity() => MaxVelocity;
+	/// <summary>Constraint groups: an entity's group is every entity in a list that contains it, else itself.</summary>
+	public readonly List<List<IGameEntity>> Constraints = new();
+	public IReadOnlyList<IGameEntity>? GetAllConstrainedEntities( IGameEntity ent )
+	{
+		if ( !ent.IsValid ) return null;
+		foreach ( var g in Constraints ) if ( g.Contains( ent ) ) return g;
+		return new[] { ent };
+	}
 
 	public int MaxPlayersValue = 24;
 	public WireNode? NodeOf( IGameEntity entity )

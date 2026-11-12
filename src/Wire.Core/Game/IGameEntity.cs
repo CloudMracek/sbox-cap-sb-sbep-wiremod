@@ -198,6 +198,17 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	int? LookupBone( string name );
 	/// <summary>Entity:GetBoneName(index): "__INVALIDBONE__" for an index out of range, as GMod.</summary>
 	string GetBoneName( int index );
+
+	// ---- selfaware.lua (E2) ----
+
+	/// <summary>Entity:Remove(): removes the entity (GMod deletes it at the end of the frame).</summary>
+	void Remove();
+	/// <summary>Entity:GetNW2String(key) without a fallback: null when the networked string was never set.</summary>
+	string? GetNW2String( string key );
+	/// <summary>Entity:SetNW2String(key, value).</summary>
+	void SetNW2String( string key, string value );
+	/// <summary>ENT.PrintName of a scripted entity ("Wire Gate"); null (nil) for engine entities such as props.</summary>
+	string? GetPrintName();
 }
 
 /// <summary>The trail tool's data table: { Color, Length, StartSize, EndSize, Material [, AttachmentID, Additive] }.</summary>
@@ -443,4 +454,10 @@ public sealed class GameWorldEntity : IGameEntity
 	public int GetBoneCount() => 0;
 	public int? LookupBone( string name ) => null;
 	public string GetBoneName( int index ) => "__INVALIDBONE__";
+	/// <summary>Removing the world does nothing.</summary>
+	public void Remove() { }
+	/// <summary>No networked strings are kept on the shared sentinel.</summary>
+	public string? GetNW2String( string key ) => null;
+	public void SetNW2String( string key, string value ) { }
+	public string? GetPrintName() => null;
 }

@@ -415,6 +415,26 @@ class SboxEntity : IGameEntity
 		var all = Renderer?.Model?.Bones?.AllBones;
 		return all != null && index >= 0 && index < all.Count ? all[index].Name : "__INVALIDBONE__";
 	}
+
+	// ---- selfaware.lua ----
+
+	/// <summary>Entity:Remove(): destroys the GameObject (its WireEntity removes the wire node).</summary>
+	public void Remove()
+	{
+		if ( Go.IsValid() ) Go.Destroy();
+	}
+
+	readonly Dictionary<string, string> nw2 = new();
+
+	/// <summary>
+	/// Approximate GetNW2String / SetNW2String: kept on this wrapper on the host, not networked to clients
+	/// (nothing client-side reads them in this addon).
+	/// </summary>
+	public string GetNW2String( string key ) => nw2.TryGetValue( key, out var v ) ? v : null;
+	public void SetNW2String( string key, string value ) => nw2[key] = value;
+
+	/// <summary>ENT.PrintName: "Wire Gate" for gates; props and other plain objects have none, like engine entities.</summary>
+	public string GetPrintName() => Get<GateEntity>() != null ? "Wire Gate" : null;
 }
 
 /// <summary>

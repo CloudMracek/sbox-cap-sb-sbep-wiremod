@@ -196,4 +196,41 @@ public sealed class SboxGameWorld : IGameWorld
 	public double GetAirDensity() => scene.PhysicsWorld.AirDensity;
 	public Vec3 GetGravity() => ToW( scene.PhysicsWorld.Gravity );
 	public double GetMaxVelocity() => 4000;
+
+	/// <summary>
+	/// Approximate constraint.GetAllConstrainedEntities: S&amp;box has no constraint table, so every Joint component
+	/// in the scene links the entity of its own object to the entity of its Body; the result is everything reachable
+	/// from <paramref name="ent"/> that way, itself included.
+	/// </summary>
+	public IReadOnlyList<IGameEntity> GetAllConstrainedEntities( IGameEntity ent )
+	{
+		var start = Of( ent );
+		if ( !ent.IsValid || start == null || !start.IsValid() ) return null;
+		var links = new Dictionary<GameObject, List<GameObject>>();
+		void Link( GameObject a, GameObject b )
+		{
+			if ( !links.TryGetValue( a, out var l ) ) links[a] = l = new();
+			l.Add( b );
+		}
+		foreach ( var joint in scene.GetAll<Joint>() )
+		{
+			if ( !joint.IsValid() || !joint.Body.IsValid() ) continue;
+			var a = Canonical( joint.GameObject );
+			var b = Canonical( joint.Body );
+			Link( a, b );
+			Link( b, a );
+		}
+		var seen = new HashSet<GameObject> { start };
+		var queue = new Queue<GameObject>();
+		queue.Enqueue( start );
+		var result = new List<IGameEntity>();
+		while ( queue.Count > 0 )
+		{
+			var go = queue.Dequeue();
+			if ( Wrap( go ) is { } e ) result.Add( e );
+			if ( !links.TryGetValue( go, out var next ) ) continue;
+			foreach ( var n in next ) if ( seen.Add( n ) ) queue.Enqueue( n );
+		}
+		return result;
+	}
 }

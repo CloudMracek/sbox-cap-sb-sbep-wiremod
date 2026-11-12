@@ -57,6 +57,16 @@ public class E2Chip : WireNode
 
 	void SetOverlay( string text ) => OverlayText = text;
 
+	/// <summary>selfaware.lua: this.name = name; this.WireDebugName = debugName (unchanged when null).</summary>
+	internal void SetName( string name, string? wireDebugName = null )
+	{
+		Name = name;
+		if ( wireDebugName != null ) debugName = wireDebugName;
+	}
+
+	/// <summary>ENT:SetOverlayText(text), as selfaware.lua calls it.</summary>
+	internal void SetOverlayText( string text ) => SetOverlay( text );
+
 	// ---- hooks ----
 
 	void CallHook( string hook )

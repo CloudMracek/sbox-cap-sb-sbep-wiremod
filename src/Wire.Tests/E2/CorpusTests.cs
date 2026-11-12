@@ -127,10 +127,7 @@ public class CorpusTests
 		["runtime/base/userfunctions/methods_const.txt"] = "noranger (ranger.lua) not ported",
 		["compiler/parser/events.txt"] = "chat (chat.lua) event not ported",
 		["regressions/3195.txt"] = "noegpobject (egp) not ported",
-		["regressions/2876.txt"] = "changed (selfaware.lua) not ported",
 		["regressions/2958.txt"] = "soundDuration (sound.lua) not ported",
-		["runtime/types/array.txt"] = "entity() (selfaware.lua) not ported",
-		["runtime/types/array/indexof.txt"] = "entity() (selfaware.lua) not ported",
 		["runtime/strict.txt"] = "chatClk (chat.lua) not ported",
 		["runtime/types/number/index.txt"] = "wirelink.lua not ported",
 	};

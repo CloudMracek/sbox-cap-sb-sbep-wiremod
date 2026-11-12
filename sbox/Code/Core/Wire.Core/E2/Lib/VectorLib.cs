@@ -400,6 +400,6 @@ public static class VectorLib
 		r.SetCost( 5 );
 
 		r.Def( "string toString(vector vec)", ( s, a, t ) => Format( Vv( a[0] ) ) );
-		r.Def( "string vector:toString()", ( s, a, t ) => Format( Vv( a[0] ) ) );
+		r.Def( "string vector:toString() = e2function string toString(vector vec)", ( s, a, t ) => Format( Vv( a[0] ) ) );
 	}
 }

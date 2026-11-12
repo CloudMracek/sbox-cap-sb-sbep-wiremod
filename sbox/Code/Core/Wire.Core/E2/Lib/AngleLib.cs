@@ -183,6 +183,6 @@ public static class AngleLib
 		r.Def( "vector angle:right()", ( s, a, t ) => AngleVectors( Aa( a[0] ) ).Right );
 		r.Def( "vector angle:up()", ( s, a, t ) => AngleVectors( Aa( a[0] ) ).Up );
 		r.Def( "string toString(angle ang)", ( s, a, t ) => Format( Aa( a[0] ) ) );
-		r.Def( "string angle:toString()", ( s, a, t ) => Format( Aa( a[0] ) ) );
+		r.Def( "string angle:toString() = e2function string toString(angle ang)", ( s, a, t ) => Format( Aa( a[0] ) ) );
 	}
 }

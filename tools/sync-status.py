@@ -5,6 +5,13 @@ Rules (only ever raises todo/ported/tested; compiled/verified/skip set by hand a
 unless the code they point at disappeared, which drops the row back to todo):
   gate     ported  when src/**/Gates/*.cs contains  Key = "<key>" or g.Add( Helper( "<key>"
            tested  when additionally a test file in src/*Tests*/ contains "<key>" as a string literal
+  e2func   ported  when a library in src/Wire.Core/E2/Lib/*.cs registers the verbatim signature (the wire.csv
+                   `name`, i.e. the e2function header whitespace-collapsed as tools/inventory.py extracts it)
+                   through r.Def( "<signature>", ... )
+           tested  when additionally a test file in src/*Tests*/ contains "<signature>" as a string literal,
+                   or the signature is listed in parity/e2-corpus-coverage.txt (written by the corpus test
+                   CorpusTests.CorpusRunsLikeE2Tests: headers resolved by upstream corpus scripts that pass;
+                   that test fails on any corpus mismatch, and statuses are only synced after tests pass)
 Run through tools/check.sh, which only syncs after `dotnet test` passed.
 Usage: python3 -I tools/sync-status.py [--check]
 """
@@ -32,25 +39,40 @@ def main():
     test_text = "".join(read(p) for p in glob.glob(os.path.join(ROOT, "src/*Tests*/**/*.cs"), recursive=True))
     tested_keys = {k for k in gate_keys if f'"{k}"' in test_text}
 
+    e2_sigs = {}  # signature -> port path
+    for p in sorted(glob.glob(os.path.join(ROOT, "src/Wire.Core/E2/Lib/*.cs"))):
+        for m in re.finditer(r'\br\.Def\(\s*"((?:[^"\\]|\\.)*)"', read(p)):
+            sig = re.sub(r"\s+", " ", m.group(1).replace('\\"', '"')).strip()
+            e2_sigs.setdefault(sig, os.path.relpath(p, ROOT))
+    cov_path = os.path.join(ROOT, "parity/e2-corpus-coverage.txt")
+    corpus = set()
+    if os.path.exists(cov_path):
+        corpus = {l.strip() for l in read(cov_path).splitlines() if l.strip() and not l.startswith("#")}
+    e2_tested = {s for s in e2_sigs if f'"{s}"' in test_text or s in corpus}
+
     changed = 0
     for path in sorted(glob.glob(os.path.join(ROOT, "parity/*.csv"))):
         with open(path, newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
             fields = rows[0].keys() if rows else []
         for r in rows:
-            if r["addon"] != "wire" or r["kind"] != "gate":
+            if r["addon"] != "wire" or r["kind"] not in ("gate", "e2func"):
                 continue
             key = r["name"]
-            if key in tested_keys:
+            if r["kind"] == "gate":
+                tested, ported, port = key in tested_keys, key in gate_keys, "src/Wire.Core/Gates"
+            else:
+                tested, ported, port = key in e2_tested, key in e2_sigs, e2_sigs.get(key, "")
+            if tested:
                 new = "tested" if r["status"] in ("todo", "ported", "tested") else r["status"]
-            elif key in gate_keys:
+            elif ported:
                 new = "ported" if r["status"] in ("todo", "ported", "tested") else r["status"]
             else:
                 new = "todo" if r["status"] != "skip" else "skip"
             if new != r["status"]:
                 changed += 1
                 r["status"] = new
-                r["port"] = "src/Wire.Core/Gates" if new != "todo" else ""
+                r["port"] = port if new != "todo" else ""
         if not check:
             with open(path, "w", newline="", encoding="utf-8") as fh:
                 w = csv.DictWriter(fh, fields)
@@ -60,6 +82,10 @@ def main():
                          for r in csv.DictReader(open(p, encoding="utf-8")) if r["kind"] == "gate"}
     if extra:
         print("gate keys in C# that upstream doesn't have:", sorted(extra))
+    e2_extra = set(e2_sigs) - {r["name"] for r in csv.DictReader(open(os.path.join(ROOT, "parity/wire.csv"), encoding="utf-8"))
+                               if r["kind"] == "e2func"}
+    if e2_extra:
+        print("e2function signatures in C# that upstream doesn't have:", sorted(e2_extra))
     print(f"{changed} rows changed" + (" (check only)" if check else ""))
     return 1 if check and changed else 0
 

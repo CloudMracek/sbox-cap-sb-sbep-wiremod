@@ -414,8 +414,17 @@ class FakeWorld : IGameWorld
 	public IReadOnlyList<IGamePlayer> GetAllPlayers() => Players;
 	public IReadOnlyList<IGameEntity> FindInSphere( Vec3 c, double r ) { LastFind = (c, c, r); return Found; }
 	public IReadOnlyList<IGameEntity> FindInBox( Vec3 mins, Vec3 maxs ) { LastFind = (mins, maxs, 0); return Found; }
-	public TraceResult TraceLine( TraceData d ) { LastTrace = d; LastTraceKind = "line"; return NextTrace ?? TraceResult.Miss( d ); }
-	public TraceResult TraceHull( TraceData d ) { LastTrace = d; LastTraceKind = "hull"; return NextTrace ?? TraceResult.Miss( d ); }
+	public readonly List<(string Kind, TraceData Data)> Traces = new();
+	/// <summary>When set, answers a trace first (null falls back to NextTrace / a miss).</summary>
+	public Func<string, TraceData, TraceResult?>? TraceFn;
+	TraceResult DoTrace( string kind, TraceData d )
+	{
+		LastTrace = d; LastTraceKind = kind; Traces.Add( (kind, d) );
+		return TraceFn?.Invoke( kind, d ) ?? NextTrace ?? TraceResult.Miss( d );
+	}
+	public TraceResult TraceLine( TraceData d ) => DoTrace( "line", d );
+	public TraceResult TraceHull( TraceData d ) => DoTrace( "hull", d );
+	public TraceResult TraceEntity( TraceData d, IGameEntity ent ) => DoTrace( "entity " + ent.EntIndex, d );
 	public bool IsInWorld( Vec3 pos ) => true;
 	public Func<Vec3, int> PointContentsAt { get; set; } = _ => 0;
 	public int PointContents( Vec3 pos ) => PointContentsAt( pos );

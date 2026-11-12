@@ -30,6 +30,8 @@ public interface IGameWorld
 	TraceResult TraceLine( TraceData data );
 	/// <summary>util.TraceHull(tracedata): a box from Mins to Maxs swept from Start to EndPos.</summary>
 	TraceResult TraceHull( TraceData data );
+	/// <summary>util.TraceEntity(tracedata, ent): sweeps the collision box of <paramref name="ent"/> from Start to EndPos.</summary>
+	TraceResult TraceEntity( TraceData data, IGameEntity ent ) => TraceLine( data );
 	/// <summary>util.IsInWorld(pos).</summary>
 	bool IsInWorld( Vec3 pos );
 	/// <summary>util.PointContents(pos): the CONTENTS_* bit flags at a point (0 = CONTENTS_EMPTY).</summary>
@@ -198,6 +200,12 @@ public sealed class TraceData
 	public Vec3 Maxs { get; init; }
 	/// <summary>Entities the trace ignores; null for none.</summary>
 	public IReadOnlyList<IGameEntity>? Filter { get; init; }
+	/// <summary>True: Filter is a whitelist, only those entities can be hit (the Wiremod trace extension).</summary>
+	public bool Whitelist { get; init; }
+	/// <summary>ignoreworld: the trace passes through the world.</summary>
+	public bool IgnoreWorld { get; init; }
+	/// <summary>The CONTENTS mask (MASK_*); null is the default MASK_SOLID.</summary>
+	public int? Mask { get; init; }
 }
 
 /// <summary>
@@ -208,7 +216,7 @@ public sealed class TraceResult
 {
 	/// <summary>The entity hit; null is NULL.</summary>
 	public IGameEntity? Entity { get; init; }
-	public double Fraction { get; init; }
+	public double Fraction { get; set; }
 	public double FractionLeftSolid { get; init; }
 	public bool Hit { get; init; }
 	public double HitBox { get; init; }
@@ -216,7 +224,9 @@ public sealed class TraceResult
 	public bool HitNoDraw { get; init; }
 	public bool HitNonWorld { get; init; }
 	public Vec3 HitNormal { get; init; }
-	public Vec3 HitPos { get; init; }
+	public Vec3 HitPos { get; set; }
+	/// <summary>Set by the ranger extension: the start of the trace before any "left solid" adjustment.</summary>
+	public Vec3? RealStartPos { get; set; }
 	public bool HitSky { get; init; }
 	public string HitTexture { get; init; } = "";
 	public bool HitWorld { get; init; }

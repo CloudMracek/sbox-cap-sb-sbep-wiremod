@@ -144,12 +144,43 @@ public sealed class SboxGameWorld : IGameWorld
 	public TraceResult TraceHull( TraceData data )
 		=> Run( scene.Trace.Box( new BBox( ToS( data.Mins ), ToS( data.Maxs ) ), ToS( data.Start ), ToS( data.EndPos ) ), data );
 
+	/// <summary>
+	/// TraceEntity: the entity's collision box swept like a hull. GMod sweeps the physics shape and also checks the
+	/// entity's own rotation; this is axis aligned in the world.
+	/// </summary>
+	public TraceResult TraceEntity( TraceData data, IGameEntity ent )
+		=> TraceHull( new TraceData
+		{
+			Start = data.Start, EndPos = data.EndPos, Mins = ent.OBBMins(), Maxs = ent.OBBMaxs(), Filter = data.Filter,
+			Whitelist = data.Whitelist, IgnoreWorld = data.IgnoreWorld, Mask = data.Mask,
+		} );
+
+	/// <summary>
+	/// Runs the trace. S&amp;box has no CONTENTS masks: Mask 0 hits nothing, any other mask is the default solid trace
+	/// (water is not a trace target). IgnoreWorld and Whitelist are done by re-running the trace behind each unwanted hit
+	/// (up to 32 times), since the scene trace can only ignore objects, not keep a list.
+	/// </summary>
 	TraceResult Run( SceneTrace trace, TraceData data )
 	{
-		if ( data.Filter != null )
+		if ( data.Mask == 0 ) return TraceResult.Miss( data );
+		var allowed = data.Whitelist ? new HashSet<IGameEntity>( data.Filter ?? new IGameEntity[0] ) : null;
+		if ( data.Filter != null && !data.Whitelist )
 			foreach ( var f in data.Filter )
 				if ( Of( f ) is { } go && go.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( go );
-		var r = trace.Run();
+		SceneTraceResult r = default;
+		bool unwanted = false;
+		for ( int i = 0; i < 32; i++ )
+		{
+			r = trace.Run();
+			if ( !r.Hit ) break;
+			var hit = Wrap( r.GameObject );
+			bool isWorld = hit == null || (hit as SboxEntity)!.Go.GetComponent<Rigidbody>() == null;
+			unwanted = (data.IgnoreWorld && isWorld) || (allowed != null && (hit == null || !allowed.Contains( hit )));
+			if ( !unwanted ) break;
+			if ( !r.GameObject.IsValid() ) return TraceResult.Miss( data );
+			trace = trace.IgnoreGameObjectHierarchy( r.GameObject );
+		}
+		if ( r.Hit && unwanted ) return TraceResult.Miss( data );
 		var ent = r.Hit ? Wrap( r.GameObject ) : null;
 		bool world = r.Hit && (ent == null || (ent as SboxEntity)!.Go.GetComponent<Rigidbody>() == null);
 		var dir = data.EndPos - data.Start;

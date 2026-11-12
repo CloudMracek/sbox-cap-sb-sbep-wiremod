@@ -190,7 +190,7 @@ public class CoreLibTests
 			SignalLibTests.Cases, SignalLibTests.StrCases,
 			DataSignalLibTests.Cases, DataSignalLibTests.StrCases,
 			GameTickLibTests.Cases, EntityLibTests.Cases, SelfAwareLibTests.Cases, PlayerLibTests.Cases,
-			WeaponLibTests.Cases, NpcLibTests.Cases, ServerInfoLibTests.Cases, FindLibTests.Cases, RangerLibTests.Cases, BoneLibTests.Cases, ConstraintLibTests.Cases,  DamageLibTests.Cases,  ChatLibTests.Cases,
+			WeaponLibTests.Cases, NpcLibTests.Cases, ServerInfoLibTests.Cases, FindLibTests.Cases, RangerLibTests.Cases, BoneLibTests.Cases, ConstraintLibTests.Cases,  DamageLibTests.Cases,  ChatLibTests.Cases,  ConsoleLibTests.Cases,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 

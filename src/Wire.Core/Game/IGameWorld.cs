@@ -98,6 +98,16 @@ public interface IGameWorld
 	/// </summary>
 	bool CanDamage( IGamePlayer player, IGameEntity target );
 	/// <summary>util.BlastDamage(inflictor, attacker, origin, radius, damage): radius damage to everything around the point.</summary>
+	/// <summary>IsConCommandBlocked(cmd): GMod's built-in blocked console commands.</summary>
+	bool IsConCommandBlocked( string command ) => false;
+	/// <summary>hook.Run("Expression2_CanConCmd", ply, cmd) ~= false.</summary>
+	bool CanConCmd( IGamePlayer player, string command ) => true;
+	/// <summary>hook.Run("Expression2_CanConVar", ply, cvar) ~= false.</summary>
+	bool CanConVar( IGamePlayer player, string cvar ) => true;
+	/// <summary>cvars.Number(name, default).</summary>
+	double GetCvarNumber( string name, double def ) => def;
+	/// <summary>cvars.Bool(name).</summary>
+	bool GetCvarBool( string name ) => false;
 	void BlastDamage( IGameEntity? inflictor, IGamePlayer? attacker, Vec3 origin, double radius, double damage ) { }
 	/// <summary>WireLib.CanDrive(player, target): hook.Run("CanDrive", ...) ~= false / CPPI.</summary>
 	bool CanDrive( IGamePlayer player, IGameEntity target );

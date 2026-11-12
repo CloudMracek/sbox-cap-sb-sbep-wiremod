@@ -407,4 +407,13 @@ public sealed class SboxGameWorld : IGameWorld
 			d.OnDamage( new DamageInfo { Damage = (float)(damage * (1 - dist / radius)), Attacker = attackerGo, Weapon = weaponGo, Position = center, Origin = center } );
 		}
 	}
+
+	/// <summary>
+	/// cvars.Number: the S&amp;box console variable of the same name, the default when there is none. GMod's sbox_max*
+	/// limits do not exist here, so they read as the default.
+	/// </summary>
+	public double GetCvarNumber( string name, double def )
+		=> double.TryParse( ConsoleSystem.GetValue( name, "" ), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v ) ? v : def;
+
+	public bool GetCvarBool( string name ) => GetCvarNumber( name, 0 ) != 0;
 }

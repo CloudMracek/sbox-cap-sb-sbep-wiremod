@@ -352,6 +352,10 @@ public interface IGamePlayer : IGameEntity
 
 	/// <summary>Player:GetInfoNum(cvar, default): the client's convar as a number, the default when it is unset or not numeric.</summary>
 	double GetInfoNum( string cvar, double def );
+	/// <summary>Player:GetInfo(cvar): the client's convar as a string, null (nil) when unset.</summary>
+	string? GetInfo( string cvar ) => null;
+	/// <summary>Player:ConCommand(cmd): runs the console command on the player's client.</summary>
+	void ConCommand( string command ) { }
 	/// <summary>Player:PrintMessage(HUD_PRINT*, text): 1 notify, 2 console, 3 talk (chat), 4 centre of the screen.</summary>
 	void PrintMessage( int type, string text );
 	/// <summary>WireLib.AddNotify(ply, text, NOTIFY_*, duration): a hint popup (type 0 generic).</summary>

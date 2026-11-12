@@ -327,6 +327,10 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public void SetWeaponColor( Vec3 c ) => WeaponColor = c;
 	public readonly Dictionary<string, double> InfoNums = new();
 	public double GetInfoNum( string cvar, double def ) => InfoNums.TryGetValue( cvar, out var v ) ? v : def;
+	public readonly Dictionary<string, string> Infos = new();
+	public readonly List<string> ConCommands = new();
+	public string? GetInfo( string cvar ) => Infos.TryGetValue( cvar, out var v ) ? v : null;
+	public void ConCommand( string command ) => ConCommands.Add( command );
 	public readonly List<(int Type, string Text)> Messages = new();
 	public void PrintMessage( int type, string text ) => Messages.Add( (type, text) );
 	public readonly List<(string Text, int Type, double Duration)> Notifies = new();
@@ -498,6 +502,13 @@ class FakeWorld : IGameWorld
 	public bool CanPunt( IGamePlayer p, IGameEntity e ) => AllowPunt;
 	public bool CanUse( IGamePlayer p, IGameEntity e ) => AllowUse;
 	public bool CanDamage( IGamePlayer p, IGameEntity e ) => AllowDamage;
+	public readonly HashSet<string> BlockedCommands = new(), BlockedByHook = new(), BlockedConVars = new();
+	public readonly Dictionary<string, double> Cvars = new();
+	public bool IsConCommandBlocked( string c ) => BlockedCommands.Contains( c );
+	public bool CanConCmd( IGamePlayer p, string c ) => !BlockedByHook.Contains( c );
+	public bool CanConVar( IGamePlayer p, string c ) => !BlockedConVars.Contains( c );
+	public double GetCvarNumber( string n, double def ) => Cvars.TryGetValue( n, out var v ) ? v : def;
+	public bool GetCvarBool( string n ) => Cvars.TryGetValue( n, out var v ) && v != 0;
 	public readonly List<string> Blasts = new();
 	public void BlastDamage( IGameEntity? inflictor, IGamePlayer? attacker, Vec3 origin, double radius, double damage )
 		=> Blasts.Add( $"blast {inflictor?.EntIndex} {attacker?.EntIndex} {origin} {radius} {damage}" );

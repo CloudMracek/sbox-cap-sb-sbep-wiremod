@@ -667,6 +667,13 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 
 	/// <summary>No client convars: every Player:GetInfoNum gives its default.</summary>
 	public double GetInfoNum( string cvar, double def ) => def;
+	/// <summary>No client convars: GetInfo is nil, so convar() reads "" and the whitelists are empty.</summary>
+	public string GetInfo( string cvar ) => null;
+	/// <summary>
+	/// Player:ConCommand cannot run a command on the client from the server addon: dropped. (wire_expression2_concmd
+	/// is a client convar that reads 0 here anyway, so concmd() never reaches this.)
+	/// </summary>
+	public void ConCommand( string command ) { }
 
 	/// <summary>No HUD channels to a single player yet: logged with the HUD_PRINT* type.</summary>
 	public void PrintMessage( int type, string text ) => Log.Info( $"[{Nick()}:{type}] {text}" );

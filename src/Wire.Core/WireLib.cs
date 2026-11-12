@@ -193,7 +193,7 @@ public static class WireLib
 		{
 			ent.TriggerInput( name, value, iter );
 		}
-		catch ( Exception e ) when ( e is not OutOfMemoryException )
+		catch ( Exception e )
 		{
 			ent.World.OnError?.Invoke( ent, $"Wire error ({ent}): {e.Message}" );
 		}

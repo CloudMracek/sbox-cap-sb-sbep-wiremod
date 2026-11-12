@@ -1,0 +1,17 @@
+{
+  "Title": "GMod Wire Port",
+  "Type": "addon",
+  "Org": "local",
+  "Ident": "gmodwire",
+  "Schema": 1,
+  "IncludeSourceFiles": false,
+  "Resources": null,
+  "PackageReferences": [],
+  "EditorReferences": null,
+  "Mounts": [],
+  "IsStandaloneOnly": false,
+  "Metadata": {
+    "ParentPackage": "facepunch.sandbox",
+    "CsProjName": ""
+  }
+}

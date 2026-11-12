@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<SboxManaged>$(MSBuildThisFileDirectory)../sbox-server/bin/managed</SboxManaged>
+	</PropertyGroup>
+	<ItemGroup>
+		<!-- The engine's own Roslyn, so the walker sees the same symbol types it was built against. -->
+		<Reference Include="$(SboxManaged)/Microsoft.CodeAnalysis.dll" />
+		<Reference Include="$(SboxManaged)/Microsoft.CodeAnalysis.CSharp.dll" />
+		<Reference Include="$(SboxManaged)/Sandbox.Compiling.dll" />
+	</ItemGroup>
+</Project>

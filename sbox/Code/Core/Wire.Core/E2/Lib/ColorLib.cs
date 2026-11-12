@@ -17,35 +17,17 @@ public static class ColorLib
 	static double[] Arr( object? v ) => (double[])v!;
 
 	/// <summary>An ENTITY value as the engine entity (null for NULL or an entity without one).</summary>
-	public static IGameEntity? Ent( object? v ) => (v as WireEntityRef)?.Target switch
-	{
-		IGameEntity g => g,
-		WireNode n => n.World.Game?.EntityOf( n ),
-		_ => null,
-	};
+	public static IGameEntity? Ent( object? v ) => EntityLib.Resolve( v );
 
 	static bool Valid( IGameEntity? e ) => e != null && e.IsValid;
 
-	static IGameWorld Game( E2Context s ) => s.Entity?.World.GameOrEmpty ?? EmptyGameWorld.Instance;
+	static IGameWorld Game( E2Context s ) => EntityLib.Game( s );
 
-	/// <summary>E2Lib.getOwner(self, entity) (GetPlayer stands for GetPlayer / the undo tables / GetOwner / CPPI).</summary>
-	public static object? GetOwner( E2Context s, IGameEntity? e )
-	{
-		if ( e == null ) return null;
-		if ( ReferenceEquals( e, s.Player ) ) return s.Player;
-		if ( s.Entity != null && ReferenceEquals( e, s.Entity.World.Game?.EntityOf( s.Entity ) ) ) return s.Player;
-		var ply = e.GetPlayer();
-		return ply != null && ply.IsValid ? ply : null;
-	}
+	/// <summary>E2Lib.getOwner(self, entity): see <see cref="EntityLib.GetOwner"/>.</summary>
+	public static object? GetOwner( E2Context s, IGameEntity? e ) => EntityLib.GetOwner( s, e );
 
-	/// <summary>E2Lib.isOwner(self, entity): always true in single player (game.SinglePlayer(), i.e. maxplayers 1).</summary>
-	public static bool IsOwner( E2Context s, IGameEntity? e )
-	{
-		if ( Game( s ).MaxPlayers() == 1 ) return true;
-		var owner = GetOwner( s, e );
-		if ( owner is not IWireEntity w || !w.IsValid ) return false;
-		return ReferenceEquals( owner, s.Player );
-	}
+	/// <summary>E2Lib.isOwner(self, entity): see <see cref="EntityLib.IsOwner"/>.</summary>
+	public static bool IsOwner( E2Context s, IGameEntity? e ) => EntityLib.IsOwner( s, e );
 
 	/// <summary>Lua number to C int (lua_tointeger / cvttsd2si): truncation, 0x80000000 when out of range or NaN.</summary>
 	static int CInt( double v ) => double.IsNaN( v ) || v >= 2147483648.0 || v <= -2147483649.0 ? int.MinValue : (int)v;

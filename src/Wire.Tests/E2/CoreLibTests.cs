@@ -179,6 +179,7 @@ public class CoreLibTests
 			AngleLibTests.Cases, AngleLibTests.AngCases, AngleLibTests.AngApproxCases, AngleLibTests.VecCases, AngleLibTests.StrCases,
 			Vector2LibTests.Cases, Vector2LibTests.V2Cases, Vector2LibTests.V4Cases, Vector2LibTests.StrCases, Vector2LibTests.OtherSignatures,
 			ArrayLibTests.Cases, ArrayLibTests.StrCases,
+			TableLibTests.Cases, TableLibTests.StrCases,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 
@@ -193,6 +194,7 @@ public class CoreLibTests
 			"number randint(number n)", "number randint(number a, number b)",
 			"table string:gmatch(string pattern)", "table string:gmatch(string pattern, position)",
 			"string array:id()",
+			"string table:id()", "void printTable( table tbl )",
 		} );
 
 		var missing = registered.Where( h => !mentioned.Contains( h ) ).OrderBy( h => h ).ToList();

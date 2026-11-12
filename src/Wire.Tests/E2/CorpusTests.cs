@@ -121,8 +121,6 @@ public class CorpusTests
 	/// </summary>
 	public static readonly Dictionary<string, string> Skipped = new()
 	{
-		["compiler/parser/foreach.txt"] = "table iteration (table.lua) not ported",
-		["runtime/base/stringcall/userfunctions.txt"] = "typeids (table.lua) not ported",
 		["runtime/base/userfunctions/functions.txt"] = "noranger (ranger.lua) not ported",
 		["runtime/base/userfunctions/functions_const.txt"] = "noranger (ranger.lua) not ported",
 		["runtime/base/userfunctions/methods.txt"] = "noranger (ranger.lua) not ported",
@@ -135,21 +133,17 @@ public class CorpusTests
 		["compiler/parser/events.txt"] = "tick event (timer.lua) not ported",
 		["compiler/preprocessor/commands/ifdef.txt"] = "#ifdef print(...) needs debug.lua",
 		["compiler/preprocessor/commands/ifndef.txt"] = "#ifndef print(...) needs debug.lua",
-		["regressions/2803.txt"] = "table iteration (table.lua) not ported",
+		["regressions/3195.txt"] = "operator_is(function) (functions.lua) not ported",
 		["regressions/2876.txt"] = "changed (selfaware.lua) not ported",
 		["regressions/2958.txt"] = "soundDuration (sound.lua) not ported",
-		["regressions/3325.txt"] = "table indexing (table.lua) not ported",
-		["regressions/3195.txt"] = "table.lua not ported",
 		["runtime/base/loops/for.txt"] = "print (debug.lua) not ported",
 		["runtime/base/stringcall/builtins.txt"] = "print (debug.lua) not ported",
-		["runtime/base/userfunctions/variadic.txt"] = "table.lua not ported",
 		["runtime/libraries/debug.txt"] = "debug.lua not ported",
 		["runtime/libraries/serialization.txt"] = "serialization.lua not ported",
 		["runtime/strict.txt"] = "entity.lua not ported",
 		["runtime/types/entity.txt"] = "entity.lua not ported",
 		["runtime/types/number/index.txt"] = "wirelink.lua not ported",
 		["runtime/types/quaternion.txt"] = "quaternion.lua not ported",
-		["runtime/types/table.txt"] = "table.lua not ported",
 	};
 
 	/// <summary>

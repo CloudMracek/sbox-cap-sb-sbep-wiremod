@@ -261,4 +261,7 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 		var end = start + GetAimVector() * 32768;
 		return World.TraceLine( new TraceData { Start = start, EndPos = end, Filter = new IGameEntity[] { this } } );
 	}
+
+	/// <summary>No chat channel to a single player yet: logged.</summary>
+	public void ChatPrint( string text ) => Log.Info( $"[{Nick()}] {text}" );
 }

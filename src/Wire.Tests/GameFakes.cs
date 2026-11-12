@@ -142,6 +142,8 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public IReadOnlyList<IGameEntity> GetWeapons() => Weapons;
 	public Vec3 GetAimVector() => Aim;
 	public TraceResult GetEyeTraceNoCursor() => EyeTrace;
+	public readonly List<string> Chat = new();
+	public void ChatPrint( string text ) => Chat.Add( text );
 }
 
 /// <summary>A game world whose every wire node is one entity, owned by <see cref="GateOwner"/>.</summary>

@@ -41,7 +41,7 @@ namespace Wire.Sbox;
 ///   first weapon drawn after spawning.
 /// </summary>
 public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEvents, Global.IControlEvents,
-	Global.IPlayerEvents, Global.IConnectionEvents
+	Global.IPlayerEvents, Global.IConnectionEvents, Global.IDamageEvents, IChatEvent
 {
 	public WireWorld World { get; } = new();
 	readonly SboxGameWorld game;
@@ -225,6 +225,33 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 		var ply = game.Wrap( Player.FindForConnection( conn )?.GameObject ) as IGamePlayer;
 		if ( lastPlayer.Remove( conn.Id, out var last ) ) ply ??= last;
 		if ( ply != null ) PlayerLib.PlayerDisconnected( World, ply );
+	}
+
+	/// <summary>
+	/// The platform chat is not interceptable: this only reports a message to the "chat" event and the runOnChat chips,
+	/// so hideChat / modifyChat have no effect in S&amp;box (the returned replacement is dropped).
+	/// </summary>
+	void IChatEvent.OnChatMessage( ChatMessageEvent e )
+	{
+		if ( !Networking.IsHost || e.Sender is not { } sender ) return;
+		if ( game.Wrap( Player.FindForConnection( sender )?.GameObject ) is IGamePlayer ply )
+			ChatLib.PlayerSay( World, ply, e.Message ?? "", false );
+	}
+
+	/// <summary>PostEntityTakeDamage: the "entityDamage" event for players and NPCs that lost health.</summary>
+	void Global.IDamageEvents.OnDamaged( DamageEvent e )
+	{
+		if ( !Networking.IsHost || game.Wrap( e.Victim.GameObject ) is not { } victim ) return;
+		var info = e.DamageInfo;
+		DamageLib.PostEntityTakeDamage( World, victim, new GameDamage
+		{
+			Damage = e.Damage,
+			MaxDamage = e.Damage,
+			Position = SboxConvert.ToW( info.Position ),
+			Attacker = game.Wrap( e.Attacker.GameObject ),
+			Inflictor = game.Wrap( info.Attacker ),
+			Weapon = game.Wrap( info.Weapon ),
+		} );
 	}
 
 	// ---- gamemode events ----

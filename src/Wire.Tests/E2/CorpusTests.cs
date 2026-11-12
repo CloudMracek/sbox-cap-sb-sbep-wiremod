@@ -121,10 +121,8 @@ public class CorpusTests
 	/// </summary>
 	public static readonly Dictionary<string, string> Skipped = new()
 	{
-		["compiler/parser/events.txt"] = "chat (chat.lua) event not ported",
 		["regressions/3195.txt"] = "noegpobject (egp) not ported",
 		["regressions/2958.txt"] = "soundDuration (sound.lua) not ported",
-		["runtime/strict.txt"] = "chatClk (chat.lua) not ported",
 		["runtime/types/number/index.txt"] = "wirelink.lua not ported",
 	};
 

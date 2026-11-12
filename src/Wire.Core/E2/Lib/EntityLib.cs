@@ -264,6 +264,7 @@ public static class EntityLib
 	{
 		FindLib.EntityRemoved( w, ent );
 		BoneLib.EntityRemoved( w, ent );
+		ChatLib.EntityRemoved( w, ent );
 		var st = StoreOf( w );
 		if ( st.OnRemove.TryGetValue( ent, out var fns ) )
 		{

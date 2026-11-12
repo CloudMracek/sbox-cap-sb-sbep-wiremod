@@ -477,4 +477,14 @@ class FakeWorld : IGameWorld
 	public bool PlayerGiveSWEP( IGamePlayer player, string classname ) => AllowGiveSWEP;
 	public List<string> AmmoTypes = new() { "Pistol", "SMG1", "Buckshot" };
 	public IReadOnlyList<string> GetAmmoTypes() => AmmoTypes;
+
+	public string GetGamemodeName() => "Sandbox";
+	public string GetServerUUID() => "uuid-1234";
+	public bool IsLan() => true;
+	public double GetSvGravity() => 500;
+	public double GetTickInterval() => 0.015;
+	public double GetAbsoluteFrameTime() => 0.02;
+	public double GetMaxFrictionMass() => 2600;
+	public double GetMinFrictionMass() => 6;
+	public double GetMaxAngularVelocity() => 3700;
 }

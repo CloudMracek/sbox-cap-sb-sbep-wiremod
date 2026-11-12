@@ -306,7 +306,7 @@ public class E2Chip : WireNode
 
 		if ( !PrepareIncludes( files ) ) return;
 
-		var (ok, script, cerr, inst) = E2Compiler.Execute( Registry, tree!, directives, parser.DeltaVars, includes );
+		var (ok, script, cerr, inst) = E2Compiler.Execute( Registry, tree!, directives, parser.DeltaVars, includes, World.GameOrEmpty );
 		if ( !ok ) { Error( cerr!.Message ); return; }
 
 		Script = script;

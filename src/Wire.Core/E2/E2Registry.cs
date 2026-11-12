@@ -62,7 +62,12 @@ public sealed class E2Event
 	public List<E2Chip> Listening { get; } = new();
 }
 
-public sealed record E2Constant( object Value, string Type );
+public sealed record E2Constant( object Value, string Type )
+{
+	/// <summary>A constant the game decides (E2Lib.registerConstant at server start in GMod): resolved at compile time against the chip's game.</summary>
+	public Func<IGameWorld, object>? Dynamic { get; init; }
+	public object Resolve( IGameWorld game ) => Dynamic != null ? Dynamic( game ) : Value;
+}
 
 /// <summary>
 /// The extension environment (core/init.lua + core/extpp.lua): types, functions, operators, constants, events
@@ -133,6 +138,14 @@ public sealed class E2Registry : IE2Registry
 		};
 		Funcs[sig] = f;
 		return f;
+	}
+
+	/// <summary>registerConstant for a value the game provides; <paramref name="sample"/> only gives the type.</summary>
+	public void RegisterConstant( string name, object sample, Func<IGameWorld, object> dynamic )
+	{
+		if ( !name.StartsWith( '_' ) ) name = "_" + name;
+		var ty = sample switch { double => "n", string => "s", Vec3 => "v", Ang => "a", WireEntityRef => "e", _ => "r" };
+		Constants[name] = new E2Constant( sample, ty ) { Dynamic = dynamic };
 	}
 
 	/// <summary>E2Lib.registerConstant(name, value)</summary>
@@ -370,6 +383,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.PlayerLib.Register( r, cppiFriends );
 		Lib.WeaponLib.Register( r );
 		Lib.NpcLib.Register( r );
+		Lib.ServerInfoLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

@@ -275,6 +275,25 @@ public sealed class SboxGameWorld : IGameWorld
 	public Vec3 GetGravity() => ToW( scene.PhysicsWorld.Gravity );
 	public double GetMaxVelocity() => 4000;
 
+	// ---- serverinfo.lua ----
+
+	/// <summary>The gamemode's display name: "Sandbox".</summary>
+	public string GetGamemodeName() => "Sandbox";
+	/// <summary>Approximate: S&amp;box has no persisted server UUID; the host's Steam id (or "" off a host) identifies the server.</summary>
+	public string GetServerUUID() => Connection.Host?.SteamId.ToString() ?? "";
+	/// <summary>S&amp;box has no sv_lan: never a LAN-only server.</summary>
+	public bool IsLan() => false;
+	/// <summary>Approximate sv_gravity: GMod's gravity is the magnitude of the physics gravity vector (800 in S&amp;box).</summary>
+	public double GetSvGravity() => scene.PhysicsWorld.Gravity.Length;
+	/// <summary>The fixed-update step (S&amp;box has a 60 Hz default rather than GMod's 66.666 tick).</summary>
+	public double GetTickInterval() => scene.FixedDelta;
+	public double GetAbsoluteFrameTime() => Time.Delta;
+	/// <summary>No friction-mass settings in S&amp;box: GMod's defaults.</summary>
+	public double GetMaxFrictionMass() => 2500;
+	public double GetMinFrictionMass() => 5;
+	/// <summary>No angular velocity cap setting in S&amp;box: GMod's default.</summary>
+	public double GetMaxAngularVelocity() => 3636;
+
 	/// <summary>
 	/// Approximate constraint.GetAllConstrainedEntities: S&amp;box has no constraint table, so every Joint component
 	/// in the scene links the entity of its own object to the entity of its Body; the result is everything reachable

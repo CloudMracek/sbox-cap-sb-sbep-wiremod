@@ -110,6 +110,18 @@ public static class Lua
 		return ReferenceEquals( a, b );
 	}
 
+	/// <summary>string.sub(s, i, j) with Lua's 1-based, negative-from-end indices.</summary>
+	public static string Sub( string s, int i, int j = -1 )
+	{
+		int l = s.Length;
+		if ( i < 0 ) i = Math.Max( l + i + 1, 1 ); else if ( i == 0 ) i = 1;
+		if ( j < 0 ) j = l + j + 1; else if ( j > l ) j = l;
+		return i > j ? "" : s.Substring( i - 1, j - i + 1 );
+	}
+
+	/// <summary>Lua truthiness: everything except nil and false.</summary>
+	public static bool Truthy( object? v ) => v is not null && v is not false;
+
 	/// <summary>Lua's % operator: a - floor(a/b)*b (sign follows the divisor).</summary>
 	public static double Mod( double a, double b ) => a - Math.Floor( a / b ) * b;
 }

@@ -30,6 +30,9 @@ public sealed class WireTimers
 
 	public int Count => timers.Count;
 
+	/// <summary>The timer names in creation order (timer.Simple ones start with "\0simple").</summary>
+	public IReadOnlyList<string> Names => order;
+
 	/// <summary>(int) cast of a Lua number, as the C side reads repetitions.</summary>
 	static int Int( double d ) => double.IsNaN( d ) ? 0 : d >= int.MaxValue ? int.MaxValue : d <= int.MinValue ? int.MinValue : (int)d;
 
@@ -40,6 +43,11 @@ public sealed class WireTimers
 		timers[name] = new Entry { Delay = delay, Reps = Int( reps ), Fn = fn, Last = now() };
 		order.Add( name );
 	}
+
+	int simple;
+
+	/// <summary>timer.Simple: an anonymous one-shot timer.</summary>
+	public void Simple( double delay, Action fn ) => Create( "\0simple" + simple++, delay, 1, fn );
 
 	public bool Exists( string name ) => timers.ContainsKey( name );
 

@@ -180,7 +180,7 @@ public class CoreLibTests
 			Vector2LibTests.Cases, Vector2LibTests.V2Cases, Vector2LibTests.V4Cases, Vector2LibTests.StrCases, Vector2LibTests.OtherSignatures,
 			ArrayLibTests.Cases, ArrayLibTests.StrCases,
 			TableLibTests.Cases, TableLibTests.StrCases,
-			ColorLibTests.Cases, UnitConvLibTests.Cases,
+			ColorLibTests.Cases, UnitConvLibTests.Cases, ComplexLibTests.StrCases, ComplexLibTests.Cases,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 
@@ -196,6 +196,8 @@ public class CoreLibTests
 			"table string:gmatch(string pattern)", "table string:gmatch(string pattern, position)",
 			"string array:id()",
 			"string table:id()", "void printTable( table tbl )",
+			"complex log(complex base, complex z)", "complex log(number base, complex z)", "complex log2(complex z)", "complex log10(complex z)",
+			"number operator==(complex lhs, number rhs)", "number operator==(number lhs, complex rhs)",
 		} );
 
 		var missing = registered.Where( h => !mentioned.Contains( h ) ).OrderBy( h => h ).ToList();

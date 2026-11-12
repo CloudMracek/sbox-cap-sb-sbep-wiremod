@@ -174,6 +174,17 @@ class SboxEntity : IGameEntity
 	public IReadOnlyList<IGameEntity> GetChildren()
 		=> IsValid ? Go.Children.Select( World.Wrap ).Where( e => e != null ).ToList() : new List<IGameEntity>();
 
+	/// <summary>The parent entity: the nearest ancestor object that is an entity of its own (null for the scene root).</summary>
+	public IGameEntity GetParent()
+		=> IsValid && Go.Parent.IsValid() && Go.Parent is not Scene ? World.Wrap( Go.Parent ) : null;
+
+	/// <summary>S&amp;box has no physics-bone parenting: always the main body.</summary>
+	public int GetParentPhysNum() => 0;
+
+	/// <summary>Joint components touching this entity, as constraints (see SboxGameWorld.ConstraintsOf).</summary>
+	public IReadOnlyList<GameConstraint> GetConstraints()
+		=> IsValid ? World.ConstraintsOf( Go ) : new List<GameConstraint>();
+
 	// ---- attachments ----
 
 	/// <summary>The model's attachments, numbered from 1 in model order as GMod does.</summary>

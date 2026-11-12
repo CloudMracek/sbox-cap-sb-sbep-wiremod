@@ -86,6 +86,12 @@ class FakeEntity : IGameEntity
 	public IGamePlayer? Owner;
 	public IGameEntity? Driver;
 	public List<IGameEntity> Children = new();
+	public IGameEntity? Parent;
+	public int ParentPhysNum;
+	public List<GameConstraint> Constraints = new();
+	public IGameEntity? GetParent() => Parent;
+	public int GetParentPhysNum() => ParentPhysNum;
+	public IReadOnlyList<GameConstraint> GetConstraints() => Constraints;
 	public List<GameAttachment>? Attachments;
 	public Dictionary<int, AttachmentPose> Poses = new();
 

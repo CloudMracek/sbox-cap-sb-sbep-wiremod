@@ -361,4 +361,32 @@ public sealed class SboxGameWorld : IGameWorld
 		}
 		return result;
 	}
+
+	/// <summary>
+	/// ent.Constraints: S&amp;box has no constraint entities, so each Joint component whose own entity or Body is
+	/// <paramref name="go"/> stands for one, typed by its Joint class (Fixed = Weld, Ball = Ballsocket, Hinge = Axis,
+	/// Slider = Slider, Spring = Elastic; anything else "Constraint"). Ent1 is the joint's own entity, Ent2 its Body.
+	/// </summary>
+	internal IReadOnlyList<GameConstraint> ConstraintsOf( GameObject go )
+	{
+		var list = new List<GameConstraint>();
+		foreach ( var joint in scene.GetAll<Joint>() )
+		{
+			if ( !joint.IsValid() || !joint.Body.IsValid() ) continue;
+			var a = Canonical( joint.GameObject );
+			var b = Canonical( joint.Body );
+			if ( a != go && b != go ) continue;
+			string type = joint switch
+			{
+				FixedJoint => "Weld",
+				BallJoint => "Ballsocket",
+				HingeJoint => "Axis",
+				SliderJoint => "Slider",
+				SpringJoint => "Elastic",
+				_ => "Constraint",
+			};
+			list.Add( new GameConstraint( type, Wrap( a ), Wrap( b ) ) );
+		}
+		return list;
+	}
 }

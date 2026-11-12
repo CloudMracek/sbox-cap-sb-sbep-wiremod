@@ -78,6 +78,8 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	IReadOnlyList<IGameEntity> GetChildren();
 	/// <summary>Entity:GetParent(): the entity this one is parented to, null (NULL) for none.</summary>
 	IGameEntity? GetParent() => null;
+	/// <summary>Entity:TakeDamage(amount, attacker, inflictor): hurts the entity (null attacker / inflictor are NULL).</summary>
+	void TakeDamage( double amount, IGameEntity? attacker, IGameEntity? inflictor ) { }
 	/// <summary>Entity:GetParentPhysNum(): the physics bone of the parent this entity is attached to.</summary>
 	int GetParentPhysNum() => 0;
 	/// <summary>ent.Constraints: the constraint entities attached to this one (invalid ones may be listed).</summary>
@@ -289,6 +291,22 @@ public sealed class GameConstraint
 	public IGameEntity?[] Ents { get; set; } = new IGameEntity?[6];
 	public GameConstraint() { }
 	public GameConstraint( string type, IGameEntity? ent1, IGameEntity? ent2 ) { Type = type; Ents[0] = ent1; Ents[1] = ent2; }
+}
+
+/// <summary>A CTakeDamageInfo, as the entityDamage event hands it to E2 (null members are NULL / zero).</summary>
+public sealed class GameDamage
+{
+	public long DamageType { get; set; }
+	public double Damage { get; set; }
+	public double MaxDamage { get; set; }
+	public Vec3 Position { get; set; }
+	public Vec3 Force { get; set; }
+	public IGameEntity? Inflictor { get; set; }
+	public IGameEntity? Attacker { get; set; }
+	public IGameEntity? Weapon { get; set; }
+	public int AmmoType { get; set; }
+	/// <summary>CTakeDamageInfo:IsDamageType(type): any of the bits is set.</summary>
+	public bool IsDamageType( long type ) => (DamageType & type) != 0;
 }
 
 public sealed record TrailData( WireColor Color, double Length, double StartSize, double EndSize, string Material, double? AttachmentID = null, bool? Additive = null );

@@ -132,6 +132,14 @@ public static class E2Debug
 		return s.Substring( first, last - first + 1 );
 	}
 
+	/// <summary>WireLib.TrimLeft(line)</summary>
+	public static string TrimLeft( string s )
+	{
+		for ( int i = 0; i < s.Length; i++ )
+			if ( !Ws( s[i] ) ) return s.Substring( i );
+		return "";
+	}
+
 	/// <summary>WireLib.TrimRight(line)</summary>
 	public static string TrimRight( string s )
 	{

@@ -359,6 +359,34 @@ public static class LuaPattern
 		return caps.Length > 0 ? caps : new object[] { src.Substring( s - 1, e - s + 1 ) };
 	}
 
+	/// <summary>
+	/// string.gmatch(src, pattern) as LuaJIT 2.1 (gmatch_aux): '^' is not an anchor, every start position is
+	/// tried, and an empty match advances by one. Yields the captures, or the whole match when there are none.
+	/// </summary>
+	public static System.Collections.Generic.IEnumerable<object[]> Gmatch( string src, string pattern )
+	{
+		var pat = PatternOf( pattern );
+		var ms = new State { Src = src, Pat = pat };
+		int pos = 0;
+		while ( true )
+		{
+			object[]? found = null;
+			for ( int s = pos; s <= src.Length; s++ )
+			{
+				ms.Level = 0; ms.Depth = 0;
+				int e = Match( ms, s, 0 );
+				if ( e == -1 ) continue;
+				pos = e == s ? e + 1 : e;
+				int n = ms.Level == 0 ? 1 : ms.Level;
+				found = new object[n];
+				for ( int i = 0; i < n; i++ ) found[i] = OneCapture( ms, i, s, e );
+				break;
+			}
+			if ( found == null ) yield break;
+			yield return found;
+		}
+	}
+
 	static void AddS( State ms, StringBuilder b, string news, int s, int e )
 	{
 		int l = news.Length;

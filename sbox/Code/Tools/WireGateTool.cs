@@ -49,6 +49,8 @@ public sealed class WireGateTool : ToolMode, IWireTool
 		var go = WireSpawn.Device( "wire_gate", transform, point, noWeld );
 		go.AddComponent<GateEntity>().Action = gate;
 		ApplyPhysicsProperties( go );
+		// The gate's owner (gate:GetPlayer() in GMod), as the gamemode's own tools record it.
+		Ownable.Set( go, Rpc.Caller );
 		go.NetworkSpawn( true, null );
 		Track( go );
 		CheckContraptionStats( point.GameObject );

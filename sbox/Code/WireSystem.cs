@@ -14,6 +14,8 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>
 	{
 		World.Log = m => Log.Info( $"[wire] {m}" );
 		World.OnError = ( n, m ) => Log.Warning( $"[wire] {n}: {m}" );
+		// Entity, ranger, find and server gates see the scene through this (host only, like the gates).
+		World.Game = new SboxGameWorld( scene );
 		Listen( Stage.StartFixedUpdate, 20, Tick, "WireTick" );
 	}
 

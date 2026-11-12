@@ -1,0 +1,167 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Sandbox;
+using static Wire.Sbox.SboxConvert;
+
+namespace Wire.Sbox;
+
+/// <summary>
+/// The wire game world over an S&amp;box scene and the Sandbox gamemode (host only).
+///
+/// What counts as an "entity": a GameObject is mapped to the player that contains it, else to the
+/// nearest object up its hierarchy with a Rigidbody, else to its root, so a collider child of a prop
+/// is the prop. The map itself is not handed out (GMod's world entity is never IsValid either).
+///
+/// Approximations, as S&amp;box has no exact equivalent:
+/// - FindInSphere / FindInBox use physics overlap queries, so only objects with colliders are found
+///   (GMod's ents.FindIn* test every entity's bounds, including non-solid ones).
+/// - HitWorld means a hit on something without a Rigidbody (static map geometry); HitSky, HitNoDraw,
+///   HitTexture, MatType, PhysicsBone and the hitbox fields have no source and stay empty/0.
+/// - CanTool / CanPhysgun: the Sandbox gamemode has no prop protection, so like GMod's sandbox without a
+///   prop protection addon everything is allowed, except physgunning players, which follows the
+///   gamemode's own "physgun players" permission.
+/// - IsInWorld: S&amp;box has no world bounds test; every position is in the world.
+/// - Teams: none in S&amp;box; everyone is TEAM_UNASSIGNED ("Unassigned").
+/// - MaxVelocity: S&amp;box has no physics speed cap setting; GMod's default 4000 is used for clampForce.
+/// - GetIPAddress: the host connection's address as reported by S&amp;box (not necessarily "ip:port").
+/// </summary>
+public sealed class SboxGameWorld : IGameWorld
+{
+	public const int TeamUnassigned = 1001;
+
+	readonly Scene scene;
+	readonly Dictionary<GameObject, SboxEntity> byObject = new();
+	readonly Dictionary<int, SboxEntity> byIndex = new();
+	int nextIndex = 1;
+	int pruneAt = 256;
+
+	public SboxGameWorld( Scene scene ) => this.scene = scene;
+
+	/// <summary>The GameObject that stands for the entity containing <paramref name="go"/>.</summary>
+	static GameObject Canonical( GameObject go )
+	{
+		var player = go.GetComponentInParent<Player>( true );
+		if ( player != null ) return player.GameObject;
+		var body = go.GetComponentInParent<Rigidbody>( true );
+		return body != null ? body.GameObject : go.Root;
+	}
+
+	/// <summary>The entity for a GameObject (one instance per object), or null for none / destroyed.</summary>
+	internal IGameEntity Wrap( GameObject go )
+	{
+		if ( !go.IsValid() ) return null;
+		go = Canonical( go );
+		if ( !go.IsValid() || go.Components.Get<MapInstance>() != null ) return null;
+		if ( byObject.TryGetValue( go, out var e ) ) return e;
+		if ( byObject.Count >= pruneAt ) Prune();
+		int index = nextIndex++;
+		e = go.Components.Get<Player>() != null ? new SboxPlayer( this, go, index ) : new SboxEntity( this, go, index );
+		byObject[go] = e;
+		byIndex[index] = e;
+		return e;
+	}
+
+	void Prune()
+	{
+		foreach ( var dead in byObject.Where( kv => !kv.Key.IsValid() ).ToList() )
+		{
+			byObject.Remove( dead.Key );
+			byIndex.Remove( dead.Value.EntIndex );
+		}
+		pruneAt = Math.Max( 256, byObject.Count * 2 );
+	}
+
+	static GameObject Of( IGameEntity e ) => (e as SboxEntity)?.Go;
+
+	internal bool IsHeld( GameObject go )
+		=> scene.GetAll<Physgun>().Any( p => p._state.Active && p._state.GameObject.IsValid() && Canonical( p._state.GameObject ) == go );
+
+	// ---- entities ----
+
+	/// <summary>Entity(index): only entities wire has already seen have an index (see SboxEntity.EntIndex).</summary>
+	public IGameEntity GetEntity( int index ) => byIndex.TryGetValue( index, out var e ) && e.IsValid ? e : null;
+
+	public IGameEntity EntityOf( WireNode node ) => Wrap( WireEntity.Of( node )?.GameObject );
+
+	public IReadOnlyList<IGamePlayer> GetAllPlayers()
+		=> scene.GetAll<Player>().Select( p => Wrap( p.GameObject ) as IGamePlayer ).Where( p => p != null ).ToList();
+
+	public IReadOnlyList<IGameEntity> FindInSphere( Vec3 center, double radius )
+		=> Distinct( scene.FindInPhysics( new Sphere( ToS( center ), (float)radius ) ) );
+
+	public IReadOnlyList<IGameEntity> FindInBox( Vec3 mins, Vec3 maxs )
+		=> Distinct( scene.FindInPhysics( new BBox( ToS( mins ), ToS( maxs ) ) ) );
+
+	List<IGameEntity> Distinct( IEnumerable<GameObject> objects )
+	{
+		var list = new List<IGameEntity>();
+		var seen = new HashSet<IGameEntity>();
+		foreach ( var go in objects )
+			if ( Wrap( go ) is { } e && seen.Add( e ) ) list.Add( e );
+		return list;
+	}
+
+	// ---- traces ----
+
+	public TraceResult TraceLine( TraceData data ) => Run( scene.Trace.Ray( ToS( data.Start ), ToS( data.EndPos ) ), data );
+
+	public TraceResult TraceHull( TraceData data )
+		=> Run( scene.Trace.Box( new BBox( ToS( data.Mins ), ToS( data.Maxs ) ), ToS( data.Start ), ToS( data.EndPos ) ), data );
+
+	TraceResult Run( SceneTrace trace, TraceData data )
+	{
+		if ( data.Filter != null )
+			foreach ( var f in data.Filter )
+				if ( Of( f ) is { } go && go.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( go );
+		var r = trace.Run();
+		var ent = r.Hit ? Wrap( r.GameObject ) : null;
+		bool world = r.Hit && (ent == null || (ent as SboxEntity)!.Go.GetComponent<Rigidbody>() == null);
+		var dir = data.EndPos - data.Start;
+		double len = dir.Length;
+		return new TraceResult
+		{
+			Entity = world ? null : ent,
+			Fraction = r.Fraction,
+			// S&box reports no exit fraction for a trace that starts solid.
+			FractionLeftSolid = 0,
+			Hit = r.Hit,
+			HitNonWorld = r.Hit && !world,
+			HitWorld = world,
+			HitNormal = ToW( r.Normal ),
+			HitPos = ToW( r.EndPosition ),
+			Normal = len == 0 ? Vec3.Zero : dir / len,
+			StartPos = data.Start,
+			StartSolid = r.StartedSolid,
+			AllSolid = r.StartedSolid && r.Fraction == 0,
+			HitTexture = r.Hit ? "" : "**empty**",
+		};
+	}
+
+	public bool IsInWorld( Vec3 pos ) => true;
+
+	// ---- permissions ----
+
+	public bool CanTool( IGamePlayer player, IGameEntity ent, string toolname ) => true;
+
+	public bool CanPhysgun( IGamePlayer player, IGameEntity ent )
+	{
+		if ( !ent.IsPlayer() ) return true;
+		var conn = Of( player )?.Network.Owner;
+		return conn != null && Player.CanPhysgunPlayers( conn );
+	}
+
+	// ---- server ----
+
+	public string GetHostName() => Networking.ServerName ?? "";
+	public string GetIPAddress() => Connection.Host?.Address ?? "loopback";
+	public string GetMap() => Networking.MapName ?? "";
+	public int MaxPlayers() => Networking.MaxPlayers;
+	public bool IsDedicated() => Application.IsDedicatedServer;
+	public string ActiveGamemode() => "sandbox";
+	public string TeamGetName( int index ) => index == TeamUnassigned ? "Unassigned" : "";
+
+	public double GetAirDensity() => scene.PhysicsWorld.AirDensity;
+	public Vec3 GetGravity() => ToW( scene.PhysicsWorld.Gravity );
+	public double GetMaxVelocity() => 4000;
+}

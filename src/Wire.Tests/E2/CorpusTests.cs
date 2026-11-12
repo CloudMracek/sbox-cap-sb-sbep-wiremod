@@ -133,7 +133,7 @@ public class CorpusTests
 		["compiler/parser/events.txt"] = "tick event (timer.lua) not ported",
 		["compiler/preprocessor/commands/ifdef.txt"] = "#ifdef print(...) needs debug.lua",
 		["compiler/preprocessor/commands/ifndef.txt"] = "#ifndef print(...) needs debug.lua",
-		["regressions/3195.txt"] = "operator_is(function) (functions.lua) not ported",
+		["regressions/3195.txt"] = "noegpobject (egp) not ported",
 		["regressions/2876.txt"] = "changed (selfaware.lua) not ported",
 		["regressions/2958.txt"] = "soundDuration (sound.lua) not ported",
 		["runtime/base/loops/for.txt"] = "print (debug.lua) not ported",

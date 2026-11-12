@@ -181,6 +181,7 @@ public class CoreLibTests
 			ArrayLibTests.Cases, ArrayLibTests.StrCases,
 			TableLibTests.Cases, TableLibTests.StrCases,
 			ColorLibTests.Cases, UnitConvLibTests.Cases, ComplexLibTests.StrCases, ComplexLibTests.Cases,
+			QuaternionLibTests.StrCases, QuaternionLibTests.Cases,
 		} )
 			foreach ( var row in data ) mentioned.Add( (string)row[0] );
 
@@ -198,6 +199,7 @@ public class CoreLibTests
 			"string table:id()", "void printTable( table tbl )",
 			"complex log(complex base, complex z)", "complex log(number base, complex z)", "complex log2(complex z)", "complex log10(complex z)",
 			"number operator==(complex lhs, number rhs)", "number operator==(number lhs, complex rhs)",
+			"matrix matrix(quaternion q)",
 		} );
 
 		var missing = registered.Where( h => !mentioned.Contains( h ) ).OrderBy( h => h ).ToList();

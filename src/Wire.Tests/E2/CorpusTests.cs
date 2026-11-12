@@ -126,7 +126,7 @@ public class CorpusTests
 		["runtime/base/userfunctions/methods.txt"] = "noranger (ranger.lua) not ported",
 		["runtime/base/userfunctions/methods_const.txt"] = "noranger (ranger.lua) not ported",
 		["runtime/types/array.txt"] = "entity() (entity.lua) not ported",
-		["runtime/types/array/indexof.txt"] = "quat (quaternion.lua) not ported",
+		["runtime/types/array/indexof.txt"] = "matrix(array) (matrix.lua) not ported",
 		["compiler/compiler/restrictions/fn_override_pass.txt"] = "print (debug.lua) not ported",
 		["compiler/compiler/varargs/override/bad.txt"] = "needs print (debug.lua) to exist; passes spuriously otherwise",
 		["compiler/parser/call.txt"] = "print (debug.lua) not ported",
@@ -143,7 +143,6 @@ public class CorpusTests
 		["runtime/strict.txt"] = "entity.lua not ported",
 		["runtime/types/entity.txt"] = "entity.lua not ported",
 		["runtime/types/number/index.txt"] = "wirelink.lua not ported",
-		["runtime/types/quaternion.txt"] = "quaternion.lua not ported",
 	};
 
 	/// <summary>

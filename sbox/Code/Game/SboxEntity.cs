@@ -25,6 +25,7 @@ class SboxEntity : IGameEntity
 		World = world;
 		Go = go;
 		EntIndex = index;
+		creationTime = world.Clock();
 	}
 
 	public bool IsValid => Go.IsValid();
@@ -202,6 +203,218 @@ class SboxEntity : IGameEntity
 		if ( world is not { } t ) return null;
 		return new AttachmentPose( ToW( t.Position ), ToW( t.Rotation ) );
 	}
+
+	// ---- entity.lua (E2) ----
+
+	/// <summary>Nothing is created by the map as GMod knows it: every object reads "spawned later" (-1).</summary>
+	public int MapCreationID() => -1;
+	/// <summary>The wire index: also never reused within a session, which is what GetCreationID promises.</summary>
+	public int GetCreationID() => EntIndex;
+	/// <summary>Approximate: the wire clock when wire first saw this object, not when it was created.</summary>
+	public double GetCreationTime() => creationTime;
+	readonly double creationTime;
+	public string GetName() => IsValid ? Go.Name : "";
+
+	/// <summary>No Source keyvalues or NetworkVar editing in S&amp;box: nothing to list, nothing editable.</summary>
+	public IReadOnlyList<KeyValuePair<string, object>> GetKeyValues() => Array.Empty<KeyValuePair<string, object>>();
+	public bool IsEditable() => false;
+	public IReadOnlyList<KeyValuePair<string, string>> GetEditingData() => Array.Empty<KeyValuePair<string, string>>();
+	public bool SetNetworkKeyValue( string key, string value ) => false;
+	public string GetNetworkKeyValue( string key ) => null;
+
+	/// <summary>NPC sequence ground speed: S&amp;box has no sequences with movement, so zero.</summary>
+	public Vec3 GetGroundSpeedVelocity() => Vec3.Zero;
+	public virtual double GetMaxHealth() => 0;
+	public bool IsNextBot() => false;
+	/// <summary>A ragdoll is an object simulated bone by bone (ModelPhysics).</summary>
+	public bool IsRagdoll() => Get<ModelPhysics>() != null;
+	/// <summary>S&amp;box surfaces have no MAT_* code: 0.</summary>
+	public int GetMaterialType() => 0;
+
+	static string NoExt( string path )
+	{
+		if ( string.IsNullOrEmpty( path ) ) return "";
+		int dot = path.LastIndexOf( '.' );
+		return dot > path.LastIndexOf( '/' ) ? path.Substring( 0, dot ) : path;
+	}
+
+	/// <summary>GMod material paths have no extension; S&amp;box wants the .vmat file. null when it does not load.</summary>
+	static Material LoadMaterial( string path )
+	{
+		if ( string.IsNullOrEmpty( path ) ) return null;
+		return Material.Load( path.EndsWith( ".vmat", StringComparison.OrdinalIgnoreCase ) ? path : path + ".vmat" );
+	}
+
+	/// <summary>The per-slot material override, by 0-based slot as GMod numbers sub-materials.</summary>
+	public string GetSubMaterial( int index )
+	{
+		var r = Renderer;
+		if ( r == null || index < 0 || index >= r.Materials.Count ) return "";
+		return NoExt( r.Materials.GetOverride( index )?.ResourcePath );
+	}
+	public void SetSubMaterial( int index, string material )
+	{
+		var r = Renderer;
+		if ( r == null || index < 0 || index >= r.Materials.Count ) return;
+		r.Materials.SetOverride( index, LoadMaterial( material ) );
+	}
+	/// <summary>The whole-model override; "" (or a path that does not load) clears it.</summary>
+	public void SetMaterial( string material )
+	{
+		if ( Renderer is { } r ) r.MaterialOverride = LoadMaterial( material );
+	}
+	/// <summary>Half the diagonal of the unscaled model bounds.</summary>
+	public double? GetModelRadius() => Renderer?.Model is { } m ? m.Bounds.Size.Length * 0.5 : null;
+	/// <summary>S&amp;box scale is per axis; GMod's model scale is uniform, so the x scale.</summary>
+	public double GetModelScale() => IsValid ? Go.LocalScale.x : 1;
+	public IReadOnlyList<string> GetMaterials()
+	{
+		var r = Renderer;
+		if ( r == null ) return Array.Empty<string>();
+		var list = new List<string>();
+		for ( int i = 0; i < r.Materials.Count; i++ ) list.Add( NoExt( r.Materials.GetOriginal( i )?.ResourcePath ) );
+		return list;
+	}
+
+	/// <summary>Skins are material groups.</summary>
+	public void SetSkin( int skin )
+	{
+		if ( Renderer is not { Model: { } m } r || skin < 0 || skin >= m.MaterialGroupCount ) return;
+		r.MaterialGroup = m.GetMaterialGroupName( skin );
+	}
+	public int SkinCount() => Renderer?.Model?.MaterialGroupCount ?? 0;
+
+	/// <summary>Bodygroups are the model's body parts, numbered from 0 as in GMod.</summary>
+	Model.BodyPart Part( int id )
+	{
+		var parts = Renderer?.Model?.Parts;
+		if ( parts == null || id < 0 || id >= parts.Count ) return null;
+		return parts.All[id];
+	}
+	public void SetBodygroup( int id, int value )
+	{
+		if ( Part( id ) is { } p && value >= 0 && value < p.Choices.Count ) Renderer.SetBodyGroup( id, value );
+	}
+	public int GetBodygroup( int id ) => Part( id ) != null ? Renderer.GetBodyGroup( id ) : 0;
+	public string GetBodygroupName( int id ) => Part( id )?.Name ?? "";
+	public int GetBodygroupCount( int id ) => Part( id )?.Choices.Count ?? 0;
+
+	/// <summary>No blood in S&amp;box: remembered; players and NPCs start as BLOOD_COLOR_RED (0), others have none.</summary>
+	int? bloodColor;
+	public void SetBloodColor( int color ) => bloodColor = color;
+	public int? GetBloodColor() => bloodColor ?? (IsPlayer() || IsNPC() ? 0 : null);
+
+	/// <summary>The only EF_* with an S&amp;box source is EF_NODRAW (32): a disabled renderer.</summary>
+	public int GetEffects() => GetNoDraw() ? 32 : 0;
+	public bool GetNoDraw() => Renderer is { Enabled: false };
+	public bool IsEffectActive( int effect ) => (GetEffects() & effect) != 0;
+
+	/// <summary>No Source inputs in S&amp;box (e.g. a seat's Lock/Unlock): ignored.</summary>
+	public void Fire( string input, string param, double delay ) { }
+	/// <summary>Seats hold one player, the driver (role 0).</summary>
+	public IGameEntity GetPassenger( int role ) => role == 0 ? GetDriver() : null;
+	/// <summary>No VehicleTable: seats start with their GameObject name, which setVehicleName then replaces.</summary>
+	string vehicleName;
+	public string GetVehicleName() => IsVehicle() ? vehicleName ?? Go.Name : null;
+	public void SetVehicleName( string name ) => vehicleName = name;
+
+	BBox LocalBounds => Renderer?.Model is { } m ? m.Bounds : default;
+	/// <summary>The model bounds scaled by the object's scale (Source's OBB follows the model scale).</summary>
+	public Vec3 OBBMins() => IsValid ? ToW( LocalBounds.Mins * Go.WorldScale ) : Vec3.Zero;
+	public Vec3 OBBMaxs() => IsValid ? ToW( LocalBounds.Maxs * Go.WorldScale ) : Vec3.Zero;
+	public Vec3 OBBCenter() => IsValid ? ToW( LocalBounds.Center * Go.WorldScale ) : Vec3.Zero;
+	/// <summary>The physics world bounds, else the renderer's.</summary>
+	public (Vec3 Min, Vec3 Max) WorldSpaceAABB()
+	{
+		if ( !IsValid ) return (Vec3.Zero, Vec3.Zero);
+		BBox b;
+		if ( Get<Rigidbody>() is { } rb ) b = rb.GetWorldBounds();
+		else if ( Renderer is { } r ) b = r.Bounds;
+		else { var p = GetPos(); return (p, p); }
+		return (ToW( b.Mins ), ToW( b.Maxs ));
+	}
+	/// <summary>The closest point on any of the object's colliders; the origin without colliders.</summary>
+	public Vec3 NearestPoint( Vec3 position )
+	{
+		if ( !IsValid ) return Vec3.Zero;
+		var target = ToS( position );
+		Vector3? best = null;
+		foreach ( var c in Go.GetComponentsInChildren<Collider>() )
+		{
+			var p = c.FindClosestPoint( target );
+			if ( best == null || p.Distance( target ) < best.Value.Distance( target ) ) best = p;
+		}
+		return best is { } b ? ToW( b ) : GetPos();
+	}
+
+	/// <summary>
+	/// As the sandbox gamemode's Inspector "Ignite": Prop.Ignite, else the engine fire prefab parented to the
+	/// object. Approximate: the fire burns until put out (no length) and has no radius.
+	/// </summary>
+	public void Ignite( double length, double radius )
+	{
+		if ( !IsValid || IsOnFire() ) return;
+		if ( Get<Prop>() is { IsOnFire: false } prop ) { prop.Ignite(); return; }
+		var prefab = ResourceLibrary.Get<PrefabFile>( "/prefabs/engine/ignite.prefab" );
+		if ( prefab == null ) return;
+		var fire = GameObject.Clone( prefab, new CloneConfig { Parent = Go, Transform = global::Transform.Zero, StartEnabled = true } );
+		if ( !fire.IsValid() ) return;
+		fire.RunEvent<ParticleModelEmitter>( x => x.Target = Go );
+		if ( fire.Network.Active ) fire.Network.Refresh( fire );
+	}
+	/// <summary>As the Inspector "Extinguish": every FireDamage object under it is destroyed.</summary>
+	public void Extinguish()
+	{
+		if ( !IsValid ) return;
+		foreach ( var fire in Go.GetComponentsInChildren<FireDamage>( true ).ToArray() )
+		{
+			if ( !fire.IsValid() ) continue;
+			var fo = fire.GameObject;
+			fo.Destroy();
+			if ( Go.Network.Active ) Go.Network.Refresh( fo );
+		}
+	}
+
+	/// <summary>No COLLISION_GROUP_* in S&amp;box (collision rules are tag based): remembered, 0 (NONE) by default.</summary>
+	int collisionGroup;
+	public int GetCollisionGroup() => collisionGroup;
+	public void SetCollisionGroup( int group ) => collisionGroup = group;
+	/// <summary>SOLID_VPHYSICS (6) with a collider, SOLID_NONE (0) without.</summary>
+	public int GetSolid() => IsValid && Go.GetComponentInChildren<Collider>() != null ? 6 : 0;
+	/// <summary>Solid when some collider is not a trigger.</summary>
+	public bool IsSolid() => IsValid && Go.GetComponentsInChildren<Collider>().Any( c => !c.IsTrigger );
+	/// <summary>The rigidbody's gravity scale; GMod's 0 ("default") when it is the default 1 or there is no body.</summary>
+	public double GetGravity() => Get<Rigidbody>() is { } rb && rb.GravityScale != 1 ? rb.GravityScale : 0;
+	public virtual IGameEntity GetGroundEntity() => null;
+	/// <summary>No trail renderer is set up from E2: ignored.</summary>
+	public void SetTrails( IGamePlayer player, TrailData data ) { }
+
+	/// <summary>Flexes are the model's morphs, weighted 0..1.</summary>
+	public (double Min, double Max) GetFlexBounds( int flex ) => (0, 1);
+	public int GetFlexNum() => Renderer?.Model?.MorphCount ?? 0;
+	public int? GetFlexIDByName( string name )
+	{
+		int n = GetFlexNum();
+		for ( int i = 0; i < n; i++ ) if ( Renderer.Model.GetMorphName( i ) == name ) return i;
+		return null;
+	}
+	public double GetFlexScale() => 1;
+	public string GetFlexName( int id ) => id >= 0 && id < GetFlexNum() ? Renderer.Model.GetMorphName( id ) : null;
+	public double GetFlexWeight( int flex )
+		=> flex >= 0 && flex < GetFlexNum() && Get<SkinnedModelRenderer>() is { } sk ? sk.Morphs.Get( Renderer.Model.GetMorphName( flex ) ) : 0;
+	/// <summary>Nothing in wire sets flex weights, so there is never a manipulator.</summary>
+	public bool HasFlexManipulator() => false;
+	public int GetBoneCount() => Renderer?.Model?.Bones?.AllBones?.Count ?? 0;
+	public int? LookupBone( string name )
+	{
+		var bones = Renderer?.Model?.Bones;
+		return bones != null && bones.HasBone( name ) ? bones.GetBone( name ).Index : null;
+	}
+	public string GetBoneName( int index )
+	{
+		var all = Renderer?.Model?.Bones?.AllBones;
+		return all != null && index >= 0 && index < all.Count ? all[index].Name : "__INVALIDBONE__";
+	}
 }
 
 /// <summary>
@@ -296,4 +509,28 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 	public void E2SetClipboardText( string text ) => Log.Info( $"[{Nick()} clipboard] {text}" );
 	public void E2Caption( string text, double duration, bool fromPlayer ) => Log.Info( $"[{Nick()} caption {duration:0.##}s] {text}" );
 	public void WireClientError( string message ) => Log.Warning( $"[{Nick()} wire error] {message}" );
+
+	public override double GetMaxHealth() => P?.MaxHealth ?? 0;
+	/// <summary>The object the controller stands on; the map is the world entity.</summary>
+	public override IGameEntity GetGroundEntity()
+	{
+		if ( C is not { IsOnGround: true } c ) return null;
+		return World.Wrap( c.GroundObject ) ?? GameWorldEntity.Instance;
+	}
+
+	/// <summary>Approximate: lethal damage through Player.OnDamage (KillSelf is internal), so god mode and spawn protection still apply.</summary>
+	public void Kill()
+	{
+		if ( P is { } p ) p.OnDamage( new DamageInfo { Damage = float.MaxValue, Attacker = p.GameObject } );
+	}
+	/// <summary>Seats are BaseChairs: ejected to the chair's exit point. Other seat kinds are left alone.</summary>
+	public void ExitVehicle()
+	{
+		if ( Seat is BaseChair chair && C != null ) chair.Eject( C );
+	}
+	public void StripWeapons()
+	{
+		if ( Inventory is not { } inv ) return;
+		foreach ( var w in inv.Weapons.ToList() ) inv.Remove( w );
+	}
 }

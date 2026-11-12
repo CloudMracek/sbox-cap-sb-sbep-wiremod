@@ -32,6 +32,26 @@ class FakePhysics : IGamePhysics
 	/// <summary>Unrotated: a translation by Pos.</summary>
 	public Vec3 LocalToWorld( Vec3 l ) => l + Pos;
 	public Vec3 WorldToLocal( Vec3 w ) => w - Pos;
+
+	public double? Volume = 1000, SurfaceArea = 600;
+	public double Stress;
+	public List<FrictionContact> Friction = new();
+	public bool Asleep, GravityEnabled = true, Penetrating;
+	public (Vec3 Min, Vec3 Max)? Aabb = (new Vec3( -1, -2, -3 ), new Vec3( 1, 2, 3 ));
+	public Vec3 InvInertia = new( 1, 1, 1 );
+	public readonly List<Vec3> AddedAngleVelocity = new();
+	/// <summary>Velocity + AngleVelocity x (point - Pos) is too much; the linear velocity plus the point.</summary>
+	public Vec3 GetVelocityAtPoint( Vec3 p ) => Velocity + p;
+	public double? GetVolume() => Volume;
+	public double? GetSurfaceArea() => SurfaceArea;
+	public double GetStress() => Stress;
+	public IReadOnlyList<FrictionContact> GetFrictionSnapshot() => Friction;
+	public bool IsAsleep() => Asleep;
+	public bool IsGravityEnabled() => GravityEnabled;
+	public bool IsPenetrating() => Penetrating;
+	public (Vec3 Min, Vec3 Max)? GetAABB() => Aabb;
+	public Vec3 GetInvInertia() => InvInertia;
+	public void AddAngleVelocity( Vec3 v ) => AddedAngleVelocity.Add( v );
 }
 
 /// <summary>
@@ -116,6 +136,93 @@ class FakeEntity : IGameEntity
 		return -1;
 	}
 	public AttachmentPose? GetAttachment( int id ) => Poses.TryGetValue( id, out var p ) ? p : null;
+
+	public int MapId = -1, CreationId, MaterialType = 67, Effects, Solid = 6, CollisionGroup;
+	public double CreationTime, MaxHealthValue, ModelScale = 1, Gravity, FlexScale = 1;
+	public double? ModelRadius = 12;
+	public int? BloodColor = 0;
+	public string Name = "";
+	public List<KeyValuePair<string, object>> KeyValues = new();
+	public bool Editable, NextBot, Ragdoll, NoDraw;
+	public List<KeyValuePair<string, string>> EditingData = new();
+	public Dictionary<string, string> NetworkKeyValues = new();
+	public Vec3 GroundSpeed, ObbMin = new( -1, -2, -3 ), ObbMax = new( 3, 4, 5 );
+	public Dictionary<int, string> SubMaterials = new();
+	public List<string> Materials = new();
+	public int SkinCountValue = 1;
+	public Dictionary<int, int> Bodygroups = new();
+	public List<(string Name, int Count)> BodygroupInfo = new();
+	public readonly List<(string Input, string Param, double Delay)> Fired = new();
+	public IGameEntity? Passenger, GroundEntity;
+	public string? VehicleName;
+	public (double Length, double Radius)? Ignited;
+	public int Extinguished;
+	public readonly List<(IGamePlayer? Player, TrailData? Data)> Trails = new();
+	public List<string> Flexes = new();
+	public Dictionary<int, double> FlexWeights = new();
+	public bool FlexManipulator;
+	public List<string> Bones = new();
+
+	public int MapCreationID() => MapId;
+	public int GetCreationID() => CreationId;
+	public double GetCreationTime() => CreationTime;
+	public string GetName() => Name;
+	public IReadOnlyList<KeyValuePair<string, object>> GetKeyValues() => KeyValues;
+	public bool IsEditable() => Editable;
+	public IReadOnlyList<KeyValuePair<string, string>> GetEditingData() => EditingData;
+	public bool SetNetworkKeyValue( string key, string value ) { NetworkKeyValues[key] = value; return true; }
+	public string? GetNetworkKeyValue( string key ) => NetworkKeyValues.TryGetValue( key, out var v ) ? v : null;
+	public Vec3 GetGroundSpeedVelocity() => GroundSpeed;
+	public double GetMaxHealth() => MaxHealthValue;
+	public bool IsNextBot() => NextBot;
+	public bool IsRagdoll() => Ragdoll;
+	public int GetMaterialType() => MaterialType;
+	public string GetSubMaterial( int index ) => SubMaterials.TryGetValue( index, out var m ) ? m : "";
+	public double? GetModelRadius() => ModelRadius;
+	public double GetModelScale() => ModelScale;
+	public IReadOnlyList<string> GetMaterials() => Materials;
+	public void SetMaterial( string m ) => Material = m;
+	public void SetSubMaterial( int index, string m ) => SubMaterials[index] = m;
+	public void SetSkin( int skin ) => Skin = skin;
+	public int SkinCount() => SkinCountValue;
+	public void SetBodygroup( int id, int sub ) => Bodygroups[id] = sub;
+	public int GetBodygroup( int id ) => Bodygroups.TryGetValue( id, out var v ) ? v : 0;
+	public string GetBodygroupName( int id ) => id >= 0 && id < BodygroupInfo.Count ? BodygroupInfo[id].Name : "";
+	public int GetBodygroupCount( int id ) => id >= 0 && id < BodygroupInfo.Count ? BodygroupInfo[id].Count : 0;
+	public void SetBloodColor( int c ) => BloodColor = c;
+	public int? GetBloodColor() => BloodColor;
+	public int GetEffects() => Effects;
+	public bool GetNoDraw() => NoDraw;
+	public bool IsEffectActive( int effect ) => (Effects & effect) != 0;
+	public void Fire( string input, string param, double delay ) => Fired.Add( (input, param, delay) );
+	public IGameEntity? GetPassenger( int index ) => Passenger;
+	public string? GetVehicleName() => VehicleName;
+	public void SetVehicleName( string name ) => VehicleName = name;
+	public Vec3 OBBMins() => ObbMin;
+	public Vec3 OBBMaxs() => ObbMax;
+	public Vec3 OBBCenter() => (ObbMin + ObbMax) * 0.5;
+	/// <summary>Unrotated: the local box translated by Pos.</summary>
+	public (Vec3 Min, Vec3 Max) WorldSpaceAABB() => (Pos + ObbMin, Pos + ObbMax);
+	public Vec3 NearestPoint( Vec3 p ) => new( Math.Clamp( p.X, Pos.X + ObbMin.X, Pos.X + ObbMax.X ), Math.Clamp( p.Y, Pos.Y + ObbMin.Y, Pos.Y + ObbMax.Y ), Math.Clamp( p.Z, Pos.Z + ObbMin.Z, Pos.Z + ObbMax.Z ) );
+	public void Ignite( double length, double radius ) { Ignited = (length, radius); OnFire = true; }
+	public void Extinguish() { Extinguished++; OnFire = false; }
+	public int GetCollisionGroup() => CollisionGroup;
+	public void SetCollisionGroup( int g ) => CollisionGroup = g;
+	public int GetSolid() => Solid;
+	public bool IsSolid() => Solid != 0;
+	public double GetGravity() => Gravity;
+	public IGameEntity? GetGroundEntity() => GroundEntity;
+	public void SetTrails( IGamePlayer? player, TrailData? data ) => Trails.Add( (player, data) );
+	public (double Min, double Max) GetFlexBounds( int flex ) => (-flex, flex * 10);
+	public int GetFlexNum() => Flexes.Count;
+	public int? GetFlexIDByName( string name ) { int i = Flexes.IndexOf( name ); return i < 0 ? null : i; }
+	public double GetFlexScale() => FlexScale;
+	public string? GetFlexName( int id ) => id >= 0 && id < Flexes.Count ? Flexes[id] : null;
+	public double GetFlexWeight( int id ) => FlexWeights.TryGetValue( id, out var w ) ? w : 0;
+	public bool HasFlexManipulator() => FlexManipulator;
+	public int GetBoneCount() => Bones.Count;
+	public int? LookupBone( string name ) { int i = Bones.IndexOf( name ); return i < 0 ? null : i; }
+	public string GetBoneName( int id ) => id >= 0 && id < Bones.Count ? Bones[id] : "__INVALIDBONE__";
 }
 
 class FakePlayer : FakeEntity, IGamePlayer
@@ -170,6 +277,12 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public void E2Caption( string text, double duration, bool fromPlayer ) => Captions.Add( (text, duration, fromPlayer) );
 	public readonly List<string> ClientErrors = new();
 	public void WireClientError( string message ) => ClientErrors.Add( message );
+	public int Kills_;
+	public void Kill() { IsAlive = false; Kills_++; }
+	public int Exits;
+	public void ExitVehicle() { Exits++; InVeh = false; }
+	public int Strips;
+	public void StripWeapons() { Weapons.Clear(); Strips++; }
 }
 
 /// <summary>A game world whose every wire node is one entity, owned by <see cref="GateOwner"/>.</summary>
@@ -209,11 +322,25 @@ class FakeWorld : IGameWorld
 	public string GetHostName() => "Wire Test Server";
 	public string GetIPAddress() => "10.0.0.5:27015";
 	public string GetMap() => "gm_construct";
-	public int MaxPlayers() => 24;
+	public int MaxPlayers() => MaxPlayersValue;
 	public bool IsDedicated() => true;
 	public string ActiveGamemode() => "sandbox";
 	public string TeamGetName( int index ) => index == 1001 ? "Unassigned" : "Team " + index;
 	public double GetAirDensity() => 2;
 	public Vec3 GetGravity() => new( 0, 0, -600 );
 	public double GetMaxVelocity() => MaxVelocity;
+
+	public int MaxPlayersValue = 24;
+	public WireNode? NodeOf( IGameEntity entity )
+	{
+		foreach ( var kv in nodes ) if ( ReferenceEquals( kv.Value, entity ) ) return kv.Key;
+		return null;
+	}
+	public List<IGameEntity> All = new();
+	public IReadOnlyList<IGameEntity> GetAll() => All;
+	public bool AllowProperty = true, AllowEditVariable = true, AllowName = true;
+	public readonly List<string> PropertyChecks = new();
+	public bool CanProperty( IGamePlayer? player, IGameEntity ent, string property ) { PropertyChecks.Add( property ); return AllowProperty; }
+	public bool CanEditVariable( IGameEntity ent, IGamePlayer? player, string key, string value, string editType ) => AllowEditVariable;
+	public bool WireCanName( string name, IGameEntity ent, IGamePlayer? player ) => AllowName;
 }

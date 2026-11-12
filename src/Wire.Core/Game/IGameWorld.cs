@@ -15,6 +15,10 @@ public interface IGameWorld
 	IGameEntity? GetEntity( int index );
 	/// <summary>The engine entity carrying a wire node (a gate's own entity, "self" in Lua), or null.</summary>
 	IGameEntity? EntityOf( WireNode node );
+	/// <summary>The wire node an engine entity carries (the reverse of <see cref="EntityOf"/>), or null.</summary>
+	WireNode? NodeOf( IGameEntity entity );
+	/// <summary>ents.GetAll(): every entity, in index order.</summary>
+	IReadOnlyList<IGameEntity> GetAll();
 	/// <summary>player.GetAll(); player.GetCount() is its Count.</summary>
 	IReadOnlyList<IGamePlayer> GetAllPlayers();
 	/// <summary>ents.FindInSphere(center, radius).</summary>
@@ -35,6 +39,12 @@ public interface IGameWorld
 	bool CanTool( IGamePlayer player, IGameEntity ent, string toolname );
 	/// <summary>WireLib.CanPhysgun(player, ent): the PhysgunPickup hook / CPPI.</summary>
 	bool CanPhysgun( IGamePlayer player, IGameEntity ent );
+	/// <summary>WireLib.CanProperty(player, ent, property): hook.Run("CanProperty", ...) ~= false / CPPI. The player may be null (nil).</summary>
+	bool CanProperty( IGamePlayer? player, IGameEntity ent, string property );
+	/// <summary>WireLib.CanEditVariable(ent, player, key, value, editor): hook.Run("CanEditVariable", ...) ~= false / CPPI.</summary>
+	bool CanEditVariable( IGameEntity ent, IGamePlayer? player, string key, string value, string editType );
+	/// <summary>hook.Run("Wire_CanName", name, ent, player) ~= false.</summary>
+	bool WireCanName( string name, IGameEntity ent, IGamePlayer? player );
 
 	/// <summary>GetHostName().</summary>
 	string GetHostName();
@@ -129,6 +139,8 @@ public sealed class EmptyGameWorld : IGameWorld
 
 	public IGameEntity? GetEntity( int index ) => null;
 	public IGameEntity? EntityOf( WireNode node ) => null;
+	public WireNode? NodeOf( IGameEntity entity ) => null;
+	public IReadOnlyList<IGameEntity> GetAll() => Array.Empty<IGameEntity>();
 	public IReadOnlyList<IGamePlayer> GetAllPlayers() => Array.Empty<IGamePlayer>();
 	public IReadOnlyList<IGameEntity> FindInSphere( Vec3 center, double radius ) => Array.Empty<IGameEntity>();
 	public IReadOnlyList<IGameEntity> FindInBox( Vec3 mins, Vec3 maxs ) => Array.Empty<IGameEntity>();
@@ -138,6 +150,9 @@ public sealed class EmptyGameWorld : IGameWorld
 	public int PointContents( Vec3 pos ) => 0;
 	public bool CanTool( IGamePlayer player, IGameEntity ent, string toolname ) => true;
 	public bool CanPhysgun( IGamePlayer player, IGameEntity ent ) => true;
+	public bool CanProperty( IGamePlayer? player, IGameEntity ent, string property ) => true;
+	public bool CanEditVariable( IGameEntity ent, IGamePlayer? player, string key, string value, string editType ) => true;
+	public bool WireCanName( string name, IGameEntity ent, IGamePlayer? player ) => true;
 	public string GetHostName() => "";
 	public string GetIPAddress() => "loopback";
 	public string GetMap() => "";

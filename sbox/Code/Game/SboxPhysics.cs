@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Sandbox;
 using static Wire.Sbox.SboxConvert;
 
@@ -43,4 +44,36 @@ sealed class SboxPhysics : IGamePhysics
 
 	public Vec3 LocalToWorld( Vec3 local ) => ToW( Unscaled( body.GameObject ).PointToWorld( ToS( local ) ) );
 	public Vec3 WorldToLocal( Vec3 world ) => ToW( Unscaled( body.GameObject ).PointToLocal( ToS( world ) ) );
+
+	// ---- entity.lua (E2) ----
+
+	public Vec3 GetVelocityAtPoint( Vec3 world ) => ToW( body.GetVelocityAtPoint( ToS( world ) ) );
+	/// <summary>S&amp;box exposes no collision volume or surface area: nil, as GMod for a body without a mesh.</summary>
+	public double? GetVolume() => null;
+	public double? GetSurfaceArea() => null;
+	/// <summary>No contact stress in S&amp;box: 0.</summary>
+	public double GetStress() => 0;
+	/// <summary>No friction contact list in S&amp;box: empty.</summary>
+	public IReadOnlyList<FrictionContact> GetFrictionSnapshot() => Array.Empty<FrictionContact>();
+	public bool IsAsleep() => body.Sleeping;
+	public bool IsGravityEnabled() => body.Gravity;
+	/// <summary>No penetration test in S&amp;box: never penetrating.</summary>
+	public bool IsPenetrating() => false;
+	/// <summary>Approximate: the body's world-aligned bounds, made relative to its position (GMod's are local).</summary>
+	public (Vec3 Min, Vec3 Max)? GetAABB()
+	{
+		if ( body.PhysicsBody is not { } b || !b.IsValid() ) return null;
+		var bounds = b.GetBounds();
+		var origin = body.WorldPosition;
+		return (ToW( bounds.Mins - origin ), ToW( bounds.Maxs - origin ));
+	}
+	public Vec3 GetInvInertia()
+	{
+		var i = GetInertia();
+		static double Inv( double v ) => v == 0 ? 0 : 1 / v;
+		return new Vec3( Inv( i.X ), Inv( i.Y ), Inv( i.Z ) );
+	}
+	/// <summary>Adds local degrees/s, as GMod, to the body's world radians/s.</summary>
+	public void AddAngleVelocity( Vec3 v )
+		=> body.AngularVelocity += body.WorldRotation * ToS( v * (1 / RadToDeg) );
 }

@@ -81,7 +81,130 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	int LookupAttachment( string name );
 	/// <summary>Entity:GetAttachment(id): world position and angles, or null for an unknown id.</summary>
 	AttachmentPose? GetAttachment( int id );
+
+	// ---- entity.lua (E2) ----
+	// Integer arguments arrive as GMod's C++ receives them: the Lua number truncated (lua_tointeger).
+
+	/// <summary>Entity:MapCreationID(): the id of an entity the map created, -1 for anything spawned later.</summary>
+	int MapCreationID();
+	/// <summary>Entity:GetCreationID(): a number unique to the entity for the whole session (never reused, unlike indices).</summary>
+	int GetCreationID();
+	/// <summary>Entity:GetCreationTime(): CurTime() when the entity was created.</summary>
+	double GetCreationTime();
+	/// <summary>Entity:GetName(): the targetname, "" for none.</summary>
+	string GetName();
+	/// <summary>
+	/// Entity:GetKeyValues(): the engine keyvalues in pairs order. Values are double, string, bool, <see cref="Vec3"/>,
+	/// <see cref="Ang"/> or <see cref="IGameEntity"/>, as GMod converts them.
+	/// </summary>
+	IReadOnlyList<KeyValuePair<string, object>> GetKeyValues();
+	/// <summary>ENT.Editable: whether the entity has editable (NetworkVar "Edit") properties.</summary>
+	bool IsEditable();
+	/// <summary>Entity:GetEditingData(): property name to its edit table's type (the DProperty row type, e.g. "Float").</summary>
+	IReadOnlyList<KeyValuePair<string, string>> GetEditingData();
+	/// <summary>Entity:SetNetworkKeyValue(key, value): true when the key exists and took the value.</summary>
+	bool SetNetworkKeyValue( string key, string value );
+	/// <summary>tostring(Entity:GetNetworkKeyValue(key)) (the key is lowercased), null when the key is unknown.</summary>
+	string? GetNetworkKeyValue( string key );
+
+	/// <summary>Entity:GetGroundSpeedVelocity(): the animation's ground speed velocity (zero for non-animated entities).</summary>
+	Vec3 GetGroundSpeedVelocity();
+	/// <summary>Entity:GetMaxHealth() (0 when unset).</summary>
+	double GetMaxHealth();
+	bool IsNextBot();
+	bool IsRagdoll();
+	/// <summary>Entity:GetMaterialType(): the MAT_* character code of the surface (MAT_DEFAULT 0... MAT_CONCRETE 67).</summary>
+	int GetMaterialType();
+	/// <summary>Entity:GetSubMaterial(index) with a 0-based index: the override, "" when none.</summary>
+	string GetSubMaterial( int index );
+	/// <summary>Entity:GetModelRadius(): null (nil) without a model.</summary>
+	double? GetModelRadius();
+	/// <summary>Entity:GetModelScale() (1 normally).</summary>
+	double GetModelScale();
+	/// <summary>Entity:GetMaterials(): the model's material paths.</summary>
+	IReadOnlyList<string> GetMaterials();
+	/// <summary>Entity:SetMaterial(path); "" clears the override.</summary>
+	void SetMaterial( string material );
+	/// <summary>Entity:SetSubMaterial(index, path) with a 0-based index; "" clears it.</summary>
+	void SetSubMaterial( int index, string material );
+	/// <summary>Entity:SetSkin(n).</summary>
+	void SetSkin( int skin );
+	/// <summary>Entity:SkinCount().</summary>
+	int SkinCount();
+	void SetBodygroup( int id, int value );
+	/// <summary>Entity:GetBodygroup(id): the active submodel (0 for an unknown group).</summary>
+	int GetBodygroup( int id );
+	/// <summary>Entity:GetBodygroupName(id): "" for an unknown group.</summary>
+	string GetBodygroupName( int id );
+	/// <summary>Entity:GetBodygroupCount(id): the number of submodels in the group (0 for an unknown group).</summary>
+	int GetBodygroupCount( int id );
+	/// <summary>Entity:SetBloodColor(BLOOD_COLOR_*), -1 DONT_BLEED ... 6 ANTLION_WORKER.</summary>
+	void SetBloodColor( int color );
+	/// <summary>Entity:GetBloodColor(): null (nil) for entities without one.</summary>
+	int? GetBloodColor();
+	/// <summary>Entity:GetEffects(): the EF_* bit flags.</summary>
+	int GetEffects();
+	bool GetNoDraw();
+	bool IsEffectActive( int effect );
+	/// <summary>Entity:Fire(input, param, delay): an engine input such as a vehicle's "Lock" / "Unlock".</summary>
+	void Fire( string input, string param, double delay );
+	/// <summary>Vehicle:GetPassenger(role): null when empty, and for entities that are not vehicles.</summary>
+	IGameEntity? GetPassenger( int role );
+	/// <summary>Vehicle.VehicleTable.Name: null when the vehicle has no VehicleTable or no Name in it.</summary>
+	string? GetVehicleName();
+	void SetVehicleName( string name );
+
+	/// <summary>Entity:OBBMins(): the local collision box minimum.</summary>
+	Vec3 OBBMins();
+	Vec3 OBBMaxs();
+	Vec3 OBBCenter();
+	/// <summary>Entity:WorldSpaceAABB(): the world axis-aligned box around the rotated collision box.</summary>
+	(Vec3 Min, Vec3 Max) WorldSpaceAABB();
+	/// <summary>Entity:NearestPoint(pos): the point of the collision box nearest to a world position.</summary>
+	Vec3 NearestPoint( Vec3 position );
+	/// <summary>Entity:Ignite(length, radius): sets the entity on fire for <paramref name="length"/> seconds.</summary>
+	void Ignite( double length, double radius );
+	void Extinguish();
+	/// <summary>Entity:GetCollisionGroup(): COLLISION_GROUP_* (0 NONE ... 20 WORLD).</summary>
+	int GetCollisionGroup();
+	void SetCollisionGroup( int group );
+	/// <summary>Entity:GetSolid(): SOLID_* (0 NONE ... 6 VPHYSICS).</summary>
+	int GetSolid();
+	bool IsSolid();
+	/// <summary>Entity:GetGravity(): the gravity multiplier (0 means the default, 1).</summary>
+	double GetGravity();
+	/// <summary>Entity:GetGroundEntity(): what the entity stands on (the world entity for the map), null for nothing.</summary>
+	IGameEntity? GetGroundEntity();
+	/// <summary>
+	/// duplicator.EntityModifiers.trail(ply, ent, data): a sprite trail as the sandbox trail tool makes it, or
+	/// removes it when <paramref name="data"/> is null.
+	/// </summary>
+	void SetTrails( IGamePlayer? player, TrailData? data );
+
+	/// <summary>Entity:GetFlexBounds(id): the flex controller's minimum and maximum (0, 0 for an unknown one).</summary>
+	(double Min, double Max) GetFlexBounds( int flex );
+	/// <summary>Entity:GetFlexNum(): the number of flex controllers.</summary>
+	int GetFlexNum();
+	/// <summary>Entity:GetFlexIDByName(name): null (nil) for an unknown name.</summary>
+	int? GetFlexIDByName( string name );
+	double GetFlexScale();
+	/// <summary>Entity:GetFlexName(id): null (nil) for an unknown id.</summary>
+	string? GetFlexName( int id );
+	double GetFlexWeight( int flex );
+	bool HasFlexManipulator();
+	/// <summary>Entity:GetBoneCount(): the model's bones (0 without a model).</summary>
+	int GetBoneCount();
+	/// <summary>Entity:LookupBone(name): null (nil) for an unknown bone.</summary>
+	int? LookupBone( string name );
+	/// <summary>Entity:GetBoneName(index): "__INVALIDBONE__" for an index out of range, as GMod.</summary>
+	string GetBoneName( int index );
 }
+
+/// <summary>The trail tool's data table: { Color, Length, StartSize, EndSize, Material [, AttachmentID, Additive] }.</summary>
+public sealed record TrailData( WireColor Color, double Length, double StartSize, double EndSize, string Material, double? AttachmentID = null, bool? Additive = null );
+
+/// <summary>One entry of PhysObj:GetFrictionSnapshot(), the keys E2 keeps.</summary>
+public sealed record FrictionContact( double EnergyAbsorbed, double FrictionCoefficient, double NormalForce, Vec3 Normal, Vec3 ContactPoint );
 
 /// <summary>One entry of Entity:GetAttachments(): { id = n, name = "..." }.</summary>
 public sealed record GameAttachment( int Id, string Name );
@@ -139,6 +262,12 @@ public interface IGamePlayer : IGameEntity
 	void E2Caption( string text, double duration, bool fromPlayer );
 	/// <summary>WireLib.ClientError: the "wire_clienterror" net message (shown to the player as an error).</summary>
 	void WireClientError( string message );
+	/// <summary>Player:Kill().</summary>
+	void Kill();
+	/// <summary>Player:ExitVehicle().</summary>
+	void ExitVehicle();
+	/// <summary>Player:StripWeapons().</summary>
+	void StripWeapons();
 }
 
 /// <summary>
@@ -167,6 +296,25 @@ public interface IGamePhysics
 	bool IsMoveable();
 	Vec3 LocalToWorld( Vec3 local );
 	Vec3 WorldToLocal( Vec3 world );
+	/// <summary>PhysObj:GetVelocityAtPoint(worldPos): the velocity of the body at a world point.</summary>
+	Vec3 GetVelocityAtPoint( Vec3 world );
+	/// <summary>PhysObj:GetVolume(): null (nil) when the body has no volume.</summary>
+	double? GetVolume();
+	/// <summary>PhysObj:GetSurfaceArea(): null (nil) when unknown.</summary>
+	double? GetSurfaceArea();
+	/// <summary>PhysObj:GetStress(): the first result, the stress from other objects.</summary>
+	double GetStress();
+	/// <summary>PhysObj:GetFrictionSnapshot(): the current contacts.</summary>
+	IReadOnlyList<FrictionContact> GetFrictionSnapshot();
+	bool IsAsleep();
+	bool IsGravityEnabled();
+	bool IsPenetrating();
+	/// <summary>PhysObj:GetAABB(): the local box of the collision mesh, null (nil) when it has none.</summary>
+	(Vec3 Min, Vec3 Max)? GetAABB();
+	/// <summary>PhysObj:GetInvInertia(): 1 / the principal moments (0 for an infinite moment).</summary>
+	Vec3 GetInvInertia();
+	/// <summary>PhysObj:AddAngleVelocity(v): adds a local angular velocity in degrees per second.</summary>
+	void AddAngleVelocity( Vec3 angVel );
 }
 
 /// <summary>Helpers implementations share.</summary>
@@ -179,4 +327,120 @@ public static class GameEntity
 	/// <summary>tostring(ent): "Player [1][Nick]", "Entity [42][prop_physics]" ("Weapon", "NPC", "Vehicle" alike).</summary>
 	public static string Tostring( IGameEntity e )
 		=> $"{LuaTypeOf( e )} [{e.EntIndex}][{(e is IGamePlayer p ? p.Nick() : e.ClassName)}]";
+}
+
+/// <summary>
+/// game.GetWorld() / Entity(0) where the engine hands out no world entity: IsValid() false, IsWorld() true,
+/// tostring "Entity [0][worldspawn]", and GMod's "nothing" from every other getter. Distinct from NULL (a
+/// null reference), as the world is in GMod. Setters do nothing.
+/// </summary>
+public sealed class GameWorldEntity : IGameEntity
+{
+	public static readonly GameWorldEntity Instance = new();
+	GameWorldEntity() { }
+
+	public bool IsValid => false;
+	public int EntIndex => 0;
+	public string ClassName => "worldspawn";
+	public string LuaTypeName => "Entity";
+	public override string ToString() => "Entity [0][worldspawn]";
+
+	public string GetModel() => "";
+	public string GetMaterial() => "";
+	public double GetSkin() => 0;
+	public WireColor GetColor() => new( 255, 255, 255 );
+	public void SetColor( WireColor color ) { }
+	public int GetRenderMode() => 0;
+	public void SetRenderMode( int mode ) { }
+	public int GetRenderFX() => 0;
+	public void SetRenderFX( int fx ) { }
+	public Vec3 GetPos() => Vec3.Zero;
+	public Ang GetAngles() => Ang.Zero;
+	public Vec3 GetForward() => new( 1, 0, 0 );
+	public Vec3 GetRight() => new( 0, -1, 0 );
+	public Vec3 GetUp() => new( 0, 0, 1 );
+	public Vec3 GetVelocity() => Vec3.Zero;
+	public Vec3 LocalToWorld( Vec3 local ) => local;
+	public Vec3 WorldToLocal( Vec3 world ) => world;
+	public Ang LocalToWorldAngles( Ang local ) => local;
+	public Ang WorldToLocalAngles( Ang world ) => world;
+	public Vec3 EyePos() => Vec3.Zero;
+	public double BoundingRadius() => 0;
+	public double Health() => 0;
+	public double WaterLevel() => 0;
+	public int GetMoveType() => 7; // MOVETYPE_PUSH, as worldspawn
+	public bool IsPlayer() => false;
+	public bool IsNPC() => false;
+	public bool IsVehicle() => false;
+	public bool IsWeapon() => false;
+	public bool IsWorld() => true;
+	public bool IsOnGround() => false;
+	public bool IsOnFire() => false;
+	public bool IsPlayerHolding() => false;
+	public IGamePhysics? GetPhysicsObject() => null;
+	public IGamePlayer? GetPlayer() => null;
+	public IGameEntity? GetDriver() => null;
+	public IReadOnlyList<IGameEntity> GetChildren() => System.Array.Empty<IGameEntity>();
+	public IReadOnlyList<GameAttachment>? GetAttachments() => null;
+	public int LookupAttachment( string name ) => -1;
+	public AttachmentPose? GetAttachment( int id ) => null;
+	public int MapCreationID() => -1;
+	public int GetCreationID() => 0;
+	public double GetCreationTime() => 0;
+	public string GetName() => "";
+	public IReadOnlyList<KeyValuePair<string, object>> GetKeyValues() => System.Array.Empty<KeyValuePair<string, object>>();
+	public bool IsEditable() => false;
+	public IReadOnlyList<KeyValuePair<string, string>> GetEditingData() => System.Array.Empty<KeyValuePair<string, string>>();
+	public bool SetNetworkKeyValue( string key, string value ) => false;
+	public string? GetNetworkKeyValue( string key ) => null;
+	public Vec3 GetGroundSpeedVelocity() => Vec3.Zero;
+	public double GetMaxHealth() => 0;
+	public bool IsNextBot() => false;
+	public bool IsRagdoll() => false;
+	public int GetMaterialType() => 0;
+	public string GetSubMaterial( int index ) => "";
+	public double? GetModelRadius() => null;
+	public double GetModelScale() => 1;
+	public IReadOnlyList<string> GetMaterials() => System.Array.Empty<string>();
+	public void SetMaterial( string material ) { }
+	public void SetSubMaterial( int index, string material ) { }
+	public void SetSkin( int skin ) { }
+	public int SkinCount() => 0;
+	public void SetBodygroup( int id, int value ) { }
+	public int GetBodygroup( int id ) => 0;
+	public string GetBodygroupName( int id ) => "";
+	public int GetBodygroupCount( int id ) => 0;
+	public void SetBloodColor( int color ) { }
+	public int? GetBloodColor() => null;
+	public int GetEffects() => 0;
+	public bool GetNoDraw() => false;
+	public bool IsEffectActive( int effect ) => false;
+	public void Fire( string input, string param, double delay ) { }
+	public IGameEntity? GetPassenger( int role ) => null;
+	public string? GetVehicleName() => null;
+	public void SetVehicleName( string name ) { }
+	public Vec3 OBBMins() => Vec3.Zero;
+	public Vec3 OBBMaxs() => Vec3.Zero;
+	public Vec3 OBBCenter() => Vec3.Zero;
+	public (Vec3 Min, Vec3 Max) WorldSpaceAABB() => (Vec3.Zero, Vec3.Zero);
+	public Vec3 NearestPoint( Vec3 position ) => Vec3.Zero;
+	public void Ignite( double length, double radius ) { }
+	public void Extinguish() { }
+	public int GetCollisionGroup() => 0;
+	public void SetCollisionGroup( int group ) { }
+	public int GetSolid() => 1; // SOLID_BSP
+	public bool IsSolid() => true;
+	public double GetGravity() => 0;
+	public IGameEntity? GetGroundEntity() => null;
+	public void SetTrails( IGamePlayer? player, TrailData? data ) { }
+	public (double Min, double Max) GetFlexBounds( int flex ) => (0, 0);
+	public int GetFlexNum() => 0;
+	public int? GetFlexIDByName( string name ) => null;
+	public double GetFlexScale() => 1;
+	public string? GetFlexName( int id ) => null;
+	public double GetFlexWeight( int flex ) => 0;
+	public bool HasFlexManipulator() => false;
+	public int GetBoneCount() => 0;
+	public int? LookupBone( string name ) => null;
+	public string GetBoneName( int index ) => "__INVALIDBONE__";
 }

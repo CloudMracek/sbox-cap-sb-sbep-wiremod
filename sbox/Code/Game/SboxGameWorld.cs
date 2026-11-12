@@ -39,6 +39,9 @@ public sealed class SboxGameWorld : IGameWorld
 
 	public SboxGameWorld( Scene scene ) => this.scene = scene;
 
+	/// <summary>The wire clock (CurTime), for entity creation times. Set by WireSystem.</summary>
+	internal Func<double> Clock = () => Time.Now;
+
 	/// <summary>The GameObject that stands for the entity containing <paramref name="go"/>.</summary>
 	static GameObject Canonical( GameObject go )
 	{
@@ -65,12 +68,28 @@ public sealed class SboxGameWorld : IGameWorld
 
 	void Prune()
 	{
+		reaped.AddRange( Reap() );
+		pruneAt = Math.Max( 256, byObject.Count * 2 );
+	}
+
+	readonly List<IGameEntity> reaped = new();
+
+	/// <summary>
+	/// The entities whose GameObjects have been destroyed since the last call, forgotten as they are returned.
+	/// S&amp;box has no scene-wide "object destroyed" signal, so WireSystem polls this every tick; only objects
+	/// wire has already seen are reported (an object no chip has referenced is never wrapped).
+	/// </summary>
+	internal List<IGameEntity> Reap()
+	{
+		var list = new List<IGameEntity>( reaped );
+		reaped.Clear();
 		foreach ( var dead in byObject.Where( kv => !kv.Key.IsValid() ).ToList() )
 		{
 			byObject.Remove( dead.Key );
 			byIndex.Remove( dead.Value.EntIndex );
+			list.Add( dead.Value );
 		}
-		pruneAt = Math.Max( 256, byObject.Count * 2 );
+		return list;
 	}
 
 	static GameObject Of( IGameEntity e ) => (e as SboxEntity)?.Go;
@@ -102,6 +121,12 @@ public sealed class SboxGameWorld : IGameWorld
 			if ( Wrap( go ) is { } e && seen.Add( e ) ) list.Add( e );
 		return list;
 	}
+
+	/// <summary>The wire node of a gate/device object, so it comes back to E2 as that node.</summary>
+	public WireNode NodeOf( IGameEntity entity ) => Of( entity ) is { } go && go.IsValid() ? go.GetComponent<WireEntity>()?.Node : null;
+
+	/// <summary>ents.GetAll(): every object in the scene, as entities (so a prop's collider children are the prop).</summary>
+	public IReadOnlyList<IGameEntity> GetAll() => Distinct( scene.GetAllObjects( true ) );
 
 	// ---- traces ----
 
@@ -152,6 +177,11 @@ public sealed class SboxGameWorld : IGameWorld
 		var conn = Of( player )?.Network.Owner;
 		return conn != null && Player.CanPhysgunPlayers( conn );
 	}
+
+	/// <summary>No CanProperty / CanEditVariable / WireCanName hooks in the Sandbox gamemode: allowed.</summary>
+	public bool CanProperty( IGamePlayer player, IGameEntity ent, string property ) => true;
+	public bool CanEditVariable( IGameEntity ent, IGamePlayer player, string key, string value, string editType ) => true;
+	public bool WireCanName( string name, IGameEntity ent, IGamePlayer player ) => true;
 
 	// ---- server ----
 

@@ -320,6 +320,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.StringLib.Register( r );
 		Lib.BitwiseLib.Register( r );
 		Lib.VectorLib.Register( r );
+		Lib.AngleLib.Register( r );
 		Lib.CoreLib.PostInit( r );
 		return r;
 	}

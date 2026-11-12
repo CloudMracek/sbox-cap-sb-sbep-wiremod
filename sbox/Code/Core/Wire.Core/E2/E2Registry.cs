@@ -391,6 +391,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.BoneLib.Register( r );
 		Lib.ConstraintLib.Register( r );
 		Lib.DamageLib.Register( r );
+		Lib.ChatLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

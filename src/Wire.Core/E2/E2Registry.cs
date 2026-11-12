@@ -1,0 +1,328 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace Wire.E2;
+
+/// <summary>Function attributes (fn.attributes upstream).</summary>
+public sealed class E2Attrs
+{
+	public bool Legacy;
+	public bool Nodiscard;
+	public bool Noreturn;
+	/// <summary>null, true, or the (lowercased, as extpp does) deprecation message.</summary>
+	public object? Deprecated;
+
+	public static E2Attrs LegacyAttrs() => new() { Legacy = true };
+}
+
+/// <summary>An entry of wire_expression2_funcs: { signature, rets, func, cost, argnames, attributes }.</summary>
+public sealed class E2Function
+{
+	public string Signature { get; init; } = "";
+	public string Name { get; init; } = "";
+	/// <summary>The parameter part of the signature, e.g. "s:n" or "nn...".</summary>
+	public string Params { get; init; } = "";
+	/// <summary>Return type id; "" for void.</summary>
+	public string Ret { get; init; } = "";
+	public E2Fn? Op { get; init; }
+	public E2LazyFn? Lazy { get; init; }
+	/// <summary>fn[4]; null for an operator registered without a cost.</summary>
+	public double? Cost { get; init; }
+	public E2Attrs Attrs { get; init; } = new();
+	public string[]? ArgNames { get; init; }
+	/// <summary>The e2function header this was declared with (extpp), whitespace collapsed; null for plain registrations.</summary>
+	public string? Header { get; init; }
+}
+
+/// <summary>An entry of wire_expression_types: name (upper), id, default and the optional hooks.</summary>
+public sealed class E2Type
+{
+	public string Name { get; init; } = "";
+	public string Id { get; init; } = "";
+	/// <summary>E2Lib.fixDefault(def): a fresh copy per call. Returns null for nil-default types.</summary>
+	public Func<object?> Default { get; init; } = () => null;
+	/// <summary>The input serializer ([3]), or null.</summary>
+	public Func<E2Context?, object?, object?>? InputSerialize { get; init; }
+	/// <summary>The output serializer ([4]), or null.</summary>
+	public Func<E2Context?, object?, object?>? OutputSerialize { get; init; }
+}
+
+public sealed record E2EventArg( string Placeholder, string Type );
+
+public sealed class E2Event
+{
+	public string Name { get; init; } = "";
+	public List<E2EventArg> Args { get; init; } = new();
+	public Action<E2Context>? Constructor { get; init; }
+	public Action<E2Context>? Destructor { get; init; }
+	/// <summary>Chips currently listening (E2Lib.Env.Events[name].listening).</summary>
+	public List<E2Chip> Listening { get; } = new();
+}
+
+public sealed record E2Constant( object Value, string Type );
+
+/// <summary>
+/// The extension environment (core/init.lua + core/extpp.lua): types, functions, operators, constants, events
+/// and hooks. Libraries register through <see cref="Def"/> with the e2function header verbatim, so the
+/// signature, return type, cost (the current <see cref="SetCost"/>) and attributes come out as extpp makes them.
+/// </summary>
+public sealed class E2Registry : IE2Registry
+{
+	readonly Dictionary<string, E2Type> typesByName = new();
+	readonly Dictionary<string, E2Type> typesById = new();
+	public Dictionary<string, E2Function> Funcs { get; } = new();
+	public Dictionary<string, E2Constant> Constants { get; } = new();
+	public Dictionary<string, E2Event> Events { get; } = new();
+	public Dictionary<string, List<Func<E2Context, object?>>> Hooks { get; } = new()
+	{
+		["construct"] = new(), ["destruct"] = new(), ["preexecute"] = new(), ["postexecute"] = new(),
+	};
+
+	double? tempcost;
+
+	public IEnumerable<E2Type> Types => typesByName.Values;
+
+	// ---- IE2Registry (preprocessor) ----
+	public string? TypeId( string upperName ) => typesByName.TryGetValue( upperName, out var t ) ? t.Id : null;
+	public bool HasFunction( string signature ) => Funcs.ContainsKey( signature );
+	public bool IsValidModel( string model ) => true;
+
+	public E2Type? TypeByName( string upperName ) => typesByName.TryGetValue( upperName, out var t ) ? t : null;
+	public E2Type? TypeById( string id ) => typesById.TryGetValue( id, out var t ) ? t : null;
+
+	/// <summary>fixDefault(wire_expression_types2[id][2])</summary>
+	public object? DefaultFor( string id ) => typesById.TryGetValue( id, out var t ) ? t.Default() : throw new E2InternalException( "attempt to index a nil value" );
+
+	public E2Function? GetFunction( string signature ) => Funcs.TryGetValue( signature, out var f ) ? f : null;
+
+	/// <summary>registerType(name, id, def, input_serialize, output_serialize, type_check, is_invalid)</summary>
+	public void RegisterType( string name, string id, Func<object?> def, Func<E2Context?, object?, object?>? inputSerialize = null, Func<E2Context?, object?, object?>? outputSerialize = null )
+	{
+		if ( id.Length != (id[0] == 'x' ? 3 : 1) ) throw new ArgumentException( $"malformed type ID '{id}' - type IDs must be one character long, or three characters long starting with an x" );
+		var t = new E2Type { Name = name.ToUpperInvariant(), Id = id, Default = def, InputSerialize = inputSerialize, OutputSerialize = outputSerialize };
+		typesByName[t.Name] = t;
+		typesById[id] = t;
+	}
+
+	/// <summary>__e2setcost(cost)</summary>
+	public void SetCost( double? cost ) => tempcost = cost;
+
+	/// <summary>registerOperator(name, pars, rets, func, cost, argnames, attributes); legacy unless attributes say otherwise.</summary>
+	public E2Function RegisterOperator( string name, string pars, string rets, E2Fn? fn, double? cost = null, E2Attrs? attrs = null, E2LazyFn? lazy = null, string? header = null )
+	{
+		attrs ??= E2Attrs.LegacyAttrs();
+		if ( name == "is" && rets != "n" ) throw new ArgumentException( "Registering invalid operator '" + name + "' (must return type n)" );
+		var sig = "op:" + name + "(" + pars + ")";
+		var f = new E2Function { Signature = sig, Name = name, Params = pars, Ret = rets, Op = fn, Lazy = lazy, Cost = cost ?? tempcost, Attrs = attrs, Header = header };
+		Funcs[sig] = f;
+		return f;
+	}
+
+	/// <summary>registerFunction(name, pars, rets, func, cost, argnames, attributes); legacy unless attributes say otherwise.</summary>
+	public E2Function RegisterFunction( string name, string pars, string rets, E2Fn? fn, double? cost = null, string[]? argNames = null, E2Attrs? attrs = null, E2LazyFn? lazy = null, string? header = null )
+	{
+		attrs ??= E2Attrs.LegacyAttrs();
+		var sig = name + "(" + pars + ")";
+		var f = new E2Function
+		{
+			Signature = sig, Name = name, Params = pars, Ret = rets, Op = fn, Lazy = lazy,
+			Cost = (cost ?? tempcost ?? 15) + (attrs.Legacy ? 10 : 0), Attrs = attrs, ArgNames = argNames, Header = header,
+		};
+		Funcs[sig] = f;
+		return f;
+	}
+
+	/// <summary>E2Lib.registerConstant(name, value)</summary>
+	public void RegisterConstant( string name, object value )
+	{
+		if ( !name.StartsWith( '_' ) ) name = "_" + name;
+		var ty = value switch { double => "n", string => "s", Vec3 => "v", Ang => "a", WireEntityRef => "e", _ => "r" };
+		Constants[name] = new E2Constant( value, ty );
+	}
+
+	/// <summary>E2Lib.registerEvent(name, args, constructor, destructor)</summary>
+	public void RegisterEvent( string name, IEnumerable<(string Name, string Type)>? args = null, Action<E2Context>? constructor = null, Action<E2Context>? destructor = null )
+	{
+		var list = new List<E2EventArg>();
+		if ( args != null ) foreach ( var (n, t) in args ) list.Add( new E2EventArg( n, t ) );
+		Events[name] = new E2Event { Name = name, Args = list, Constructor = constructor, Destructor = destructor };
+	}
+
+	/// <summary>registerCallback(event, callback)</summary>
+	public void RegisterCallback( string hook, Func<E2Context, object?> callback )
+	{
+		if ( !Hooks.TryGetValue( hook, out var list ) ) Hooks[hook] = list = new();
+		list.Add( callback );
+	}
+
+	/// <summary>
+	/// wire_expression2_CallHook(hookname, ctx): runs every callback; an error "cancelhook" stops the rest, other
+	/// errors are collected and raised together afterwards.
+	/// </summary>
+	public void CallHook( string hook, E2Context ctx )
+	{
+		if ( !Hooks.TryGetValue( hook, out var list ) ) return;
+		List<string>? errors = null;
+		foreach ( var cb in list.ToArray() )
+		{
+			try { cb( ctx ); }
+			catch ( Exception ex )
+			{
+				var (_, msg, _) = E2RuntimeException.Unpack( ex );
+				if ( msg == "cancelhook" ) break;
+				(errors ??= new()).Add( "\n" + msg );
+			}
+		}
+		if ( errors != null ) throw E2RuntimeException.Str( "Error(s) occured while executing '" + hook + "' hook:" + string.Concat( errors ) );
+	}
+
+	// ---- extpp ----
+
+	static readonly Regex HeaderRx = new( @"^([a-z][a-z0-9]*)\s+([a-z0-9]*?)\s*(:?)\s*([-+*%/^=!><&|$\[\]A-Za-z0-9_]*)\((.*)\)$", RegexOptions.CultureInvariant );
+	static readonly Regex VarTblRx = new( @"^\s*\.\.\.([A-Za-z0-9]+)\s*$", RegexOptions.CultureInvariant );
+	static readonly Regex VarArgRx = new( @"^\s*\.\.\.\s*$", RegexOptions.CultureInvariant );
+	static readonly Regex TypedRx = new( @"^\s*([a-z][a-z0-9]*)\s+([A-Za-z][A-Za-z0-9_]*)\s*$", RegexOptions.CultureInvariant );
+	static readonly Regex ImplicitRx = new( @"^\s*([A-Za-z][A-Za-z0-9_]*)\s*$", RegexOptions.CultureInvariant );
+
+	static readonly Dictionary<string, string> Operators = new()
+	{
+		["operator+"] = "add", ["operator-"] = "sub", ["operator*"] = "mul", ["operator/"] = "div",
+		["operator%"] = "mod", ["operator^"] = "exp", ["operator=="] = "eq", ["operator>"] = "gth",
+		["operator>="] = "geq", ["operator<"] = "lth", ["operator<="] = "leq", ["operator_neg"] = "neg",
+		["operator_band"] = "band", ["operator_bor"] = "bor", ["operator_bxor"] = "bxor", ["operator_bshl"] = "bshl",
+		["operator_bshr"] = "bshr", ["operator_is"] = "is",
+	};
+
+	/// <summary>getTypeId(ty) in extpp: registered name, the NUMBER alias, or a raw type id.</summary>
+	string? GetTypeId( string ty )
+	{
+		var upper = ty.ToUpperInvariant();
+		if ( typesByName.TryGetValue( upper, out var t ) ) return t.Id;
+		if ( upper == "NUMBER" ) return "n";
+		if ( Regex.IsMatch( ty, "^[a-wy-zA-WY-Z]$" ) || Regex.IsMatch( ty, "^[xX][a-wy-zA-WY-Z0-9][a-wy-zA-WY-Z0-9]$" ) ) return ty;
+		return null;
+	}
+
+	/// <summary>parseAttributes: "[nodiscard, deprecated = \"Msg\"]" (lowercased, as extpp does).</summary>
+	static E2Attrs ParseAttributes( string? attributes )
+	{
+		var attrs = new E2Attrs { Legacy = false };
+		if ( string.IsNullOrEmpty( attributes ) ) return attrs;
+		if ( !attributes.StartsWith( '[' ) || !attributes.EndsWith( ']' ) ) throw new ArgumentException( "bad attributes " + attributes );
+		foreach ( var tag in attributes.Substring( 1, attributes.Length - 2 ).Split( ',' ) )
+		{
+			var k = E2Debug.Trim( Lua.Lower( tag ) );
+			if ( k.Contains( '=' ) )
+			{
+				var parts = k.Split( '=' );
+				var key = E2Debug.Trim( parts[0] );
+				var value = E2Debug.Trim( parts[1] );
+				// The value is pasted into Lua code: a quoted string literal or `true`.
+				object v = value == "true" ? true : value.Length >= 2 && value[0] == '"' && value[^1] == '"' ? value.Substring( 1, value.Length - 2 ) : throw new ArgumentException( "unsupported attribute value " + value );
+				Set( attrs, key, v );
+			}
+			else if ( k is "deprecated" or "nodiscard" or "noreturn" ) Set( attrs, k, true );
+			else throw new ArgumentException( "Invalid attribute fed to ExtPP: " + k );
+		}
+		return attrs;
+	}
+
+	static void Set( E2Attrs a, string key, object v )
+	{
+		switch ( key )
+		{
+			case "deprecated": a.Deprecated = v; break;
+			case "nodiscard": a.Nodiscard = v is true; break;
+			case "noreturn": a.Noreturn = v is true; break;
+			default: throw new ArgumentException( "unsupported attribute " + key );
+		}
+	}
+
+	/// <summary>
+	/// An extpp e2function: <paramref name="header"/> is the declaration after "e2function " (for example
+	/// "number min(number a, number b)" or "string string:sub(start)"), <paramref name="attributes"/> the optional
+	/// "[...]" line before it. Registers with the current cost and legacy = false.
+	/// </summary>
+	public E2Function Def( string header, E2Fn fn, string? attributes = null ) => DefCore( header, fn, null, attributes );
+
+	E2Function DefCore( string header, E2Fn? fn, E2LazyFn? lazy, string? attributes )
+	{
+		var m = HeaderRx.Match( header );
+		if ( !m.Success ) throw new ArgumentException( "PP syntax error: bad e2function header " + header );
+		string ret = m.Groups[1].Value, thistype = m.Groups[2].Value, colon = m.Groups[3].Value, name = m.Groups[4].Value, args = m.Groups[5].Value;
+		if ( thistype != "" && colon == "" ) throw new ArgumentException( "PP syntax error: Function names may not start with a number. " + header );
+		if ( thistype == "" && colon != "" ) throw new ArgumentException( "PP syntax error: No type for 'this' given." + header );
+
+		bool isOperator = Operators.TryGetValue( name, out var opName );
+		if ( isOperator ) name = opName!;
+		else if ( !Regex.IsMatch( name, "^[a-z][A-Za-z0-9_]*$" ) ) throw new ArgumentException( "PP syntax error: Invalid function name format '" + name + "' " + header );
+
+		var sig = new System.Text.StringBuilder();
+		var names = new List<string>();
+		if ( thistype != "" )
+		{
+			var tid = GetTypeId( thistype ) ?? throw new ArgumentException( "PP syntax error: Invalid type for 'this': '" + thistype + "'" );
+			sig.Append( tid ).Append( isOperator ? "" : ":" );
+		}
+
+		bool vararg = false;
+		if ( Regex.IsMatch( args, @"\S" ) )
+		{
+			var split = args.Split( ',' );
+			for ( int k = 0; k < split.Length; k++ )
+			{
+				var raw = split[k];
+				if ( VarTblRx.IsMatch( raw ) || VarArgRx.IsMatch( raw ) )
+				{
+					if ( k != split.Length - 1 ) throw new ArgumentException( "PP syntax error: Ellipses must be the last argument." );
+					vararg = true;
+					break;
+				}
+				string typename, argname;
+				var tm = TypedRx.Match( raw );
+				if ( tm.Success ) { typename = tm.Groups[1].Value; argname = tm.Groups[2].Value; }
+				else
+				{
+					var im = ImplicitRx.Match( raw );
+					if ( !im.Success ) throw new ArgumentException( "PP syntax error: Invalid function parameter syntax. " + header );
+					typename = "number"; argname = im.Groups[1].Value;
+				}
+				sig.Append( GetTypeId( typename ) ?? throw new ArgumentException( "PP syntax error: Invalid parameter type '" + typename + "' for argument '" + argname + "'." ) );
+				names.Add( argname );
+			}
+		}
+
+		string retId = ret == "void" ? "" : GetTypeId( ret ) ?? throw new ArgumentException( "PP syntax error: Invalid return type: '" + ret + "' " + header );
+		var attrs = ParseAttributes( attributes );
+		var pars = sig + (vararg ? "..." : "");
+
+		return isOperator
+			? RegisterOperator( name, pars, retId, fn, tempcost, attrs, lazy, header )
+			: RegisterFunction( name, pars, retId, fn, tempcost, names.ToArray(), attrs, lazy, header );
+	}
+
+	// ---- the stock environment ----
+
+	static E2Registry? standard;
+
+	/// <summary>The registry with every ported extension (core, number, string) loaded.</summary>
+	public static E2Registry Standard => standard ??= CreateStandard();
+
+	public static E2Registry CreateStandard()
+	{
+		var r = new E2Registry();
+		Lib.E2Types.Register( r );
+		Lib.CoreLib.Register( r );
+		Lib.NumberLib.Register( r );
+		Lib.StringLib.Register( r );
+		Lib.CoreLib.PostInit( r );
+		return r;
+	}
+}
+
+/// <summary>A Lua runtime error inside the E2 implementation (indexing nil and the like): internal errors.</summary>
+public sealed class E2InternalException : Exception
+{
+	public E2InternalException( string message ) : base( message ) { }
+}

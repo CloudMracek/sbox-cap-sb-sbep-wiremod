@@ -119,6 +119,28 @@ public static class Lua
 		return i > j ? "" : s.Substring( i - 1, j - i + 1 );
 	}
 
+	/// <summary>string.byte(s, i) as LuaJIT (i truncated to an integer, negative from the end): the byte, or null for no result.</summary>
+	public static double? Byte( string s, double i )
+	{
+		int len = s.Length, start = ToInt( i ), stop = start;
+		if ( stop < 0 ) stop += len + 1; else if ( stop > len ) stop = len;
+		if ( start < 0 ) start += len + 1; else if ( start == 0 ) start = 1;
+		if ( start < 1 ) start = 1;
+		return start > stop ? null : s[start - 1];
+	}
+
+	/// <summary>string.upper / string.lower: C-locale toupper/tolower, so only ASCII letters change.</summary>
+	public static string Upper( string s ) { var c = s.ToCharArray(); for ( int i = 0; i < c.Length; i++ ) if ( c[i] >= 'a' && c[i] <= 'z' ) c[i] = (char)(c[i] - 32); return new string( c ); }
+	public static string Lower( string s ) { var c = s.ToCharArray(); for ( int i = 0; i < c.Length; i++ ) if ( c[i] >= 'A' && c[i] <= 'Z' ) c[i] = (char)(c[i] + 32); return new string( c ); }
+
+	/// <summary>string.char(n): n truncated to an integer; outside 0..255 is the Lua error "invalid value".</summary>
+	public static string Char( double n )
+	{
+		int k = ToInt( n );
+		if ( k < 0 || k > 255 ) throw new WireException( "bad argument #1 to 'char' (invalid value)" );
+		return ((char)k).ToString();
+	}
+
 	/// <summary>Lua truthiness: everything except nil and false.</summary>
 	public static bool Truthy( object? v ) => v is not null && v is not false;
 

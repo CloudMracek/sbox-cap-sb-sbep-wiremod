@@ -3,7 +3,7 @@
 
 Rules (only ever raises todo/ported/tested; compiled/verified/skip set by hand are kept,
 unless the code they point at disappeared, which drops the row back to todo):
-  gate     ported  when src/**/Gates/*.cs contains  Key = "<key>"
+  gate     ported  when src/**/Gates/*.cs contains  Key = "<key>" or g.Add( Helper( "<key>"
            tested  when additionally a test file in src/*Tests*/ contains "<key>" as a string literal
 Run through tools/check.sh, which only syncs after `dotnet test` passed.
 Usage: python3 -I tools/sync-status.py [--check]
@@ -27,6 +27,8 @@ def main():
     gate_keys = set()
     for p in glob.glob(os.path.join(ROOT, "src/*/Gates/*.cs")):
         gate_keys |= set(re.findall(r'Key\s*=\s*"([^"]+)"', read(p)))
+        # Gates built by a helper whose first argument is the key: g.Add( Unary( "sin", ...
+        gate_keys |= set(re.findall(r'g\.Add\(\s*\w+\(\s*"([^"]+)"', read(p)))
     test_text = "".join(read(p) for p in glob.glob(os.path.join(ROOT, "src/*Tests*/**/*.cs"), recursive=True))
     tested_keys = {k for k in gate_keys if f'"{k}"' in test_text}
 

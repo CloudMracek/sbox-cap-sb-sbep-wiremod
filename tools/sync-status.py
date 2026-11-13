@@ -18,6 +18,10 @@ unless the code they point at disappeared, which drops the row back to todo):
   stool    ported  when a C# class under src/Wire.Core declares  ToolName => "<stool name>"  (the wire.csv `name`: the file name in
                    lua/wire/stools, or wire_adv / wire_debugger / wire_namer for the toolgun's own stools)
            tested  when additionally a test file in src/*Tests*/Tools/ contains "<stool name>" as a string literal
+  effect   (addon cap) ported  when src/Wire.Core/Entities/Cap declares  Fx( "<effect name>"  (the lua/effects file name)
+           tested  when additionally a test file in src/*Tests*/ contains "<effect name>" as a string literal
+  weapon   (addon cap) ported  when src/Wire.Core/Entities/Cap declares  Define( "<weapon name>"  (the lua/weapons file name)
+           tested  when additionally a test file in src/*Tests*/ contains "<weapon name>" as a string literal
 Run through tools/check.sh, which only syncs after `dotnet test` passed.
 Usage: python3 -I tools/sync-status.py [--check]
 """
@@ -65,16 +69,26 @@ def main():
         tool_names |= set(re.findall(r'ToolName\s*=>\s*"([^"]+)"', read(p)))
     tool_test_text = "".join(read(p) for p in glob.glob(os.path.join(ROOT, "src/*Tests*/Tools/*.cs")))
 
+    fx_names, wp_names = set(), set()
+    for p in glob.glob(os.path.join(ROOT, "src/Wire.Core/Entities/Cap/*.cs")):
+        fx_names |= set(re.findall(r'\bFx\(\s*"([^"]+)"', read(p)))
+        wp_names |= set(re.findall(r'\bDefine\(\s*"([^"]+)"', read(p)))
+
     changed = 0
     for path in sorted(glob.glob(os.path.join(ROOT, "parity/*.csv"))):
         with open(path, newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
             fields = rows[0].keys() if rows else []
         for r in rows:
-            if r["addon"] not in ("wire", "spacebuild", "sbep", "cap") or r["kind"] not in ("gate", "e2func", "entity", "stool"):
+            cap_kind = r["addon"] == "cap" and r["kind"] in ("effect", "weapon")
+            if r["addon"] not in ("wire", "spacebuild", "sbep", "cap") or (r["kind"] not in ("gate", "e2func", "entity", "stool") and not cap_kind):
                 continue
             key = r["name"]
-            if r["kind"] == "stool":
+            if r["kind"] == "effect":
+                ported = key in fx_names; tested, port = ported and f'"{key}"' in test_text, "src/Wire.Core/Entities/Cap"
+            elif r["kind"] == "weapon":
+                ported = key in wp_names; tested, port = ported and f'"{key}"' in test_text, "src/Wire.Core/Entities/Cap"
+            elif r["kind"] == "stool":
                 ported = key in tool_names; tested, port = ported and f'"{key}"' in tool_test_text, "src/Wire.Core/Tools"
             elif r["kind"] == "entity":
                 ported = key in entity_names; tested, port = ported and f'"{key}"' in test_text, "src/Wire.Core/Entities"

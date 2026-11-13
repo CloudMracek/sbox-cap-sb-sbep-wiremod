@@ -20,7 +20,8 @@
         "__guid": "4bd24c3e-6d45-0d91-5e31-98f3da664746",
         "__enabled": true,
         "Flags": 0,
-        "Scale": 0.2
+        "Scale": 0.2,
+        "Face": true
       },
       {
         "__type": "Sandbox.ModelRenderer",

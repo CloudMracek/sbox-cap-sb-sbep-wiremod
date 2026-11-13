@@ -264,6 +264,10 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 	void Global.ISpawnEvents.OnPostSpawn( Global.ISpawnEvents.PostSpawnData e )
 	{
 		if ( !Networking.IsHost || e.Objects == null ) return;
+		// GMod turns a spawned prop 180 degrees so its front faces the player (ang.yaw + 180); the stock spawner places the front pointing away.
+		if ( e.Spawner is PropSpawner ps && ps.Path != null && ps.Path.StartsWith( "gmod/" ) )
+			foreach ( var go in e.Objects )
+				if ( go.IsValid() ) go.WorldRotation = go.WorldRotation * Rotation.FromYaw( 180 );
 		var seen = new HashSet<IGameEntity>();
 		foreach ( var go in e.Objects )
 			if ( game.Wrap( go ) is { } ent && seen.Add( ent ) ) EntityLib.EntityCreated( World, ent );

@@ -60,7 +60,7 @@ void Emit(string cls, string title, string desc, string category, string model, 
 	if (isDev) { shapes++; scale = m.Scale * CapScale(capKind); }
 	var guid = Guid_("prefab:" + category + cls);
 	var comps = new List<object>();
-	if (Math.Abs(scale - 1) > 1e-4) comps.Add(new Dictionary<string, object> { ["__type"] = "Wire.Sbox.SentScale", ["__guid"] = Guid_("scale:" + cls + category), ["__enabled"] = true, ["Flags"] = 0, ["Scale"] = scale });
+	comps.Add(new Dictionary<string, object> { ["__type"] = "Wire.Sbox.SentScale", ["__guid"] = Guid_("scale:" + cls + category), ["__enabled"] = true, ["Flags"] = 0, ["Scale"] = scale, ["Face"] = !cap });
 	comps.Add(new Dictionary<string, object> { ["__type"] = "Sandbox.ModelRenderer", ["__guid"] = Guid_("mr:" + cls + category), ["__enabled"] = true, ["Flags"] = 0, ["Model"] = m.Path });
 	// collider: the model's own hull when it has one, else a box from its bounds (dev shapes, hull-less conversions)
 	bool hull = !isDev && File.Exists(Path.Combine(converted, m.Path)) && File.ReadAllText(Path.Combine(converted, m.Path)).Contains("PhysicsHullFile");

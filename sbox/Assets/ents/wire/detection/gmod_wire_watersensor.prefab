@@ -16,6 +16,14 @@
     "OwnerTransfer": 1,
     "Components": [
       {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "1c53b8ff-d9e6-8cb1-f04b-aa85d3ec8ca5",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
         "__type": "Sandbox.ModelRenderer",
         "__guid": "2a5d9c3f-b65d-7d7f-1ed8-3bbcb79237c3",
         "__enabled": true,

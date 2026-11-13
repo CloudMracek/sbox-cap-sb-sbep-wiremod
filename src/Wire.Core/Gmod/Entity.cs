@@ -30,7 +30,7 @@ public partial class Entity
 	readonly HashSet<Entity> touching = new();
 
 	// ---- fields scripts read off other entities (ent.IsRings, ent.NotTeleportable ...) ----
-	public bool IsRings, NotTeleportable, GateSpawnerProtected;
+	public bool IsRings, NotTeleportable, GateSpawnerProtected, GateSpawnerSpawned;
 	/// <summary>ent.Busy and friends of scripted entities that other entities read; the rest of an ENT table lives in the class.</summary>
 	public bool Untouchable;
 	public virtual bool Busy { get; set; }
@@ -41,6 +41,9 @@ public partial class Entity
 
 	// ---- identity and validity ----
 	public bool IsWorldEntity;
+	/// <summary>IsValid(ent) as scripted entities call it (the global function of GMod; the instance IsValid() hides it inside Entity classes).</summary>
+	public static bool IsValid( Entity? e ) => e != null && e.IsValid();
+	public static bool IsValid( PhysObj? p ) => p != null && p.IsValid();
 	public bool IsValid() => !IsWorldEntity && !removed && (Backing == null || Backing.IsValid);
 	public string GetClass() => Backing != null ? Backing.ClassName : ClassName;
 	public int EntIndex() => Backing != null ? Backing.EntIndex : Index;

@@ -21,6 +21,19 @@ public static partial class util
 	public static bool tobool( object? v ) => Gmod.tobool( v );
 }
 
+public static partial class Gmod
+{
+	// enums of GMod the scripts name
+	public const int MOVETYPE_WALK = 2, MOVETYPE_NOCLIP = 8, MOVETYPE_VPHYSICS = 6;
+	public const int SOLID_VPHYSICS = 6, RENDERMODE_TRANSALPHA = 4, SIMPLE_USE = 3, COLLISION_GROUP_PROJECTILE = 13;
+}
+
+/// <summary>game.SinglePlayer(): the engine layer knows; a dedicated or multiplayer world answers false.</summary>
+public static partial class game
+{
+	public static bool SinglePlayer() => GmodWorld.Current.IsSinglePlayer?.Invoke() ?? false;
+}
+
 /// <summary>concommand.Add(name, fn): the console commands scripts register; the engine layer runs them with <see cref="GmodWorld.RunConCommand"/>.</summary>
 public static class concommand
 {
@@ -58,6 +71,8 @@ public sealed partial class GmodWorld
 	/// the ring would count as touched). The engine layer answers with <see cref="TouchProbe"/> / <see cref="ModelRadius"/> when it can.
 	/// </summary>
 	public double DefaultTouchRadius = 0;
+	/// <summary>game.SinglePlayer().</summary>
+	public Func<bool>? IsSinglePlayer;
 	/// <summary>StarGate.IsIrisClosed: gate:IsBlocked(true) for gates that have it (the engine layer knows the iris); null for entities without.</summary>
 	public Func<Entity, bool?>? IsBlocked;
 

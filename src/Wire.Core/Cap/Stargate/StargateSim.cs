@@ -37,6 +37,8 @@ public sealed class EventHorizon
 		var n = Normal;
 		var rel = b.Pos - Gate.Pos;
 		if ( rel.Dot( n ) < -40 && b.Vel.Dot( n ) <= 0 ) return TouchResult.Ignored;
+		b.Enters++; b.EnterPos = b.Pos; b.EnterSrc = this; b.EnterDst = Target.EH;
+		b.EnterBlocked = Target.Iris is { Activated: true } || Gate.Iris is { Activated: true };
 		// Iris on the receiving side kills / absorbs
 		var iris = Target.Iris;
 		if ( iris != null && iris.Activated )

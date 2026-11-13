@@ -359,6 +359,8 @@ public sealed class StargateHost
 
 	/// <summary>Writes what the sim did to the bodies back to the game: teleports, kills, dissolves.</summary>
 	readonly Dictionary<IGameEntity, int> tpSeen = new();
+	readonly Dictionary<IGameEntity, int> enterSeen = new();
+	readonly Random fxRng = new();
 
 	void ApplyBodies()
 	{
@@ -370,6 +372,18 @@ public sealed class StargateHost
 				if ( e is IGamePlayer p ) p.Kill(); else e.TakeDamage( Math.Max( 1000, e.Health() * 2 ), null, null );
 			}
 			if ( !old.Dissolved && b.Dissolved && !b.IsPlayer ) e.Dissolve( 0, 0 );
+			if ( b.Enters != (enterSeen.TryGetValue( e, out var es ) ? es : 0) )
+			{
+				// event_horizon ENT:EnterEffectEntity: the gulp sound and the ring at the entered horizon, and (unless an iris blocked it) at the exit 0.05 s later
+				enterSeen[e] = b.Enters;
+				int snd = fxRng.Next( 1, 9 );
+				double size = e.BoundingRadius();
+				foreach ( var (gd, gg) in gates )
+				{
+					if ( ReferenceEquals( gg.EH, b.EnterSrc ) ) CapFxBus.For( world ).Raise( gd, "eh_enter", b.EnterPos, default, size, snd );
+					else if ( !b.EnterBlocked && ReferenceEquals( gg.EH, b.EnterDst ) ) CapFxBus.For( world ).Raise( gd, "eh_enter", b.Pos, new Vec3( 1, 0, 0 ), size, fxRng.Next( 1, 9 ) );
+				}
+			}
 			if ( b.IsPlayer && b.Alive && b.Teleports != (tpSeen.TryGetValue( e, out var seen ) ? seen : 0) )
 			{
 				// StarGate.CalcView.TeleportEffectStart: the client of the player teleported plays the fov pulse and white flash

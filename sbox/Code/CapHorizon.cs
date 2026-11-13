@@ -76,8 +76,73 @@ public sealed partial class CapVisual
 	/// <summary>Frame texture index for the eh_closing material ($frame).</summary>
 	static Sprite Closing( int frame ) => closingFrames != null && frame >= 0 && frame < closingFrames.Length ? closingFrames[frame] : null;
 
+	// ---- gate_enter (lua/effects/gate_enter.lua): the gulp sound and a ring that grows over one second at the horizon ----
+	sealed class EnterRing { public GameObject Go; public SpriteRenderer Sp; public float T, Start; }
+	readonly List<EnterRing> enterRings = new();
+	static Texture ringTex;
+
+	static Texture RingTex()
+	{
+		if ( ringTex != null ) return ringTex;
+		const int n = 128;
+		var data = new byte[n * n * 4];
+		for ( int y = 0; y < n; y++ )
+			for ( int x = 0; x < n; x++ )
+			{
+				float dx = (x + 0.5f) / n * 2 - 1, dy = (y + 0.5f) / n * 2 - 1;
+				float r = MathF.Sqrt( dx * dx + dy * dy );
+				// a soft ring near the border (refract_ring is a distortion ring; the shader cannot refract here, so it is drawn as a faint bright ring)
+				float a = MathF.Exp( -MathF.Pow( (r - 0.82f) / 0.09f, 2 ) ) * Math.Clamp( (1 - r) / 0.08f, 0, 1 );
+				int i = (y * n + x) * 4;
+				data[i] = 190; data[i + 1] = 225; data[i + 2] = 255; data[i + 3] = (byte)(Math.Clamp( a, 0, 1 ) * 255);
+			}
+		ringTex = Texture.Create( n, n ).WithData( data ).WithMips().Finish();
+		return ringTex;
+	}
+
+	/// <summary>ENT:EnterEffect + the teleport gulp (random of 8, pitch 90..110): pos is the entering entity, size its bounding radius.</summary>
+	void EnterEffect( Vector3 pos, float size, int sound, bool delayed )
+	{
+		_ = EnterEffectAsync( pos, size, sound, delayed );
+	}
+
+	async System.Threading.Tasks.Task EnterEffectAsync( Vector3 pos, float size, int sound, bool delayed )
+	{
+		if ( delayed ) await GameTask.DelaySeconds( 0.05f );
+		if ( !this.IsValid() ) return;
+		CapSound.Play( sound <= 1 ? "stargate/teleport.mp3" : $"stargate/teleport_{sound}.mp3", pos, 1f, Rand( 0.9f, 1.1f ) );
+		var n = WorldRotation.Forward;
+		var rel = pos - WorldPosition;
+		var off = rel - n * Vector3.Dot( rel, n );               // distance from the gate axis (diff with x = 0)
+		var radius = Radius * WorldScale.x;
+		var thresold = radius - off.Length / 1.3f;
+		var effect = Math.Clamp( size * 2, 0, Math.Max( 0, thresold ) );
+		var go = new GameObject( true, "gate_enter" );
+		go.WorldPosition = WorldPosition + off + n * 3;           // the nearest point on the front face of the horizon
+		go.WorldRotation = WorldRotation;
+		var sp = go.AddComponent<SpriteRenderer>();
+		sp.Sprite = Sprite.FromTexture( RingTex() );
+		sp.Additive = false; sp.Lighting = false; sp.Shadows = false; sp.IsSorted = true;
+		sp.Billboard = SpriteRenderer.BillboardMode.None;
+		enterRings.Add( new EnterRing { Go = go, Sp = sp, Start = Math.Clamp( effect - 10, 0, 1337 ) } );
+	}
+
+	void EnterRingsTick()
+	{
+		for ( int i = enterRings.Count - 1; i >= 0; i-- )
+		{
+			var r = enterRings[i];
+			r.T += Time.Delta;
+			if ( r.T >= 1f || !r.Go.IsValid() ) { if ( r.Go.IsValid() ) r.Go.Destroy(); enterRings.RemoveAt( i ); continue; }
+			// EFFECT:Think: Size = 20 * t^0.2 + StartSize; the refract amount is sin(t pi) * 0.1, here the ring's opacity
+			r.Sp.Size = new Vector2( 20f * MathF.Pow( r.T, 0.2f ) + r.Start ) * 1.2f;
+			r.Sp.Color = new Color( 1, 1, 1, MathF.Sin( r.T * MathF.PI ) * 0.8f );
+		}
+	}
+
 	void HorizonTick()
 	{
+		EnterRingsTick();
 		float t = Open ? sinceOpen : 0;
 		float closeT = sinceClose;
 		// opening: from the open sound to the establish; closing: the white fade then the 18 collapse frames

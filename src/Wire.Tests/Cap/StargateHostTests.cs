@@ -72,6 +72,20 @@ public class StargateHostTests
 	}
 
 	[Fact]
+	public void EnteringAHorizonRaisesTheEnterEffectAtBothEnds()
+	{
+		var r = new Rig();
+		var fx = new List<(object Src, string Name, double F)>();
+		Wire.Cap.CapFxBus.For( r.W ).Raised += f => { if ( f.Name == "eh_enter" ) fx.Add( (f.Source, f.Name, f.F) ); };
+		r.Open(); r.Run( 3 );
+		var prop = new FakeEntity( 910, "prop_physics" ) { Pos = new Vec3( 20, 0, 0 ), Velocity = new Vec3( 200, 0, 0 ), Phys = new FakePhysics() };
+		r.Game.Entities[910] = prop; r.Game.Found.Add( prop );
+		r.Run( 0.2 );
+		Assert.Contains( fx, x => ReferenceEquals( x.Src, r.A ) );
+		Assert.Contains( fx, x => ReferenceEquals( x.Src, r.B ) );
+	}
+
+	[Fact]
 	public void KawooshKillsAPlayerStandingInFront()
 	{
 		var r = new Rig();

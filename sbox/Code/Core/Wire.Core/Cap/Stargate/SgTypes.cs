@@ -74,6 +74,11 @@ public sealed class SgBody
 	public EventHorizon? LastTarget;
 	public double LastTeleport = -100;
 	public int Teleports;
+	/// <summary>Counts entries into a horizon (EnterEffectEntity): where, which horizons, and whether an iris blocked it.</summary>
+	public int Enters;
+	public Vec3 EnterPos;
+	public EventHorizon? EnterSrc, EnterDst;
+	public bool EnterBlocked;
 	public double Health = 100;
 	public SgBody( string name, Vec3 pos, Vec3 vel ) { Name = name; Pos = pos; Vel = vel; }
 }

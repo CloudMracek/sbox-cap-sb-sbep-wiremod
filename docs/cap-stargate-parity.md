@@ -21,7 +21,9 @@ Original behaviours read from sources/RafaelDeJongh_cap (stargate_base, stargate
 ## Event horizon (event_horizon, effects/eventhorizon_*, stargate_kawoosh)
 - [x] Open/close sounds, wormhole loop, kawoosh kill rules, teleport rules (sim)
 - [~] Open: horizon grows, kawoosh burst, light (CapHorizon.cs, compiled, not observed in play)
-- [ ] Refraction material (zup horizon_dudv/normal): no refraction shader in S&box, generated sprite stays
+- [ ] Refraction material (zup horizon_dudv/normal, refract_ring): needs a custom refraction shader that cannot be checked without play mode; the horizon stays the animated sprite and the enter effect uses a faint ring instead. Needs a decision of the owner (write a shader blind or keep the sprites)
+- [x] Gate enter effect: gulp sound (one of 8, pitch 90..110) and the growing ring (20 t^0.2 + start size over 1 s, sin(t pi) opacity) at the entered horizon, and at the exit 0.05 s later unless an iris blocked it (event raised in the sim, unit-tested; the ring is a sprite, not observed in play)
+- [ ] Model clip plane for props half way through (BUFFER ClipStart / ClipStop): S&box has no per model clip plane; the prop is moved at once
 - [~] Collapse with the 18-frame eh_closing animation (25 fps) (implemented, not observed)
 - [~] Teleport FOV/flash effect, screenshake (implemented, not observed)
 - [~] Kawoosh particle types per gate (implemented, not observed)

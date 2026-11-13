@@ -541,6 +541,10 @@ public interface IGamePlayer : IGameEntity
 	bool IsSuperAdmin();
 	/// <summary>Player:LocalEyeAngles(): the view angles relative to the vehicle the player sits in (EyeAngles outside one), degrees.</summary>
 	Ang LocalEyeAngles();
+	/// <summary>Player:GetFOV(): the current field of view in degrees.</summary>
+	double GetFOV() => 75;
+	/// <summary>Player:SetFOV(fov, time): changes the field of view over <paramref name="time"/> seconds.</summary>
+	void SetFOV( double fov, double time ) { }
 	/// <summary>Player:SetEyeAngles(ang): turns the view to the angle.</summary>
 	void SetEyeAngles( Ang angles ) { }
 	/// <summary>Player:SteamID64(): the 64-bit Steam id as a decimal string.</summary>
@@ -852,4 +856,14 @@ public sealed class GameWorldEntity : IGameEntity
 	public void SetClip1( int amount ) { }
 	public void SetClip2( int amount ) { }
 	public string? GetToolMode() => null;
+}
+
+/// <summary>What a camera controller tells the clients of the players it shows the camera to.</summary>
+public sealed class GameCameraState
+{
+	public bool ParentLocal, AutoMove, FreeMove, LocalMove, AllowZoom, AutoUnclip, AutoUnclipIgnoreWater, DrawPlayer, DrawParent, UnRoll;
+	public Vec3 Position;
+	public Ang Angle;
+	public double Distance, MaxDistance;
+	public IGameEntity? Parent;
 }

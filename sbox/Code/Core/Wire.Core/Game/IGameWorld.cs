@@ -99,6 +99,15 @@ public interface IGameWorld
 	(IGameConstraint Constraint, IGameEntity? Rope)? CreateRope( IGameEntity e1, IGameEntity e2, int bone2, Vec3 localPos1, Vec3 localPos2, double length, double addLength, double forceLimit, double width, string material ) => null;
 	/// <summary>constraint.CanConstrain(ent, bone): the entity is valid, has a physics object and is not a player.</summary>
 	bool CanConstrain( IGameEntity ent, int bone ) => ent.IsValid && ent.GetPhysicsObject() is { IsValid: true };
+	/// <summary>
+	/// The "wire_camera_controller_toggle" net message: shows (state non-null) or hides the camera of <paramref name="camera"/> to the
+	/// players. Hosts without client camera control keep this no-op.
+	/// </summary>
+	void CameraSettings( IReadOnlyList<IGamePlayer> players, IGameEntity camera, bool active, GameCameraState? state ) { }
+	/// <summary>The "wire_camera_controller_sync" net message: the new camera position, angle and distance.</summary>
+	void CameraPositions( IReadOnlyList<IGamePlayer> players, IGameEntity camera, GameCameraState state ) { }
+	/// <summary>FLIR.start(ply) / FLIR.stop(ply): infrared view.</summary>
+	void SetFlir( IGamePlayer player, bool enabled ) { }
 	/// <summary>util.Decal(name, start, end, ignore): paints a decal on whatever the line hits.</summary>
 	void Decal( string name, Vec3 start, Vec3 end, IGameEntity ignore ) { }
 	/// <summary>ents.Create("gmod_balloon") with the model, owner, position, colour and force; null when the host has no balloons.</summary>
@@ -233,6 +242,11 @@ public interface IGameWorld
 	double ClampSoundLevel( double level ) => level <= 0 ? 255 : System.Math.Min( level, 255 );
 	/// <summary>SoundDuration(path): seconds, null (nil) when unknown.</summary>
 	double? SoundDuration( string path ) => null;
+
+	/// <summary>sound.GetProperties(name): the sound script's key/value pairs, null (nil) when the name is not a sound script.</summary>
+	IReadOnlyDictionary<string, object>? SoundProperties( string name ) => null;
+	/// <summary>The extra wire inputs ("Name [TYPE]") declared by materials/improvedrt_screen/monitor_&lt;mtl&gt;.vmt; null when the file is unavailable (the host's file read).</summary>
+	IReadOnlyList<string>? RtScreenMaterialInputs( string material ) => null;
 
 	/// <summary>net.Start(message) ... net.Broadcast(): a wire client message to every player; hosts without a client for it ignore it.</summary>
 	void BroadcastNet( string message, params object?[] args ) { }

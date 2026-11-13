@@ -101,6 +101,11 @@ public static class EntityRegistry
 		Add( w => new WireClutch( w ) );
 		Add( w => new WireBuoyancy( w ) );
 		Add( w => new WireBalloonDeployer( w ) );
+		Add( w => new WireCameraController( w ) );
+		Add( w => new WireRtCamera( w ) );
+		Add( w => new WireRtScreen( w ) );
+		Add( w => new WireTrail( w ) );
+		Add( w => new WireSoundEmitter( w ) );
 		Add( w => new WireVectorThruster( w ) );
 	}
 

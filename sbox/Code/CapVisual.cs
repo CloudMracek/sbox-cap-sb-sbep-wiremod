@@ -45,6 +45,7 @@ public sealed partial class CapVisual : Component
 		IrisOn = d.IrisOn;
 		Busy = d.Busy;
 		Chevron = d.Chevron;
+		ChevMask = d.ChevMask; ChevTotal = d.ChevTotal; RingAng = (float)d.RingAngle; RingSpd = (float)d.RingSpeed;
 		Dialling = d.Dialling ?? "";
 		Entered = d.DialString ?? "";
 		HostFx( d );
@@ -114,20 +115,13 @@ public sealed partial class CapVisual : Component
 		IrisDiscTick();
 	}
 
+	bool RingClass => Class is "stargate_sg1" or "stargate_infinity" or "stargate_movie";
+
 	void GateTick()
 	{
-		if ( Active && !wasActive && !Inbound ) { Snd( "stargate/gate_roll.mp3" ); everOpened = false; }
-		if ( Chevron != lastChevron )
-		{
-			if ( Chevron > lastChevron && Chevron > 0 )
-			{
-				int total = Dialling.EndsWith( '#' ) ? Dialling.Length : Dialling.Length + 1;
-				if ( Inbound ) Snd( "stargate/chevron_incoming.mp3" );
-				else if ( total >= 7 && Chevron >= total ) Snd( "stargate/chevron_lock.mp3" );
-				else Snd( "stargate/chevron.mp3" );
-			}
-			lastChevron = Chevron;
-		}
+		// the ring of sg1 / infinity / movie rolls with Sounds.Slow (sg_ring event); the other classes keep the generic roll
+		if ( Active && !wasActive && !Inbound ) { everOpened = false; if ( !RingClass ) Snd( "stargate/gate_roll.mp3" ); }
+		lastChevron = Chevron;
 		if ( Open && !wasOpen )
 		{
 			Snd( "stargate/gate_open.mp3" );
@@ -143,7 +137,7 @@ public sealed partial class CapVisual : Component
 			loop?.Stop( 0.3f );
 			loop = null;
 		}
-		if ( !Active && wasActive && !wasOpen && !everOpened && !Open ) Snd( "stargate/dial_fail.mp3" );
+		if ( !Active && wasActive && !wasOpen && !everOpened && !Open ) Snd( RingClass ? "stargate/dial_fail_sg1.mp3" : "stargate/dial_fail.mp3" );
 		if ( IrisOn != wasIris ) { Snd( IrisOn ? "stargate/iris_close.mp3" : "stargate/iris_open.mp3" ); }
 		wasActive = Active; wasOpen = Open; wasIris = IrisOn;
 	}

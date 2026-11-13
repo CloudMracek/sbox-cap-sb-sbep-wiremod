@@ -94,7 +94,25 @@ public sealed class SgGate
 	internal int Epoch;
 	internal string Pending = "";
 	internal SgGate? Target;
-	internal int Phase;   // 0 chevrons, 1 wait to open, 2 open, 3 closing
+	internal int Phase;   // 0 chevrons, 1 wait to open, 2 open, 3 closing, 5 slow dial (ring motor)
+
+	/// <summary>The ring (func_rotating) of the gate and the chevrons that are lit (bit n-1 = physical chevron n, as ActivateChevron).</summary>
+	public readonly RingMotor Ring = new();
+	public int ChevMask;
+	/// <summary>Number of chevrons of the current dial (stargate_sg1 dialling.lua: 7, or the address length - 1 for 8 to 10 symbols).</summary>
+	public int ChevTotal = 7;
+	double motorT;
+	bool tracking;
+	char trackSymbol;
+	readonly List<(double T, Action Run)> sched = new();
+
+	void At( double t, Action a ) { sched.Add( (t, a) ); }
+	void Fx( string name, double f = 0, int id = 0 ) => Net.OnFx?.Invoke( this, name, f, id );
+	void Light( int chev, bool on ) { if ( chev < 1 || chev > 9 ) return; if ( on ) ChevMask |= 1 << (chev - 1); else ChevMask &= ~(1 << (chev - 1)); }
+
+	/// <summary>Chevron of the gate that lights for the i-th symbol (the lock chevron is 7, longer addresses use 8 and 9 before it).</summary>
+	public static int Phys( int i, int chevs ) => i == chevs ? 7 : i == 7 && chevs >= 8 ? 8 : i == 8 && chevs == 9 ? 9 : i;
+	public static int ChevsOf( int entries ) => entries >= 8 && entries <= 10 ? entries - 1 : 7;
 
 	public bool Active => Status != SgStatus.Idle && Status != SgStatus.Failed;
 	public bool IsOpen => Status == SgStatus.Open;
@@ -114,10 +132,106 @@ public sealed class SgGate
 		Phase = 0; Epoch++; Inbound = false; Partner = null;
 		Target = Net.FindGate( this, address );
 		int count = address.EndsWith( '#' ) ? address.Length : address.Length + 1;
-		double total = slow ? Data.DialFastTime * 3 : Data.DialFastTime;
-		stepLen = total / Math.Max( 7, count );
-		NextStep = Net.Now + stepLen;
+		ChevTotal = ChevsOf( count );
+		ChevMask = 0; sched.Clear(); tracking = false;
+		double t0 = Net.Now;
+		if ( slow )
+		{
+			// SetStatus d=0.1, all chevrons off, ring stopped; then one spin per symbol (OUTBOUND DIALLING (slow))
+			Phase = 5; NextStep = double.MaxValue;
+			At( t0 + 0.1, () => BeginSymbol( 1, t0 + 0.1 ) );
+			return true;
+		}
+		double total = Data.DialFastTime;
+		stepLen = total / Math.Max( 7, ChevTotal );
+		NextStep = t0 + stepLen;
+		// fast dial: the ring starts turning 0.9 s after the status, the last chevron slot stops it 0.8 s before the lock
+		At( t0 + 1.0, () => RingStart( t0 + 1.0 ) );
+		At( t0 + stepLen * ChevTotal - 0.8, RingStopAll );
 		return true;
+	}
+
+	void RingStart( double t )
+	{
+		Ring.Reverse(); Ring.MaxSpeed = 30; Ring.Start();
+		Fx( "sg_ring", 97 );
+	}
+
+	void RingStopAll() { Ring.Stop(); Fx( "sg_ringstop" ); }
+
+	/// <summary>ActivateRing(true,false) for the i-th symbol, then SetRingMoving 0.5 s later: the tick hook watches for the stop window.</summary>
+	void BeginSymbol( int i, double t )
+	{
+		if ( Status != SgStatus.Dialling ) return;
+		char sym = i - 1 < Pending.Length ? Pending[i - 1] : '#';
+		if ( RingMotor.SymbolAngle( sym ) < 0 ) { Fail( "abort" ); return; }
+		Ring.Reverse(); Ring.MaxSpeed = 30; Ring.Start();
+		Fx( "sg_ring", 97 );
+		At( t + 0.5, () => { tracking = true; trackSymbol = sym; slowI = i; } );
+	}
+	int slowI;
+
+	/// <summary>RingTickSG1: the ring is on the stop window; ActivateRing(false,true) and PauseActions(true) release the sequence.</summary>
+	void OnRingStop( double ts )
+	{
+		tracking = false;
+		Ring.Stop();
+		int i = slowI, chevs = ChevTotal;
+		if ( i < chevs )
+		{
+			int s = i == 7 && chevs >= 8 || i == 8 && chevs == 9 ? i + 1 : i;
+			At( ts + 0.87, () => { Fx( "sg_ringstop" ); Fx( "sg_chev", 0 ); } );          // StopRingSound, ChevronSound (slow)
+			At( ts + 1.27, () => { Fx( "sg_c7", 0.4, 0 ); Light( 7, true ); } );          // Chevron7Animation, chevron 7 lights
+			At( ts + 2.57, () => { Light( s, true ); Chevrons = i; Dialled += trackSymbol; } );
+			At( ts + 2.97, () => Light( 7, false ) );
+			At( ts + 3.37, () => BeginSymbol( i + 1, ts + 3.37 ) );
+		}
+		else
+		{
+			double tl = ts + 0.97;
+			At( tl, () =>
+			{
+				Fx( "sg_ringstop" );
+				Light( 7, true ); Fx( "sg_c7", 0, 1 );                                      // Chevron7Animation(nodelay): LockUnlockLong
+				Chevrons = i; Dialled += trackSymbol;
+				Fx( "sg_chev", 2 );                                                         // ChevronSound(7): lock
+				LockOn( tl, Math.Max( 0.1, CalcDelaySlow() - 0.1 ) );
+			} );
+		}
+	}
+
+	/// <summary>StargateBase:CalcDelaySlow(target): the slower of the two gates, plus the difference of their horizon delays.</summary>
+	double CalcDelaySlow()
+	{
+		var t = Target;
+		double dly = Data.DialSlowDelay;
+		if ( t == null ) return dly;
+		if ( t.Data.DialSlowDelay > dly ) dly = t.Data.DialSlowDelay;
+		if ( t.Data.OpeningDelay > Data.OpeningDelay ) dly += t.Data.OpeningDelay - Data.OpeningDelay;
+		return dly;
+	}
+
+	void RunRing( double now )
+	{
+		if ( !Ring.On && Ring.Speed <= 0 ) { motorT = now; return; }
+		while ( motorT + RingMotor.Tick <= now )
+		{
+			motorT += RingMotor.Tick;
+			Ring.Step( RingMotor.Tick );
+			if ( tracking && Status == SgStatus.Dialling && Ring.ShouldStop( trackSymbol ) ) { OnRingStop( motorT ); break; }
+		}
+	}
+
+	void RunSched( double now )
+	{
+		for ( ; ; )
+		{
+			int k = -1;
+			for ( int j = 0; j < sched.Count; j++ ) if ( sched[j].T <= now && (k < 0 || sched[j].T < sched[k].T) ) k = j;
+			if ( k < 0 ) return;
+			var e = sched[k]; sched.RemoveAt( k );
+			e.Run();
+		}
 	}
 	double stepLen;
 
@@ -130,7 +244,9 @@ public sealed class SgGate
 
 	internal void Fail( string reason )
 	{
-		Epoch++; Status = SgStatus.Failed; DialFailReason = reason; Chevrons = 0; Dialled = "";
+		Epoch++; Status = SgStatus.Failed; DialFailReason = reason; Chevrons = 0; Dialled = ""; ChevMask = 0;
+		sched.Clear(); tracking = false;
+		if ( Ring.On ) RingStopAll();
 		NextStep = Net.Now + 1.0; Phase = 4;
 	}
 
@@ -145,25 +261,22 @@ public sealed class SgGate
 	internal void Update( double now )
 	{
 		if ( Status == SgStatus.Open && now >= OpenedUntil && !Inbound ) { Close(); return; }
+		RunRing( now );
+		RunSched( now );
 		if ( Status == SgStatus.Idle || now < NextStep ) return;
 		switch ( Phase )
 		{
 			case 0:
 				Chevrons++;
-				int count = Pending.EndsWith( '#' ) ? Pending.Length : Pending.Length + 1;
+				int count = ChevTotal;
 				if ( Chevrons - 1 < Pending.Length ) Dialled += Pending[Chevrons - 1];
+				Light( Phys( Chevrons, count ), true );
 				if ( Chevrons >= count )
 				{
-					// lock: resolve target now
-					var t = Target;
-					if ( t == null ) { Fail( "no gate" ); return; }
-					if ( t.Active ) { Fail( "busy" ); return; }
-					if ( Net.Cfg.DialBlocked && t.Blocked ) { Fail( "blocked" ); return; }
-					if ( Buried ) { Fail( "buried" ); return; }
-					Partner = t; t.Partner = this; t.Inbound = true; t.Status = SgStatus.Opening; t.Dialled = ""; t.Chevrons = count;
-					Status = SgStatus.Opening; Phase = 1; NextStep = now + Data.OpeningDelay;
+					Fx( "sg_c7", 0, 1 ); Fx( "sg_chev", 2 );
+					LockOn( now, Data.OpeningDelay );
 				}
-				else NextStep = now + stepLen;
+				else { Fx( "sg_chev", 1 ); NextStep = now + stepLen; }
 				break;
 			case 1:
 				Status = SgStatus.Open; Phase = 2;
@@ -180,13 +293,28 @@ public sealed class SgGate
 				break;
 		}
 	}
+	/// <summary>The lock chevron is down: resolve the target now, then the horizons open after <paramref name="wait"/> seconds.</summary>
+	void LockOn( double now, double wait )
+	{
+		var t = Target;
+		if ( t == null ) { Fail( "no gate" ); return; }
+		if ( t.Active ) { Fail( "busy" ); return; }
+		if ( Net.Cfg.DialBlocked && t.Blocked ) { Fail( "blocked" ); return; }
+		if ( Buried ) { Fail( "buried" ); return; }
+		Partner = t; t.Partner = this; t.Inbound = true; t.Status = SgStatus.Opening; t.Dialled = ""; t.Chevrons = ChevTotal; t.ChevTotal = ChevTotal;
+		t.ChevMask = 0;
+		for ( int i = 1; i <= ChevTotal; i++ ) t.Light( Phys( i, ChevTotal ), true );
+		t.Fx( "sg_chev", 3 );
+		Status = SgStatus.Opening; Phase = 1; NextStep = now + wait;
+	}
+
 	void Failed() { Pending = ""; }
 
 	void Reset( double now )
 	{
 		var p = Partner;
-		Status = SgStatus.Idle; Phase = 0; Chevrons = 0; Dialled = ""; Inbound = false; Partner = null; EH.Open = false;
-		if ( p != null && p.Partner == this ) { p.Status = SgStatus.Idle; p.Phase = 0; p.Chevrons = 0; p.Dialled = ""; p.Inbound = false; p.Partner = null; p.EH.Open = false; }
+		Status = SgStatus.Idle; Phase = 0; Chevrons = 0; Dialled = ""; Inbound = false; Partner = null; EH.Open = false; ChevMask = 0;
+		if ( p != null && p.Partner == this ) { p.Status = SgStatus.Idle; p.Phase = 0; p.Chevrons = 0; p.Dialled = ""; p.Inbound = false; p.Partner = null; p.EH.Open = false; p.ChevMask = 0; }
 	}
 }
 
@@ -229,6 +357,8 @@ public sealed class SgNetwork
 	public List<SgGate> Gates = new();
 	public double Now;
 	/// <summary>Spatial query used by the kawoosh to find bodies in front of a gate.</summary>
+	/// <summary>Audible and visible events of the gates (sg_ring pitch, sg_ringstop, sg_chev kind, sg_c7 delay/long) for the engine layer.</summary>
+	public Action<SgGate, string, double, int>? OnFx;
 	public Func<Vec3, double, IEnumerable<SgBody>> Bodies = (_, _) => Array.Empty<SgBody>();
 	public List<SgBody> Kills = new();
 

@@ -123,4 +123,42 @@ public class StargateSimTests
 		a.Dial( "GHIJKL#" ); n.Run( 0, 12 );
 		Assert.False( a.IsOpen );
 	}
+
+	[Fact]
+	public void SlowDialStopsTheRingOnEachSymbol()
+	{
+		var (n, a, b) = Pair();
+		var fx = new System.Collections.Generic.List<string>();
+		n.OnFx = ( g, name, f, id ) => fx.Add( name );
+		n.Update( 0 );
+		Assert.True( a.Dial( "GHIJKL#", true ) );
+		string addr = "GHIJKL#";
+		int seen = 0;
+		for ( double t = 0.01; t < 300 && !a.IsOpen; t += 0.01 )
+		{
+			n.Update( t );
+			if ( a.Chevrons > seen )
+			{
+				seen = a.Chevrons;
+				// the chevron lights 1.7 s after the ring came to rest on the symbol: it sits exactly on its angle
+				Assert.Equal( RingMotor.SymbolAngle( addr[seen - 1] ), a.Ring.Angle, 1.5 ); // the lock chevron drops while the ring still coasts out
+				if ( seen < 7 ) Assert.Equal( 0, a.Ring.Speed, 3 );
+			}
+		}
+		Assert.True( a.IsOpen ); Assert.True( b.IsOpen );
+		Assert.Equal( 7, seen );
+		Assert.Contains( "sg_ring", fx ); Assert.Contains( "sg_c7", fx );
+		Assert.Equal( 0b1111111, a.ChevMask );
+	}
+
+	[Fact]
+	public void RingDirectionFlipsPerSymbolAndFirstTurnsDown()
+	{
+		var m = new RingMotor();
+		Assert.Equal( -1, m.Dir );
+		m.Reverse(); Assert.Equal( 1, m.Dir );
+		m.Start(); for ( int i = 0; i < 100; i++ ) m.Step( 0.01 );
+		Assert.True( m.Angle > 300 ); // r decreased from 0 (wrapped)
+		Assert.True( m.Speed <= 30 );
+	}
 }

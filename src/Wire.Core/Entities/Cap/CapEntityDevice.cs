@@ -66,6 +66,9 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public string Dialling = "";
 	public string Received = "";
 	public int Chevron;
+	/// <summary>Stargate sim: lit chevrons (bit n-1 = chevron n), chevrons of the dial, ring roll (degrees) and ring speed (deg/s).</summary>
+	public int ChevMask, ChevTotal = 7;
+	public double RingAngle, RingSpeed;
 	public bool IrisOn;
 	public bool Busy;
 	public string RingAddr = "";

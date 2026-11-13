@@ -132,6 +132,7 @@ VMDL = '''<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} f
 						use_global_default = false
 						global_default_material = "%(fallback)s"
 					},
+%(groups)s
 				]
 			},
 			{
@@ -223,6 +224,26 @@ def convert_model(roots, out, root_dir, mdl, force):
         if not found: missing += 1; found = ref(FALLBACK)
         matnames[tex] = san(tex)
         remaps.append('\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\tfrom = "%s.vmat"\n\t\t\t\t\t\t\t\tto = "%s"\n\t\t\t\t\t\t\t},' % (matnames[tex], found))
+    # extra material groups = the mdl's other skin families ("skin1", "skin2"...): only the textures that differ from family 0
+    resolved = {}
+    def vmat_for(tex):
+        if tex in resolved: return resolved[tex]
+        found = None
+        for d in dirs:
+            found = convert_vmt(roots, out, san("materials/" + (d + "/" if d else "") + tex))
+            if found: break
+        resolved[tex] = found or ref(FALLBACK)
+        return resolved[tex]
+    gtxt = []
+    sk = info["skin"]
+    for f in range(1, len(sk)):
+        rm = {}
+        for r in range(min(len(sk[0]), len(sk[f]))):
+            a, b = info["textures"][sk[0][r]], info["textures"][sk[f][r]]
+            if a != b and a in groups and matnames[a] not in rm: rm[matnames[a]] = vmat_for(b)
+        if not rm: continue
+        items = "\n".join('\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\tfrom = "%s.vmat"\n\t\t\t\t\t\t\t\tto = "%s"\n\t\t\t\t\t\t\t},' % kv for kv in rm.items())
+        gtxt.append('\t\t\t\t\t{\n\t\t\t\t\t\t_class = "MaterialGroup"\n\t\t\t\t\t\tname = "skin%d"\n\t\t\t\t\t\tremaps = \n\t\t\t\t\t\t[\n%s\n\t\t\t\t\t\t]\n\t\t\t\t\t},' % (f, items))
     os.makedirs(os.path.dirname(vmdl), exist_ok=True)
     # obj with material names as written in usemtl
     g2 = {matnames[t]: tr for t, tr in groups.items()}
@@ -240,7 +261,7 @@ def convert_model(roots, out, root_dir, mdl, force):
                 phys = PHYS_FILE % (surf, ref(base + ".phys.obj"))
         except Exception as e:
             pieces = None
-    open(vmdl, "w").write(VMDL % dict(remaps="\n".join(remaps), fallback=ref(FALLBACK), obj=ref(base + ".obj"), physics=phys))
+    open(vmdl, "w").write(VMDL % dict(remaps="\n".join(remaps), groups="\n".join(gtxt), fallback=ref(FALLBACK), obj=ref(base + ".obj"), physics=phys))
     return dict(status="ok", sbox=ref(base + ".vmdl"), missing_materials=missing, phys=bool(pieces))
 
 def main():

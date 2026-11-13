@@ -2,6 +2,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Wire.Entities;
 
@@ -22,6 +23,12 @@ public sealed class WireHooks
 	readonly List<(object Key, Func<IGameEntity, IGamePlayer, bool?> Fn)> canExit = new();
 	readonly List<(object Key, Action<IGameEntity> Fn)> removed = new();
 	readonly List<(object Key, Action<IGameEntity, GameDamage> Fn)> damaged = new();
+	readonly List<(object Key, Action<IGamePlayer, int, bool> Fn)> keys = new();
+
+	/// <summary>hook.Add("KeyPress" / "KeyRelease", key, fn(ply, IN_* bit, down)).</summary>
+	public void OnKey( object key, Action<IGamePlayer, int, bool> fn ) { RemoveKey( key ); keys.Add( (key, fn) ); }
+	public void RemoveKey( object key ) => keys.RemoveAll( s => ReferenceEquals( s.Key, key ) || Equals( s.Key, key ) );
+	public void Key( IGamePlayer ply, int inKey, bool down ) { foreach ( var s in keys.ToArray() ) s.Fn( ply, inKey, down ); }
 
 	/// <summary>hook.Add("PlayerBindDown" / "PlayerBindUp", key, fn(ply, binding, down)).</summary>
 	public void OnBind( object key, Action<IGamePlayer, string, bool> fn ) { RemoveBind( key ); bind.Add( (key, fn) ); }

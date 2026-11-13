@@ -219,6 +219,10 @@ public interface IGameWorld
 	string GetServerUUID() => "";
 	/// <summary>GetConVar("sv_lan"):GetBool().</summary>
 	bool IsLan() => false;
+	/// <summary>The Carter Addon Pack view of an engine entity (stargate, DHD, rings ...), or null for any other entity.</summary>
+	ICapDevice? CapDeviceOf( IGameEntity entity ) => null;
+	/// <summary>GetConVar("stargate_group_system"):GetBool().</summary>
+	bool CapGroupSystem() => false;
 	/// <summary>GetConVar("sv_gravity"):GetFloat() (GMod default 600).</summary>
 	double GetSvGravity() => 600;
 	/// <summary>engine.TickInterval() in seconds (GMod default 66.666 tick).</summary>

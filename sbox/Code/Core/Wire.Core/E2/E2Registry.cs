@@ -388,6 +388,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.SelfAwareLib.Register( r );
 		Lib.PlayerLib.Register( r, cppiFriends );
 		Lib.WeaponLib.Register( r );
+		Lib.StargateLib.Register( r );
 		Lib.NpcLib.Register( r );
 		Lib.ServerInfoLib.Register( r );
 		Lib.FindLib.Register( r );

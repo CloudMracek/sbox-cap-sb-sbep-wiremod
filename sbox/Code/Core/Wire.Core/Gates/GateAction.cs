@@ -66,6 +66,7 @@ public static class GateActions
 		("rangerdata.lua", RangerGates.Register),
 		("selection.lua", SelectionGates.Register),
 		("serverinfo.lua", ServerInfoGates.Register),
+		("stargate.lua", StargateGates.Register),
 		("string.lua", StringGates.Register),
 		("time.lua", TimeGates.Register),
 		("trig.lua", TrigGates.Register),

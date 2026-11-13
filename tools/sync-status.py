@@ -97,12 +97,12 @@ def main():
                 w = csv.DictWriter(fh, fields)
                 w.writeheader()
                 w.writerows(rows)
-    extra = gate_keys - {r["name"] for p in glob.glob(os.path.join(ROOT, "parity/wire.csv"))
+    extra = gate_keys - {r["name"] for p in glob.glob(os.path.join(ROOT, "parity/*.csv"))
                          for r in csv.DictReader(open(p, encoding="utf-8")) if r["kind"] == "gate"}
     if extra:
         print("gate keys in C# that upstream doesn't have:", sorted(extra))
-    e2_extra = set(e2_sigs) - {r["name"] for r in csv.DictReader(open(os.path.join(ROOT, "parity/wire.csv"), encoding="utf-8"))
-                               if r["kind"] == "e2func"}
+    e2_extra = set(e2_sigs) - {r["name"] for q in glob.glob(os.path.join(ROOT, "parity/*.csv"))
+                               for r in csv.DictReader(open(q, encoding="utf-8")) if r["kind"] == "e2func"}
     if e2_extra:
         print("e2function signatures in C# that upstream doesn't have:", sorted(e2_extra))
     print(f"{changed} rows changed" + (" (check only)" if check else ""))

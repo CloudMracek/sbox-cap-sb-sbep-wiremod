@@ -815,6 +815,10 @@ class FakeWorld : IGameWorld
 	public string GetGamemodeName() => "Sandbox";
 	public string GetServerUUID() => "uuid-1234";
 	public bool IsLan() => true;
+	public readonly Dictionary<IGameEntity, ICapDevice> CapDevices = new();
+	public bool GroupSystem;
+	public ICapDevice? CapDeviceOf( IGameEntity entity ) => CapDevices.TryGetValue( entity, out var d ) ? d : null;
+	public bool CapGroupSystem() => GroupSystem;
 	public double GetSvGravity() => 500;
 	public double GetTickInterval() => 0.015;
 	public double GetAbsoluteFrameTime() => 0.02;

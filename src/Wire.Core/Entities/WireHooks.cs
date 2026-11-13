@@ -13,6 +13,12 @@ public sealed class WireHooks
 	readonly List<(object Key, Action<IGamePlayer, IGameEntity> Fn)> leave = new();
 
 	readonly List<(object Key, Action<IGamePlayer, bool> Fn)> presence = new();
+	readonly List<(object Key, Action<IGamePlayer, IGameEntity> Fn)> enter = new();
+
+	public void OnEnterVehicle( object key, Action<IGamePlayer, IGameEntity> fn ) { RemoveEnter( key ); enter.Add( (key, fn) ); }
+	public void RemoveEnter( object key ) => enter.RemoveAll( s => ReferenceEquals( s.Key, key ) );
+	/// <summary>hook.Run("PlayerEnteredVehicle", ply, vehicle) for the wire devices.</summary>
+	public void PlayerEnteredVehicle( IGamePlayer ply, IGameEntity vehicle ) { foreach ( var s in enter.ToArray() ) s.Fn( ply, vehicle ); }
 
 	/// <summary>PlayerInitialSpawn (joined = true) and PlayerDisconnected (joined = false).</summary>
 	public void OnPlayerPresence( object key, Action<IGamePlayer, bool> fn ) { RemovePresence( key ); presence.Add( (key, fn) ); }

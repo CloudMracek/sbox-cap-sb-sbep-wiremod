@@ -10,7 +10,7 @@ namespace Wire.Entities;
 /// (ENT:Initialize) and take their settings in Setup (ENT:Setup), mirrored by ApplySettings/Settings
 /// (the "Data" arguments of duplicator.RegisterEntityClass).
 /// </summary>
-public abstract class WireDevice : WireNode
+public abstract class WireDevice : WireNode, Wire.Gates.IWireMemory
 {
 	protected WireDevice( WireWorld world ) : base( world ) { }
 
@@ -47,6 +47,27 @@ public abstract class WireDevice : WireNode
 	/// <summary>ENT:ReadCell / WriteCell for devices that are memory; null from ReadCell is nil.</summary>
 	public virtual double? ReadCell( double address ) => null;
 	public virtual bool WriteCell( double address, double value ) => false;
+	/// <summary>The `ent.ReadCell` / `ent.WriteCell` existence checks of Lua callers; devices overriding the cell methods say so.</summary>
+	public virtual bool HasReadCell => false;
+	public virtual bool HasWriteCell => false;
+
+	int cellDepth;
+	/// <summary>
+	/// ReadCell(Address, infloop) of the plug/socket/data devices: each pass through the same device counts, and past 50 the read
+	/// is cut off (nil). Lua threads the counter through the call chain; per-device nesting depth gives the same cut for a loop.
+	/// </summary>
+	protected double? GuardedRead( Func<double?> fn )
+	{
+		if ( cellDepth > 50 ) return null;
+		cellDepth++;
+		try { return fn(); } finally { cellDepth--; }
+	}
+	protected bool GuardedWrite( Func<bool> fn )
+	{
+		if ( cellDepth > 50 ) return false;
+		cellDepth++;
+		try { return fn(); } finally { cellDepth--; }
+	}
 
 	/// <summary>The duplicator "Data" of the entity as a plain dictionary (keys as in RegisterEntityClass).</summary>
 	public virtual Dictionary<string, object> Settings => new();

@@ -78,6 +78,14 @@ public interface IGameWorld
 	/// </summary>
 	IReadOnlyList<IGameEntity>? GetAllConstrainedEntities( IGameEntity ent );
 
+	/// <summary>
+	/// constraint.Weld(e1, e2, bone1, bone2, forcelimit) after constraint.CanConstrain on both; null when it cannot
+	/// be made. Hosts without constraints keep this default.
+	/// </summary>
+	IGameConstraint? CreateWeld( IGameEntity e1, IGameEntity e2, int bone1, int bone2, double forceLimit ) => null;
+	/// <summary>constraint.NoCollide(e1, e2, bone1, bone2); null when it cannot be made.</summary>
+	IGameConstraint? CreateNoCollide( IGameEntity e1, IGameEntity e2, int bone1, int bone2 ) => null;
+
 	// ---- player.lua (E2) ----
 
 	/// <summary>Player(userID): the player with that <see cref="IGamePlayer.UserID"/>, null (NULL) for none.</summary>

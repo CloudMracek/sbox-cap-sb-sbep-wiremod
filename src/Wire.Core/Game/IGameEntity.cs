@@ -159,6 +159,16 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	bool IsEffectActive( int effect );
 	/// <summary>Entity:Fire(input, param, delay): an engine input such as a vehicle's "Lock" / "Unlock".</summary>
 	void Fire( string input, string param, double delay );
+	/// <summary>Entity:Fire(input, param, delay, activator, caller): a Hammer input with the activator and caller (default drops them).</summary>
+	void FireInput( string input, string param, double delay, IGameEntity? activator, IGameEntity? caller ) => Fire( input, param, delay );
+	/// <summary>Entity:IsConstraint().</summary>
+	bool IsConstraint() => false;
+	/// <summary>Entity:CreatedByMap(): placed by the map rather than spawned at run time.</summary>
+	bool CreatedByMap() => false;
+	/// <summary>Entity:GetSpawnFlags().</summary>
+	int GetSpawnFlags() => 0;
+	/// <summary>WireLib.HasPorts(ent) or ent.IsWire or ent.Inputs or ent.Outputs: the entity already has wire ports.</summary>
+	bool HasWirePorts() => false;
 	/// <summary>Vehicle:GetPassenger(role): null when empty, and for entities that are not vehicles.</summary>
 	IGameEntity? GetPassenger( int role );
 	/// <summary>Vehicle.VehicleTable.Name: null when the vehicle has no VehicleTable or no Name in it.</summary>

@@ -213,6 +213,17 @@ public interface IGameWorld
 	/// <summary>net.Start(message) ... net.Broadcast(): a wire client message to every player; hosts without a client for it ignore it.</summary>
 	void BroadcastNet( string message, params object?[] args ) { }
 
+	/// <summary>Gives <paramref name="entity"/> the wire node as its wire identity, so EntityOf(node) answers it (the map interface's port holders).</summary>
+	void AttachWireNode( WireNode node, IGameEntity entity ) { }
+
+	// ---- gmod_wire_customprop ----
+
+	/// <summary>
+	/// ents.Create("gmod_wire_customprop") with the (validated) convex hulls, the wire mesh stream, position and angles: PhysicsInitMultiConvex,
+	/// Spawn, collisions on, wake, PlayerSpawnedSENT. Null when the engine cannot build the physics ("Custom prop has invalid physics!").
+	/// </summary>
+	IGameEntity? CreateCustomProp( IGamePlayer ply, IReadOnlyList<IReadOnlyList<Vec3>> convexes, byte[] meshStream, Vec3 pos, Ang ang ) => null;
+
 	// ---- hologram.lua (E2) ----
 
 	/// <summary>ents.Create("gmod_wire_hologram") with position, angles, model and owner set and spawned (non-solid); null when it cannot be made.</summary>

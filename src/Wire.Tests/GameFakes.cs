@@ -548,6 +548,7 @@ class FakeWorld : IGameWorld
 	readonly Dictionary<WireNode, FakeEntity> nodes = new();
 
 	public IGameEntity? GetEntity( int index ) => Entities.TryGetValue( index, out var e ) ? e : null;
+	public void AttachWireNode( WireNode node, IGameEntity entity ) => nodes[node] = (FakeEntity)entity;
 	public IGameEntity? EntityOf( WireNode node )
 	{
 		if ( !nodes.TryGetValue( node, out var e ) )
@@ -640,6 +641,8 @@ class FakeWorld : IGameWorld
 	public bool CanDamage( IGamePlayer p, IGameEntity e ) => AllowDamage;
 	public readonly HashSet<string> BlockedCommands = new(), BlockedByHook = new(), BlockedConVars = new();
 	public readonly Dictionary<string, double> Cvars = new();
+	public FakeEntity? CustomProp;
+	public IGameEntity? CreateCustomProp( IGamePlayer ply, IReadOnlyList<IReadOnlyList<Vec3>> convexes, byte[] meshStream, Vec3 pos, Ang ang ) => CustomProp;
 	public readonly List<(string Msg, object?[] Args)> Broadcasts = new();
 	public void BroadcastNet( string message, params object?[] args ) => Broadcasts.Add( (message, args) );
 	public bool IsConCommandBlocked( string c ) => BlockedCommands.Contains( c );

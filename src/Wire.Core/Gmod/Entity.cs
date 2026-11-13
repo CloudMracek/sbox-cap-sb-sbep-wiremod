@@ -125,6 +125,7 @@ public partial class Entity
 	{
 		var p = param is double d ? Lua.Num( d ) : param?.ToString() ?? "";
 		if ( input.ToLowerInvariant() == "skin" && int.TryParse( p, out var s ) ) skin = s;
+		if ( delay > 0 ) timer.Simple( delay, () => { if ( IsValid() ) AcceptInput( input, p ); } ); else AcceptInput( input, p );
 		World.RaiseFire( this, input, p, delay );
 	}
 
@@ -233,7 +234,7 @@ public partial class Entity
 }
 
 /// <summary>PhysObj: what the scripts call on Entity:GetPhysicsObject(). Scripted entities get a kinematic body, engine entities their own.</summary>
-public sealed class PhysObj
+public sealed partial class PhysObj
 {
 	readonly Entity ent;
 	readonly IGamePhysics? backing;
@@ -247,23 +248,6 @@ public sealed class PhysObj
 	public void SetPos( Vec3 p ) { if ( backing != null ) backing.SetPos( p ); else ent.SetPos( p ); }
 	public Vec3 GetPos() => backing?.GetPos() ?? ent.GetPos();
 	public void ApplyForceCenter( Vec3 f ) => backing?.ApplyForceCenter( f );
-
-	/// <summary>
-	/// PhysObj:ComputeShadowControl(params). GAP: the Source shadow controller is the engine's; this moves the body toward
-	/// <c>pr.pos</c> so that the distance shrinks like exp(-dt / secondstoarrive) (the closing of a critically damped controller
-	/// that arrives after secondstoarrive seconds), and teleports beyond <c>teleportdistance</c>. The angle is taken over at once.
-	/// </summary>
-	public void ComputeShadowControl( ShadowParams pr )
-	{
-		var p = GetPos();
-		var d = pr.Pos - p;
-		var len = d.Length;
-		Vec3 np;
-		if ( len > pr.TeleportDistance || pr.SecondsToArrive <= pr.DeltaTime ) np = pr.Pos;
-		else np = p + d * (1 - Math.Exp( -pr.DeltaTime / pr.SecondsToArrive ));
-		SetPos( np );
-		ent.SetAngles( pr.Angle );
-	}
 }
 
 /// <summary>The table PhysObj:ComputeShadowControl takes (pr.secondstoarrive, pr.pos, pr.maxangular ...).</summary>

@@ -44,7 +44,10 @@ public class EditorUiTests
 	public void ModelMapPicksShapeAndName()
 	{
 		Assert.Equal( ModelMap.Plane, ModelMap.Resolve( "models/hunter/plates/plate1x1.mdl" ).Path );
-		Assert.Equal( ModelMap.Box, ModelMap.Resolve( "models/jaanus/wiretool/wiretool_gate.mdl" ).Path );
+		var gate = ModelMap.Resolve( "models/jaanus/wiretool/wiretool_gate.mdl" );
+		Assert.Equal( "gmod/models/jaanus/wiretool/wiretool_gate.vmdl", gate.Path );
+		Assert.Equal( 1f, gate.Scale );
+		Assert.Equal( ModelMap.Box, ModelMap.Resolve( "models/not/in/any/addon.mdl" ).Path );
 		Assert.Equal( "plate1x1", ModelMap.DisplayName( "models/hunter/plates/plate1x1.mdl" ) );
 	}
 

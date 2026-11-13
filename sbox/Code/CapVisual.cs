@@ -86,6 +86,7 @@ public sealed class CapVisual : Component
 			case nameof( CapKind.Iris ): IrisTick( Active ); break;
 			case nameof( CapKind.Rings ): RingsTick(); break;
 		}
+		if ( Kind == nameof( CapKind.Dhd ) ) DhdPartsTick();
 		if ( Kind != nameof( CapKind.Gate ) ) return;
 		PartsTick();
 		HorizonTick();
@@ -176,6 +177,18 @@ public sealed class CapVisual : Component
 		go.LocalScale = 1;
 		go.AddComponent<ModelRenderer>().Model = mdl;
 		return go;
+	}
+
+	bool dhdPartsMade;
+
+	/// <summary>The DHD's button props (SpawnChevron: one prop_dynamic per model at the DHD's own origin and angles).</summary>
+	void DhdPartsTick()
+	{
+		if ( dhdPartsMade || Class.Length == 0 ) return;
+		dhdPartsMade = true;
+		var n = 0;
+		foreach ( var m in CapParts.DhdButtons( Class ) )
+			if ( MakePart( "button " + ++n, m, Rotation.Identity ) is null ) { }
 	}
 
 	void PartsTick()

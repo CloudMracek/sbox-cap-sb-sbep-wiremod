@@ -62,6 +62,8 @@ sealed class FakeToolEnv : IToolEnv
 	public readonly List<(string Name, int Count)> Undos = new();
 	public void Undo( string name, IReadOnlyList<object> entities ) => Undos.Add( (name, entities.Count) );
 	public void AddCleanup( string type, IGameEntity ent ) => Log.Add( "cleanup " + type );
+	public readonly List<(string Name, IReadOnlyDictionary<string, object> Data)> Modifiers = new();
+	public void StoreEntityModifier( IGameEntity ent, string name, IReadOnlyDictionary<string, object> data ) => Modifiers.Add( (name, data) );
 	public void SetConVar( string name, string value ) { Log.Add( $"convar {name}={value}" ); }
 	public Vec3 ObbMins( IGameEntity ent ) => Mins;
 	public Vec3 ObbMaxs( IGameEntity ent ) => Maxs;

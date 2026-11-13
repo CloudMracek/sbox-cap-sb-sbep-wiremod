@@ -73,6 +73,8 @@ public interface IToolEnv
 	void AddCleanup( string type, IGameEntity ent );
 	/// <summary>duplicator.ApplyEntityModifiers(ply, ent).</summary>
 	void ApplyEntityModifiers( IGameEntity ent ) { }
+	/// <summary>duplicator.StoreEntityModifier(ent, name, data).</summary>
+	void StoreEntityModifier( IGameEntity ent, string name, IReadOnlyDictionary<string, object> data ) { }
 	/// <summary>WireLib.SetConvar(ply, name, value).</summary>
 	void SetConVar( string name, string value );
 	/// <summary>ent:OBBMins() / ent:OBBMaxs() of the ghost / placed model.</summary>

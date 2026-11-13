@@ -71,7 +71,7 @@ def main():
             rows = list(csv.DictReader(fh))
             fields = rows[0].keys() if rows else []
         for r in rows:
-            if r["addon"] != "wire" or r["kind"] not in ("gate", "e2func", "entity", "stool"):
+            if r["addon"] not in ("wire", "spacebuild") or r["kind"] not in ("gate", "e2func", "entity", "stool"):
                 continue
             key = r["name"]
             if r["kind"] == "stool":

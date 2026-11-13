@@ -8,7 +8,7 @@ P=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
 PID=$($P -NoProfile -Command "(Get-Process sbox-dev | Where-Object { \$_.Path } | Sort-Object StartTime | Select-Object -Last 1).Id" | tr -d '\r')
 for p in $($P -NoProfile -Command "(Get-ChildItem \\\\.\\pipe\\ | Where-Object Name -like 'sbox-mcp-*').Name" | tr -d '\r'); do PID=${p#sbox-mcp-}; PID=${PID%%-*}; done
 J=${2:-}
-if [ -n "$J" ]; then ARGS="'$(printf %s "$J" | sed -e "s/'/''/g" -e 's/"/\\"/g')'"; else ARGS=""; fi
+if [ -n "$J" ]; then ARGS="'$(printf %s "$J" | sed -e 's/ /\\u0020/g' -e "s/'/''/g" -e 's/"/\\"/g')'"; else ARGS=""; fi
 printf '%s\n' "Set-Location F:\\gmod-sbox\\sbox" \
  "& 'F:\\SteamLibrary\\steamapps\\common\\sbox\\bin\\managed\\sbox-cli.exe' --connect $PID --call $1 $ARGS *> F:\\cli.out 2>&1" > /mnt/f/cli.ps1
 rm -f /mnt/f/cli.out

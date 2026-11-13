@@ -87,6 +87,7 @@ public sealed class CapVisual : Component
 			case nameof( CapKind.Rings ): RingsTick(); break;
 		}
 		if ( Kind == nameof( CapKind.Dhd ) ) DhdPartsTick();
+		ExtraPartsTick();
 		if ( Kind != nameof( CapKind.Gate ) ) return;
 		PartsTick();
 		HorizonTick();
@@ -179,7 +180,20 @@ public sealed class CapVisual : Component
 		return go;
 	}
 
-	bool dhdPartsMade;
+	bool dhdPartsMade, extraMade;
+
+	/// <summary>The props a class adds besides its base (turret barrels, weapon sockets, glyph rings): only when the base is the converted model.</summary>
+	void ExtraPartsTick()
+	{
+		if ( extraMade || Class.Length == 0 ) return;
+		extraMade = true;
+		if ( GetComponent<ModelRenderer>()?.Model is not { IsError: false } bm || !bm.ResourcePath.Contains( "gmod/models" ) ) return;
+		foreach ( var p in CapParts.Extra( Class ) )
+		{
+			var go = MakePart( "part", p.Model, p.Rot );
+			if ( go != null ) go.LocalPosition = p.Pos;
+		}
+	}
 
 	/// <summary>The DHD's button props (SpawnChevron: one prop_dynamic per model at the DHD's own origin and angles).</summary>
 	void DhdPartsTick()

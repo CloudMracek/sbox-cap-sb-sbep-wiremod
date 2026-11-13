@@ -313,27 +313,23 @@ public sealed class CapCreatorTool : CapTool
 	public override int MaxDefault => 0;
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["type"] = "0", ["name"] = "0", ["arg"] = "0" };
 
-	/// <summary>The z offset of the class's SpawnFunction above the hit position (0: not a gate that has one).</summary>
-	public static double GateSpawnLift( string cls ) => cls switch
-	{
-		"stargate_sg1" or "stargate_infinity" or "stargate_movie" or "stargate_atlantis" or "stargate_tollan" or "stargate_universe" => 90,
-		"stargate_orlin" => 57,
-		_ => 0,
-	};
-
 	public override bool LeftClick( TraceResult trace )
 	{
 		if ( Num( "type" ) == 0 )
 		{
 			var name = Info( "name" );
 			if ( name.Length == 0 ) return true;
-			// The gates' SpawnFunction: HitPos + (0,0,90) (Orlin 57), yaw facing the player, upright; the base is then frozen.
-			var lift = GateSpawnLift( name );
-			if ( lift > 0 )
+			// The class's SpawnFunction: HitPos + lift (+ normal), yaw from the player's aim, the pitch some set, frozen where the Lua freezes.
+			if ( CapSpawn.RuleOf( name ) is { } rule )
 			{
 				var aim = SourceMath.VectorAngles( Owner.GetAimVector() );
-				var gate = Env.MakeWireEnt( name, trace.HitPos + new Vec3( 0, 0, lift ), new Ang( 0, (aim.Y + 180) % 360, 0 ), "", NoSettings2 );
-				if ( gate != null ) Env.SetPos( gate, trace.HitPos + new Vec3( 0, 0, lift ) );
+				var (pos, ang) = CapSpawn.Place( rule, trace.HitPos, trace.HitNormal, aim.Y );
+				var made = Env.MakeWireEnt( name, pos, ang, "", NoSettings2 );
+				if ( made != null )
+				{
+					Env.SetPos( made, pos );
+					if ( rule.Freeze ) made.GetPhysicsObject()?.EnableMotion( false );
+				}
 				return true;
 			}
 			var ent = Env.MakeWireEnt( name, trace.HitPos, PlaceAngle( trace ), "", NoSettings2 );

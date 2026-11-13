@@ -19,6 +19,8 @@ public abstract class RdDevice : WireDevice
 	protected SbSystem Sb => SbSystem.Of( World );
 
 	public int Active, OOO;
+	/// <summary>ent_extras of the CAF stools: the device type and sub type it was made from.</summary>
+	public string CafType = "", CafSubType = "";
 	public double Multiplier = 1;
 	public double Health = 100, MaxHealth = 100;
 	public bool Shield, Exploded;

@@ -136,6 +136,8 @@ public abstract class WireTool
 	public IToolEnv Env { get; set; } = null!;
 	protected IGamePlayer Owner => Env.Owner;
 	protected ToolConVars Cv => Env.ConVars;
+	/// <summary>A player convar outside the tool (wire_tool_weldworld): the menu's settings first, else the player's own, else the default.</summary>
+	protected string GlobalConVar( string name, string def ) { var v = Cv.Info( name ); return v.Length > 0 ? v : (Owner.GetInfo( name ) ?? def); }
 	/// <summary>TOOL:GetStage().</summary>
 	public int Stage { get; protected set; }
 	public IGameEntity? Controller { get; protected set; }
@@ -310,8 +312,8 @@ public abstract class WireTool
 		}
 		else if ( !Owner.KeyDown( InWalk ) )
 		{
-			weld = Env.Weld( ent, trace.Entity, (int)trace.PhysicsBone, (Owner.GetInfo( "wire_tool_weldworld" ) ?? "0") != "0" );
-			if ( (Owner.GetInfo( "wire_tool_nocollide" ) ?? "1") != "0" ) Env.SetCollisionGroupWorld( ent );
+			weld = Env.Weld( ent, trace.Entity, (int)trace.PhysicsBone, (GlobalConVar( "wire_tool_weldworld", "0" )) != "0" );
+			if ( GlobalConVar( "wire_tool_nocollide", "1" ) != "0" ) Env.SetCollisionGroupWorld( ent );
 		}
 		var undo = new List<object> { ent };
 		if ( weld != null ) undo.Add( weld );

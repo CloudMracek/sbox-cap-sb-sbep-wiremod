@@ -87,6 +87,7 @@ public sealed class CapVisual : Component
 			case nameof( CapKind.Rings ): RingsTick(); break;
 		}
 		if ( Kind != nameof( CapKind.Gate ) ) return;
+		PartsTick();
 		HorizonTick();
 	}
 
@@ -146,6 +147,55 @@ public sealed class CapVisual : Component
 		if ( Busy && !wasBusy ) Snd( "tech/ring_transporter2.wav" );
 		else if ( !Busy && wasBusy ) Snd( "tech/ring_transporter3.wav", 0.6f );
 		wasBusy = Busy;
+	}
+
+	// ---- gate parts: the Lua gate is the base plus a rotating ring and nine chevron props (AddRing / AddChevron) ----
+
+	static readonly Dictionary<string, (string Ring, string Chev)> GateParts = new()
+	{
+		["stargate_sg1"] = ("models/madman07/stargate/ring_sg1.mdl", "models/madman07/stargate/chevron.mdl"),
+		["stargate_infinity"] = ("models/madman07/stargate/ring_sg1.mdl", "models/madman07/stargate/chevron.mdl"),
+		["stargate_movie"] = ("models/madman07/stargate/ring_sg1.mdl", "models/madman07/stargate/chevron.mdl"),
+		["stargate_atlantis"] = (null, "models/madman07/stargate/chevron.mdl"),
+		["stargate_tollan"] = (null, "models/alexalx/stargate_cebt/sgtchev.mdl"),
+	};
+
+	bool partsMade;
+	GameObject ringPart;
+	float ringAngle;
+
+	GameObject MakePart( string name, string source, Rotation rot )
+	{
+		var path = Wire.Menu.AssetManifest.Resolve( source );
+		var mdl = path != null ? Model.Load( path ) : null;
+		if ( mdl == null || mdl.IsError ) return null;
+		var go = new GameObject( true, name ) { Parent = GameObject };
+		go.LocalPosition = Vector3.Zero;
+		go.LocalRotation = rot;
+		go.LocalScale = 1;
+		go.AddComponent<ModelRenderer>().Model = mdl;
+		return go;
+	}
+
+	void PartsTick()
+	{
+		if ( !partsMade && Class.Length > 0 )
+		{
+			partsMade = true;
+			// Only when the base is the converted model (a dev-shape stand-in scales by itself and has no places for the parts).
+			if ( GateParts.TryGetValue( Class, out var parts ) && GetComponent<ModelRenderer>()?.Model is { IsError: false } bm && bm.ResourcePath.Contains( "stargate" ) )
+			{
+				if ( parts.Ring != null ) ringPart = MakePart( "ring", parts.Ring, Rotation.Identity );
+				// chevron i sits at roll -i*40 degrees around the gate axis (Lua: ang - Angle(Up * i * 40))
+				for ( int i = 1; i <= 9; i++ ) MakePart( "chevron " + i, parts.Chev, Rotation.From( 0, 0, -i * 40 ) );
+			}
+		}
+		// the ring turns while the gate dials (a plain spin; the originals' symbol-accurate ring is not simulated)
+		if ( ringPart.IsValid() )
+		{
+			if ( Active && !Open && !Inbound ) ringAngle += Time.Delta * 30f;
+			ringPart.LocalRotation = Rotation.From( 0, 0, ringAngle );
+		}
 	}
 
 	// ---- event horizon ----

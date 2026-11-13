@@ -274,6 +274,29 @@ public interface IGameWorld
 	/// </summary>
 	IGameEntity? CreateCustomProp( IGamePlayer ply, IReadOnlyList<IReadOnlyList<Vec3>> convexes, byte[] meshStream, Vec3 pos, Ang ang ) => null;
 
+	// ---- custom/constraintcore.lua ----
+
+	/// <summary>ply:CheckLimit(name) ("constraints", "ropeconstraints"); the limit message goes to the player.</summary>
+	bool CheckLimit( IGamePlayer? ply, string limit ) => true;
+	/// <summary>constraint.Axis(e1, e2, b1, b2, lp1, lp2, forcelimit, torquelimit, friction, nocollide [, localaxis]); null (false) when it cannot be made.</summary>
+	IGameConstraint? CreateAxisEx( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 lp1, Vec3 lp2, double forceLimit, double torqueLimit, double friction, double noCollide, Vec3? localAxis ) => null;
+	/// <summary>constraint.AdvBallsocket(e1, e2, b1, b2, lp1, lp2, forcelimit, torquelimit, mins, maxs, frictions, onlyRotation, nocollide).</summary>
+	IGameConstraint? CreateAdvBallsocket( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 lp1, Vec3 lp2, double forceLimit, double torqueLimit, Vec3 mins, Vec3 maxs, Vec3 frictions, double onlyRotation, double noCollide ) => null;
+	/// <summary>constraint.Elastic(e1, e2, b1, b2, lp1, lp2, constant, damping, rdamping, material, width, stretchOnly, color): the constraint and its rope entity.</summary>
+	(IGameConstraint Constraint, IGameEntity? Rope)? CreateElastic( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 lp1, Vec3 lp2, double constant, double damping, double rdamping, string material, double width, bool stretchOnly, WireColor? color ) => null;
+	/// <summary>constraint.Rope(e1, e2, b1, b2, lp1, lp2, length, addlength, forcelimit, width, material, rigid, color).</summary>
+	(IGameConstraint Constraint, IGameEntity? Rope)? CreateRopeEx( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 lp1, Vec3 lp2, double length, double addLength, double forceLimit, double width, string material, bool rigid, WireColor? color ) => null;
+	/// <summary>constraint.Slider(e1, e2, b1, b2, lp1, lp2, width, material, color).</summary>
+	(IGameConstraint Constraint, IGameEntity? Rope)? CreateSlider( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 lp1, Vec3 lp2, double width, string material, WireColor? color ) => null;
+	/// <summary>constraint.Weld(e1, e2, b1, b2, forcelimit, nocollide).</summary>
+	IGameConstraint? CreateWeldEx( IGameEntity e1, IGameEntity e2, int b1, int b2, double forceLimit, bool noCollide ) => CreateWeld( e1, e2, b1, b2, forceLimit );
+	/// <summary>The bookkeeping of the constraint core's addUndo: AddCount / AddCleanup of the constraint (and rope) and, when asked, an "E2 &lt;type&gt;" undo.</summary>
+	void RegisterConstraint( IGamePlayer ply, string type, IGameConstraint constraint, IGameEntity? rope, bool isRope, bool undo ) { }
+	/// <summary>constraint.RemoveAll(ent).</summary>
+	void RemoveAllConstraints( IGameEntity ent ) { }
+	/// <summary>constraint.RemoveConstraints(ent, type).</summary>
+	void RemoveConstraintsOfType( IGameEntity ent, string type ) { }
+
 	// ---- custom/prop.lua (PropCore): sents and seats ----
 
 	/// <summary>list.Get("wire_spawnable_ents_registry"): the registered sents in pairs order.</summary>

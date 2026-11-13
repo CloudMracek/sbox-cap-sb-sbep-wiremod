@@ -541,6 +541,11 @@ class FakeConstraint : IGameConstraint
 {
 	public string Kind = "";
 	public double ForceLimit;
+	public string Info = "";
+	public readonly List<string> Fires = new();
+	public string ConstraintType => Kind;
+	public void FireConstraint( string input, string param, double delay ) => Fires.Add( input + " " + param );
+	public void SetConstraintKey( string key, double value ) => Fires.Add( "key " + key + " " + value );
 	public bool IsValid { get; private set; } = true;
 	readonly List<Action> onRemove = new();
 	public void CallOnRemove( Action callback ) => onRemove.Add( callback );
@@ -597,6 +602,28 @@ class FakeWorld : IGameWorld
 		Spawned.Add( e ); Entities[e.EntIndex] = e;
 		return e;
 	}
+	public bool LimitHit;
+	public readonly List<string> Limits = new(), Registered = new(), Removals = new();
+	public bool CheckLimit( IGamePlayer? ply, string limit ) { Limits.Add( limit ); return !LimitHit; }
+	FakeConstraint Made1( string kind, string info ) { var c = new FakeConstraint { Kind = kind, Info = info }; Made.Add( c ); return c; }
+	public bool RefuseKind( string kind ) => RefuseKinds.Contains( kind );
+	public HashSet<string> RefuseKinds = new();
+	static string D( IGameEntity e ) => "e" + e.EntIndex;
+	public IGameConstraint? CreateAxisEx( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 lp1, Vec3 lp2, double fl, double tl, double friction, double nc, Vec3? la )
+		=> RefuseKind( "Axis" ) ? null : Made1( "Axis", $"{D( e1 )} {D( e2 )} {b1} {b2} {lp1} {lp2} fr={friction} la={la}" );
+	public IGameConstraint? CreateAdvBallsocket( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 lp1, Vec3 lp2, double fl, double tl, Vec3 mins, Vec3 maxs, Vec3 fr, double rot, double nc )
+		=> RefuseKind( "AdvBallsocket" ) ? null : Made1( "AdvBallsocket", $"{D( e1 )} {D( e2 )} {lp1} {mins} {maxs} {fr} rot={rot}" );
+	public (IGameConstraint Constraint, IGameEntity? Rope)? CreateElastic( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 lp1, Vec3 lp2, double constant, double damping, double rd, string mat, double width, bool stretch, WireColor? color )
+		=> RefuseKind( "Elastic" ) ? null : (Made1( "Elastic", $"{D( e1 )} {D( e2 )} {b1} {b2} k={constant} d={damping} rd={rd} {mat} w={width} stretch={stretch} c={color?.R}" ), null);
+	public (IGameConstraint Constraint, IGameEntity? Rope)? CreateRopeEx( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 lp1, Vec3 lp2, double length, double add, double fl, double width, string mat, bool rigid, WireColor? color )
+		=> RefuseKind( "Rope" ) ? null : (Made1( "Rope", $"{D( e1 )} {D( e2 )} {b1} {b2} len={length} add={add} {mat} w={width} rigid={rigid} c={color?.R}" ), null);
+	public (IGameConstraint Constraint, IGameEntity? Rope)? CreateSlider( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 lp1, Vec3 lp2, double width, string mat, WireColor? color )
+		=> RefuseKind( "Slider" ) ? null : (Made1( "Slider", $"{D( e1 )} {D( e2 )} {b1} {b2} w={width} {mat} c={color?.R}" ), null);
+	public IGameConstraint? CreateWeldEx( IGameEntity e1, IGameEntity e2, int b1, int b2, double fl, bool nc )
+		=> RefuseKind( "Weld" ) ? null : Made1( "Weld", $"{D( e1 )} {D( e2 )} {b1} {b2} fl={fl} nc={nc}" );
+	public void RegisterConstraint( IGamePlayer ply, string type, IGameConstraint c, IGameEntity? rope, bool isRope, bool undo ) => Registered.Add( $"{type} rope={isRope} undo={undo}" );
+	public void RemoveAllConstraints( IGameEntity ent ) => Removals.Add( "all " + ent.EntIndex );
+	public void RemoveConstraintsOfType( IGameEntity ent, string type ) => Removals.Add( type + " " + ent.EntIndex );
 	public bool RefuseConstraints;
 	public IGameConstraint? CreateWeld( IGameEntity e1, IGameEntity e2, int b1, int b2, double forceLimit )
 	{
@@ -613,6 +640,7 @@ class FakeWorld : IGameWorld
 	}
 	public IGameConstraint? CreateBallsocket( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 l, double forceLimit )
 	{
+		if ( RefuseKind( "Ballsocket" ) ) return null;
 		var c = new FakeConstraint { Kind = "Ballsocket", ForceLimit = forceLimit };
 		Made.Add( c );
 		return c;
@@ -640,6 +668,7 @@ class FakeWorld : IGameWorld
 	public void Decal( string name, Vec3 start, Vec3 end, IGameEntity ignore ) => Decals.Add( name );
 	public IGameConstraint? CreateNoCollide( IGameEntity e1, IGameEntity e2, int b1, int b2 )
 	{
+		if ( RefuseKind( "NoCollide" ) ) return null;
 		var c = new FakeConstraint { Kind = "NoCollide" };
 		Made.Add( c );
 		return c;

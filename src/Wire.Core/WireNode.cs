@@ -25,6 +25,8 @@ public sealed class WireInput : WirePort
 	public string Material { get; set; } = "tripmine_laser";
 	public WireColor Color { get; set; } = new( 255, 255, 255, 255 );
 	public double Width { get; set; } = 1;
+	/// <summary>Link_Start: where the wire leaves the input (wire tool paths).</summary>
+	public Vec3 StartPos { get; set; }
 }
 
 public sealed class WireOutput : WirePort

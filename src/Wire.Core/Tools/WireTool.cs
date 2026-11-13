@@ -234,7 +234,7 @@ public abstract class WireTool
 	bool IsNoGhost( IGameEntity? e ) => e != null && NoGhostOn.Contains( e.ClassName );
 
 	// ---- clicks ----
-	protected bool CheckHitOwnClass( TraceResult trace ) => trace.Entity is { IsValid: true } e && WireClass != null && e.ClassName == WireClass;
+	protected virtual bool CheckHitOwnClass( TraceResult trace ) => trace.Entity is { IsValid: true } e && WireClass != null && e.ClassName == WireClass;
 	protected bool CheckMaxLimit() => Env.CheckLimit( MaxLimitName );
 
 	/// <summary>WireToolObj:LeftClick (server side).</summary>

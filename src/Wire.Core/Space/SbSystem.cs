@@ -360,6 +360,10 @@ public sealed class SbSystem
 		return env;
 	}
 
+	/// <summary>Entities carrying Gravity Plating (ent.grav_plate == 1, set by the grav_plate stool).</summary>
+	public readonly HashSet<object> GravPlates = new();
+	public bool IsGravPlated( object ent ) => GravPlates.Contains( ent );
+
 	public void AddAirRegulator( object dev ) { if ( !AirRegulatorDevices.Contains( dev ) ) AirRegulatorDevices.Add( dev ); }
 	public void RemoveAirRegulator( object dev ) => AirRegulatorDevices.Remove( dev );
 	public void AddTemperatureRegulator( object dev ) { if ( !TemperatureRegulatorDevices.Contains( dev ) ) TemperatureRegulatorDevices.Add( dev ); }

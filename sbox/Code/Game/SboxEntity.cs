@@ -831,7 +831,7 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 	public void EmitSound( string path, double level, double? pitch, double? volume )
 	{
 		if ( !Go.IsValid() ) return;
-		var h = Sound.Play( path, Go.WorldPosition );
+		var h = Sound.Play( CapSound.Resolve( path ), Go.WorldPosition );
 		if ( !h.IsValid() ) return;
 		h.Parent = Go;
 		h.FollowParent = true;

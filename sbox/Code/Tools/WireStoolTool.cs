@@ -217,9 +217,13 @@ sealed class SboxToolEnv : IToolEnv, IToolEnvE, IToolEnvGroupD
 	public IGameEntity MakeWireEnt( string className, Vec3 pos, Ang ang, string model, IReadOnlyDictionary<string, object> settings )
 	{
 		if ( !EntityRegistry.Has( className ) ) return null;
-		// Placeholder model: the Lua model path is not available yet, so the scaled dev box stands in.
-		var go = WireSpawn.Device( className, new Transform( ToS( pos ), Rot( ang ) ), default, true );
+		// The stool's model (cap_creator passes none: the class's own model); a model that is not converted or fails to load becomes the dev shape.
+		var cap = CapCatalog.Entries.FirstOrDefault( e => e.Class == className );
+		var src = string.IsNullOrEmpty( model ) ? (cap?.Model ?? "") : model;
+		var m = src.Length > 0 ? ModelMap.Resolve( src ) : new SboxModel( ModelMap.Box, 0.2f );
+		var go = WireSpawn.Device( className, new Transform( ToS( pos ), Rot( ang ) ), default, true, m.Path, m.Scale, src.Length > 0 ? ModelMap.Shape( src ) : default, cap?.Kind );
 		var ent = go.AddComponent<DeviceEntity>();
+		if ( cap != null ) go.AddComponent<CapVisual>();
 		ent.ClassKey = className;
 		ent.SettingsSpec = DeviceEntity.FormatSettings( settings );
 		Ownable.Set( go, caller );

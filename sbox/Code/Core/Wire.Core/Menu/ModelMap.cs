@@ -29,6 +29,12 @@ public static class ModelMap
 	{
 		var converted = AssetManifest.Resolve( original );
 		if ( converted != null ) return new SboxModel( converted, 1f );
+		return Shape( original );
+	}
+
+	/// <summary>The dev shape that stands in for a model no addon provides (also the fallback when a converted model fails to load).</summary>
+	public static SboxModel Shape( string original )
+	{
 		var n = original.ToLowerInvariant();
 		var file = n.Substring( n.LastIndexOf( '/' ) + 1 );
 		float scale = 0.2f;

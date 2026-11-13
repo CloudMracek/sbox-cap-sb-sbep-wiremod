@@ -24,7 +24,7 @@ class SboxSound : IGameSound
 	{
 		if ( handle.IsValid() && handle.IsPlaying ) return;
 		if ( !go.IsValid() ) return;
-		handle = Sound.Play( path, go.WorldPosition );
+		handle = Sound.Play( CapSound.Resolve( path ), go.WorldPosition );
 		if ( !handle.IsValid() ) return;
 		handle.Parent = go;
 		handle.FollowParent = true;

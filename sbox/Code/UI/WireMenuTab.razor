@@ -18,10 +18,13 @@
     <div class="wm-side">
         <TextEntry class="wm-filter" Placeholder="Filter" Value=@filter OnTextEdited=@OnFilter HasClearButton=@false />
 
+        @if ( ShowEditorEntry )
+        {
         <div class="wm-editor-entry @( E2EditorSession.Editor.Open ? "active" : "" )" @onclick=@OpenEditor>
             <span class="wm-icon">📝</span>
             <label>Expression 2 Editor</label>
         </div>
+        }
 
         <div class="wm-tree">
             @foreach ( var root in Tree() )
@@ -51,7 +54,7 @@
         }
         else
         {
-            <div class="note">Select a Wire tool from the list. Use it with the toolgun.</div>
+            <div class="note">Select a tool from the list. Use it with the toolgun.</div>
         }
         </Body>
     </UISettingsPane>
@@ -83,7 +86,14 @@
 
     void Bump() { version++; StateHasChanged(); }
 
-    string PaneTitle() => Selected?.Title ?? "Wire";
+    string PaneTitle() => Selected?.Title ?? TabName;
+
+    // The CAP tab (CapMenuTab) reuses this panel with its own entries.
+    protected virtual string TabName => "Wire";
+    protected virtual bool ShowEditorEntry => true;
+    protected virtual IEnumerable<ToolMenuEntry> TabEntries => WireMenu.AllEntries;
+    protected virtual void OnValuesLoaded( ToolMenuEntry e ) { }
+    protected void SetValue( string conVar, string value ) => values[conVar] = value;
 
     // ---- the tree (wiremenus.lua order, customspawnmenu.lua nodes) -----------------------------------------------
     bool Flag( string conVar ) => Cookie( conVar, WireMenu.DefaultOf( WireMenu.OptionEntries[1], conVar ) ) != "0";
@@ -93,13 +103,13 @@
         if ( favourites is null )
         {
             favourites = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
-            foreach ( var e in ToolMenuData.Tools )
+            foreach ( var e in TabEntries )
                 if ( Game.Cookies.Get<string>( "wiremenu.fav." + e.Mode, "0" ) == "1" ) favourites.Add( e.Mode );
         }
         return favourites;
     }
 
-    List<MenuCategory> Tree() => WireMenu.Build( WireMenu.AllEntries, Favourites(), Flag( WireMenu.HideDuplicatesConVar ), filter );
+    List<MenuCategory> Tree() => WireMenu.Build( TabEntries, Favourites(), Flag( WireMenu.HideDuplicatesConVar ), filter );
 
     void OnFilter( string text ) { filter = text ?? ""; Bump(); }
 
@@ -183,6 +193,7 @@
         }
         foreach ( var g in new[] { WireMenu.WeldWorldConVar, WireMenu.NoCollideConVar } )
             values[g] = Cookie( g, WireMenu.DefaultOf( WireMenu.OptionEntries[0], g ) );
+        OnValuesLoaded( e );
     }
 
     string Get( string conVar ) => values.TryGetValue( conVar, out var v ) ? v : "";

@@ -30,15 +30,21 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( s.Outputs.Length > 0 ) WireLib.CreateOutputs( this, s.Outputs );
 		if ( s.Kind is CapKind.Gate or CapKind.Dhd or CapKind.Iris ) Wire.Cap.Stargate.StargateHost.For( w ).Track( this );
 		if ( s.Kind == CapKind.Rings ) Wire.Cap.Rings.RingsHost.For( w ).Track( this );
+		if ( Wire.Cap.Transport.TransportHost.Handles( this ) ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
+		if ( Wire.Cap.Shield.ShieldHost.Handles( this ) ) Wire.Cap.Shield.ShieldHost.For( w ).Track( this );
+		if ( s.Kind == CapKind.Jammer ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
 	}
 
 	protected override void OnRemove()
 	{
 		Wire.Cap.Stargate.StargateHost.For( World ).Untrack( this );
 		Wire.Cap.Rings.RingsHost.For( World ).Untrack( this );
+		Wire.Cap.Transport.TransportHost.For( World ).Untrack( this );
+		Wire.Cap.Shield.ShieldHost.For( World ).Untrack( this );
 	}
 
 	bool RingsLive => World.Game != null;
+	bool TransportLive => World.Game != null;
 
 	/// <summary>True when the stargate simulation (a game world is attached) runs this device.</summary>
 	bool Simulated => Kind is CapKind.Gate or CapKind.Dhd && Wire.Cap.Stargate.StargateHost.For( World ).Live;
@@ -90,6 +96,8 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public override void TriggerInput( string name, object value, OutputIterator? iter )
 	{
 		double v = value is double d ? d : 0;
+		if ( TransportLive && Wire.Cap.Transport.TransportHost.Handles( this ) && Wire.Cap.Transport.TransportHost.For( World ).Input( this, name, value ) ) return;
+		if ( World.Game != null && Wire.Cap.Shield.ShieldHost.Handles( this ) && Wire.Cap.Shield.ShieldHost.For( World ).Input( this, name, value ) ) return;
 		switch ( name )
 		{
 			case "Dial String": DialString = value as string ?? ""; return;
@@ -136,6 +144,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( Kind == CapKind.RingPanel && RingsLive ) { Wire.Cap.Rings.RingsHost.For( World ).PanelDial( this, "" ); return; }
 		if ( Kind == CapKind.Dhd && Simulated ) { Wire.Cap.Stargate.StargateHost.For( World ).Press( this, 13 ); return; }
 		if ( Kind is CapKind.Gate or CapKind.Dhd or CapKind.Rings ) return;
+		if ( World.Game != null && ClassName == "shield_generator" ) { Wire.Cap.Shield.ShieldHost.For( World ).Toggle( this ); return; }
 		SetActive( !ActiveFlag );
 	}
 
@@ -207,7 +216,20 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	bool ICapDevice.AtlPrivate { get => AtlPriv; set => AtlPriv = value; }
 	bool ICapDevice.AtlLocal { get => AtlLoc; set => AtlLoc = value; }
 	string? ICapDevice.AtlDestination { get => Kind == CapKind.AtlTransporter ? AtlDest : null; set => AtlDest = value ?? ""; }
-	void ICapDevice.AtlTeleport() { if ( AtlDest.Length > 0 ) Teleports++; }
+	void ICapDevice.AtlTeleport()
+	{
+		if ( TransportLive && Kind == CapKind.AtlTransporter ) { Wire.Cap.Transport.TransportHost.For( World ).AtlTeleport( this ); return; }
+		if ( AtlDest.Length > 0 ) Teleports++;
+	}
+	void ICapDevice.Teleport( Vec3 origin, Vec3 destination )
+	{
+		if ( TransportLive && ClassName == "transporter" ) Wire.Cap.Transport.TransportHost.For( World ).AsgardTeleport( this, origin, destination );
+	}
+	bool ICapDevice.TeleportEverything
+	{
+		get => ClassName == "transporter" && TransportLive && Wire.Cap.Transport.TransportHost.For( World ).AsgardOf( this ) is { TeleportEverything: true };
+		set { if ( ClassName == "transporter" && TransportLive && Wire.Cap.Transport.TransportHost.For( World ).AsgardOf( this ) is { } a ) a.TeleportEverything = value; }
+	}
 
 	bool ICapDevice.IrisActive => IrisOn;
 	public void IrisToggle() { IrisOn = !IrisOn; Refresh(); }
@@ -231,11 +253,18 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	bool ICapDevice.JamImmunity => JamImmune;
 	IGamePlayer? ICapDevice.JamOwner => Ply;
 	public double JamRadius = 100;
+	/// <summary>shield_generator radius / shield_core half extent; 0 takes the entity's default.</summary>
+	public double ShieldSize;
+	public bool ShieldContainment, ShieldImmuneOwner, ShieldBox;
+	public double FrequencyValue;
 	public bool JamImmune;
 
 	public override void ApplySettings( IReadOnlyDictionary<string, object> s )
 	{
-		if ( s.TryGetValue( "size", out var sz ) && sz is double d ) JamRadius = d;
+		if ( s.TryGetValue( "size", out var sz ) && sz is double d ) { JamRadius = d; ShieldSize = d; }
+		ShieldContainment = Flag( s, "containment", ShieldContainment );
+		ShieldImmuneOwner = Flag( s, "immunity", ShieldImmuneOwner );
+		ShieldBox = Flag( s, "box", ShieldBox );
 		JamImmune = Flag( s, "immunity", JamImmune );
 		UseDisabled = Flag( s, "disable_use", UseDisabled );
 	}

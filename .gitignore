@@ -16,3 +16,4 @@ build/*/gen/
 /sbox/Assets/gmod/*
 !/sbox/Assets/gmod/ents/
 /sbox/Assets/capsounds/
+/sbox/Assets/cap/

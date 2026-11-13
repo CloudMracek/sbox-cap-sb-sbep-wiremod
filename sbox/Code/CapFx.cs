@@ -80,6 +80,7 @@ public sealed partial class CapVisual
 			case "shield_fail": CapSound.Play( "button/ring_button2.mp3", WorldPosition, 0.8f, 0.8f ); break;
 			case "shield_depleted": CapSound.Play( "shields/shield_disengage.mp3", WorldPosition, 1f, 0.7f ); break;
 			case "atl_start": CapSound.Play( "tech/atlantis_transport.wav", WorldPosition ); Flash( WorldPosition + Vector3.Up * 60, 160, new Color( 0.6f, 0.85f, 1f ), 1.4f ); break;
+			case "eh_tp": if ( Scene.Camera is { } cam && (cam.WorldPosition - a).Length < 250 ) CapScreenFx.Teleport(); break;
 			case "asgard_tp": AsgardFx( a, b ); break;
 		}
 	}

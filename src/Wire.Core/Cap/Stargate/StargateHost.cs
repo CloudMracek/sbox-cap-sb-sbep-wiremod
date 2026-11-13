@@ -214,6 +214,8 @@ public sealed class StargateHost
 	bool IsGateEntity( IGameEntity e ) => world.GameOrEmpty.NodeOf( e ) is CapEntityDevice { Kind: CapKind.Gate };
 
 	/// <summary>Writes what the sim did to the bodies back to the game: teleports, kills, dissolves.</summary>
+	readonly Dictionary<IGameEntity, int> tpSeen = new();
+
 	void ApplyBodies()
 	{
 		foreach ( var (e, old) in before )
@@ -224,6 +226,13 @@ public sealed class StargateHost
 				if ( e is IGamePlayer p ) p.Kill(); else e.TakeDamage( Math.Max( 1000, e.Health() * 2 ), null, null );
 			}
 			if ( !old.Dissolved && b.Dissolved && !b.IsPlayer ) e.Dissolve( 0, 0 );
+			if ( b.IsPlayer && b.Alive && b.Teleports != (tpSeen.TryGetValue( e, out var seen ) ? seen : 0) )
+			{
+				// StarGate.CalcView.TeleportEffectStart: the client of the player teleported plays the fov pulse and white flash
+				tpSeen[e] = b.Teleports;
+				foreach ( var (gd, gg) in gates )
+					if ( ReferenceEquals( gg.EH, b.LastTarget ) ) { CapFxBus.For( world ).Raise( gd, "eh_tp", b.Pos ); break; }
+			}
 			if ( b.Alive && (b.Pos - old.Pos).Length > 0.01 )
 			{
 				e.SetPos( b.Pos ); e.SetAngles( b.Angles );

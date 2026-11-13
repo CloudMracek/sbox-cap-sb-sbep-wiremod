@@ -26,6 +26,9 @@ public sealed partial class CapVisual : Component
 	[Sync] public string Dialling { get; set; } = "";
 	[Sync] public string Entered { get; set; } = "";
 	[Sync] public float Radius { get; set; } = 150;
+	[Sync] public float OpenDelay { get; set; } = 1.5f;
+	[Sync] public float OpenTime { get; set; } = 2.2f;
+	[Sync] public string KawooshKind { get; set; } = "sg1";
 
 	DeviceEntity DeviceComp => GetComponent<DeviceEntity>();
 
@@ -45,7 +48,7 @@ public sealed partial class CapVisual : Component
 		Dialling = d.Dialling ?? "";
 		Entered = d.DialString ?? "";
 		HostFx( d );
-		if ( d.Kind == CapKind.Gate && Wire.Cap.Stargate.StargateHost.For( d.World ).GateOf( d ) is { } g ) Radius = (float)g.Radius;
+		if ( d.Kind == CapKind.Gate && Wire.Cap.Stargate.StargateHost.For( d.World ).GateOf( d ) is { } g ) { Radius = (float)g.Radius; OpenDelay = (float)g.Data.OpeningDelay; OpenTime = (float)g.Data.OpenTime; KawooshKind = g.Data.Kawoosh; }
 	}
 
 	/// <summary>The DHD panel's button (the host runs it): the ASCII code of the glyph, 13 is the red dial button.</summary>
@@ -79,9 +82,8 @@ public sealed partial class CapVisual : Component
 	string lastEntered = "";
 	bool everOpened;
 	SoundHandle loop, rollLoop;
-	GameObject horizon, iris, kawoosh, lightObj;
-	SpriteRenderer horizonSprite, irisSprite, kawooshSprite;
-	PointLight light;
+	GameObject iris;
+	SpriteRenderer irisSprite;
 	TimeSince sinceOpen = 999, sinceClose = 999;
 
 	void Snd( string path, float vol = 1f, float pitch = 1f ) => CapSound.Play( path, WorldPosition, vol, pitch );
@@ -109,6 +111,7 @@ public sealed partial class CapVisual : Component
 		if ( Kind != nameof( CapKind.Gate ) ) return;
 		PartsTick();
 		HorizonTick();
+		IrisDiscTick();
 	}
 
 	void GateTick()
@@ -130,14 +133,13 @@ public sealed partial class CapVisual : Component
 			Snd( "stargate/gate_open.mp3" );
 			sinceOpen = 0;
 			everOpened = true;
-			loop?.Stop( 0.2f );
-			loop = CapSound.Play( "stargate/wormhole_loop.wav", WorldPosition, 0.6f );
-			if ( loop.IsValid() ) { loop.Parent = GameObject; loop.FollowParent = true; }
+			idleStarted = false; kawooshStarted = false; backStarted = false;
 		}
 		else if ( !Open && wasOpen )
 		{
 			Snd( "stargate/gate_close.mp3" );
 			sinceClose = 0;
+			collapseSeeded = false;
 			loop?.Stop( 0.3f );
 			loop = null;
 		}
@@ -282,42 +284,9 @@ public sealed partial class CapVisual : Component
 		return sp;
 	}
 
-	void HorizonTick()
+	void IrisDiscTick()
 	{
 		float full = Radius * 1.75f;     // sprite size across: the horizon fills the inner ring
-		bool show = Open || sinceClose < 0.5f;
-		if ( show && horizon == null )
-		{
-			horizonSprite = MakeSprite( ref horizon, "event horizon", Color.White, false, false );
-			kawooshSprite = MakeSprite( ref kawoosh, "kawoosh", new Color( 0.7f, 0.9f, 1f, 0.9f ), true, true );
-			lightObj = new GameObject( true, "horizon light" ) { Parent = GameObject };
-			light = lightObj.AddComponent<PointLight>();
-			light.LightColor = new Color( 0.35f, 0.65f, 1f );
-			light.Radius = 450;
-		}
-		if ( horizon != null )
-		{
-			horizon.Enabled = show;
-			lightObj.Enabled = show;
-			float open = Open ? Math.Clamp( sinceOpen / 0.6f, 0f, 1f ) : Math.Clamp( 1f - sinceClose / 0.5f, 0f, 1f );
-			open = open * open * (3 - 2 * open);
-			horizonSprite.Size = new Vector2( full * open );
-			var t = Time.Now;
-			horizonSprite.Color = new Color( 0.85f + 0.15f * MathF.Sin( t * 3.1f ), 0.95f, 1f, 0.92f * open );
-			light.LightColor = new Color( 0.30f, 0.60f + 0.05f * MathF.Sin( t * 5f ), 1f ) * open;
-			// the kawoosh: a burst that leaves the gate for ~1.5 seconds on the opening (dialling) side
-			float k = sinceOpen;
-			bool burst = Open && !Inbound && k < 1.6f;
-			kawoosh.Enabled = burst;
-			if ( burst )
-			{
-				float grow = Math.Clamp( k / 0.5f, 0f, 1f );
-				float fade = Math.Clamp( (1.6f - k) / 1.1f, 0f, 1f );
-				kawoosh.LocalPosition = Vector3.Forward * (Radius * 1.25f * MathF.Sin( grow * MathF.PI * 0.5f )) / Math.Max( 0.0001f, WorldScale.x );
-				kawooshSprite.Size = new Vector2( Radius * (0.6f + 1.1f * grow) );
-				kawooshSprite.Color = new Color( 0.75f, 0.92f, 1f, 0.95f * fade );
-			}
-		}
 		if ( IrisOn && iris == null )
 		{
 			irisSprite = MakeSprite( ref iris, "iris", new Color( 0.45f, 0.47f, 0.5f, 1f ), false, false );
@@ -340,6 +309,7 @@ public sealed partial class CapVisual : Component
 	{
 		FxDestroy();
 		loop?.Stop( 0.1f );
-		if ( horizon.IsValid() ) horizon.Destroy();
+		HorizonDestroy();
+		if ( iris.IsValid() ) iris.Destroy();
 	}
 }

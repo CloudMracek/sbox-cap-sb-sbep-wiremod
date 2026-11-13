@@ -40,6 +40,9 @@ public abstract class WireThrusterBase : WireDevice
 		return new Vec3( G.Clamp( v.X, min, max ), G.Clamp( v.Y, min, max ), G.Clamp( v.Z, min, max ) );
 	}
 
+	/// <summary>WireLib.SoundExists(path): the sanitised path, null (nil) when refused.</summary>
+	protected string? SoundOf( string path ) => World.Game == null ? path : World.Game.SoundExists( path, null );
+
 	protected void StopLoop() { if ( SoundName != null ) GameEntity?.StopSound( SoundName ); }
 
 	protected override void OnRemove()
@@ -146,7 +149,7 @@ public class WireThruster : WireThrusterBase
 		OwEffect = oweffect; UwEffect = uweffect;
 		ForceMin = forceMin; ForceMax = forceMax;
 		Bidir = bidir; OWater = owater; UWater = uwater;
-		if ( !string.IsNullOrEmpty( soundname ) ) SoundName = World.Game?.SoundExists( soundname, null ) ?? soundname;
+		if ( !string.IsNullOrEmpty( soundname ) ) SoundName = SoundOf( soundname );
 		else
 		{
 			GameEntity?.StopSound( SoundName ?? "" );
@@ -284,7 +287,7 @@ public class WireVectorThruster : WireThrusterBase
 		AngleInputs = angleInputs; LengthIsMul = lengthIsMul;
 		if ( !string.IsNullOrEmpty( soundname ) )
 		{
-			SoundName = World.Game?.SoundExists( soundname, null ) ?? soundname;
+			SoundName = SoundOf( soundname );
 			if ( SoundName != null ) GameEntity?.StopSound( SoundName );
 		}
 		else

@@ -161,6 +161,14 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	bool IsEffectActive( int effect );
 	/// <summary>Entity:Fire(input, param, delay): an engine input such as a vehicle's "Lock" / "Unlock".</summary>
 	void Fire( string input, string param, double delay );
+	/// <summary>Entity:SetHealth(health). Hosts without health ignore it.</summary>
+	void SetHealth( double health ) { }
+	/// <summary>Entity:SetMaxHealth(max).</summary>
+	void SetMaxHealth( double max ) { }
+	/// <summary>Entity:SetNoDraw(hidden).</summary>
+	void SetNoDraw( bool hidden ) { }
+	/// <summary>Entity:FireBullets(bullet, suppressHostEvents): shoots the bullet table from the entity.</summary>
+	void FireBullets( GameBullet bullet, bool suppressHostEvents ) { }
 	/// <summary>Entity:Fire(input, param, delay, activator, caller): a Hammer input with the activator and caller (default drops them).</summary>
 	void FireInput( string input, string param, double delay, IGameEntity? activator, IGameEntity? caller ) => Fire( input, param, delay );
 	/// <summary>Entity:IsConstraint().</summary>
@@ -397,6 +405,20 @@ public sealed class GameConstraint
 	public GameConstraint( string type, IGameEntity? ent1, IGameEntity? ent2 ) { Type = type; Ents[0] = ent1; Ents[1] = ent2; }
 }
 
+/// <summary>The Entity:FireBullets table the turret fills in.</summary>
+public sealed class GameBullet
+{
+	public int Num = 1;
+	public Vec3 Spread;
+	public double Tracer = 1;
+	public string TracerName = "Tracer";
+	public double Force, Damage;
+	public IGameEntity? Inflictor, Attacker;
+	public Vec3 Src, Dir;
+	/// <summary>Callback(attacker, trace, dmginfo): called for each bullet that hits; null for none.</summary>
+	public System.Action<TraceResult>? Callback;
+}
+
 /// <summary>A CTakeDamageInfo, as the entityDamage event hands it to E2 (null members are NULL / zero).</summary>
 public sealed class GameDamage
 {
@@ -411,6 +433,12 @@ public sealed class GameDamage
 	public int AmmoType { get; set; }
 	/// <summary>CTakeDamageInfo:IsDamageType(type): any of the bits is set.</summary>
 	public bool IsDamageType( long type ) => (DamageType & type) != 0;
+	/// <summary>CTakeDamageInfo:IsBulletDamage (DMG_BULLET | DMG_BUCKSHOT).</summary>
+	public bool IsBulletDamage() => IsDamageType( 2 | 0x40000000 );
+	/// <summary>CTakeDamageInfo:IsExplosionDamage (DMG_BLAST | DMG_BLAST_SURFACE).</summary>
+	public bool IsExplosionDamage() => IsDamageType( 64 | 0x8000000 );
+	/// <summary>CTakeDamageInfo:IsFallDamage (DMG_FALL).</summary>
+	public bool IsFallDamage() => IsDamageType( 32 );
 }
 
 public sealed record TrailData( WireColor Color, double Length, double StartSize, double EndSize, string Material, double? AttachmentID = null, bool? Additive = null );

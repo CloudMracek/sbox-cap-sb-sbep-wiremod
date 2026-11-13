@@ -88,6 +88,10 @@ public static class EntityRegistry
 		Add( w => new WireHydraulic( w ) );
 		Add( w => new WireMotor( w ) );
 		Add( w => new WireWheel( w ) );
+		Add( w => new WireTurret( w ) );
+		Add( w => new WireExplosive( w ) );
+		Add( w => new WireSimpleExplosive( w ) );
+		Add( w => new WireIgniter( w ) );
 		Add( w => new WireVectorThruster( w ) );
 	}
 

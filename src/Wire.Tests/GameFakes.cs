@@ -194,6 +194,11 @@ class FakeEntity : IGameEntity
 	public string? GetNetworkKeyValue( string key ) => NetworkKeyValues.TryGetValue( key, out var v ) ? v : null;
 	public Vec3 GetGroundSpeedVelocity() => GroundSpeed;
 	public double GetMaxHealth() => MaxHealthValue;
+	public void SetHealth( double h ) => HealthValue = h;
+	public void SetMaxHealth( double h ) => MaxHealthValue = h;
+	public void SetNoDraw( bool b ) => NoDraw = b;
+	public readonly List<GameBullet> Bullets = new();
+	public void FireBullets( GameBullet b, bool suppress ) => Bullets.Add( b );
 	public bool IsNextBot() => NextBot;
 	public bool IsRagdoll() => Ragdoll;
 	public int GetMaterialType() => MaterialType;

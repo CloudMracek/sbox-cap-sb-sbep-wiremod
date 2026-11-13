@@ -24,6 +24,9 @@ public abstract class WireEntity : Component
 
 	protected abstract WireNode CreateNode( WireWorld world );
 
+	/// <summary>The overlay text to sync for a node; devices add their header.</summary>
+	protected virtual string OverlayOf( WireNode node ) => node.OverlayText;
+
 	static readonly Dictionary<WireNode, WireEntity> byNode = new();
 
 	public static WireEntity Of( WireNode node ) => node != null && byNode.TryGetValue( node, out var e ) ? e : null;
@@ -69,7 +72,7 @@ public abstract class WireEntity : Component
 				if ( i.Src != null && Of( i.Src ) is { } src )
 					links.Append( i.Name ).Append( '\t' ).Append( src.GameObject.Id ).Append( '\t' ).Append( i.SrcId ).Append( '\n' );
 		LinkSpec = links.ToString();
-		Overlay = Node.OverlayText;
+		Overlay = OverlayOf( Node );
 	}
 
 	static string Spec( IEnumerable<(string Name, string Type)> ports )

@@ -44,6 +44,7 @@ partial class SboxEntity : IGameEntity
 			if ( !IsValid ) return "";
 			if ( Get<Player>() != null ) return "player";
 			if ( Get<GateEntity>() != null ) return "gmod_wire_gate";
+			if ( Get<DeviceEntity>() is { } dev ) return dev.ClassKey;
 			if ( Get<Prop>() != null ) return "prop_physics";
 			if ( Get<BaseCombatWeapon>() != null ) return SboxGameWorld.WeaponClass( Go );
 			return Go.Name;
@@ -462,7 +463,7 @@ partial class SboxEntity : IGameEntity
 	public void SetNW2String( string key, string value ) => nw2[key] = value;
 
 	/// <summary>ENT.PrintName: "Wire Gate" for gates; props and other plain objects have none, like engine entities.</summary>
-	public string GetPrintName() => Get<GateEntity>() != null ? "Wire Gate" : null;
+	public string GetPrintName() => Get<GateEntity>() != null ? "Wire Gate" : Get<DeviceEntity>()?.Device?.PrintName;
 
 	/// <summary>Non-players: the object's angles (GMod's EyeAngles for most entities).</summary>
 	public virtual Ang EyeAngles() => GetAngles();

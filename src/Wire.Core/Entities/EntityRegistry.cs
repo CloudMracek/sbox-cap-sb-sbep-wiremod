@@ -1,0 +1,45 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Wire.Entities;
+
+/// <summary>Class name -> factory for the wire devices (WireLib.MakeWireEnt by class name); the engine layer spawns through it.</summary>
+public static class EntityRegistry
+{
+	static readonly SortedDictionary<string, Func<WireWorld, WireDevice>> factories = new( StringComparer.Ordinal );
+
+	static EntityRegistry()
+	{
+		Add( w => new WireButton( w ) );
+		Add( w => new WireDynamicButton( w ) );
+		Add( w => new WireValue( w ) );
+		Add( w => new WireInputKey( w ) );
+		Add( w => new WireOutputKey( w ) );
+		Add( w => new WireDualInput( w ) );
+		Add( w => new WireAdvInput( w ) );
+		Add( w => new WireIndicator( w ) );
+	}
+
+	static void Add( Func<WireWorld, WireDevice> f )
+	{
+		// A probe instance would join the world, so the class name is read from a throwaway world.
+		var probe = f( new WireWorld() );
+		factories[probe.ClassName] = f;
+		probe.Remove();
+	}
+
+	public static IReadOnlyList<string> Names => factories.Keys.ToList();
+
+	public static bool Has( string className ) => factories.ContainsKey( className );
+
+	/// <summary>Creates a device and applies its duplicator settings; null for an unknown class.</summary>
+	public static WireDevice? Create( WireWorld world, string className, IReadOnlyDictionary<string, object>? settings = null, IGamePlayer? owner = null )
+	{
+		if ( !factories.TryGetValue( className, out var f ) ) return null;
+		var d = f( world );
+		d.PlayerOverride = owner;
+		d.ApplySettings( settings ?? new Dictionary<string, object>() );
+		return d;
+	}
+}

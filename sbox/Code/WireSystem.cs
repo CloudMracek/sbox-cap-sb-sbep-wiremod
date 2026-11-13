@@ -45,6 +45,8 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 {
 	public WireWorld World { get; } = new();
 	readonly SboxGameWorld game;
+	/// <summary>The scene as the game interfaces see it (host only).</summary>
+	public SboxGameWorld Game => game;
 
 	public WireSystem( Scene scene ) : base( scene )
 	{

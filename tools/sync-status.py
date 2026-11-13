@@ -12,6 +12,9 @@ unless the code they point at disappeared, which drops the row back to todo):
                    or the signature is listed in parity/e2-corpus-coverage.txt (written by the corpus test
                    CorpusTests.CorpusRunsLikeE2Tests: headers resolved by upstream corpus scripts that pass;
                    that test fails on any corpus mismatch, and statuses are only synced after tests pass)
+  entity   ported  when a C# class under src/Wire.Core declares  ClassName => "<entity class name>"  (e.g. gmod_wire_button;
+                   the wire.csv `name`), which is how the registry and the engine layer identify the device
+           tested  when additionally a test file in src/*Tests*/ contains "<entity class name>" as a string literal
 Run through tools/check.sh, which only syncs after `dotnet test` passed.
 Usage: python3 -I tools/sync-status.py [--check]
 """
@@ -50,16 +53,22 @@ def main():
         corpus = {l.strip() for l in read(cov_path).splitlines() if l.strip() and not l.startswith("#")}
     e2_tested = {s for s in e2_sigs if f'"{s}"' in test_text or s in corpus}
 
+    entity_names = set()
+    for p in glob.glob(os.path.join(ROOT, "src/Wire.Core/**/*.cs"), recursive=True):
+        entity_names |= set(re.findall(r'ClassName\s*=>\s*"([^"]+)"', read(p)))
+
     changed = 0
     for path in sorted(glob.glob(os.path.join(ROOT, "parity/*.csv"))):
         with open(path, newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
             fields = rows[0].keys() if rows else []
         for r in rows:
-            if r["addon"] != "wire" or r["kind"] not in ("gate", "e2func"):
+            if r["addon"] != "wire" or r["kind"] not in ("gate", "e2func", "entity"):
                 continue
             key = r["name"]
-            if r["kind"] == "gate":
+            if r["kind"] == "entity":
+                ported = key in entity_names; tested, port = ported and f'"{key}"' in test_text, "src/Wire.Core/Entities"
+            elif r["kind"] == "gate":
                 tested, ported, port = key in tested_keys, key in gate_keys, "src/Wire.Core/Gates"
             else:
                 tested, ported, port = key in e2_tested, key in e2_sigs, e2_sigs.get(key, "")

@@ -190,8 +190,8 @@ public static class RangerLib
 	static object Num( bool b ) => b ? 1.0 : 0.0;
 
 	/// <summary>Reads a field of a ranger: throws "Invalid ranger!" (E2 error) for nil.</summary>
-	static void Method<T>( E2Registry r, string header, T bad, Func<TraceResult, T> f )
-		=> r.Def( header, ( s, a, t ) => a[0] is TraceResult tr ? f( tr )! : s.Throw( "Invalid ranger!", bad ) );
+	static E2Fn MethodF<T>( T bad, Func<TraceResult, T> f )
+		=> ( s, a, t ) => a[0] is TraceResult tr ? f( tr )! : s.Throw( "Invalid ranger!", bad );
 
 	static Vec3 Real( TraceResult tr ) => tr.RealStartPos ?? throw new E2InternalException( "attempt to index field 'RealStartPos' (a nil value)" );
 
@@ -292,22 +292,22 @@ public static class RangerLib
 		r.Def( "ranger rangerOffset(distance, vector from, vector direction)", ( s, a, t ) => Ranger( s, 3, N( a[0] ), V( a[1] ), V( a[2] ) ) );
 
 		r.SetCost( 2 );
-		Method( r, "number ranger:distance()", 0.0, tr => ((tr.StartSolid ? Real( tr ) : tr.StartPos) - tr.HitPos).Length );
-		Method( r, "vector ranger:position()", Vec3.Zero, tr => tr.StartSolid ? tr.StartPos : tr.HitPos );
-		Method( r, "vector ranger:pos()", Vec3.Zero, tr => tr.HitPos );
+		r.Def( "number ranger:distance()", MethodF( 0.0, tr => ((tr.StartSolid ? Real( tr ) : tr.StartPos) - tr.HitPos).Length ) );
+		r.Def( "vector ranger:position()", MethodF( Vec3.Zero, tr => tr.StartSolid ? tr.StartPos : tr.HitPos ) );
+		r.Def( "vector ranger:pos()", MethodF( Vec3.Zero, tr => tr.HitPos ) );
 		r.Def( "entity ranger:entity()", ( s, a, t ) => a[0] is TraceResult tr ? Ref( s, tr.Entity ) : s.Throw( "Invalid ranger!", WireEntityRef.Null ) );
-		Method( r, "number ranger:hit()", 0.0, tr => tr.Hit ? 1.0 : 0.0 );
-		Method( r, "vector ranger:hitNormal()", Vec3.Zero, tr => tr.HitNormal );
-		Method( r, "number ranger:fraction()", 0.0, tr => tr.Fraction );
-		Method( r, "number ranger:hitWorld()", 0.0, tr => tr.HitWorld ? 1.0 : 0.0 );
-		Method( r, "number ranger:hitSky()", 0.0, tr => tr.HitSky ? 1.0 : 0.0 );
-		Method( r, "vector ranger:positionLeftSolid()", Vec3.Zero, tr => tr.StartPos );
-		Method( r, "number ranger:distanceLeftSolid()", 0.0, tr => (Real( tr ) - tr.StartPos).Length );
-		Method( r, "number ranger:fractionLeftSolid()", 0.0, tr => tr.FractionLeftSolid );
-		Method( r, "number ranger:startSolid()", 0.0, tr => tr.StartSolid ? 1.0 : 0.0 );
-		Method( r, "string ranger:matType()", "", tr => MatNames.TryGetValue( tr.MatType, out var n ) ? n : "" );
-		Method( r, "string ranger:hitGroup()", "", tr => HitGroupNames.TryGetValue( tr.HitGroup, out var n ) ? n : "" );
-		Method( r, "string ranger:hitTexture()", "", tr => tr.HitTexture ?? "" );
+		r.Def( "number ranger:hit()", MethodF( 0.0, tr => tr.Hit ? 1.0 : 0.0 ) );
+		r.Def( "vector ranger:hitNormal()", MethodF( Vec3.Zero, tr => tr.HitNormal ) );
+		r.Def( "number ranger:fraction()", MethodF( 0.0, tr => tr.Fraction ) );
+		r.Def( "number ranger:hitWorld()", MethodF( 0.0, tr => tr.HitWorld ? 1.0 : 0.0 ) );
+		r.Def( "number ranger:hitSky()", MethodF( 0.0, tr => tr.HitSky ? 1.0 : 0.0 ) );
+		r.Def( "vector ranger:positionLeftSolid()", MethodF( Vec3.Zero, tr => tr.StartPos ) );
+		r.Def( "number ranger:distanceLeftSolid()", MethodF( 0.0, tr => (Real( tr ) - tr.StartPos).Length ) );
+		r.Def( "number ranger:fractionLeftSolid()", MethodF( 0.0, tr => tr.FractionLeftSolid ) );
+		r.Def( "number ranger:startSolid()", MethodF( 0.0, tr => tr.StartSolid ? 1.0 : 0.0 ) );
+		r.Def( "string ranger:matType()", MethodF( "", tr => MatNames.TryGetValue( tr.MatType, out var n ) ? n : "" ) );
+		r.Def( "string ranger:hitGroup()", MethodF( "", tr => HitGroupNames.TryGetValue( tr.HitGroup, out var n ) ? n : "" ) );
+		r.Def( "string ranger:hitTexture()", MethodF( "", tr => tr.HitTexture ?? "" ) );
 
 		r.Def( "table ranger:toTable()", ( s, a, t ) =>
 		{

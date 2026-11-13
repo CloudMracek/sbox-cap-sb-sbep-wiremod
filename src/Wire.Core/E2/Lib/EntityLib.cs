@@ -833,24 +833,24 @@ public static class EntityLib
 
 		r.SetCost( 30 );
 
-		void Force( string header, Action<E2Context, IGameEntity, IGamePhysics, object?[]> body )
-			=> r.Def( header, PhysF( "Invalid physics object!", null, ( s, e, p, a ) =>
+		E2Fn ForceF( Action<E2Context, IGameEntity, IGamePhysics, object?[]> body )
+			=> PhysF( "Invalid physics object!", null, ( s, e, p, a ) =>
 			{
 				if ( !IsOwner( s, e ) ) return s.Throw<object?>( "You do not own this entity!", null );
 				body( s, e, p, a );
 				return null;
-			} ) );
+			} );
 
-		Force( "void entity:applyForce(vector force)", ( s, e, p, a ) => p.ApplyForceCenter( ClampForce( Game( s ), V( a[1] ) ) ) );
+		r.Def( "void entity:applyForce(vector force)", ForceF( ( s, e, p, a ) => p.ApplyForceCenter( ClampForce( Game( s ), V( a[1] ) ) ) ) );
 
-		Force( "void entity:applyOffsetForce(vector force, vector position)", ( s, e, p, a ) =>
+		r.Def( "void entity:applyOffsetForce(vector force, vector position)", ForceF( ( s, e, p, a ) =>
 		{
 			var force = ClampForce( Game( s ), V( a[1] ) );
 			var position = ClampForce( Game( s ), V( a[2] ) );
 			p.ApplyForceOffset( force, position );
-		} );
+		} ) );
 
-		Force( "void entity:applyAngForce(angle angForce)", ( s, e, p, a ) =>
+		r.Def( "void entity:applyAngForce(angle angForce)", ForceF( ( s, e, p, a ) =>
 		{
 			var ang = (Ang)a[1]!;
 			if ( ang.P == 0 && ang.Y == 0 && ang.R == 0 ) return;
@@ -878,9 +878,9 @@ public static class EntityLib
 				p.ApplyForceOffset( up, roll );
 				p.ApplyForceOffset( up * -1, roll * -1 );
 			}
-		} );
+		} ) );
 
-		Force( "void entity:applyTorque(vector torque)", ( s, e, p, a ) =>
+		r.Def( "void entity:applyTorque(vector torque)", ForceF( ( s, e, p, a ) =>
 		{
 			var torque = V( a[1] );
 			if ( torque.X == 0 && torque.Y == 0 && torque.Z == 0 ) return;
@@ -889,7 +889,7 @@ public static class EntityLib
 			var v = torque * (180 / Math.PI / (39.3701 * 39.3701));
 			var inv = p.GetInvInertia();
 			p.AddAngleVelocity( new Vec3( v.X * inv.X, v.Y * inv.Y, v.Z * inv.Z ) );
-		} );
+		} ) );
 
 		r.Def( "vector entity:inertia()", PhysF( "Invalid physics object!", Vec3.Zero, ( s, e, p, a ) => p.GetInertia() ) );
 
@@ -940,17 +940,17 @@ public static class EntityLib
 		r.Def( "vector entity:boxMax()", GetF( Vec3.Zero, ( s, e, a ) => e.OBBMaxs() ) );
 		r.Def( "vector entity:boxMin()", GetF( Vec3.Zero, ( s, e, a ) => e.OBBMins() ) );
 
-		void Aabb( string header, Func<(Vec3 Min, Vec3 Max)?, Vec3> pick )
-			=> r.Def( header, ( s, a, t ) =>
+		E2Fn AabbF( Func<(Vec3 Min, Vec3 Max)?, Vec3> pick )
+			=> ( s, a, t ) =>
 			{
 				var e = Resolve( a[0] );
 				if ( !Valid( e ) || e!.GetPhysicsObject() is not { IsValid: true } p ) return s.Throw( "Invalid physics object!", Vec3.Zero );
 				return pick( p.GetAABB() );
-			} );
+			};
 
-		Aabb( "vector entity:aabbMin()", b => b?.Min ?? Vec3.Zero );
-		Aabb( "vector entity:aabbMax()", b => b?.Max ?? Vec3.Zero );
-		Aabb( "vector entity:aabbSize()", b => (b?.Max ?? Vec3.Zero) - (b?.Min ?? Vec3.Zero) );
+		r.Def( "vector entity:aabbMin()", AabbF( b => b?.Min ?? Vec3.Zero ) );
+		r.Def( "vector entity:aabbMax()", AabbF( b => b?.Max ?? Vec3.Zero ) );
+		r.Def( "vector entity:aabbSize()", AabbF( b => (b?.Max ?? Vec3.Zero) - (b?.Min ?? Vec3.Zero) ) );
 
 		r.Def( "vector entity:aabbWorldMin()", GetF( Vec3.Zero, ( s, e, a ) => e.WorldSpaceAABB().Min ) );
 		r.Def( "vector entity:aabbWorldMax()", GetF( Vec3.Zero, ( s, e, a ) => e.WorldSpaceAABB().Max ) );
@@ -1011,8 +1011,8 @@ public static class EntityLib
 
 		r.SetCost( 75 );
 
-		void Trails( string header, Func<object?[], TrailData?> compose )
-			=> r.Def( header, ( s, a, t ) =>
+		E2Fn TrailsF( Func<object?[], TrailData?> compose )
+			=> ( s, a, t ) =>
 			{
 				var e = Resolve( a[0] );
 				if ( !ValidateCanTrail( s, e ) ) return null;
@@ -1020,30 +1020,30 @@ public static class EntityLib
 				if ( data == null ) return null;
 				SetTrail( s, e!, data );
 				return null;
-			} );
+			};
 
-		Trails( "void entity:setTrails(startSize, endSize, length, string material, vector color, alpha)", a =>
+		r.Def( "void entity:setTrails(startSize, endSize, length, string material, vector color, alpha)", TrailsF( a =>
 		{
 			var c = V( a[5] );
 			return ComposeData( N( a[1] ), N( a[2] ), N( a[3] ), S( a[4] ), c.X, c.Y, c.Z, N( a[6] ) );
-		} );
+		} ) );
 
-		Trails( "void entity:setTrails(startSize, endSize, length, string material, vector4 color)", a =>
+		r.Def( "void entity:setTrails(startSize, endSize, length, string material, vector4 color)", TrailsF( a =>
 		{
 			var c = (double[])a[5]!;
 			return ComposeData( N( a[1] ), N( a[2] ), N( a[3] ), S( a[4] ), c[0], c[1], c[2], c[3] );
-		} );
+		} ) );
 
-		Trails( "void entity:setTrails(startSize, endSize, length, string material)", a =>
-			ComposeData( N( a[1] ), N( a[2] ), N( a[3] ), S( a[4] ), 255, 255, 255, 255 ) );
+		r.Def( "void entity:setTrails(startSize, endSize, length, string material)", TrailsF( a =>
+			ComposeData( N( a[1] ), N( a[2] ), N( a[3] ), S( a[4] ), 255, 255, 255, 255 ) ) );
 
 		// + Attachments
-		Trails( "void entity:setTrails(startSize, endSize, length, string material, vector color, alpha, attachmentID, additive)", a =>
+		r.Def( "void entity:setTrails(startSize, endSize, length, string material, vector color, alpha, attachmentID, additive)", TrailsF( a =>
 		{
 			var c = V( a[5] );
 			var data = ComposeData( N( a[1] ), N( a[2] ), N( a[3] ), S( a[4] ), c.X, c.Y, c.Z, N( a[6] ) );
 			return data == null ? null : data with { AttachmentID = N( a[7] ), Additive = N( a[8] ) != 0 };
-		} );
+		} ) );
 
 		r.SetCost( 2 );
 
@@ -1081,19 +1081,19 @@ public static class EntityLib
 
 		r.Def( "vector entity:nearestPoint( vector point )", GetF( Vec3.Zero, ( s, e, a ) => e.NearestPoint( V( a[1] ) ) ) );
 
-		void Ignite( string header, Func<object?[], (double Length, double Radius)> args )
-			=> r.Def( header, GetF( null, ( s, e, a ) =>
+		E2Fn IgniteF( Func<object?[], (double Length, double Radius)> args )
+			=> GetF( null, ( s, e, a ) =>
 			{
 				if ( !IgniteEnabled ) return s.Throw<object?>( "Igniting entities is disabled via wire_expression2_entity_ignite_enabled", null );
 				if ( !CanProperty( s, e, "ignite" ) ) return s.Throw<object?>( "You cannot ignite this entity!", null );
 				var (length, radius) = args( a );
 				e.Ignite( length, radius );
 				return null;
-			} ) );
+			} );
 
-		Ignite( "void entity:ignite()", a => (360, 0) );
-		Ignite( "void entity:ignite(number length)", a => (Lua.Min( N( a[1] ), IgniteLengthMax ), 0) );
-		Ignite( "void entity:ignite(number length, number radius)", a => (Lua.Min( N( a[1] ), IgniteLengthMax ), G.Clamp( N( a[2] ), 0, IgniteRadiusMax )) );
+		r.Def( "void entity:ignite()", IgniteF( a => (360, 0) ) );
+		r.Def( "void entity:ignite(number length)", IgniteF( a => (Lua.Min( N( a[1] ), IgniteLengthMax ), 0) ) );
+		r.Def( "void entity:ignite(number length, number radius)", IgniteF( a => (Lua.Min( N( a[1] ), IgniteLengthMax ), G.Clamp( N( a[2] ), 0, IgniteRadiusMax )) ) );
 
 		r.Def( "void entity:extinguish()", GetF( null, ( s, e, a ) =>
 		{

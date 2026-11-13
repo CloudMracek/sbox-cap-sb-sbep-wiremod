@@ -342,14 +342,14 @@ public static class PlayerLib
 	static IGamePlayer Pl( IGameEntity e ) => e as IGamePlayer ?? throw new E2InternalException( File + " the entity says it is a player but has no player methods" );
 
 	/// <summary>`if not IsValid(this) then throw "Invalid entity!"; if not this:IsPlayer() then throw wrong; return fn(this)`.</summary>
-	static void P<T>( E2Registry r, string header, T def, string wrong, Func<E2Context, IGamePlayer, object?[], T> fn, string? attrs = null )
-		=> r.Def( header, ( s, a, t ) =>
+	static E2Fn PF<T>( T def, string wrong, Func<E2Context, IGamePlayer, object?[], T> fn )
+		=> ( s, a, t ) =>
 		{
 			var e = Resolve( a[0] );
 			if ( !Valid( e ) ) return s.Throw( "Invalid entity!", def );
 			if ( !e!.IsPlayer() ) return s.Throw( wrong, def );
 			return fn( s, Pl( e ), a );
-		}, attrs );
+		};
 
 	/// <summary>`(IsValid(this) and this:IsPlayer() and this:KeyDown(key)) and 1 or 0`.</summary>
 	static E2Fn KeyF( int key )
@@ -464,9 +464,9 @@ public static class PlayerLib
 
 		r.SetCost( 5 ); // temporary
 
-		P( r, "string entity:getUserGroup()", "", NotPlayer, ( s, p, a ) => p.GetUserGroup() );
-		P( r, "number entity:isAdmin()", 0.0, NotPlayer, ( s, p, a ) => B( p.IsAdmin() ) );
-		P( r, "number entity:isSuperAdmin()", 0.0, NotPlayer, ( s, p, a ) => B( p.IsSuperAdmin() ) );
+		r.Def( "string entity:getUserGroup()", PF( "", NotPlayer, ( s, p, a ) => p.GetUserGroup() ) );
+		r.Def( "number entity:isAdmin()", PF( 0.0, NotPlayer, ( s, p, a ) => B( p.IsAdmin() ) ) );
+		r.Def( "number entity:isSuperAdmin()", PF( 0.0, NotPlayer, ( s, p, a ) => B( p.IsSuperAdmin() ) ) );
 
 		r.SetCost( 8 );
 
@@ -489,16 +489,16 @@ public static class PlayerLib
 			if ( !Valid( e ) ) return s.Throw( "Invalid entity!", Ang.Zero );
 			return e!.EyeAngles();
 		} );
-		P( r, "angle entity:eyeAnglesVehicle()", Ang.Zero, NotPlayer, ( s, p, a ) => p.LocalEyeAngles() );
+		r.Def( "angle entity:eyeAnglesVehicle()", PF( Ang.Zero, NotPlayer, ( s, p, a ) => p.LocalEyeAngles() ) );
 
 		r.SetCost( 5 );
 
-		P( r, "string entity:steamID()", "", NotPlayer, ( s, p, a ) => p.SteamID() );
-		P( r, "string entity:steamID64()", "", NotPlayer, ( s, p, a ) => p.SteamID64() );
-		P( r, "number entity:accountID()", -1.0, NotPlayer, ( s, p, a ) => p.AccountID() );
-		P( r, "number entity:userID()", -1.0, NotPlayer, ( s, p, a ) => (double)p.UserID() );
+		r.Def( "string entity:steamID()", PF( "", NotPlayer, ( s, p, a ) => p.SteamID() ) );
+		r.Def( "string entity:steamID64()", PF( "", NotPlayer, ( s, p, a ) => p.SteamID64() ) );
+		r.Def( "number entity:accountID()", PF( -1.0, NotPlayer, ( s, p, a ) => p.AccountID() ) );
+		r.Def( "number entity:userID()", PF( -1.0, NotPlayer, ( s, p, a ) => (double)p.UserID() ) );
 		r.Def( "entity player(userID)", ( s, a, t ) => Ref( s, Game( s ).GetPlayerByUserID( Lua.ToInt( N( a[0] ) ) ) ) );
-		P( r, "number entity:armor()", 0.0, "Expected a Player but got an entity!", ( s, p, a ) => p.Armor() );
+		r.Def( "number entity:armor()", PF( 0.0, "Expected a Player but got an entity!", ( s, p, a ) => p.Armor() ) );
 
 		r.SetCost( 5 );
 
@@ -508,14 +508,14 @@ public static class PlayerLib
 			if ( !Valid( e ) ) return s.Throw( "Invalid entity!", 0.0 );
 			return B( e!.IsPlayer() && Pl( e ).Crouching() );
 		} );
-		P( r, "number entity:isFlashlightOn()", 0.0, NotPlayerE, ( s, p, a ) => B( p.FlashlightIsOn() ) );
-		P( r, "number entity:isSpeaking()", 0.0, NotPlayerE, ( s, p, a ) => B( p.IsSpeaking() ) );
-		P( r, "number entity:isBot()", 0.0, NotPlayerE, ( s, p, a ) => B( p.IsBot() ) );
+		r.Def( "number entity:isFlashlightOn()", PF( 0.0, NotPlayerE, ( s, p, a ) => B( p.FlashlightIsOn() ) ) );
+		r.Def( "number entity:isSpeaking()", PF( 0.0, NotPlayerE, ( s, p, a ) => B( p.IsSpeaking() ) ) );
+		r.Def( "number entity:isBot()", PF( 0.0, NotPlayerE, ( s, p, a ) => B( p.IsBot() ) ) );
 
-		P( r, "number entity:frags()", 0.0, NotPlayerE, ( s, p, a ) => p.Frags() );
-		P( r, "number entity:deaths()", 0.0, NotPlayerE, ( s, p, a ) => p.Deaths() );
+		r.Def( "number entity:frags()", PF( 0.0, NotPlayerE, ( s, p, a ) => p.Frags() ) );
+		r.Def( "number entity:deaths()", PF( 0.0, NotPlayerE, ( s, p, a ) => p.Deaths() ) );
 
-		P( r, "number entity:team()", 0.0, NotPlayerE, ( s, p, a ) => (double)p.Team() );
+		r.Def( "number entity:team()", PF( 0.0, NotPlayerE, ( s, p, a ) => (double)p.Team() ) );
 		r.Def( "string teamName(teamNum)", ( s, a, t ) => TeamIndex( N( a[0] ), out int i ) ? Game( s ).TeamGetName( i ) : "" );
 		r.Def( "number teamScore(teamNum)", ( s, a, t ) => TeamIndex( N( a[0] ), out int i ) ? Game( s ).TeamGetScore( i ) : 0.0 );
 		r.Def( "array teamMembers(teamNum)", ( s, a, t ) => Refs( s, TeamPlayers( s, N( a[0] ) ) ) );
@@ -654,7 +654,7 @@ public static class PlayerLib
 			chip.Use = activator => chip.ExecuteEvent( "chipUsed", new object?[] { Ref( chip.World.GameOrEmpty, activator ) } );
 		}, s => Chip( s, 501, "attempt to index field 'entity' (a nil value)" ).Use = null );
 
-		P( r, "number entity:isTyping()", 0.0, NotPlayerE, ( s, p, a ) => B( p.IsTyping() ) );
+		r.Def( "number entity:isTyping()", PF( 0.0, NotPlayerE, ( s, p, a ) => B( p.IsTyping() ) ) );
 
 		r.SetCost( 2 );
 
@@ -748,17 +748,17 @@ public static class PlayerLib
 
 		r.SetCost( 5 );
 
-		P( r, "number entity:ping()", 0.0, NotPlayerC, ( s, p, a ) => p.Ping() );
-		P( r, "number entity:timeConnected()", 0.0, NotPlayerC, ( s, p, a ) => p.TimeConnected() );
-		P( r, "entity entity:vehicle()", WireEntityRef.Null, NotPlayerC, ( s, p, a ) => Ref( s, p.GetVehicle() ) );
-		P( r, "number entity:inVehicle()", 0.0, NotPlayerC, ( s, p, a ) => B( p.InVehicle() ) );
+		r.Def( "number entity:ping()", PF( 0.0, NotPlayerC, ( s, p, a ) => p.Ping() ) );
+		r.Def( "number entity:timeConnected()", PF( 0.0, NotPlayerC, ( s, p, a ) => p.TimeConnected() ) );
+		r.Def( "entity entity:vehicle()", PF( WireEntityRef.Null, NotPlayerC, ( s, p, a ) => Ref( s, p.GetVehicle() ) ) );
+		r.Def( "number entity:inVehicle()", PF( 0.0, NotPlayerC, ( s, p, a ) => B( p.InVehicle() ) ) );
 		r.Def( "number entity:inNoclip()", ( s, a, t ) =>
 		{
 			var e = Resolve( a[0] );
 			if ( !Valid( e ) ) return s.Throw( "Invalid entity!", 0.0 );
 			return B( e!.GetMoveType() == 8 ); // MOVETYPE_NOCLIP
 		} );
-		P( r, "number entity:inGodMode()", 0.0, NotPlayerC, ( s, p, a ) => B( p.HasGodMode() ) );
+		r.Def( "number entity:inGodMode()", PF( 0.0, NotPlayerC, ( s, p, a ) => B( p.HasGodMode() ) ) );
 
 		r.SetCost( 10 );
 
@@ -776,16 +776,16 @@ public static class PlayerLib
 			return Refs( s, ret );
 		} );
 
-		P( r, "entity entity:aimEntity()", WireEntityRef.Null, NotPlayerCE, ( s, p, a ) => Ref( s, p.GetEyeTraceNoCursor().Entity ) );
-		P( r, "vector entity:aimPos()", Vec3.Zero, NotPlayerCE, ( s, p, a ) => p.GetEyeTraceNoCursor().HitPos );
-		P( r, "vector entity:aimNormal()", Vec3.Zero, NotPlayerCE, ( s, p, a ) => p.GetEyeTraceNoCursor().HitNormal );
-		P<object?>( r, "bone entity:aimBone()", null, NotPlayerCE, ( s, p, a ) =>
+		r.Def( "entity entity:aimEntity()", PF( WireEntityRef.Null, NotPlayerCE, ( s, p, a ) => Ref( s, p.GetEyeTraceNoCursor().Entity ) ) );
+		r.Def( "vector entity:aimPos()", PF( Vec3.Zero, NotPlayerCE, ( s, p, a ) => p.GetEyeTraceNoCursor().HitPos ) );
+		r.Def( "vector entity:aimNormal()", PF( Vec3.Zero, NotPlayerCE, ( s, p, a ) => p.GetEyeTraceNoCursor().HitNormal ) );
+		r.Def( "bone entity:aimBone()", PF<object?>( null, NotPlayerCE, ( s, p, a ) =>
 		{
 			var trace = p.GetEyeTraceNoCursor();
 			var ent = trace.Entity;
 			if ( !Valid( ent ) ) return null;
 			return GetBone( ent!, Lua.ToInt( trace.PhysicsBone ) );
-		} );
+		} ) );
 
 		r.SetCost( 3 );
 

@@ -48,7 +48,7 @@ public class WireFxEmitter : WireDevice
 }
 
 /// <summary>gmod_wire_freezer: freezes and unfreezes linked props, and switches their collisions.</summary>
-public class WireFreezer : WireDevice
+public class WireFreezer : WireDevice, IE2Linkable
 {
 	public override string ClassName => "gmod_wire_freezer";
 	public override string PrintName => "Freezer";
@@ -146,6 +146,10 @@ public class WireFreezer : WireDevice
 		ClearEntities();
 		World.Hooks.RemoveEntityRemoved( this );
 	}
+
+	bool? IE2Linkable.E2Link( IGameEntity ent ) => LinkEnt( ent );
+	bool? IE2Linkable.E2Unlink( IGameEntity ent ) => UnlinkEnt( ent );
+	bool IE2Linkable.E2Clear() { ClearEntities(); return true; }
 }
 
 /// <summary>gmod_wire_gimbal: turns itself to face a position, direction or angle.</summary>

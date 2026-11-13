@@ -40,7 +40,7 @@ sealed class RemoveCallbacks
 }
 
 /// <summary>gmod_wire_adv_emarker: keeps a list of linked entities. WireLib.SendMarks (the client beams) is cosmetic and skipped.</summary>
-public class WireAdvEmarker : WireDevice
+public class WireAdvEmarker : WireDevice, IE2Linkable
 {
 	public override string ClassName => "gmod_wire_adv_emarker";
 	public override string PrintName => "Adv Wire Entity Marker";
@@ -126,6 +126,10 @@ public class WireAdvEmarker : WireDevice
 		ClearEntities();
 		base.OnRemove();
 	}
+
+	bool? IE2Linkable.E2Link( IGameEntity ent ) => LinkEnt( ent );
+	bool? IE2Linkable.E2Unlink( IGameEntity ent ) => UnlinkEnt( ent );
+	bool IE2Linkable.E2Clear() { ClearEntities(); return true; }
 }
 
 /// <summary>gmod_wire_emarker: outputs the single entity it is linked to.</summary>

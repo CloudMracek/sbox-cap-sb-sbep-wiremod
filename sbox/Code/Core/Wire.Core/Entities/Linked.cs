@@ -166,7 +166,7 @@ public class WireClutch : WireDevice
 }
 
 /// <summary>gmod_wire_buoyancy: sets the buoyancy ratio of linked props.</summary>
-public class WireBuoyancy : WireDevice
+public class WireBuoyancy : WireDevice, IE2Linkable
 {
 	public override string ClassName => "gmod_wire_buoyancy";
 	public override string PrintName => "Wire Buoyancy";
@@ -235,6 +235,10 @@ public class WireBuoyancy : WireDevice
 		ClearEntities();
 		World.Hooks.RemoveEntityRemoved( this );
 	}
+
+	bool? IE2Linkable.E2Link( IGameEntity ent ) => LinkEnt( ent );
+	bool? IE2Linkable.E2Unlink( IGameEntity ent ) => UnlinkEnt( ent );
+	bool IE2Linkable.E2Clear() { ClearEntities(); return true; }
 }
 
 /// <summary>gmod_wire_balloondeployer: spawns a balloon on a rope or weld, and pops it again.</summary>

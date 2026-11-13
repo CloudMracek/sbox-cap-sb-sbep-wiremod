@@ -30,19 +30,84 @@ public sealed class WireStoolTool : ToolMode, IWireTool
 	CoreTool stool;
 	string stoolName;
 
-	public override string Description => ToolRegistry.Has( Stool ) ? ToolRegistry.Create( Stool ).DisplayName : $"Unknown stool '{Stool}'";
+	// wire_adv (the wiring tool) and wire_debugger are not Core stools: the engine layer runs them (see WireAdvDriver).
+	bool IsAdv => Stool == WireAdvNames.Adv;
+	bool IsDebugger => Stool == WireAdvNames.Debugger;
+	WireAdvDriver adv;
+	WireAdvDriver Adv => adv ??= new WireAdvDriver( this, () => Settings ) { Upload = Upload };
+	string lastStool;
+
+	// Cached per stool name: the labels are read every frame by the tool panel.
+	string cachedName;
+	CoreTool cachedInfo;
+	CoreTool Info { get { if ( cachedName != Stool ) { cachedName = Stool; cachedInfo = ToolRegistry.Create( Stool ); } return cachedInfo; } }
+
+	public override string Description => IsAdv ? Adv.Description : IsDebugger ? "Shows selected components info on the HUD." : Info?.DisplayName ?? $"Unknown stool '{Stool}'";
 	public override IEnumerable<string> TraceIgnoreTags => ["constraint", "collision"];
 
 	protected override void OnStart()
 	{
 		base.OnStart();
-		RegisterAction( ToolInput.Primary, () => ToolRegistry.Create( Stool )?.LeftHelp ?? "Use", () => Click( ToolInput.Primary ) );
-		RegisterAction( ToolInput.Secondary, () => ToolRegistry.Create( Stool )?.RightHelp ?? "Use", () => Click( ToolInput.Secondary ) );
-		RegisterAction( ToolInput.Reload, () => ToolRegistry.Create( Stool )?.ReloadHelp ?? "Reload", () => Click( ToolInput.Reload ) );
+		RegisterAction( ToolInput.Primary, () => IsAdv ? Adv.Primary : Info?.LeftHelp ?? "Use", () => Click( ToolInput.Primary ) );
+		RegisterAction( ToolInput.Secondary, () => IsAdv ? Adv.Secondary : Info?.RightHelp ?? "Use", () => Click( ToolInput.Secondary ) );
+		RegisterAction( ToolInput.Reload, () => IsAdv ? Adv.Reload : Info?.ReloadHelp ?? "Reload", () => Click( ToolInput.Reload ) );
+	}
+
+	public override void OnControl()
+	{
+		if ( lastStool != Stool ) { adv?.OnDisabled(); lastStool = Stool; }
+		if ( IsAdv ) IsValidState = Adv.Update( DebugOverlay );
+		else if ( IsDebugger ) DrawDebugger();
+		base.OnControl();
+	}
+
+	protected override void OnDisabled()
+	{
+		base.OnDisabled();
+		adv?.OnDisabled();
+	}
+
+	void DrawDebugger()
+	{
+		var select = TraceSelect();
+		IsValidState = select.IsValid() && select.GameObject.GetComponentInParent<WireEntity>() != null;
+		if ( !IsValidState ) return;
+		var ent = select.GameObject.GetComponentInParent<WireEntity>();
+		var links = ent.Links().ToDictionary( l => l.Input, l => $"{l.Source.Name}.{l.Output}" );
+		var lines = ent.InputPorts.Select( p => $"in  {p.Name} [{p.Type}]" + (links.TryGetValue( p.Name, out var s ) ? $" <- {s}" : "") )
+			.Concat( ent.OutputPorts.Select( p => $"out {p.Name} [{p.Type}]" ) );
+		DebugOverlay.ScreenText( new Vector2( 40, 200 ), ent.Overlay + "\n\n" + string.Join( "\n", lines ), 14, TextFlag.LeftTop, Color.White, 0 );
+	}
+
+	[Rpc.Host( NetFlags.OwnerOnly )]
+	public void Upload( string data, string settings )
+	{
+		if ( !FireToolAction( ToolInput.Primary ) ) return;
+		foreach ( var err in WireAdvDriver.ApplyUpload( Scene, data, settings ) ) Log.Warning( $"[wire] {err}" );
+		FirePostToolAction( ToolInput.Primary );
+	}
+
+	[Rpc.Host( NetFlags.OwnerOnly )]
+	public void Unwire( GameObject ent, string names )
+	{
+		if ( !FireToolAction( ToolInput.Reload ) ) return;
+		WireAdvDriver.ApplyUnwire( ent, names );
+		FirePostToolAction( ToolInput.Reload );
 	}
 
 	void Click( ToolInput input )
 	{
+		if ( IsAdv )
+		{
+			switch ( input )
+			{
+				case ToolInput.Primary: Adv.OnPrimary(); break;
+				case ToolInput.Secondary: Adv.OnSecondary(); break;
+				default: Adv.OnReload( Unwire ); break;
+			}
+			return;
+		}
+		if ( IsDebugger ) return;
 		var select = TraceSelect();
 		if ( !select.IsValid() ) return;
 		Run( select, input, Settings, Stool );

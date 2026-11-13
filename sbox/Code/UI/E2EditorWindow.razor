@@ -309,7 +309,7 @@
     {
         var b = e.Button;
         if ( b == "f5" ) { E2EditorSession.Validate(); return true; }
-        if ( b == "escape" ) { if ( E2EditorSession.ShowFind ) { E2EditorSession.ShowFind = false; E2EditorSession.Touch(); return true; } return false; }
+        if ( b == "escape" ) { if ( E2EditorSession.ShowFind ) { E2EditorSession.ShowFind = false; E2EditorSession.Touch(); return true; } if ( E2EditorSession.Helper.Open ) { E2EditorSession.Helper.Open = false; E2EditorSession.Touch(); return true; } E2EditorSession.Editor.Open = false; E2EditorSession.Touch(); return true; }
         if ( !e.HasCtrl ) return false;
         switch ( b )
         {

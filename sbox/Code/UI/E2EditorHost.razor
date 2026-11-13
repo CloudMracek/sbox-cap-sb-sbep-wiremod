@@ -5,8 +5,8 @@
 @inherits PanelComponent
 @namespace Wire.Sbox
 
-<root class="e2host" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; pointer-events: none;">
-    <div class="e2-layer" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; pointer-events: all;" @onmouseup=@EndDrag>
+<root class="e2host" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; pointer-events: none; display: @( AnyOpen ? "flex" : "none" );">
+    <div class="e2-layer" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; pointer-events: @( AnyOpen ? "all" : "none" );" @onmouseup=@EndDrag>
         @if ( E2EditorSession.Editor.Open )
         {
             <WindowFrame class="e2-win" State=@E2EditorSession.Editor Title=@EditorTitle() Icon="E2" OnClose=@CloseEditor>
@@ -24,6 +24,9 @@
 
 @code
 {
+    static bool AnyOpen => E2EditorSession.Editor.Open;
+    bool wasOpen;
+
     void EndDrag()
     {
         var up = onUp;
@@ -42,6 +45,13 @@
     protected override void OnUpdate()
     {
         if ( onMove is not null ) onMove();
+        if ( wasOpen && !AnyOpen )
+        {
+            // the last window closed: drop the drag and the keyboard focus so the cursor and the camera go back to the game
+            onMove = null; onUp = null;
+            InputFocus.Clear();
+        }
+        wasOpen = AnyOpen;
         if ( E2EditorSession.Editor.Open && InputFocus.Current is CodeView or TextEntry ) Input.ClearActions();
     }
 

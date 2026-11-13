@@ -17,8 +17,13 @@ public sealed class WireHooks
 	readonly List<(object Key, Action<IGamePlayer, bool> Fn)> presence = new();
 	readonly List<(object Key, Action<IGamePlayer, IGameEntity> Fn)> enter = new();
 
+	readonly List<(object Key, Action<IGamePlayer, GameUserCmd> Fn)> setupMove = new();
 	readonly List<(object Key, Action<IGameEntity> Fn)> removed = new();
 	readonly List<(object Key, Action<IGameEntity, GameDamage> Fn)> damaged = new();
+
+	/// <summary>hook.Add("SetupMove", key, fn(ply, movedata, cmd)) for the wire devices: only the command is passed.</summary>
+	public void OnSetupMove( object key, Action<IGamePlayer, GameUserCmd> fn ) { setupMove.RemoveAll( s => ReferenceEquals( s.Key, key ) ); setupMove.Add( (key, fn) ); }
+	public void SetupMove( IGamePlayer ply, GameUserCmd cmd ) { foreach ( var s in setupMove.ToArray() ) s.Fn( ply, cmd ); }
 
 	public void OnEntityRemoved( object key, Action<IGameEntity> fn ) { RemoveEntityRemoved( key ); removed.Add( (key, fn) ); }
 	public void RemoveEntityRemoved( object key ) => removed.RemoveAll( s => ReferenceEquals( s.Key, key ) );

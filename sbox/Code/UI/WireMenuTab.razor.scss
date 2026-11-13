@@ -1,0 +1,246 @@
+WireMenuTab
+{
+	flex-direction: row;
+	gap: 8px;
+	flex-grow: 1;
+	min-height: 0px;
+	font-family: "Inter";
+	font-size: 12px;
+	color: #cfd2d8;
+
+	.wm-side
+	{
+		flex-direction: column;
+		width: 215px;
+		flex-shrink: 0;
+		height: 100%;
+		gap: 8px;
+	}
+
+	.wm-filter
+	{
+		height: 24px;
+		width: 100%;
+		flex-shrink: 0;
+		padding: 0 6px;
+		align-items: center;
+		background-color: rgba( 22, 24, 27, 0.96 );
+		border: 1px solid rgba( 0, 0, 0, 0.75 );
+		border-radius: 2px;
+		font-size: 12px;
+		color: #cfd2d8;
+	}
+
+	.wm-tree
+	{
+		flex-direction: column;
+		flex-grow: 1;
+		flex-shrink: 1;
+		min-height: 0px;
+		padding: 1px;
+		overflow-y: scroll;
+		border: 1px solid rgba( 111, 158, 209, 0.247 );
+		background-image: linear-gradient( to bottom, rgba( 28, 37, 51, 0.7 ), rgba( 34, 36, 41, 0.6 ) );
+		border-radius: 2px;
+		scrollbar-width: 10px;
+	}
+
+	.wm-node
+	{
+		flex-direction: column;
+		flex-shrink: 0;
+	}
+
+	.wm-cat, .wm-tool
+	{
+		flex-direction: row;
+		align-items: center;
+		flex-shrink: 0;
+		height: 20px;
+		padding: 0 6px;
+		gap: 5px;
+		white-space: nowrap;
+		cursor: pointer;
+		border-radius: 2px;
+
+		&:hover
+		{
+			background-color: rgba( 62, 131, 235, 0.18 );
+		}
+	}
+
+	.wm-cat
+	{
+		font-weight: 700;
+		color: #e6e8ec;
+		background-color: rgba( 255, 255, 255, 0.05 );
+		margin-top: 1px;
+	}
+
+	.wm-cat.open
+	{
+		background-color: rgba( 32, 113, 206, 0.45 );
+	}
+
+	.wm-arrow
+	{
+		width: 10px;
+		opacity: 0.8;
+	}
+
+	.wm-tool
+	{
+		font-weight: 500;
+	}
+
+	.wm-tool.active
+	{
+		background-color: rgba( 32, 113, 206, 0.9 );
+		color: white;
+	}
+
+	.depth-1 .wm-cat, .depth-1 .wm-tool { margin-left: 12px; }
+	.depth-2 .wm-cat, .depth-2 .wm-tool { margin-left: 24px; }
+	.depth-0 > .wm-tool { margin-left: 12px; }
+
+	.wm-icon
+	{
+		width: 14px;
+		font-size: 11px;
+		opacity: 0.85;
+	}
+
+	.wm-desc
+	{
+		padding: 4px 2px 10px 2px;
+		color: #8c919a;
+		flex-shrink: 0;
+	}
+
+	.wm-row
+	{
+		flex-direction: row;
+		align-items: center;
+		flex-shrink: 0;
+		gap: 6px;
+		min-height: 26px;
+		margin-bottom: 4px;
+	}
+
+	.wm-col
+	{
+		flex-direction: column;
+		flex-shrink: 0;
+		gap: 3px;
+		margin-bottom: 8px;
+	}
+
+	.wm-grow
+	{
+		flex-grow: 1;
+		min-width: 0px;
+	}
+
+	.wm-label
+	{
+		color: #b3b7be;
+		font-weight: 500;
+	}
+
+	.wm-check label
+	{
+		cursor: pointer;
+	}
+
+	.wm-help
+	{
+		flex-shrink: 0;
+		margin-bottom: 8px;
+		color: #8c919a;
+		white-space: normal;
+	}
+
+	.wm-btn
+	{
+		justify-content: center;
+		align-items: center;
+		min-width: 24px;
+		height: 24px;
+		padding: 0 8px;
+		flex-shrink: 0;
+		cursor: pointer;
+		color: #e6e8ec;
+		font-weight: 700;
+		background-image: linear-gradient( to bottom, rgba( 62, 66, 74, 0.95 ), rgba( 52, 55, 62, 0.95 ) );
+		border: 1px solid rgba( 0, 0, 0, 0.6 );
+		border-radius: 2px;
+
+		&:hover
+		{
+			background-color: rgba( 62, 131, 235, 0.35 );
+		}
+	}
+
+	.wm-btn.wide
+	{
+		padding: 0 14px;
+	}
+
+	.wm-models
+	{
+		flex-direction: row;
+		flex-wrap: wrap;
+		flex-shrink: 0;
+		gap: 4px;
+		max-height: 150px;
+		padding: 4px;
+		margin-bottom: 6px;
+		overflow-y: scroll;
+		background-color: rgba( 0, 0, 0, 0.3 );
+		border: 1px solid rgba( 0, 0, 0, 0.6 );
+		border-radius: 2px;
+	}
+
+	.wm-model
+	{
+		height: 24px;
+		padding: 0 8px;
+		align-items: center;
+		cursor: pointer;
+		background-color: #2c2f35;
+		border: 1px solid #4b4f57;
+		border-radius: 2px;
+		font-size: 11px;
+
+		&:hover
+		{
+			border-color: #6d727c;
+		}
+	}
+
+	.wm-model.active
+	{
+		background-color: rgba( 32, 113, 206, 0.9 );
+		border-color: white;
+		color: white;
+	}
+
+	.wm-keys
+	{
+		flex-direction: row;
+		gap: 8px;
+	}
+
+	.wm-swatch
+	{
+		width: 40px;
+		height: 14px;
+		border: 1px solid rgba( 0, 0, 0, 0.7 );
+	}
+
+	.wm-chan
+	{
+		width: 14px;
+		color: #8c919a;
+	}
+}

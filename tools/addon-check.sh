@@ -12,6 +12,7 @@ if [ ! -f $sb/bin/Debug/net10.0/package.facepunch.sandbox.dll ]; then
 fi
 cd build/addon-check
 dotnet ../../tools/razorgen/bin/Debug/net10.0/razorgen.dll ../../sbox/Code gen gmodwire >/dev/null
+sed -i -e '/^#pragma checksum/d' -e 's|^\(\s*\)#line [0-9]* ".*"$|\1#line hidden|' gen/*.g.cs
 out=$(dotnet build -v q --nologo 2>&1) || { echo "$out" | grep -E ' error ' | sort -u | head -20; echo "ADDON CHECK: compile failed"; exit 1; }
 [ -f refs.txt ] || dotnet msbuild -nologo -t:FindReferenceAssembliesForReferences -getItem:ReferencePathWithRefAssemblies 2>/dev/null \
 	| python3 -I -c 'import json,sys; [print(i["Identity"]) for i in json.load(sys.stdin)["Items"]["ReferencePathWithRefAssemblies"]]' > refs.txt

@@ -17,6 +17,7 @@ namespace Wire.Sbox;
 [Title( "Wire Stool" )]
 [Icon( "🧰" )]
 [ClassName( "wiremod_stool" )]
+[HiddenToolMode]
 [Group( "Wire" )]
 public sealed class WireStoolTool : ToolMode, IWireTool
 {

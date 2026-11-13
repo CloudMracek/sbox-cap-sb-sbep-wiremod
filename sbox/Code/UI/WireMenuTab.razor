@@ -1,0 +1,418 @@
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using Sandbox;
+@using Sandbox.UI;
+@using Wire.Menu;
+@using Wire.Tools;
+@inherits Panel
+@implements IUtilityTab
+@namespace Wire.Sbox
+@attribute [Icon( "🔌" )]
+@attribute [Title( "Wire" )]
+@attribute [Order( -90 )]
+
+<root class="tab wm">
+
+    <div class="wm-side">
+        <TextEntry class="wm-filter" Placeholder="Filter" Value=@filter OnTextEdited=@OnFilter HasClearButton=@false />
+
+        <div class="wm-tree">
+            @foreach ( var root in Tree() )
+            {
+                @RenderCategory( root, 0 )
+            }
+        </div>
+    </div>
+
+    <UISettingsPane Title=@PaneTitle() Revision=@version>
+        <Body>
+        @if ( Selected != null )
+        {
+            var e = Selected;
+            @if ( !string.IsNullOrEmpty( e.Description ) )
+            {
+                <div class="wm-desc">@e.Description</div>
+            }
+            @foreach ( var c in e.Controls )
+            {
+                @RenderControl( e, c )
+            }
+        }
+        else
+        {
+            <div class="note">Select a Wire tool from the list. Use it with the toolgun.</div>
+        }
+        </Body>
+    </UISettingsPane>
+
+</root>
+
+@code
+{
+    // ---- state -------------------------------------------------------------------------------------------------
+    ToolMenuEntry Selected;
+    string filter = "";
+    int version;
+    readonly HashSet<string> expanded = new( StringComparer.OrdinalIgnoreCase );
+    readonly Dictionary<string, string> values = new( StringComparer.OrdinalIgnoreCase );
+    HashSet<string> favourites;
+    string presetName = "";
+    bool naming;
+
+    protected override int BuildHash() => HashCode.Combine( Selected?.Mode, filter, version, expanded.Count, favourites?.Count, Game.Language.SelectedCode );
+
+    void Bump() { version++; StateHasChanged(); }
+
+    string PaneTitle() => Selected?.Title ?? "Wire";
+
+    // ---- the tree (wiremenus.lua order, customspawnmenu.lua nodes) -----------------------------------------------
+    bool Flag( string conVar ) => Cookie( conVar, WireMenu.DefaultOf( WireMenu.OptionEntries[1], conVar ) ) != "0";
+
+    HashSet<string> Favourites()
+    {
+        if ( favourites is null )
+        {
+            favourites = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
+            foreach ( var e in ToolMenuData.Tools )
+                if ( Game.Cookies.Get<string>( "wiremenu.fav." + e.Mode, "0" ) == "1" ) favourites.Add( e.Mode );
+        }
+        return favourites;
+    }
+
+    List<MenuCategory> Tree() => WireMenu.Build( WireMenu.AllEntries, Favourites(), Flag( WireMenu.HideDuplicatesConVar ), filter );
+
+    void OnFilter( string text ) { filter = text ?? ""; Bump(); }
+
+    bool IsOpen( MenuCategory c ) => !string.IsNullOrWhiteSpace( filter ) || expanded.Contains( c.Path );
+
+    void Toggle( MenuCategory c )
+    {
+        if ( !expanded.Remove( c.Path ) )
+        {
+            if ( Flag( WireMenu.AutoCollapseConVar ) ) expanded.RemoveWhere( p => !c.Path.StartsWith( p + "/" ) );
+            expanded.Add( c.Path );
+        }
+        Bump();
+    }
+
+    void ToggleFavourite( ToolMenuEntry e )
+    {
+        if ( e.Mode.Length == 0 ) return;
+        var fav = Favourites();
+        if ( !fav.Remove( e.Mode ) ) fav.Add( e.Mode );
+        Game.Cookies.Set( "wiremenu.fav." + e.Mode, fav.Contains( e.Mode ) ? "1" : "0" );
+        Bump();
+    }
+
+    RenderFragment RenderCategory( MenuCategory c, int depth ) => __builder =>
+    {
+        var open = IsOpen( c );
+        <div class="wm-node depth-@depth">
+            <div class="wm-cat @(open ? "open" : "")" @onclick=@( () => Toggle( c ) )>
+                <span class="wm-arrow">@( open ? "▾" : "▸" )</span>
+                <label>@c.Title</label>
+            </div>
+            @if ( open )
+            {
+                @foreach ( var child in c.Children )
+                {
+                    @RenderCategory( child, depth + 1 )
+                }
+                @foreach ( var t in c.Tools )
+                {
+                    <div class="wm-tool @( t == Selected ? "active" : "" )" @onclick=@( () => Select( t ) ) @onrightclick=@( () => ToggleFavourite( t ) )>
+                        <span class="wm-icon">@( WireMenu.IsOptions( t ) ? "⚙" : ( Favourites().Contains( t.Mode ) ? "★" : "🔧" ) )</span>
+                        <label>@t.Name</label>
+                    </div>
+                }
+            }
+        </div>
+    };
+
+    // ---- selecting a tool puts the toolgun on the Wire stool mode ------------------------------------------------
+    void Select( ToolMenuEntry e )
+    {
+        Selected = e;
+        LoadValues( e );
+        presetName = "";
+        naming = false;
+
+        if ( !WireMenu.IsOptions( e ) )
+        {
+            var player = Player.FindLocalPlayer();
+            var inventory = player?.GetComponent<PlayerInventory>();
+            if ( inventory.IsValid() ) inventory.SetToolMode( "wiremod_stool" );
+            Push();
+        }
+        Bump();
+    }
+
+    string Cookie( string conVar, string def ) => Game.Cookies.Get<string>( "wiremenu.cv." + conVar, def );
+
+    /// <summary>The values of the tool's convars: the Lua defaults, over them what the player saved.</summary>
+    void LoadValues( ToolMenuEntry e )
+    {
+        values.Clear();
+        var core = WireMenu.IsOptions( e ) ? null : ToolRegistry.Create( e.Short );
+        if ( core is not null ) foreach ( var kv in core.ClientConVar ) values[kv.Key] = kv.Value;
+        foreach ( var (n, v) in e.Defaults ) if ( !values.ContainsKey( n ) ) values[n] = v;
+        foreach ( var n in WireMenu.ConVarsOf( e ).ToList() )
+        {
+            var saved = Cookie( ( WireMenu.IsOptions( e ) ? "" : e.Mode + "_" ) + n, null );
+            if ( saved is not null ) values[n] = saved;
+        }
+        foreach ( var g in new[] { WireMenu.WeldWorldConVar, WireMenu.NoCollideConVar } )
+            values[g] = Cookie( g, WireMenu.DefaultOf( WireMenu.OptionEntries[0], g ) );
+    }
+
+    string Get( string conVar ) => values.TryGetValue( conVar, out var v ) ? v : "";
+
+    void Set( string conVar, string value )
+    {
+        if ( string.IsNullOrEmpty( conVar ) || Selected is null ) return;
+        values[conVar] = value;
+        var global = conVar.StartsWith( "wire_tool_" );
+        Game.Cookies.Set( "wiremenu.cv." + ( global || WireMenu.IsOptions( Selected ) ? "" : Selected.Mode + "_" ) + conVar, value );
+        Push();
+        Bump();
+    }
+
+    /// <summary>Gives the toolgun's Wire stool mode the tool and its settings (the host gets them with every click).</summary>
+    void Push()
+    {
+        if ( Selected is null || WireMenu.IsOptions( Selected ) ) return;
+        if ( Player.FindLocalPlayer()?.GetWeapon<Toolgun>()?.GetCurrentMode() is not WireStoolTool mode ) return;
+        var settings = WireMenu.SettingsString( Selected, values );
+        if ( mode.Stool != Selected.Short ) mode.Stool = Selected.Short;
+        if ( mode.Settings != settings ) mode.Settings = settings;
+    }
+
+    public override void Tick()
+    {
+        base.Tick();
+        if ( IsVisible ) Push();
+    }
+
+    // ---- presets (the ControlPresets of the Lua panel: Default, and the player's saved ones) ------------------------
+    char Sep => '\u001F';
+
+    List<string> PresetNames( ToolControl c )
+    {
+        var raw = Game.Cookies.Get<string>( "wiremenu.presets." + c.ConVar, "" );
+        return raw.Split( '\u001E', StringSplitOptions.RemoveEmptyEntries ).Select( p => p.Split( Sep )[0] ).ToList();
+    }
+
+    void ApplyPreset( ToolControl c, string name )
+    {
+        presetName = name;
+        if ( Selected is null ) return;
+        if ( name == "#Default" )
+        {
+            var core = ToolRegistry.Create( Selected.Short );
+            foreach ( var n in WireMenu.ConVarsOf( Selected ).ToList() )
+                if ( n != "model" && !n.StartsWith( "wire_tool_" ) ) Set( n, core?.ClientConVar.GetValueOrDefault( n ) ?? WireMenu.DefaultOf( Selected, n ) );
+            return;
+        }
+        var raw = Game.Cookies.Get<string>( "wiremenu.presets." + c.ConVar, "" );
+        foreach ( var p in raw.Split( '\u001E', StringSplitOptions.RemoveEmptyEntries ) )
+        {
+            var f = p.Split( Sep );
+            if ( f[0] != name ) continue;
+            for ( int i = 1; i + 1 < f.Length; i += 2 ) Set( f[i], f[i + 1] );
+        }
+    }
+
+    void SavePreset( ToolControl c, string name )
+    {
+        name = ( name ?? "" ).Trim().Replace( '\u001E', ' ' ).Replace( '\u001F', ' ' );
+        if ( name.Length == 0 || Selected is null ) { naming = false; Bump(); return; }
+        var kept = Game.Cookies.Get<string>( "wiremenu.presets." + c.ConVar, "" ).Split( '\u001E', StringSplitOptions.RemoveEmptyEntries ).Where( p => p.Split( Sep )[0] != name ).ToList();
+        var fields = new List<string> { name };
+        foreach ( var n in WireMenu.ConVarsOf( Selected ) ) if ( n != "model" && !n.StartsWith( "wire_tool_" ) ) { fields.Add( n ); fields.Add( Get( n ) ); }
+        kept.Add( string.Join( Sep.ToString(), fields ) );
+        Game.Cookies.Set( "wiremenu.presets." + c.ConVar, string.Join( "\u001E", kept ) );
+        presetName = name;
+        naming = false;
+        Bump();
+    }
+
+    void RemovePreset( ToolControl c )
+    {
+        if ( presetName.Length == 0 || presetName == "#Default" ) return;
+        var kept = Game.Cookies.Get<string>( "wiremenu.presets." + c.ConVar, "" ).Split( '\u001E', StringSplitOptions.RemoveEmptyEntries ).Where( p => p.Split( Sep )[0] != presetName );
+        Game.Cookies.Set( "wiremenu.presets." + c.ConVar, string.Join( "\u001E", kept ) );
+        presetName = "";
+        Bump();
+    }
+
+    // ---- GMod key codes for the Numpad control -------------------------------------------------------------------
+    static List<UIDropdown.Item> keyItems;
+    static List<UIDropdown.Item> KeyItems()
+    {
+        if ( keyItems is not null ) return keyItems;
+        keyItems = new List<UIDropdown.Item> { new( "None", "0" ) };
+        for ( int i = 0; i < 10; i++ ) keyItems.Add( new( "Numpad " + i, ( 37 + i ).ToString() ) );
+        keyItems.Add( new( "Numpad /", "47" ) ); keyItems.Add( new( "Numpad *", "48" ) ); keyItems.Add( new( "Numpad -", "49" ) );
+        keyItems.Add( new( "Numpad +", "50" ) ); keyItems.Add( new( "Numpad Enter", "51" ) ); keyItems.Add( new( "Numpad .", "52" ) );
+        for ( int i = 0; i < 10; i++ ) keyItems.Add( new( i.ToString(), ( 1 + i ).ToString() ) );
+        for ( int i = 0; i < 26; i++ ) keyItems.Add( new( ( (char)( 'A' + i ) ).ToString(), ( 11 + i ).ToString() ) );
+        keyItems.Add( new( "Left Alt", "81" ) ); keyItems.Add( new( "Right Alt", "82" ) );
+        keyItems.Add( new( "Left Shift", "79" ) ); keyItems.Add( new( "Left Control", "83" ) );
+        return keyItems;
+    }
+
+    static string KeyValue( string v ) => v switch { "KEY_LALT" => "81", "KEY_RALT" => "82", "KEY_LSHIFT" => "79", "KEY_LCONTROL" => "83", _ => v };
+
+    // ---- controls ----------------------------------------------------------------------------------------------
+    RenderFragment RenderControl( ToolMenuEntry e, ToolControl c ) => __builder =>
+    {
+        switch ( c.Kind )
+        {
+            case ControlKind.Preset:
+            {
+                var names = new List<UIDropdown.Item> { new( "Default", "#Default" ) };
+                foreach ( var n in PresetNames( c ) ) names.Add( new( n, n ) );
+                <div class="wm-row wm-preset">
+                    <UIDropdown class="wm-grow" Tokenize=@false Items=@names Value=@( (object)( presetName.Length == 0 ? "#Default" : presetName ) ) ValueChanged=@( (object v) => ApplyPreset( c, v as string ) ) />
+                    <div class="wm-btn" @onclick=@( () => { naming = !naming; Bump(); } )>+</div>
+                    <div class="wm-btn" @onclick=@( () => RemovePreset( c ) )>−</div>
+                </div>
+                @if ( naming )
+                {
+                    <div class="wm-row">
+                        <TextEntry class="wm-grow" Placeholder="Preset name" Value=@presetName OnTextEdited=@( (string s) => { presetName = s; } ) />
+                        <div class="wm-btn wide" @onclick=@( () => SavePreset( c, presetName ) )>Save</div>
+                    </div>
+                }
+                break;
+            }
+            case ControlKind.Model:
+            {
+                var current = Get( "model" );
+                @if ( c.Models.Length > 1 )
+                {
+                    <div class="wm-models">
+                        @foreach ( var m in c.Models )
+                        {
+                            var model = m;
+                            <div class="wm-model @( string.Equals( model, current, StringComparison.OrdinalIgnoreCase ) ? "active" : "" )" tooltip=@model @onclick=@( () => Set( "model", model ) )>
+                                <label>@ModelName( model )</label>
+                            </div>
+                        }
+                    </div>
+                }
+                <div class="wm-row">
+                    <label class="wm-label">Model:</label>
+                    <TextEntry class="wm-grow" Value=@current OnTextEdited=@( (string s) => Set( "model", s ) ) />
+                </div>
+                break;
+            }
+            case ControlKind.Check:
+            {
+                <div class="wm-row wm-check">
+                    <UICheckbox Value=@( Get( c.ConVar ) != "0" && Get( c.ConVar ) != "" ) OnValueChanged=@( (bool v) => Set( c.ConVar, v ? "1" : "0" ) ) />
+                    <label class="wm-label wm-grow" @onclick=@( () => Set( c.ConVar, Get( c.ConVar ) is "0" or "" ? "1" : "0" ) )>@c.Label</label>
+                </div>
+                break;
+            }
+            case ControlKind.Slider:
+            {
+                var step = c.Decimals <= 0 ? 1f : MathF.Pow( 10f, -c.Decimals );
+                <div class="wm-col">
+                    <label class="wm-label">@c.Label</label>
+                    <UISlider Min=@( (float)c.Min ) Max=@( (float)c.Max ) Step=@step Value=@( (float)ParseNumber( Get( c.ConVar ) ) ) OnValueChanged=@( (float v) => Set( c.ConVar, WireMenu.FormatNumber( v, c.Decimals ) ) ) />
+                </div>
+                break;
+            }
+            case ControlKind.Combo:
+            {
+                var sel = WireMenu.SelectedOption( c, Get );
+                var items = c.Options.Select( ( o, i ) => new UIDropdown.Item( o.Text, (object)i ) ).ToList();
+                <div class="wm-col">
+                    @if ( !string.IsNullOrEmpty( c.Label ) ) { <label class="wm-label">@c.Label</label> }
+                    <UIDropdown Tokenize=@false Items=@items Value=@( (object)sel ) ValueChanged=@( (object v) => PickOption( c, (int)v ) ) />
+                </div>
+                break;
+            }
+            case ControlKind.Text:
+            {
+                <div class="wm-col">
+                    <label class="wm-label">@c.Label</label>
+                    <TextEntry Value=@Get( c.ConVar ) OnTextEdited=@( (string s) => Set( c.ConVar, s ) ) />
+                </div>
+                break;
+            }
+            case ControlKind.Help:
+            {
+                <div class="wm-help">@c.Label</div>
+                break;
+            }
+            case ControlKind.Numpad:
+            {
+                <div class="wm-col">
+                    <div class="wm-keys">
+                        <div class="wm-col wm-grow">
+                            <label class="wm-label">@c.Label</label>
+                            <UIDropdown Tokenize=@false Items=@KeyItems() Value=@( (object)KeyValue( Get( c.ConVar ) ) ) ValueChanged=@( (object v) => Set( c.ConVar, v as string ) ) />
+                        </div>
+                        @if ( !string.IsNullOrEmpty( c.ConVar2 ) )
+                        {
+                            <div class="wm-col wm-grow">
+                                <label class="wm-label">@c.Label2</label>
+                                <UIDropdown Tokenize=@false Items=@KeyItems() Value=@( (object)KeyValue( Get( c.ConVar2 ) ) ) ValueChanged=@( (object v) => Set( c.ConVar2, v as string ) ) />
+                            </div>
+                        }
+                    </div>
+                </div>
+                break;
+            }
+            case ControlKind.Color:
+            {
+                <div class="wm-col">
+                    <div class="wm-row">
+                        <label class="wm-label wm-grow">@c.Label</label>
+                        <div class="wm-swatch" style="background-color: rgba(@Get( c.ConVar ), @Get( c.ConVarG ), @Get( c.ConVarB ), 1);"></div>
+                    </div>
+                    @foreach ( var (name, conVar) in ColorChannels( c ) )
+                    {
+                        var cv = conVar;
+                        <div class="wm-row">
+                            <label class="wm-chan">@name</label>
+                            <UISlider class="wm-grow" Min=@(0f) Max=@(255f) Step=@(1f) Value=@( (float)ParseNumber( Get( cv ) ) ) OnValueChanged=@( (float v) => Set( cv, ( (int)v ).ToString() ) ) />
+                        </div>
+                    }
+                </div>
+                break;
+            }
+            case ControlKind.Button:
+            {
+                <div class="wm-row"><div class="wm-btn wide wm-grow">@c.Label</div></div>
+                break;
+            }
+        }
+    };
+
+    static IEnumerable<(string, string)> ColorChannels( ToolControl c )
+    {
+        yield return ( "R", c.ConVar );
+        yield return ( "G", c.ConVarG );
+        yield return ( "B", c.ConVarB );
+        if ( !string.IsNullOrEmpty( c.ConVarA ) ) yield return ( "A", c.ConVarA );
+    }
+
+    void PickOption( ToolControl c, int index )
+    {
+        if ( index < 0 || index >= c.Options.Length ) return;
+        foreach ( var (conVar, value) in c.Options[index].Values ) Set( conVar, value );
+    }
+
+    static double ParseNumber( string s ) => double.TryParse( s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d ) ? d : 0;
+
+    static string ModelName( string path )
+    {
+        var i = path.LastIndexOf( '/' );
+        var name = i >= 0 ? path.Substring( i + 1 ) : path;
+        return name.EndsWith( ".mdl" ) ? name.Substring( 0, name.Length - 4 ) : name;
+    }
+}

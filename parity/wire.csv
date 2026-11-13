@@ -39,7 +39,7 @@ wire:entity:gmod_wire_expression2,wire,entity,gmod_wire_expression2,lua/entities
 wire:entity:gmod_wire_extbus,wire,entity,gmod_wire_extbus,lua/entities/gmod_wire_extbus.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_eyepod,wire,entity,gmod_wire_eyepod,lua/entities/gmod_wire_eyepod.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_forcer,wire,entity,gmod_wire_forcer,lua/entities/gmod_wire_forcer.lua,tested,src/Wire.Core/Entities,
-wire:entity:gmod_wire_fpga,wire,entity,gmod_wire_fpga,lua/entities/gmod_wire_fpga,todo,,
+wire:entity:gmod_wire_fpga,wire,entity,gmod_wire_fpga,lua/entities/gmod_wire_fpga,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_freezer,wire,entity,gmod_wire_freezer,lua/entities/gmod_wire_freezer.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_friendslist,wire,entity,gmod_wire_friendslist,lua/entities/gmod_wire_friendslist.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_fx_emitter,wire,entity,gmod_wire_fx_emitter,lua/entities/gmod_wire_fx_emitter.lua,tested,src/Wire.Core/Entities,

@@ -14,6 +14,7 @@ public static class EntityRegistry
 		Add( w => new WireCpu( w ) );
 		Add( w => new WireGpu( w ) );
 		Add( w => new WireSpu( w ) );
+		Add( w => new WireFpga( w ) );
 		Add( w => new WireButton( w ) );
 		Add( w => new GyropodAdvanced( w ) );
 		Add( w => new WirelessGyropod( w ) );

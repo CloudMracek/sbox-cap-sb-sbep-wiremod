@@ -218,7 +218,7 @@ public partial class AtlantisTransporter
 			DoorPhys[1]!.SetMass( 100 );
 		}
 
-		var b = ents.Create( "cap_doors_contr" );
+		var b = (CapDoorsContr)ents.Create( "cap_doors_contr" );
 		b.SetModel( "models/Boba_Fett/props/buttons/atlantis_button.mdl" );
 		b.SetPos( e.GetPos() + e.GetRight() * (-37) + e.GetUp() * 45 + e.GetForward() * 3 );
 		b.SetAngles( e.GetAngles() + new Ang( 90, 0, 0 ) );
@@ -233,9 +233,9 @@ public partial class AtlantisTransporter
 			b.GateSpawnerProtected = protect;
 			b.SetNetworkedBool( "GateSpawnerProtected", protect );
 		}
-		b["Atlantis"] = true;
-		b["AtlTP"] = this;
-		b["AtlDoor"] = Doors;
+		b.Atlantis = true;
+		b.AtlTP = this;
+		b.AtlDoor = Doors;
 		constraint.NoCollide( e, b, 0, 0 );
 		constraint.NoCollide( Doors[0], b, 0, 0 );
 		constraint.NoCollide( Doors[1], b, 0, 0 );
@@ -243,7 +243,7 @@ public partial class AtlantisTransporter
 		constraint.Weld( b, e, 0, 0, 0, true );
 		Button1 = b;
 
-		var b2 = ents.Create( "cap_doors_contr" );
+		var b2 = (CapDoorsContr)ents.Create( "cap_doors_contr" );
 		b2.SetModel( "models/Boba_Fett/props/buttons/atlantis_button.mdl" );
 		b2.SetPos( e.GetPos() + e.GetRight() * 37 + e.GetUp() * 55 + e.GetForward() * (-4) );
 		b2.SetAngles( e.GetAngles() + new Ang( 90, 0, 180 ) );
@@ -258,9 +258,9 @@ public partial class AtlantisTransporter
 			b2.GateSpawnerProtected = protect;
 			b2.SetNetworkedBool( "GateSpawnerProtected", protect );
 		}
-		b2["Atlantis"] = true;
-		b2["AtlTP"] = this;
-		b2["AtlDoor"] = Doors;
+		b2.Atlantis = true;
+		b2.AtlTP = this;
+		b2.AtlDoor = Doors;
 		constraint.NoCollide( e, b2, 0, 0 );
 		constraint.NoCollide( Doors[0], b2, 0, 0 );
 		constraint.NoCollide( Doors[1], b2, 0, 0 );
@@ -947,18 +947,18 @@ public partial class AtlantisTransporter
 		if ( dupeInfo.Button1 != null )
 		{
 			Button1 = CreatedEntities[dupeInfo.Button1.Value];
-			Button1["Atlantis"] = true;
-			Button1["AtlTP"] = this;
-			Button1["AtlDoor"] = Doors;
+			((CapDoorsContr)Button1).Atlantis = true;
+			((CapDoorsContr)Button1).AtlTP = this;
+			((CapDoorsContr)Button1).AtlDoor = Doors;
 			//self.Button1:SetParent(self);
 		}
 
 		if ( dupeInfo.Button2 != null )
 		{
 			Button2 = CreatedEntities[dupeInfo.Button2.Value];
-			Button2["Atlantis"] = true;
-			Button2["AtlTP"] = this;
-			Button2["AtlDoor"] = Doors;
+			((CapDoorsContr)Button2).Atlantis = true;
+			((CapDoorsContr)Button2).AtlTP = this;
+			((CapDoorsContr)Button2).AtlDoor = Doors;
 			//self.Button2:SetParent(self);
 		}
 

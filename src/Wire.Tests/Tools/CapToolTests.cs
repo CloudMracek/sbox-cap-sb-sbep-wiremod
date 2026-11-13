@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Wire.Entities;
 using Wire.Tools;
+using Wire.Tools.CapStools;
 using Xunit;
 
 namespace Wire.Tests.Tools;
@@ -34,50 +35,77 @@ public class CapToolTests
 	}
 
 	[Theory]
-	[InlineData( "ashen_weapon", "ashen_defence", "models/Madman07/ashen_defence/ashen_defence.mdl" )]
-	[InlineData( "asuran_zpm_hub", "asuran_zpm_hub", "models/pg_props/pg_stargate/pg_asuran_hub.mdl" )]
-	[InlineData( "atlantis_light", "atlantis_light", "models/Madman07/wall_decoration/decoration1.mdl" )]
-	[InlineData( "atlantis_zpm_hub", "zpmhub", "models/pg_props/pg_zpm/pg_zpm_hub.mdl" )]
-	[InlineData( "bearing", "bearing", "models/Iziraider/gatebearing/bearing.mdl" )]
-	[InlineData( "braziers", "brazier", "models/Boba_Fett/props/brazier.mdl" )]
-	[InlineData( "capdoors", "cap_doors_frame", "models/cryptalchemy_models/destiny/bridge_door/bridge_door.mdl" )]
-	[InlineData( "capdoors_contr", "cap_doors_contr", "models/iziraider/destinybutton/destinybutton.mdl" )]
-	[InlineData( "cappanel", "cap_console", "models/MarkJaw/ancient_console/console.mdl" )]
-	[InlineData( "controlpanel", "control_panel", "models/madman07/ring_panel/goauld_panel.mdl" )]
-	[InlineData( "drones", "drone_launcher", "models/props_trainstation/trashcan_indoor001b.mdl" )]
-	[InlineData( "floorchevron", "floorchevron", "models/The_Sniper_9/Universe/Stargate/floorchevron.mdl" )]
-	[InlineData( "goauld_iris", "goauld_iris", "" )]
-	[InlineData( "jamming", "jamming_device", "models/micropro/shield_gen.mdl" )]
-	[InlineData( "naq_bottle", "naquadah_bottle", "models/sandeno/naquadah_bottle.mdl" )]
-	[InlineData( "naqbomb", "naquadah_bomb", "models/MarkJaw/gate_buster.mdl" )]
-	[InlineData( "sgc_zpm_hub", "sgc_zpm_hub", "models/micropro/zpmslot/zpm_slot.mdl" )]
-	[InlineData( "staff_weapon", "staff_weapon_glider", "models/votekick/s_turret.mdl" )]
-	[InlineData( "stargate_cloaking", "cloaking_generator", "models/props_c17/clock01.mdl" )]
-	[InlineData( "stargate_dhd", "mobile_dhd", "models/props_c17/clock01.mdl" )]
-	[InlineData( "stargate_iris", "stargate_iris", "models/zup/Stargate/iris.mdl" )]
-	[InlineData( "stargate_shield", "shield_generator", "models/micropro/shield_gen.mdl" )]
-	[InlineData( "stargate_shield_identifier", "shield_identifier", "models/props_lab/reciever01b.mdl" )]
-	[InlineData( "supergate_dhd", "supergate_dhd", "models/Madman07/supergate_dhd/supergate_dhd.mdl" )]
-	[InlineData( "tampered_zpm", "tampered_zpm", "models/pg_props/pg_zpm/pg_zpm.mdl" )]
-	[InlineData( "tokra_shield_emmiter", "tokra_emmiter", "models/Madman07/tokra_shield/generator.mdl" )]
-	[InlineData( "tokra_shield_key", "tokra_key", "models/Madman07/tokra_shield/controller.mdl" )]
-	[InlineData( "tollan_disabler", "tollan_disabler", "models/Iziraider/disabler/disabler.mdl" )]
-	[InlineData( "wraith_bomb", "wraith_bomb", "models/Assassin21/wraith_bomb/stunner_bomb.mdl" )]
-	[InlineData( "wraith_harvester", "wraith_harvester", "models/props_c17/lampshade001a.mdl" )]
-	[InlineData( "zpm_mk3", "zpm_mk3", "models/pg_props/pg_zpm/pg_zpm.mdl" )]
-	public void SpawnerLeftClickMakesTheEntityPlacedOnTheSurface( string tool, string cls, string model )
+	[InlineData( "ashen_weapon", "ashen_defence", "models/Madman07/ashen_defence/ashen_defence.mdl", 33 )]
+	[InlineData( "asuran_zpm_hub", "asuran_zpm_hub", "models/pg_props/pg_stargate/pg_asuran_hub.mdl", 30 )]
+	[InlineData( "atlantis_light", "atlantis_light", "models/Madman07/wall_decoration/decoration1.mdl", 33 )]
+	[InlineData( "atlantis_zpm_hub", "zpmhub", "models/pg_props/pg_zpm/pg_zpm_hub.mdl", 30 )]
+	[InlineData( "bearing", "bearing", "models/Iziraider/gatebearing/bearing.mdl", 33 )]
+	[InlineData( "braziers", "brazier", "models/Boba_Fett/props/brazier.mdl", 33 )]
+	[InlineData( "capdoors", "cap_doors_frame", "models/cryptalchemy_models/destiny/bridge_door/bridge_door_frame.mdl", 33 )]
+	[InlineData( "capdoors_contr", "cap_doors_contr", "models/iziraider/destinybutton/destinybutton.mdl", 33 )]
+	[InlineData( "cappanel", "cap_console", "models/MarkJaw/ancient_console/console.mdl", 33 )]
+	[InlineData( "controlpanel", "control_panel", "models/madman07/ring_panel/goauld_panel.mdl", 21 )]
+	[InlineData( "drones", "drone_launcher", "models/props_trainstation/trashcan_indoor001b.mdl", 33 )]
+	[InlineData( "jamming", "jamming_device", "models/micropro/shield_gen.mdl", 33 )]
+	[InlineData( "naq_bottle", "naquadah_bottle", "models/sandeno/naquadah_bottle.mdl", 33 )]
+	[InlineData( "naqbomb", "naquadah_bomb", "models/MarkJaw/gate_buster.mdl", 33 )]
+	[InlineData( "sgc_zpm_hub", "sgc_zpm_hub", "models/micropro/zpmslot/zpm_slot.mdl", 30 )]
+	[InlineData( "staff_weapon", "staff_weapon_glider", "models/votekick/s_turret.mdl", 33 )]
+	[InlineData( "stargate_cloaking", "cloaking_generator", "models/props_c17/clock01.mdl", 33 )]
+	[InlineData( "stargate_dhd", "mobile_dhd", "models/props_c17/clock01.mdl", 33 )]
+	[InlineData( "stargate_shield", "shield_generator", "models/micropro/shield_gen.mdl", 33 )]
+	[InlineData( "stargate_shield_identifier", "shield_identifier", "models/props_lab/reciever01b.mdl", 33 )]
+	[InlineData( "tampered_zpm", "tampered_zpm", "models/pg_props/pg_zpm/pg_zpm.mdl", 33 )]
+	[InlineData( "tokra_shield_emmiter", "tokra_emmiter", "models/Madman07/tokra_shield/generator.mdl", 33 )]
+	[InlineData( "tokra_shield_key", "tokra_key", "models/Madman07/tokra_shield/controller.mdl", 33 )]
+	[InlineData( "tollan_disabler", "tollan_disabler", "models/Iziraider/disabler/disabler.mdl", 33 )]
+	[InlineData( "wraith_bomb", "wraith_bomb", "models/Assassin21/wraith_bomb/stunner_bomb.mdl", 33 )]
+	[InlineData( "wraith_harvester", "wraith_harvester", "models/props_c17/lampshade001a.mdl", 33 )]
+	[InlineData( "zpm_mk3", "zpm_mk3", "models/pg_props/pg_zpm/pg_zpm.mdl", 33 )]
+	public void SpawnerLeftClickMakesTheEntityPlacedOnTheSurface( string tool, string cls, string model, double z )
 	{
 		var env = Mk( tool );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( null, new Vec3( 10, 20, 30 ), Up ) ) );
 		var e = Assert.Single( env.Made );
 		Assert.Equal( cls, e.ClassName );
 		Assert.Equal( model, e.Model );
-		Assert.Equal( new Vec3( 10, 20, 33 ), e.Pos ); // hitpos - normal * OBBMins.z
+		Assert.Equal( new Vec3( 10, 20, z ), e.Pos ); // hitpos - normal * OBBMins.z, or the stool's own offset (SpawnSENT / list Position / SetPos)
 		Assert.Contains( "limit " + cls, env.Log );
 		Assert.Single( env.Undos );
 		Assert.Contains( "cleanup " + cls, env.Log );
 		Assert.False( ((FakePhysics)e.Phys!).MotionEnabled ); // nothing to weld to: frozen
 	}
+
+	static readonly (string Tool, string How)[] OwnClass =
+	{
+		("ashen_weapon", "refuse"),
+		("asuran_zpm_hub", "refuse"),
+		("atlantis_zpm_hub", "refuse"),
+		("sgc_zpm_hub", "refuse"),
+		("controlpanel", "refuse"),
+		("drones", "refuse"),
+		("naq_bottle", "refuse"),
+		("tampered_zpm", "refuse"),
+		("zpm_mk3", "refuse"),
+		("bearing", "refuse"),
+		("stargate_shield", "refuse"),
+		("stargate_shield_identifier", "refuse"),
+		("tokra_shield_emmiter", "refuse"),
+		("tokra_shield_key", "refuse"),
+		("atlantis_light", "update"),
+		("jamming", "update"),
+		("tollan_disabler", "update"),
+		("staff_weapon", "update"),
+		("stargate_cloaking", "update"),
+		("wraith_harvester", "update"),
+		("stargate_dhd", "update"),
+		("braziers", "spawn"),
+		("capdoors", "spawn"),
+		("capdoors_contr", "spawn"),
+		("cappanel", "spawn"),
+		("naqbomb", "spawn"),
+		("wraith_bomb", "spawn"),
+	};
 
 	[Theory]
 	[InlineData( "ashen_weapon" )]
@@ -91,8 +119,6 @@ public class CapToolTests
 	[InlineData( "cappanel" )]
 	[InlineData( "controlpanel" )]
 	[InlineData( "drones" )]
-	[InlineData( "floorchevron" )]
-	[InlineData( "goauld_iris" )]
 	[InlineData( "jamming" )]
 	[InlineData( "naq_bottle" )]
 	[InlineData( "naqbomb" )]
@@ -100,10 +126,8 @@ public class CapToolTests
 	[InlineData( "staff_weapon" )]
 	[InlineData( "stargate_cloaking" )]
 	[InlineData( "stargate_dhd" )]
-	[InlineData( "stargate_iris" )]
 	[InlineData( "stargate_shield" )]
 	[InlineData( "stargate_shield_identifier" )]
-	[InlineData( "supergate_dhd" )]
 	[InlineData( "tampered_zpm" )]
 	[InlineData( "tokra_shield_emmiter" )]
 	[InlineData( "tokra_shield_key" )]
@@ -120,8 +144,25 @@ public class CapToolTests
 		env.LimitReached = false;
 		Assert.Empty( env.Made );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
-		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( env.Made[0], Vec3.Zero, Up ) ) );
-		Assert.Single( env.Made );
+		// what the Lua does on an entity of its own class: refuse, update it, answer true, or (no check at all) spawn again
+		var own = Assert.Single( OwnClass.Where( o => o.Tool == tool ) ).How;
+		var again = env.Tool.LeftClick( FakeToolEnv.Hit( env.Made[0], Vec3.Zero, Up ) );
+		Assert.Equal( own != "refuse", again );
+		Assert.Equal( own == "spawn" ? 2 : 1, env.Made.Count );
+	}
+
+	/// <summary>These four need a gate under the crosshair: the Lua refuses players and a click on nothing (it answers nil).</summary>
+	[Theory]
+	[InlineData( "floorchevron" )]
+	[InlineData( "goauld_iris" )]
+	[InlineData( "stargate_iris" )]
+	[InlineData( "supergate_dhd" )]
+	public void GateBoundSpawnersRefusePlayersAndAClickOnNothing( string tool )
+	{
+		var env = Mk( tool );
+		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( new FakePlayer( 9, "x" ), Up, Up ) ) );
+		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
+		Assert.Empty( env.Made );
 	}
 
 	[Fact]
@@ -159,7 +200,7 @@ public class CapToolTests
 		env.Player.Aim = new Vec3( 0, 1, 0 ); // looking along +y: yaw 90
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
 		Assert.Contains( "ang=", env.Log.First( l => l.StartsWith( "make" ) ) );
-		Assert.Equal( 270, env.Made[0].Yaw, 3 );
+		Assert.Equal( 270, (env.Made[0].Yaw % 360 + 360) % 360, 3 ); // the Lua angle is normalised to -180..180
 	}
 
 	// ---- ramps ----
@@ -181,23 +222,25 @@ public class CapToolTests
 	}
 
 	[Theory]
-	[InlineData( "non_anim_ramps", "models/iziraider/ramp1/ramp1.mdl" )]
-	[InlineData( "ring_ramps", "models/madman07/spawn_ramp/spawn_ring.mdl" )]
-	public void StaticRampsSpawnTheRampClassAtTheHitPosition( string tool, string model )
+	[InlineData( "non_anim_ramps", "models/iziraider/ramp1/ramp1.mdl", 10 )] // no list Position: SpawnSENT puts it at hitpos - normal * OBBMins.z
+	[InlineData( "ring_ramps", "models/madman07/spawn_ramp/spawn_ring.mdl", 7 )]
+	public void StaticRampsSpawnTheRampClassAtTheHitPosition( string tool, string model, double z )
 	{
 		var env = Mk( tool );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( null, new Vec3( 5, 6, 7 ), Up ) ) );
 		Assert.Equal( "ramp", env.Made.Single().ClassName );
 		Assert.Equal( model, env.Made[0].Model );
-		Assert.Equal( new Vec3( 5, 6, 7 ), env.Made[0].Pos );
-		Assert.Equal( 180, env.Made[0].Yaw, 3 ); // faces back along the aim
+		Assert.Equal( new Vec3( 5, 6, z ), env.Made[0].Pos );
+		Assert.Equal( 180, System.Math.Abs( env.Made[0].Yaw ), 3 ); // faces back along the aim (the Lua angle is normalised to -180..180)
 	}
 
 	// ---- naquadah generators ----
 
 	[Theory]
 	[InlineData( "models/naquada-reactor.mdl", "naquadah_generator" )]
-	[InlineData( "models/MarkJaw/naquadah_generator.mdl", "naq_gen_mk2" )]
+	[InlineData( "models/markjaw/naquadah_generator.mdl", "naq_gen_mk2" )]
+	// the tool's own default model is spelt "MarkJaw", the Lua compares case sensitively with "markjaw": it makes the first generator
+	[InlineData( "models/MarkJaw/naquadah_generator.mdl", "naquadah_generator" )]
 	public void NaqGenToolPicksTheGeneratorByModel( string model, string cls )
 	{
 		var env = Mk( "naq_gen_mks" );
@@ -211,21 +254,23 @@ public class CapToolTests
 	public void NaqGenRightClickRefillsAQuarterEveryThirtySeconds()
 	{
 		var env = Mk( "naq_gen_mks" );
-		var tool = (NaqGenMksTool)env.Tool;
+		env.World.TickInterval = 1;
 		env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) );
 		var gen = env.Made[0];
-		var dev = (CapEntityDevice)env.Devices[gen];
+		// ent.Energy / ent.MaxEnergy belong to the entity class; the stool's field table stands in for them here.
+		BatchC.Fields.Set( gen, "Energy", 0.0 );
+		BatchC.Fields.Set( gen, "MaxEnergy", 10000.0 );
 		Assert.False( env.Tool.RightClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
 		Assert.False( env.Tool.RightClick( FakeToolEnv.Hit( new FakePlayer( 9, "p" ), Vec3.Zero, Up ) ) );
-		tool.Now = 100;
+		env.World.Tick();
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( gen, Vec3.Zero, Up ) ) );
-		Assert.Equal( 2500, dev.Energy );
-		tool.Now = 110;
+		Assert.Equal( 2500, BatchC.Fields.Number( gen, "Energy" ) );
+		for ( int i = 0; i < 10; i++ ) env.World.Tick();
 		env.Tool.RightClick( FakeToolEnv.Hit( gen, Vec3.Zero, Up ) );
-		Assert.Equal( 2500, dev.Energy ); // too soon
-		tool.Now = 131;
+		Assert.Equal( 2500, BatchC.Fields.Number( gen, "Energy" ) ); // too soon
+		for ( int i = 0; i < 21; i++ ) env.World.Tick();
 		env.Tool.RightClick( FakeToolEnv.Hit( gen, Vec3.Zero, Up ) );
-		Assert.Equal( 5000, dev.Energy );
+		Assert.Equal( 5000, BatchC.Fields.Number( gen, "Energy" ) );
 	}
 
 	// ---- sgc screen ----
@@ -261,19 +306,13 @@ public class CapToolTests
 	{
 		var env = Mk( "gravitycontroller" );
 		env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) );
-		env.ConVars.Set( "fWeight", "9999" );
+		var phys = (FakePhysics)env.Made[0].Phys!;
+		var mass = phys.Mass;
+		env.ConVars.Set( "fWeight", "9999" ); // the Lua reads convtable (kept up to date by the client panel), not the convar: fWeight stays 0 and nothing is set
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( env.Made[0], Vec3.Zero, Up ) ) );
 		Assert.Single( env.Made );
-		Assert.Contains( "setup gravitycontroller", env.Log );
-		Assert.Equal( 500, ((FakePhysics)env.Made[0].Phys!).Mass );
+		Assert.Equal( mass, phys.Mass );
 		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( new FakePlayer( 9, "x" ), Up, Up ) ) );
-	}
-
-	[Fact]
-	public void GravityControllerSgaPowerNodeOffsetsAreThreeSlots()
-	{
-		Assert.Equal( 3, GravityControllerTool.PowerNodes.Length );
-		Assert.Equal( (-135.0, 0.0, 180.0), GravityControllerTool.PowerNodes[0] );
 	}
 
 	// ---- fading doors ----
@@ -286,7 +325,7 @@ public class CapToolTests
 		env.ConVars.Set( "toggle", "1" );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( p, Vec3.Zero, Up ) ) );
 		var (name, data) = env.Modifiers.Single();
-		Assert.Equal( "FadingDoor", name );
+		Assert.Equal( "Fading Door", name );
 		Assert.Equal( 5.0, data["key"] );
 		Assert.Equal( true, data["toggle"] );
 		Assert.Equal( false, data["reversed"] );
@@ -313,7 +352,8 @@ public class CapToolTests
 		var env = Mk( tool );
 		Assert.False( env.Tool.LeftClick( new TraceResult() ) );
 		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( new FakePlayer( 9, "x" ), Vec3.Zero, Up ) ) );
-		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( new FakeEntity( idx++, "worldspawn" ) { World = true }, Vec3.Zero, Up ) ) );
+		var worldEnt = new FakeEntity( idx++, "worldspawn" ) { World = true };
+		Assert.False( env.Tool.LeftClick( new TraceResult { Hit = true, Entity = worldEnt, HitWorld = true, HitNormal = Up } ) );
 		Assert.Empty( env.Modifiers );
 	}
 

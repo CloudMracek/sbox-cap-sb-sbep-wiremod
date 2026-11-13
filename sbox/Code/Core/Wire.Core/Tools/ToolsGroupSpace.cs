@@ -2,6 +2,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using Wire.Tools.CapStools;
 
 namespace Wire.Tools;
 

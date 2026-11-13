@@ -611,7 +611,24 @@ public static class StringLib
 			catch ( Exception ex ) when ( IsLuaError( ex ) ) { return -1.0; }
 		} );
 
-		// compress / decompress (util.Compress / util.Decompress, LZMA) are not ported.
+		r.SetCost( 10 );
+
+		r.Def( "string compress(string plaintext)", ( s, a, t ) =>
+		{
+			var text = S( a[0] );
+			if ( text.Length > 32768 ) return s.Throw( "Input string is too long!", "" );
+			s.Prf += text.Length * 0.1;
+			return System.Text.Encoding.Latin1.GetString( Lzma.Compress( System.Text.Encoding.Latin1.GetBytes( text ) ) );
+		} );
+
+		r.Def( "string decompress(string compressed)", ( s, a, t ) =>
+		{
+			var text = S( a[0] );
+			if ( text.Length > 32768 ) return s.Throw( "Input string is too long!", "" );
+			s.Prf += text.Length * 0.5;
+			var plain = Lzma.Decompress( System.Text.Encoding.Latin1.GetBytes( text ) );
+			return plain != null ? System.Text.Encoding.Latin1.GetString( plain ) : s.Throw( "Invalid input for decompression!", "" );
+		} );
 
 		r.SetCost( 5 );
 

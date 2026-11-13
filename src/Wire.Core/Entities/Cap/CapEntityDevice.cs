@@ -62,6 +62,10 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public bool UseDisabled;
 	public bool SoundDisabled;
 	public string DialString = "";
+	/// <summary>DHD: the buttons that are lit, comma separated (the skin 1 props).</summary>
+	public string DhdLit = "";
+	/// <summary>DHD wire switches for the visual: 1 disabled, 2 buttons mode, 4 hide letters, 8 lock buttons, 16 lock main button, 32 slow ring, 64 no menu.</summary>
+	public int DhdFlags;
 	public double DialMode;
 	public string Dialling = "";
 	public string Received = "";

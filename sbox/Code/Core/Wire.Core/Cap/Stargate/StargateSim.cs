@@ -202,6 +202,119 @@ public sealed class SgGate
 		}
 	}
 
+	// ---- DHD button mode (stargate_base events.lua OnButt*, stargate_sg1 dialling.lua OnButtonChevron) ----
+
+	/// <summary>The gate is being dialled by DHD buttons (NewActive: active, not dialling): chevrons follow the pressed buttons.</summary>
+	public bool ButtonMode => Status == SgStatus.Dialling && Phase == 6;
+	/// <summary>The DHD that locked this gate as its target with the origin button (OnButtLock): the incoming chevrons are lit.</summary>
+	internal SgGate? LockedBy;
+	internal bool Locking => LockedBy != null;
+
+	/// <summary>Sequence:OnButtonChevron for the button just pressed (lightup) or removed: ring, chevron light, chevron 7 lock, wire state.</summary>
+	public void ButtonChevron( bool lightup, int n, string symbol, bool fail, bool noRing )
+	{
+		double now = Net.Now;
+		int dialchev = lightup ? n : n + 1;
+		if ( symbol != "#" && dialchev != 9 ) { if ( dialchev == 7 || dialchev == 8 ) dialchev++; } else dialchev = 7;
+		bool ring = Net.Cfg.DhdRing && !noRing && (Kind is GateKind.Sg1 or GateKind.Infinity or GateKind.Movie);
+		if ( n >= 1 )
+		{
+			if ( !ButtonMode )
+			{
+				Epoch++; Status = SgStatus.Dialling; Phase = 6; NextStep = double.MaxValue; Inbound = false; Partner = null;
+				Chevrons = 0; Dialled = ""; Pending = ""; ChevMask = 0; sched.Clear(); tracking = false;
+			}
+			if ( ring && !Ring.On ) { Ring.Reverse(); Ring.MaxSpeed = 30; Ring.Start(); Fx( "sg_ring", 97 ); }
+		}
+		else
+		{
+			Ring.Stop(); Fx( "sg_ringstop" );
+			if ( ButtonMode ) { Status = SgStatus.Idle; Phase = 0; Chevrons = 0; Dialled = ""; ChevMask = 0; Pending = ""; }
+			return;
+		}
+		if ( lightup )
+		{
+			if ( dialchev == 7 && ring ) At( now + 0.9, () => { Ring.Stop(); Fx( "sg_ringstop" ); } );
+			if ( !fail )
+			{
+				Light( dialchev, true );
+				if ( dialchev != 7 ) Fx( "sg_chev", 4 );           // ButtChevSounds
+			}
+			Chevrons = n;
+			if ( dialchev == 7 )
+			{
+				Fx( "sg_c7", 0, 1 );                                  // Chevron7Animation(true)
+				if ( !fail ) Fx( "sg_chev", 2 ); else At( now + 2.0, () => Fx( "sg_chev", 2 ) );
+			}
+		}
+		else
+		{
+			Light( dialchev, false );
+			Chevrons = n;
+		}
+	}
+
+	/// <summary>The gate that is called by the pressed address: OnButtCheckStargate (can the DHD lock it).</summary>
+	internal SgGate? ButtonTarget( string address )
+	{
+		var t = Net.FindGate( this, address );
+		if ( t == null || t.Private && false || Buried ) return null;
+		if ( Net.Cfg.DialBlocked && t.Blocked ) return null;
+		return t;
+	}
+
+	/// <summary>OnButtLockStargate: the called gate shows the incoming chevrons (InstantOpen) while the caller waits for the red button.</summary>
+	public bool ButtonLock( string address, int symbols )
+	{
+		var t = ButtonTarget( address );
+		if ( t == null || t.Active && t.LockedBy != this ) return false;
+		ButtonUnlock();
+		Target = t; t.LockedBy = this;
+		t.Status = SgStatus.Dialling; t.Phase = 7; t.NextStep = double.MaxValue; t.Inbound = true; t.Partner = null; t.sched.Clear();
+		t.ChevTotal = ChevsOf( symbols ); t.Chevrons = t.ChevTotal; t.ChevMask = 0; t.Dialled = "";
+		for ( int i = 1; i <= t.ChevTotal; i++ ) t.Light( Phys( i, t.ChevTotal ), true );
+		t.Fx( "sg_chev", 3 );
+		return true;
+	}
+
+	public void ButtonUnlockIfLocked() { if ( Target != null && Target.LockedBy == this ) ButtonUnlock(); }
+
+	/// <summary>The caller removed a button or gave up: the called gate drops its incoming chevrons (DialFail).</summary>
+	public void ButtonUnlock()
+	{
+		var t = Target;
+		if ( t != null && t.LockedBy == this )
+		{
+			t.LockedBy = null; t.Status = SgStatus.Idle; t.Phase = 0; t.Inbound = false; t.Chevrons = 0; t.ChevMask = 0; t.Dialled = "";
+		}
+		Target = null;
+	}
+
+	/// <summary>OnButtActivateStargate: the red button with the origin entered; the horizons open after 0.5 s plus the delay difference.</summary>
+	public bool ButtonOpen( string address )
+	{
+		Pending = address;
+		int count = address.Length + 1;   // the symbols and DIAL
+		ChevTotal = ChevsOf( count );
+		var t = Target ?? ButtonTarget( address );
+		if ( t == null || t.Active && t.LockedBy != this || !ButtonMode ) { ButtonFail(); return false; }
+		Target = t; t.LockedBy = null;
+		Phase = 0; sched.Clear(); tracking = false;
+		Dialled = address.TrimEnd( '#' ) + "#";
+		Chevrons = ChevTotal; ChevMask = 0;
+		for ( int i = 1; i <= ChevTotal; i++ ) Light( Phys( i, ChevTotal ), true );
+		t.Status = SgStatus.Idle; t.Phase = 0; t.Inbound = false;
+		LockOn( Net.Now, 0.5 + Math.Max( 0, t.Data.OpeningDelay - Data.OpeningDelay ) );
+		return true;
+	}
+
+	/// <summary>Sequence:OnButtonDialFail + DialFail: the lights go out and the fail sound plays.</summary>
+	public void ButtonFail()
+	{
+		ButtonUnlock();
+		Fail( "no gate" );
+	}
+
 	/// <summary>StargateBase:CalcDelaySlow(target): the slower of the two gates, plus the difference of their horizon delays.</summary>
 	double CalcDelaySlow()
 	{
@@ -300,7 +413,7 @@ public sealed class SgGate
 	{
 		var t = Target;
 		if ( t == null ) { Fail( "no gate" ); return; }
-		if ( t.Active ) { Fail( "busy" ); return; }
+		if ( t.Active && t.LockedBy != this ) { Fail( "busy" ); return; }
 		if ( Net.Cfg.DialBlocked && t.Blocked ) { Fail( "blocked" ); return; }
 		if ( Buried ) { Fail( "buried" ); return; }
 		Partner = t; t.Partner = this; t.Inbound = true; t.Status = SgStatus.Opening; t.Dialled = ""; t.Chevrons = ChevTotal; t.ChevTotal = ChevTotal;
@@ -317,39 +430,6 @@ public sealed class SgGate
 		var p = Partner;
 		Status = SgStatus.Idle; Phase = 0; Chevrons = 0; Dialled = ""; Inbound = false; Partner = null; EH.Open = false; ChevMask = 0;
 		if ( p != null && p.Partner == this ) { p.Status = SgStatus.Idle; p.Phase = 0; p.Chevrons = 0; p.Dialled = ""; p.Inbound = false; p.Partner = null; p.EH.Open = false; p.ChevMask = 0; }
-	}
-}
-
-/// <summary>DHD: buttons build the address, the red button dials/opens; the DHD drives its linked gate.</summary>
-public sealed class SgDhd
-{
-	public SgGate? Gate;
-	public Vec3 Pos;
-	public string Entered = "";
-	public SgDhd( SgGate? gate, Vec3 pos ) { Gate = gate; Pos = pos; }
-
-	public bool InRange => Gate != null && (Gate.Pos - Pos).Length <= Gate.Net.Cfg.DhdRange;
-
-	public bool Press( char symbol )
-	{
-		if ( Gate == null || !InRange ) return false;
-		if ( symbol == '*' || symbol == '@' && Entered.Length == 0 && false ) return false;
-		if ( symbol == '#' ) { return Dial(); }
-		if ( Gate.Active ) { if ( Gate.IsOpen && !Gate.Inbound && symbol == '*' ) Gate.Abort(); return false; }
-		if ( Entered.Length >= 8 || Entered.IndexOf( symbol ) >= 0 ) return false;
-		Entered += symbol;
-		return true;
-	}
-
-	/// <summary>Central (red) button: dial what has been entered; on an open outgoing gate close it.</summary>
-	public bool Dial()
-	{
-		if ( Gate == null || !InRange ) return false;
-		if ( Gate.IsOpen && !Gate.Inbound ) { Gate.Abort(); Entered = ""; return true; }
-		if ( Gate.IsOpen && Gate.Inbound && Gate.Net.Cfg.DhdCloseIncoming ) { Gate.Partner?.Abort(); Entered = ""; return true; }
-		if ( Gate.Active || Entered.Length < 6 ) return false;
-		var a = Entered; Entered = "";
-		return Gate.Dial( a.EndsWith( '#' ) ? a : a + "#" );
 	}
 }
 
@@ -370,9 +450,13 @@ public sealed class SgNetwork
 		Gates.Add( g ); return g;
 	}
 
-	/// <summary>StargateBase:FindGate. Address 6 chars + '#'. With the group system, 7-char addresses (no '#') reach other groups.</summary>
+	/// <summary>StargateBase:FindGate (stargate_base/modules/lib.lua) with the group system: the dialled symbols plus the implied DIAL make 8 to 10 entries.
+	/// 6 symbols and '#' reach the own group; 6 + first group letter + '#' another two letter group; 6 + three group letters (or two and '#') the Universe / 3 letter groups.
+	/// Without the group system, and for the legacy 6 or 7 symbol strings without origin, the plain address match applies.</summary>
 	public SgGate? FindGate( SgGate from, string address )
 	{
+		address = address.ToUpperInvariant();
+		if ( Cfg.GroupSystem && address.Length >= 7 && address.Length <= 9 && address.IndexOf( '#' ) >= 6 ) return FindGrouped( from, address );
 		var core = address.EndsWith( '#' ) ? address[..^1] : address;
 		bool hasOrigin = address.EndsWith( '#' );
 		if ( core.Length != 6 && core.Length != 7 ) return null;
@@ -385,6 +469,38 @@ public sealed class SgNetwork
 			return g;
 		}
 		return null;
+	}
+
+	SgGate? FindGrouped( SgGate from, string a )
+	{
+		var found = new List<SgGate>();
+		var g = from.Group;
+		bool fromSgu = from.Kind == GateKind.Universe;
+		foreach ( var v in Gates )
+		{
+			if ( v == from || (v.Kind == GateKind.Supergate) != (from.Kind == GateKind.Supergate) ) continue;
+			bool caddress = true;
+			for ( int i = 0; i < 6; i++ ) if ( v.Address.IndexOf( a[i] ) < 0 ) { caddress = false; break; }
+			if ( !caddress ) continue;
+			var group = v.Group;
+			double range = (from.Pos - v.Pos).Length, cRange = Cfg.SguFindRange;
+			if ( a.Length == 7 )
+			{
+				if ( a[6] == '#' && (group == g || fromSgu) && (!fromSgu || cRange == 0 || cRange > 0 && group.Length == 3 && g.Length == 3 && range <= cRange) ) found.Add( v );
+			}
+			else if ( a.Length == 8 )
+			{
+				if ( !v.Local && !from.Local && group.Length > 0 && group[0] == a[6] && a[7] == '#'
+					&& (g.Length == 2 && group != g && group.Length == 2 || cRange > 0 && group.Length == 3 && g.Length == 3 && range > cRange) ) found.Add( v );
+			}
+			else if ( !v.Local && !from.Local && group.Length >= 2 )
+			{
+				if ( group[0] == a[6] && group[1] == a[7] && (group.Length != 2 && g.Length == 2 && group.Length == 3 && group[2] == a[8] || a[8] == '#' && group.Length == 2 && g.Length != 2) ) found.Add( v );
+			}
+		}
+		if ( found.Count == 0 ) return null;
+		if ( found.Count > 1 && Cfg.AtlantisOverride ) foreach ( var v in found ) if ( v.Kind == GateKind.Atlantis ) return v;
+		return found[0];
 	}
 
 	public void Update( double now )

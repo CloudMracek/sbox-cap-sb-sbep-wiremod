@@ -18,7 +18,7 @@ out=$(dotnet build -v q --nologo 2>&1) || { echo "$out" | grep -E ' error ' | so
 	| python3 -I -c 'import json,sys; [print(i["Identity"]) for i in json.load(sys.stdin)["Items"]["ReferencePathWithRefAssemblies"]]' > refs.txt
 acc=../../tools/accesscheck/bin/Debug/net10.0/accesscheck.dll
 [ -f $acc ] || dotnet build -v q --nologo ../../tools/accesscheck >/dev/null
-if ! dotnet $acc refs.txt ../../sbox/Code obj/Debug/net10.0/AddonCheck.GlobalUsings.g.cs > /tmp/accesscheck.out; then
+if ! dotnet $acc refs.txt ../../sbox/Code gen obj/Debug/net10.0/AddonCheck.GlobalUsings.g.cs > /tmp/accesscheck.out; then
 	grep -v 'access violations' /tmp/accesscheck.out | head -20; echo "ADDON CHECK: $(tail -1 /tmp/accesscheck.out)"; exit 1
 fi
 echo "addon: compiles, $(tail -1 /tmp/accesscheck.out)"

@@ -1,0 +1,54 @@
+@using System
+@using System.Collections.Generic
+@using Sandbox
+@using Sandbox.UI
+@inherits PanelComponent
+@namespace Wire.Sbox
+
+<root class="dhd-glyphs-hud">
+    @foreach ( var g in shown )
+    {
+        <label class="dhd-g" style="left: @( g.Pos.x.ToString( "0" ) )px; top: @( g.Pos.y.ToString( "0" ) )px; font-size: @( g.Size.ToString( "0" ) )px; color: rgba( @( (int)(g.Col.r * 255) ), @( (int)(g.Col.g * 255) ), @( (int)(g.Col.b * 255) ), @( g.Col.a.ToString( "0.00", System.Globalization.CultureInfo.InvariantCulture ) ) );">@g.Text</label>
+    }
+</root>
+
+@code
+{
+    public record struct Glyph( Vector2 Pos, float Size, string Text, Color Col );
+
+    static readonly List<Glyph> pending = new();
+    List<Glyph> shown = new();
+    static DhdGlyphHud instance;
+    static float stamp;
+
+    /// <summary>One glyph of this frame (cam3D2D text in the original), drawn at a projected screen position.</summary>
+    public static void Add( (Vector2 Pos, float Size) at, string text, Color col, bool city )
+    {
+        if ( at.Size <= 0 ) return;
+        if ( stamp != Time.Now ) { stamp = Time.Now; pending.Clear(); }
+        pending.Add( new Glyph( at.Pos, at.Size, text, col ) );
+        Ensure();
+    }
+
+    static void Ensure()
+    {
+        if ( instance.IsValid() || Game.ActiveScene is not { } scene ) return;
+        var go = scene.CreateObject();
+        go.Name = "DHD glyphs";
+        go.Flags |= GameObjectFlags.NotSaved;
+        go.AddComponent<ScreenPanel>().ZIndex = 100;
+        instance = go.AddComponent<DhdGlyphHud>();
+    }
+
+    protected override void OnUpdate()
+    {
+        shown = Time.Now - stamp < 0.1f ? new List<Glyph>( pending ) : new List<Glyph>();
+    }
+
+    protected override int BuildHash()
+    {
+        var h = new HashCode();
+        foreach ( var g in shown ) { h.Add( g.Pos ); h.Add( g.Text ); h.Add( g.Col ); h.Add( g.Size ); }
+        return h.ToHashCode();
+    }
+}

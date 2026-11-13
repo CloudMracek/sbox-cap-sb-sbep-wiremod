@@ -101,12 +101,12 @@ public class StargateHostTests
 		var r = new Rig();
 		var dhd = (CapEntityDevice)EntityRegistry.Create( r.W, "dhd_sg1" )!;
 		((FakeEntity)r.Game.EntityOf( dhd )!).Pos = new Vec3( 100, 100, 0 );
-		foreach ( var c in "GHIJKL" ) dhd.TriggerInput( "Press Button", (double)c, null );
-		Assert.Equal( "GHIJKL", dhd.Outputs!["Pressed Buttons"].Value );
+		foreach ( var c in "GHIJKL#" ) { dhd.TriggerInput( "Press Button", (double)c, null ); r.Run( 2 ); }
+		Assert.Equal( "G,H,I,J,K,L,#", dhd.Outputs!["Pressed Buttons"].Value );
 		dhd.TriggerInput( "Press Button", 13.0, null ); // enter: the red button
 		r.Run( 14 );
 		Assert.True( r.A.OpenFlag && r.B.OpenFlag );
-		Assert.Equal( "", dhd.Outputs["Pressed Buttons"].Value );
+		Assert.Equal( "G,H,I,J,K,L,#,DIAL", dhd.Outputs["Pressed Buttons"].Value ); // lit mirrors the open gate
 		// red button again closes an outgoing gate
 		dhd.Use( null, null ); r.Run( 3 );
 		Assert.False( r.A.OpenFlag );

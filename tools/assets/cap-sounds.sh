@@ -13,6 +13,9 @@ button/ring_button1.mp3 button/ring_button2.mp3
 weapons/drone_shot.mp3 weapons/drone_flyby.mp3 weapons/railgun_shoot.wav weapons/dest_single.wav weapons/dest_main_cannon.wav weapons/tollana_fire.wav
 weapons/hatak_fire.mp3 weapons/tac_shoot.wav weapons/ori_beam.wav weapons/asuran_beam.wav weapons/aschen_fire.wav weapons/hd_shot1.mp3 weapons/hd_shot2.mp3
 weapons/wraith_stunner.wav weapons/minidrone_turnon.wav
+stargate/dhd/sg1/press_4.mp3 stargate/dhd/sg1/press_5.mp3 stargate/dhd/sg1/press_6.mp3 stargate/dhd/sg1/press_7.mp3 stargate/dhd_sg1.mp3 stargate/dhd_atlantis.mp3
+stargate/universe/chevron.mp3 stargate/chevron_lock_atlantis_incoming.mp3 stargate/stargate/dhd/dhd_usual_dial.wav
+stargate/chevron/chev_usual_1.wav stargate/chevron/chev_usual_2.wav stargate/chevron/chev_usual_3.wav stargate/chevron/chev_usual_4.wav stargate/chevron/chev_usual_5.wav stargate/chevron/chev_usual_6.wav stargate/chevron/chev_usual_7.wav
 shields/shield_hit.mp3 shields/shield_engage.mp3 shields/shield_disengage.mp3"
 for dest in sbox/Assets/capsounds /mnt/f/gmod-sbox/sbox/Assets/capsounds; do
   [ -d "$(dirname "$dest")" ] || continue

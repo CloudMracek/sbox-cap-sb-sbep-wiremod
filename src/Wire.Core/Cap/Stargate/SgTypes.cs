@@ -49,6 +49,7 @@ public sealed class SgConfig
 	public bool AtlantisOverride = true;      // stargate_atlantis_override
 	public bool DhdCloseIncoming = true;      // stargate_dhd_close_incoming
 	public bool CanDialGroupsDhd = true;      // stargate_candial_groups_dhd
+	public bool DhdMenu = true;               // stargate_dhd_menu
 	public bool DhdRing = true;               // stargate_dhd_ring
 	public bool DialBlocked = false;          // CFG stargate/dial_blocked
 	public bool DialBlockedWorld = false;     // CFG stargate/world_blocked

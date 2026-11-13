@@ -62,14 +62,30 @@ public sealed class StargateHost
 	}
 
 	/// <summary>The DHD menu's dial: the DHD's own gate dials slowly (ring and chevrons as on the DHD) unless it is busy or open.</summary>
-	public bool DialFromPanel( CapEntityDevice dhd, string address )
+	public bool DialFromPanel( CapEntityDevice dhd, string address, bool fast = false )
 	{
 		Sync();
 		var g = DhdOf( dhd )?.Gate;
 		if ( g == null || !dhds[dhd].InRange || g.Active || g.IsOpen ) return false;
-		var ok = g.Dial( address, true );
+		var ok = g.Dial( address, !fast );
 		Publish();
 		return ok;
+	}
+
+	/// <summary>The menu's address book for the DHD's gate (SAddressSelect list).</summary>
+	public List<DhdMenuRow> MenuRows( CapEntityDevice dhd, string search )
+	{
+		Sync();
+		var g = DhdOf( dhd )?.Gate;
+		return g == null ? new List<DhdMenuRow>() : DhdMenu.Rows( Net, g, search );
+	}
+
+	/// <summary>The menu's abort button: stops the dialling gate or closes it.</summary>
+	public void AbortFromDhd( CapEntityDevice dhd )
+	{
+		Sync();
+		DhdOf( dhd )?.Gate?.Abort();
+		Publish();
 	}
 
 	public void Abort( CapEntityDevice d )
@@ -78,16 +94,44 @@ public sealed class StargateHost
 		Publish();
 	}
 
-	/// <summary>DHD Press Button: the ASCII code of the key (13 is Enter, the red button).</summary>
+	/// <summary>DHD Press Button (ENT:TriggerInput): the ASCII code of the key; 13 is Enter (the central button), 127 / 8 backspace, 128..137 the numpad digits.</summary>
 	public void Press( CapEntityDevice dhd, double code )
 	{
 		Sync();
-		if ( !dhds.TryGetValue( dhd, out var h ) ) return;
-		if ( code == 13 ) { h.Dial(); Publish(); return; }
-		var c = char.ToUpperInvariant( (char)(int)code );
-		if ( code >= 128 && code <= 137 ) c = (char)(code - 80);
-		if ( char.IsAsciiLetterOrDigit( c ) || c == '@' || c == '#' ) h.Press( c );
+		if ( !dhds.TryGetValue( dhd, out var h ) || code < 1 ) return;
+		var g = group();
+		if ( code == 13 ) h.PressButton( "DIAL", false, true );
+		else if ( code == 127 || code == 8 )
+		{
+			var e = h.Gate;
+			if ( e == null ) return;
+			if ( !Net.Cfg.DhdCloseIncoming && e.IsOpen && e.Inbound ) return;
+			if ( e.IsOpen ) e.Abort();
+			else if ( e.ButtonMode && h.Address.Count > 0 ) h.PressButton( h.Address[^1], false, true );
+		}
+		else
+		{
+			var c = char.ToUpperInvariant( (char)(int)code );
+			if ( code >= 128 && code <= 137 ) c = (char)(code - 80);
+			else if ( code == 139 ) c = '*';
+			bool ok = char.IsAsciiLetterOrDigit( c ) && (g || c != '0') || c == '@' || c == '#' || c == '*' || !g && c == '!';
+			if ( ok ) h.PressButton( c.ToString(), false, true );
+		}
 		Publish();
+		bool group() => Net.Cfg.GroupSystem;
+	}
+
+	/// <summary>Use on a DHD button (named by the Lua button table): the original +use. DhdResult.Menu means the pressing client opens the dial menu.</summary>
+	public DhdResult UseButton( CapEntityDevice dhd, string button )
+	{
+		Sync();
+		if ( !dhds.TryGetValue( dhd, out var h ) ) return DhdResult.None;
+		DhdResult r;
+		if ( h.ButtonsMode ) r = h.ButtonMode( button ) ? DhdResult.Ok : DhdResult.None;
+		else if ( button == "IRIS" ) { r = DhdResult.None; if ( h.Gate != null ) foreach ( var (gd, gg) in gates ) if ( ReferenceEquals( gg, h.Gate ) ) { gd.IrisToggle(); r = DhdResult.Ok; } }
+		else r = h.PressButton( button );
+		Publish();
+		return r;
 	}
 
 	// ---- per tick ----
@@ -125,9 +169,24 @@ public sealed class StargateHost
 					if ( g.Status == SgStatus.Idle && d.GateNm.Length > 0 ) g.Name = d.GateNm;
 					break;
 				case CapKind.Dhd:
-					if ( !dhds.TryGetValue( d, out var h ) ) dhds[d] = h = new SgDhd( null, e.GetPos() );
-					h.Pos = e.GetPos();
+					if ( !dhds.TryGetValue( d, out var h ) )
+					{
+						dhds[d] = h = new SgDhd( null, e.GetPos() );
+						var dev = d;
+						h.OnSound = k => CapFxBus.For( world ).Raise( dev, "dhd_snd", default, default, 0, k == "lock" ? 1 : 0 );
+					}
+					h.Pos = e.GetPos(); h.ClassName = d.ClassName;
 					h.Gate = LockedGate( d ) ?? NearestGate( h.Pos, Net.Cfg.DhdRange );
+					h.Disabled = In( d, "Disable DHD" ) >= 1 || h.ButtonsMode && false;
+					h.ButtonsMode = In( d, "Buttons Mode" ) >= 1;
+					if ( h.ButtonsMode ) h.Disabled = false;
+					h.DisableBtns = h.ButtonsMode && In( d, "Lock Buttons" ) >= 1;
+					h.DisableMainBut = h.ButtonsMode && In( d, "Lock Main Button" ) >= 1;
+					h.NoSound = In( d, "Wire Disable DHD Sound" ) > 0;
+					h.DisMenu = In( d, "Disable Menu" ) >= 1;
+					h.HideLetters = In( d, "Hide Letters" ) >= 1;
+					h.DisRingRotate = In( d, "Disable Ring Rotation" ) >= 1 || In( d, "Slow Mode" ) >= 1;
+					d.DhdFlags = (h.Disabled ? 1 : 0) | (h.ButtonsMode ? 2 : 0) | (h.HideLetters ? 4 : 0) | (h.DisableBtns ? 8 : 0) | (h.DisableMainBut ? 16 : 0) | (h.DisRingRotate ? 32 : 0) | (h.DisMenu ? 64 : 0) | (Net.Cfg.GroupSystem ? 128 : 0) | (!Net.Cfg.CanDialGroupsDhd || (h.Gate?.Local ?? false) ? 256 : 0);
 					break;
 			}
 		}
@@ -145,6 +204,8 @@ public sealed class StargateHost
 			if ( d.ActiveFlag || d.IrisOn ) ir.Activated = true;
 		}
 	}
+
+	static double In( CapEntityDevice d, string name ) => d.Inputs != null && d.Inputs.TryGetValue( name, out var i ) && i.Value is double v ? v : 0;
 
 	SgGate? LockedGate( CapEntityDevice dhd )
 	{
@@ -179,7 +240,8 @@ public sealed class StargateHost
 			d.ActiveFlag = h.Gate?.Active ?? false;
 			d.OpenFlag = h.Gate?.IsOpen ?? false;
 			d.DialString = h.Entered;
-			if ( d.HasPort( "Pressed Buttons", true ) ) WireLib.TriggerOutput( d, "Pressed Buttons", h.Entered );
+			d.DhdLit = string.Join( ",", h.Lit );
+			if ( d.HasPort( "Pressed Buttons", true ) ) WireLib.TriggerOutput( d, "Pressed Buttons", h.AddressText );
 			d.Refresh();
 		}
 	}

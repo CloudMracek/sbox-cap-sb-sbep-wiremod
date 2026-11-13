@@ -105,12 +105,13 @@ public class StargateSimTests
 	{
 		var (n, a, b) = Pair();
 		var dhd = new SgDhd( a, new Vec3( 100, 0, 0 ) );
-		foreach ( var c in "GHIJKL" ) Assert.True( dhd.Press( c ) );
+		double t = 0;
+		foreach ( var c in "GHIJKL#" ) { Assert.True( dhd.Press( c ), c.ToString() ); n.Run( t, t + 2 ); t += 2; }
 		Assert.True( dhd.Dial() );
-		n.Run( 0, 12 );
+		n.Run( t, t + 14 ); t += 14;
 		Assert.True( b.IsOpen );
 		Assert.True( dhd.Dial() );     // red button closes
-		n.Run( 12, 20 );
+		n.Run( t, t + 8 );
 		Assert.False( a.IsOpen );
 	}
 
@@ -160,5 +161,78 @@ public class StargateSimTests
 		m.Start(); for ( int i = 0; i < 100; i++ ) m.Step( 0.01 );
 		Assert.True( m.Angle > 300 ); // r decreased from 0 (wrapped)
 		Assert.True( m.Speed <= 30 );
+	}
+}
+
+public class DhdPickTests
+{
+	[Fact]
+	public void PicksTheButtonOnItsOwnDirection()
+	{
+		foreach ( var (cls, city) in new[] { ("dhd_sg1", false), ("dhd_concept", false), ("dhd_city", true) } )
+		{
+			var set = DhdLayouts.For( cls );
+			foreach ( var group in new[] { true, false } )
+			foreach ( var (k, v) in group ? set.Group : set.Galaxy )
+			{
+				var got = DhdLayouts.Pick( set, group, v, city );
+				if ( got != k ) Assert.True( false, $"{cls} {group} {k} -> {got}" );
+			}
+		}
+	}
+	[Fact]
+	public void FarOffAimPicksNothing() => Assert.Null( DhdLayouts.Pick( DhdLayouts.Base, true, new Vec3( 100, 100, -100 ) ) );
+}
+
+public class DhdMenuTests
+{
+	static (SgNetwork, SgGate, SgGate, SgGate) Net3()
+	{
+		var n = new SgNetwork();
+		var a = n.Add( "A", GateKind.Sg1, "ABCDEF", Vec3.Zero, new Ang( 0, 0, 0 ), "M@" );
+		var b = n.Add( "Bee", GateKind.Sg1, "GHIJKL", new Vec3( 5000, 0, 0 ), new Ang( 0, 180, 0 ), "M@" );
+		var c = n.Add( "Peg", GateKind.Atlantis, "MNOPQR", new Vec3( 9000, 0, 0 ), new Ang( 0, 180, 0 ), "P@" );
+		return (n, a, b, c);
+	}
+
+	[Fact]
+	public void ListsGatesWithTheGroupSuffixOfOtherGroups()
+	{
+		var (n, a, _, _) = Net3();
+		var rows = DhdMenu.Rows( n, a, "" );
+		Assert.Equal( 2, rows.Count );
+		Assert.Contains( rows, r => r.Address == "GHIJKL" && r.Glyphs == "GHIJKL#" && r.Group == "Milky Way" && r.Name == "Bee" );
+		Assert.Contains( rows, r => r.Address == "MNOPQRP" && r.Glyphs == "MNOPQRP#" && r.Group == "Pegasus" );
+		Assert.Single( DhdMenu.Rows( n, a, "bee" ) );
+	}
+
+	[Fact]
+	public void DialsAnotherGroupWithTheListedAddress()
+	{
+		var (n, a, _, c) = Net3();
+		Assert.Same( c, n.FindGate( a, "MNOPQRP#" ) );
+		Assert.Null( n.FindGate( a, "MNOPQR#" ) );
+		a.Dial( "MNOPQRP#" ); n.Run( 0, 14 );
+		Assert.True( c.IsOpen );
+	}
+}
+
+public class DhdMenuInputTests
+{
+	[Fact]
+	public void FiltersLikeTheAddressField()
+	{
+		Assert.Equal( "ABC12@", DhdMenu.Filter( "abc-1 2@a", true, false, 9 ) );
+		Assert.Equal( "ABCDEF", DhdMenu.Filter( "abcdefghi", true, true, 6 ) );
+		Assert.Equal( "ABC", DhdMenu.Filter( "ab#c", true, true, 9 ).Replace( "#", "" ) );
+		Assert.Equal( "ABCDEF@", DhdMenu.Filter( "abcdef@xyz", false, false, 9 ) );
+		Assert.Equal( "ABCDEF", DhdMenu.Filter( "abc0def", false, false, 9 ) );
+	}
+	[Fact]
+	public void DialStringAppendsTheOrigin()
+	{
+		Assert.Equal( "GHIJKL#", DhdMenu.DialString( "ghijkl" ) );
+		Assert.Equal( "ABCDEFM@#", DhdMenu.DialString( "ABCDEFM@" ) );
+		Assert.Equal( "ABCDEFSGI", DhdMenu.DialString( "ABCDEFSGI" ) );
 	}
 }

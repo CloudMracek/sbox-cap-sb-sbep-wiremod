@@ -25,6 +25,8 @@ public sealed partial class CapVisual : Component
 	[Sync] public int Chevron { get; set; }
 	[Sync] public string Dialling { get; set; } = "";
 	[Sync] public string Entered { get; set; } = "";
+	[Sync] public string DhdLit { get; set; } = "";
+	[Sync] public int DhdFlags { get; set; }
 	[Sync] public float Radius { get; set; } = 150;
 	[Sync] public float OpenDelay { get; set; } = 1.5f;
 	[Sync] public float OpenTime { get; set; } = 2.2f;
@@ -48,32 +50,49 @@ public sealed partial class CapVisual : Component
 		ChevMask = d.ChevMask; ChevTotal = d.ChevTotal; RingAng = (float)d.RingAngle; RingSpd = (float)d.RingSpeed;
 		Dialling = d.Dialling ?? "";
 		Entered = d.DialString ?? "";
+		DhdLit = d.DhdLit ?? ""; DhdFlags = d.DhdFlags;
 		HostFx( d );
 		if ( d.Kind == CapKind.Gate && Wire.Cap.Stargate.StargateHost.For( d.World ).GateOf( d ) is { } g ) { Radius = (float)g.Radius; OpenDelay = (float)g.Data.OpeningDelay; OpenTime = (float)g.Data.OpenTime; KawooshKind = g.Data.Kawoosh; }
 	}
 
-	/// <summary>The DHD panel's button (the host runs it): the ASCII code of the glyph, 13 is the red dial button.</summary>
+	/// <summary>The dial menu's DIAL: the host dials the listed address on this DHD's gate (DHD-like fast dial when checked, else the slow dialling computer).</summary>
 	[Rpc.Host]
-	public void PressButton( int code )
+	public void DialFromMenu( string address, bool fast )
 	{
 		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d ) return;
-		Wire.Cap.Stargate.StargateHost.For( d.World ).Press( d, code );
+		Wire.Cap.Stargate.StargateHost.For( d.World ).DialFromPanel( d, DhdMenu.DialString( address ), fast );
 	}
 
-	/// <summary>The dial menu's DIAL: the host dials the address on this DHD's gate.</summary>
+	/// <summary>The menu's abort button: stops the dialling or closes the gate.</summary>
 	[Rpc.Host]
-	public void DialFromMenu( string address )
+	public void AbortFromMenu()
 	{
 		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d ) return;
-		Wire.Cap.Stargate.StargateHost.For( d.World ).DialFromPanel( d, address );
+		Wire.Cap.Stargate.StargateHost.For( d.World ).AbortFromDhd( d );
 	}
 
-	/// <summary>Use on a DHD: the central button. With nothing entered and an idle gate it opens the dial menu (this machine only).</summary>
-	public bool OpenMenuIfIdle()
+	/// <summary>The address book of the DHD's gate (the host knows every gate); the answer goes to the asking machine only.</summary>
+	[Rpc.Host]
+	public void RequestMenuRows( string search )
 	{
-		if ( Kind != nameof( CapKind.Dhd ) || Active || Open || Entered.Length > 0 ) return false;
-		DhdDialPanel.Open( this );
-		return true;
+		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d || Rpc.Caller is not { } caller ) return;
+		var rows = Wire.Cap.Stargate.StargateHost.For( d.World ).MenuRows( d, search );
+		var text = string.Join( "\n", rows.Select( r => string.Join( "\t", r.Glyphs, r.Address, r.Group, r.Name, r.Blocked ? "1" : "0" ) ) );
+		using ( Rpc.FilterInclude( caller ) ) MenuRowsRpc( text, GroupSystem, (DhdFlags & 256) != 0 );
+	}
+
+	public event Action<List<DhdMenuRow>, bool, bool> MenuRows;
+
+	[Rpc.Broadcast]
+	void MenuRowsRpc( string text, bool groupSystem, bool local )
+	{
+		var rows = new List<DhdMenuRow>();
+		foreach ( var line in text.Split( '\n', StringSplitOptions.RemoveEmptyEntries ) )
+		{
+			var p = line.Split( '\t' );
+			if ( p.Length >= 5 ) rows.Add( new DhdMenuRow( p[0], p[1], p[2], p[3], p[4] == "1" ) );
+		}
+		MenuRows?.Invoke( rows, groupSystem, local );
 	}
 
 	// ---- every machine: sounds and visuals from the changes ----
@@ -106,8 +125,7 @@ public sealed partial class CapVisual : Component
 			case nameof( CapKind.Iris ): IrisTick( Active ); break;
 			case nameof( CapKind.Rings ): RingsTick(); break;
 		}
-		if ( Kind == nameof( CapKind.Dhd ) ) DhdPartsTick();
-		ExtraPartsTick();
+				ExtraPartsTick();
 		FxTick();
 		if ( Kind != nameof( CapKind.Gate ) ) return;
 		PartsTick();
@@ -140,17 +158,6 @@ public sealed partial class CapVisual : Component
 		if ( !Active && wasActive && !wasOpen && !everOpened && !Open ) Snd( RingClass ? "stargate/dial_fail_sg1.mp3" : "stargate/dial_fail.mp3" );
 		if ( IrisOn != wasIris ) { Snd( IrisOn ? "stargate/iris_close.mp3" : "stargate/iris_open.mp3" ); }
 		wasActive = Active; wasOpen = Open; wasIris = IrisOn;
-	}
-
-	void DhdTick()
-	{
-		if ( Entered != lastEntered )
-		{
-			if ( Entered.Length > lastEntered.Length ) Snd( "stargate/dhd/sg1/press.mp3" );
-			lastEntered = Entered;
-		}
-		if ( Open && !wasOpen ) Snd( "stargate/sg1/lock_dhd.mp3", 0.7f );
-		wasOpen = Open;
 	}
 
 	void IrisTick( bool on )
@@ -190,8 +197,6 @@ public sealed partial class CapVisual : Component
 		return go;
 	}
 
-	bool dhdPartsMade, extraMade;
-
 	/// <summary>The props a class adds besides its base (turret barrels, weapon sockets, glyph rings): only when the base is the converted model.</summary>
 	void ExtraPartsTick()
 	{
@@ -203,16 +208,6 @@ public sealed partial class CapVisual : Component
 			var go = MakePart( "part", p.Model, p.Rot );
 			if ( go != null ) go.LocalPosition = p.Pos;
 		}
-	}
-
-	/// <summary>The DHD's button props (SpawnChevron: one prop_dynamic per model at the DHD's own origin and angles).</summary>
-	void DhdPartsTick()
-	{
-		if ( dhdPartsMade || Class.Length == 0 ) return;
-		dhdPartsMade = true;
-		var n = 0;
-		foreach ( var m in CapParts.DhdButtons( Class ) )
-			if ( MakePart( "button " + ++n, m, Rotation.Identity ) is null ) { }
 	}
 
 	void PartsTick()

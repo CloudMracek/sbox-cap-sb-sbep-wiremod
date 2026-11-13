@@ -532,6 +532,8 @@ class FakeWorld : IGameWorld
 	public double GetMaxFrictionMass() => 2600;
 	public double GetMinFrictionMass() => 6;
 	public double GetMaxAngularVelocity() => 3700;
+	public readonly List<(string Url, Action<string, double> Ok, Action<string> Fail)> Http = new();
+	public void HttpFetch( string url, Action<string, double> onSuccess, Action<string> onError ) => Http.Add( (url, onSuccess, onError) );
 	public readonly List<FakeSound> Sounds = new();
 	public readonly List<string> SoundPaths = new();
 	public IGameSound? CreateSound( IGameEntity entity, string path ) { var snd = new FakeSound( entity, path ); Sounds.Add( snd ); return snd; }

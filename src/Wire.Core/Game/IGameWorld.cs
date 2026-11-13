@@ -184,6 +184,14 @@ public interface IGameWorld
 	double ClampSoundLevel( double level ) => level <= 0 ? 255 : System.Math.Min( level, 255 );
 	/// <summary>SoundDuration(path): seconds, null (nil) when unknown.</summary>
 	double? SoundDuration( string path ) => null;
+
+	// ---- http.lua (E2) ----
+
+	/// <summary>
+	/// http.Fetch(url, success(body, size), failure(error)): one of the callbacks is called later, from the engine's main
+	/// thread. The default never answers (a request stays in progress until the timeout).
+	/// </summary>
+	void HttpFetch( string url, System.Action<string, double> onSuccess, System.Action<string> onError ) { }
 }
 
 /// <summary>ents.FindByClass's wildcard match (a "*" matches any run of characters), case-insensitive as the engine's.</summary>

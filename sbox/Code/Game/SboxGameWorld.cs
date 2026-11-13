@@ -433,4 +433,21 @@ public sealed class SboxGameWorld : IGameWorld
 
 	/// <summary>Approximate: S&amp;box cannot read a sound's length without loading it, so it is unknown (0).</summary>
 	public double? SoundDuration( string path ) => null;
+
+	// ---- http.lua ----
+
+	/// <summary>
+	/// http.Fetch over Http.RequestStringAsync; the continuation runs on the main thread. S&amp;box only allows its
+	/// own allow-listed hosts for some contexts, a refused request reports as an error. The size is the body's length.
+	/// </summary>
+	public void HttpFetch( string url, Action<string, double> onSuccess, Action<string> onError ) => _ = FetchAsync( url, onSuccess, onError );
+
+	static async System.Threading.Tasks.Task FetchAsync( string url, Action<string, double> onSuccess, Action<string> onError )
+	{
+		string body = null, error = null;
+		try { body = await Http.RequestStringAsync( url ); }
+		catch ( Exception e ) { error = e.Message; }
+		if ( error != null ) onError( error );
+		else onSuccess( body ?? "", (body ?? "").Length );
+	}
 }

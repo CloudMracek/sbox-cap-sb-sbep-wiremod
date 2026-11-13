@@ -458,6 +458,12 @@ public interface IGameConstraint
 	bool IsValid { get; }
 	void Remove();
 	void CallOnRemove( System.Action callback );
+	/// <summary>constraint.Type ("Weld", "Rope", "Elastic" ...); empty when the host does not name it.</summary>
+	string ConstraintType => "";
+	/// <summary>Entity:Fire(input, param, delay) on the constraint (the constraint core drives springs with it).</summary>
+	void FireConstraint( string input, string param, double delay ) { }
+	/// <summary>Entity:SetKeyValue(key, value) on the constraint.</summary>
+	void SetConstraintKey( string key, double value ) { }
 }
 
 /// <summary>The trail tool's data table: { Color, Length, StartSize, EndSize, Material [, AttachmentID, Additive] }.</summary>

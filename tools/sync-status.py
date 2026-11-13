@@ -15,6 +15,9 @@ unless the code they point at disappeared, which drops the row back to todo):
   entity   ported  when a C# class under src/Wire.Core declares  ClassName => "<entity class name>"  (e.g. gmod_wire_button;
                    the wire.csv `name`), which is how the registry and the engine layer identify the device
            tested  when additionally a test file in src/*Tests*/ contains "<entity class name>" as a string literal
+  stool    ported  when a C# class under src/Wire.Core declares  ToolName => "<stool name>"  (the wire.csv `name`: the file name in
+                   lua/wire/stools, or wire_adv / wire_debugger / wire_namer for the toolgun's own stools)
+           tested  when additionally a test file in src/*Tests*/Tools/ contains "<stool name>" as a string literal
 Run through tools/check.sh, which only syncs after `dotnet test` passed.
 Usage: python3 -I tools/sync-status.py [--check]
 """
@@ -57,16 +60,23 @@ def main():
     for p in glob.glob(os.path.join(ROOT, "src/Wire.Core/**/*.cs"), recursive=True):
         entity_names |= set(re.findall(r'ClassName\s*=>\s*"([^"]+)"', read(p)))
 
+    tool_names = set()
+    for p in glob.glob(os.path.join(ROOT, "src/Wire.Core/**/*.cs"), recursive=True):
+        tool_names |= set(re.findall(r'ToolName\s*=>\s*"([^"]+)"', read(p)))
+    tool_test_text = "".join(read(p) for p in glob.glob(os.path.join(ROOT, "src/*Tests*/Tools/*.cs")))
+
     changed = 0
     for path in sorted(glob.glob(os.path.join(ROOT, "parity/*.csv"))):
         with open(path, newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
             fields = rows[0].keys() if rows else []
         for r in rows:
-            if r["addon"] != "wire" or r["kind"] not in ("gate", "e2func", "entity"):
+            if r["addon"] != "wire" or r["kind"] not in ("gate", "e2func", "entity", "stool"):
                 continue
             key = r["name"]
-            if r["kind"] == "entity":
+            if r["kind"] == "stool":
+                ported = key in tool_names; tested, port = ported and f'"{key}"' in tool_test_text, "src/Wire.Core/Tools"
+            elif r["kind"] == "entity":
                 ported = key in entity_names; tested, port = ported and f'"{key}"' in test_text, "src/Wire.Core/Entities"
             elif r["kind"] == "gate":
                 tested, ported, port = key in tested_keys, key in gate_keys, "src/Wire.Core/Gates"

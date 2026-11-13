@@ -128,7 +128,7 @@ wire:stool:adv_emarker,wire,stool,adv_emarker,lua/wire/stools/adv_emarker.lua,to
 wire:stool:adv_input,wire,stool,adv_input,lua/wire/stools/adv_input.lua,todo,,
 wire:stool:balloondeployer,wire,stool,balloondeployer,lua/wire/stools/balloondeployer.lua,todo,,
 wire:stool:buoyancy,wire,stool,buoyancy,lua/wire/stools/buoyancy.lua,todo,,
-wire:stool:button,wire,stool,button,lua/wire/stools/button.lua,todo,,
+wire:stool:button,wire,stool,button,lua/wire/stools/button.lua,tested,src/Wire.Core/Tools,
 wire:stool:cam,wire,stool,cam,lua/wire/stools/cam.lua,todo,,
 wire:stool:cd_disk,wire,stool,cd_disk,lua/wire/stools/cd_disk.lua,todo,,
 wire:stool:cd_ray,wire,stool,cd_ray,lua/wire/stools/cd_ray.lua,todo,,

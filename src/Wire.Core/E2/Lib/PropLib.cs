@@ -15,7 +15,7 @@ public static class PropLib
 {
 	const string Key = "propcore";
 
-	sealed class WorldState
+	internal sealed class WorldState
 	{
 		/// <summary>E2totalspawnedprops.</summary>
 		public int TotalSpawned;
@@ -31,21 +31,21 @@ public static class PropLib
 		public readonly Dictionary<IGameEntity, List<IGameConstraint>> Statue = new();
 	}
 
-	sealed class ChipState
+	internal sealed class ChipState
 	{
 		public bool SpawnEffect = true, SpawnUndo = true;
 		/// <summary>self.data.spawnedProps: entity to its undo flag.</summary>
 		public readonly Dictionary<IGameEntity, bool> Spawned = new();
 	}
 
-	static WorldState St( E2Context s )
+	internal static WorldState St( E2Context s )
 	{
 		var w = World( s );
 		if ( !w.Globals.TryGetValue( Key, out var st ) ) w.Globals[Key] = st = new WorldState();
 		return (WorldState)st;
 	}
 
-	static ChipState Chip( E2Context s )
+	internal static ChipState Chip( E2Context s )
 	{
 		if ( !s.Data.TryGetValue( Key, out var st ) ) s.Data[Key] = st = new ChipState();
 		return (ChipState)st!;
@@ -55,7 +55,7 @@ public static class PropLib
 	public static bool IsUnbreakable( WireWorld w, IGameEntity ent )
 		=> w.Globals.TryGetValue( Key, out var st ) && ((WorldState)st).Unbreakable.Contains( ent );
 
-	static double N( object? v ) => (double)v!;
+	internal static double N( object? v ) => (double)v!;
 	static Vec3 V( object? v ) => (Vec3)v!;
 	static Ang A( object? v ) => (Ang)v!;
 	static string S( object? v ) => (string)v!;
@@ -68,7 +68,7 @@ public static class PropLib
 	// ---- limits and validation ----
 
 	/// <summary>PropCore.WithinPropcoreLimits(ply).</summary>
-	static bool WithinLimits( E2Context s )
+	internal static bool WithinLimits( E2Context s )
 	{
 		var w = World( s );
 		var st = St( s );
@@ -146,15 +146,22 @@ public static class PropLib
 	static WireEntityRef Null => WireEntityRef.Null;
 
 	/// <summary>PropCore.CreateProp(self, model, pos, angles, freeze).</summary>
-	static object? CreateProp( E2Context s, string model, Vec3 pos, Ang angles, double freeze )
+	internal static object? CreateProp( E2Context s, string model, Vec3 pos, Ang angles, double freeze, string? vehicleType = null )
 	{
 		if ( !WithinLimits( s ) ) return s.Throw( "Prop limit reached! (cooldown or max)", Null );
 		var g = Game( s );
 		var ply = Player( s );
 		if ( !g.CanModel( ply, model, 0 ) ) return Null;
+		if ( vehicleType != null && !g.CanSpawnVehicle( ply, model, vehicleType ) ) return Null;
 
 		var chip = Chip( s );
-		var prop = g.SpawnProp( ply, ClampPos( pos ), angles, model, chip.SpawnEffect );
+		IGameEntity? prop;
+		if ( vehicleType != null )
+		{
+			if ( !g.IsSeatVehicleType( vehicleType ) ) return s.Throw( "Seat type '" + vehicleType + "' is invalid", Null );
+			prop = g.SpawnVehicle( ply, ClampPos( pos ), angles, model, vehicleType, chip.SpawnEffect );
+		}
+		else prop = g.SpawnProp( ply, ClampPos( pos ), angles, model, chip.SpawnEffect );
 		if ( !Valid( prop ) ) return Null;
 
 		var phys = prop!.GetPhysicsObject();

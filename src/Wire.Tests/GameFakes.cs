@@ -379,6 +379,18 @@ class FakeEntity : IGameEntity
 	public void AddRelationship( string input ) => Log.Add( "rel " + input );
 	public Dictionary<IGameEntity, int> Dispositions = new();
 	public int Disposition( IGameEntity target ) => Dispositions.TryGetValue( target, out var d ) ? d : 0;
+	public bool NoDupe; public string? NoDupeBy;
+	public bool GetDoNotDuplicate() => NoDupe;
+	public string? GetMarkedNoDupeBy() => NoDupeBy;
+	public void SetNoDupe( string steamId, bool noDupe ) { NoDupeBy = steamId; NoDupe = noDupe; Log.Add( "nodupe " + noDupe ); }
+	public void SetEyeTarget( Vec3 pos ) => Log.Add( "eye " + pos.X + "," + pos.Y + "," + pos.Z );
+	public void SetFlexWeight( int flex, double weight ) => Log.Add( "flex " + flex + "=" + weight );
+	public void SetFlexScale( double scale ) => Log.Add( "flexscale " + scale );
+	public readonly Dictionary<int, Action<GameCollision>> CollisionCallbacks = new();
+	public int NextCollisionId = 1;
+	public int AddCollisionCallback( Action<GameCollision> callback ) { int id = NextCollisionId++; CollisionCallbacks[id] = callback; return id; }
+	public void RemoveCollisionCallback( int id ) => CollisionCallbacks.Remove( id );
+	public Dictionary<string, object?>? SentData;
 }
 
 class FakePlayer : FakeEntity, IGamePlayer
@@ -552,6 +564,37 @@ class FakeWorld : IGameWorld
 		e.Log.Add( "spawn effect " + effect );
 		Spawned.Add( e );
 		Entities[e.EntIndex] = e;
+		return e;
+	}
+	public List<GameSentClass> Sents = new();
+	public HashSet<string> EntityTab = new();
+	public bool SentHookOk = true, SentOk = true;
+	public Dictionary<string, object?>? LastSentData;
+	public IReadOnlyList<GameSentClass> SentRegistry() => Sents;
+	public bool IsSpawnableEntity( string c ) => EntityTab.Contains( c );
+	public bool IsValidProp( string model ) => !BadModels.Contains( model );
+	public bool CanSpawnSentHook( string c, object? chip ) => SentHookOk;
+	public bool CanSpawnSent( IGamePlayer? ply, string c ) => SentOk;
+	public GameSentResult SpawnRegisteredSent( IGamePlayer? ply, GameSentClass sent, Vec3 pos, Ang ang, IReadOnlyDictionary<string, object?> data )
+	{
+		if ( sent.Name == "factoryfail" ) return new( null, "boom", null );
+		LastSentData = new Dictionary<string, object?>( data );
+		var e = new FakeEntity( 800 + Spawned.Count, sent.Name ) { Pos = pos, Yaw = ang.Y, Owner = ply, Phys = new FakePhysics(), SentData = LastSentData };
+		Spawned.Add( e ); Entities[e.EntIndex] = e;
+		return new( e, null, null );
+	}
+	public IGameEntity? SpawnEntityTabSent( IGamePlayer? ply, string c, Vec3 pos, Ang ang )
+	{
+		var e = new FakeEntity( 800 + Spawned.Count, c ) { Pos = pos, Yaw = ang.Y, Owner = ply, Phys = new FakePhysics() };
+		Spawned.Add( e ); Entities[e.EntIndex] = e;
+		return e;
+	}
+	public bool IsSeatVehicleType( string t ) => t == "Seat_Airboat";
+	public IGameEntity? SpawnVehicle( IGamePlayer? owner, Vec3 pos, Ang ang, string model, string vehicleType, bool effect )
+	{
+		var e = new FakeEntity( 900 + Spawned.Count, "prop_vehicle_prisoner_pod" ) { Pos = pos, Yaw = ang.Y, Model = model, Owner = owner, Phys = new FakePhysics() };
+		e.Log.Add( "vehicle " + vehicleType );
+		Spawned.Add( e ); Entities[e.EntIndex] = e;
 		return e;
 	}
 	public bool RefuseConstraints;

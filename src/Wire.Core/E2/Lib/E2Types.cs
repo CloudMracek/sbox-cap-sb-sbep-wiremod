@@ -39,7 +39,7 @@ public static class E2Types
 		r.RegisterType( "bone", "b", () => null, typeCheck: BoneLib.NotABone );
 		r.RegisterType( "effect", "xef", () => null, typeCheck: v => v == null );
 		r.RegisterType( "damage", "xdm", () => null, typeCheck: v => v == null );
-		r.RegisterType( "collision", "xcd", () => null, typeCheck: v => v == null );
+		r.RegisterType( "collision", "xcd", () => null, typeCheck: v => v is not GameCollision );
 		r.RegisterType( "function", "f", () => null, typeCheck: v => v is not E2Lambda );
 
 		// Wire port types the stock wire library lacks, so @inputs/@outputs of these types can be adjusted.

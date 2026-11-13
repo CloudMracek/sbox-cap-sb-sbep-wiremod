@@ -81,19 +81,6 @@ public sealed partial class CapVisual
 		RingsHost.For( d.World ).PanelDial( d, address ?? "" );
 	}
 
-	/// <summary>ENT.Sounds[1] / [2] of the three panels, and the window's "Dial Button" sound.</summary>
-	void PanelSound( float which )
-	{
-		var ring = Class == "ring_panel_goauld" || Class == "ring_panel";
-		var path = which switch
-		{
-			3 => "button/ring_button1.mp3",
-			1 => ring ? "button/ring_button1.mp3" : "button/ancient_button1.wav",
-			_ => ring ? "button/ring_button2.mp3" : "button/ancient_button2.wav",
-		};
-		CapSound.Play( path, WorldPosition );
-	}
-
 	// ---- label overlay (ENT:Draw): the numbers and DIAL fade in near the middle of the panel, entered and aimed ones are bright ----
 
 	void PanelHudTick()
@@ -110,7 +97,7 @@ public sealed partial class CapVisual
 		float rest = len <= 20 ? 50 : 0;
 		var aimed = (cam.WorldPosition - midW).Length <= 140 ? RingPanel.Aiming( Class, local ) : null;
 		int count = RingPanel.ButtCount( Class );
-		var table = RingPanel.ButtonPos( Class );
+		var table = RingPanel.ButtonPosOf( Class );
 		int i = 0;
 		foreach ( var (key, pos) in table.OrderBy( kv => kv.Key == "DIAL" ? 99 : int.Parse( kv.Key ) ) )
 		{

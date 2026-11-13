@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Wire.Gmod;
 
@@ -176,6 +177,7 @@ public partial class Entity
 	/// <summary>self:SetWire(name, value): only a changed value is sent on.</summary>
 	public void SetWire( string name, object? value )
 	{
+		if ( value is bool bv ) value = bv ? 1.0 : 0.0; // wire_rd SetWire: bool -> 1/0 for NORMAL
 		if ( wireOut.TryGetValue( name, out var old ) && Equals( old, value ) ) return;
 		wireOut[name] = value;
 		World.RaiseWire( this, name, value );
@@ -203,16 +205,18 @@ public partial class Entity
 
 	internal void SimulateMotion( double dt )
 	{
-		if ( !motionController || phys == null ) return;
+		if ( !motionController || phys == null || PhysicsSimulateNoop ) return;
 		PhysicsSimulate( phys, dt );
 	}
 
 	internal void ProbeTouch()
 	{
-		if ( !trigger || World.TouchProbe == null ) return;
+		if ( !(trigger || WantsTouch) || World.TouchProbe == null ) return;
 		var now = new HashSet<Entity>( World.TouchProbe( this ) );
 		foreach ( var e in now ) if ( touching.Add( e ) ) StartTouch( e );
+		foreach ( var e in touching.Where( x => !now.Contains( x ) ).ToArray() ) EndTouch( e );
 		touching.IntersectWith( now );
+		foreach ( var e in now ) Touch( e );
 	}
 
 	/// <summary>Player:GetEyeTrace(): the engine's, unless the engine layer injected the aim (<see cref="GmodWorld.EyeTrace"/>).</summary>
@@ -262,7 +266,7 @@ public sealed class ShadowParams
 }
 
 /// <summary>EffectData() for util.Effect.</summary>
-public sealed class EffectData
+public sealed partial class EffectData
 {
 	public Vec3 Origin, Start, Normal;
 	public double Magnitude, Scale, Radius;

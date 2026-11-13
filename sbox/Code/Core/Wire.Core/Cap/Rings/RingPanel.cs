@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Wire.Gmod;
 using static Wire.Gmod.Gmod;
+using static Wire.Gmod.GmodConst;
 
 namespace Wire.Cap.Rings;
 

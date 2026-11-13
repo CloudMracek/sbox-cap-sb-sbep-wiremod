@@ -7,7 +7,6 @@ namespace Wire.Gmod;
 public partial class Entity
 {
 	string entName = "";
-	int collisionGroup;
 	readonly Dictionary<string, object?> vars = new();
 	/// <summary>Local collision box of a scripted entity (Entity:OBBMins / OBBMaxs); an engine entity answers from its model.</summary>
 	public Vec3 ObbMins, ObbMaxs;
@@ -32,10 +31,10 @@ public partial class Entity
 	public void SetVar( string key, object? value ) => vars[key] = value;
 	public object? GetVar( string key, object? def = null ) => vars.TryGetValue( key, out var v ) ? v : def;
 
-	public void SetCollisionGroup( int group ) { collisionGroup = group; Backing?.SetCollisionGroup( group ); }
-	public int GetCollisionGroup() => Backing?.GetCollisionGroup() ?? collisionGroup;
+	public void SetCollisionGroup( int group ) { CollisionGroup = group; Backing?.SetCollisionGroup( group ); }
+	public int GetCollisionGroup() => Backing?.GetCollisionGroup() ?? CollisionGroup;
 	/// <summary>Entity:DrawShadow(bool): the shadow is drawn by the engine layer; a scripted entity without a model has none.</summary>
-	public void DrawShadow( bool draw ) { }
+	public void DrawShadow( bool draw ) { ShadowDrawn = draw; Backing?.DrawShadow( draw ); }
 
 	public Vec3 OBBMins() => Backing != null ? Backing.OBBMins() : ObbMins;
 	public Vec3 OBBMaxs() => Backing != null ? Backing.OBBMaxs() : ObbMaxs;

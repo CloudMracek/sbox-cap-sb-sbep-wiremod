@@ -23,13 +23,6 @@ public static partial class util
 	public static bool tobool( object? v ) => Gmod.tobool( v );
 }
 
-public static partial class Gmod
-{
-	// enums of GMod the scripts name
-	public const int MOVETYPE_WALK = 2, MOVETYPE_NOCLIP = 8, MOVETYPE_VPHYSICS = 6;
-	public const int SOLID_VPHYSICS = 6, RENDERMODE_TRANSALPHA = 4, SIMPLE_USE = 3, COLLISION_GROUP_PROJECTILE = 13;
-}
-
 /// <summary>game.SinglePlayer(): the engine layer knows; a dedicated or multiplayer world answers false.</summary>
 public static partial class game
 {
@@ -54,15 +47,6 @@ public sealed partial class GmodWorld
 		Enter();
 		fn( ply, cmd, args );
 		return true;
-	}
-
-	/// <summary>The one GmodWorld of a WireWorld (made on first use and kept in its Globals).</summary>
-	public static GmodWorld For( WireWorld w )
-	{
-		if ( w.Globals.TryGetValue( HookKey, out var g ) ) return (GmodWorld)g;
-		var world = new GmodWorld( w );
-		w.Globals[HookKey] = world;
-		return world;
 	}
 
 	/// <summary>Model radius for the touch test of a trigger entity (Entity:SetTrigger): the engine layer answers from the model bounds.</summary>

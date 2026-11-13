@@ -94,14 +94,12 @@ public sealed class Trace
 }
 
 /// <summary>The TraceResult of util.TraceLine, with entities as the shim has them.</summary>
-public sealed class TraceRes
+public sealed partial class TraceRes
 {
 	public bool Hit, HitWorld, HitNonWorld;
 	public Vec3 StartPos, HitPos, HitNormal;
 	public Entity? Entity;
 	public double Fraction;
-	/// <summary>table.Copy(trace).</summary>
-	public TraceRes Copy() => new TraceRes { Hit = Hit, HitWorld = HitWorld, HitNonWorld = HitNonWorld, StartPos = StartPos, HitPos = HitPos, HitNormal = HitNormal, Entity = Entity, Fraction = Fraction };
 }
 
 /// <summary>util.* of GMod.</summary>
@@ -110,10 +108,10 @@ public static partial class util
 	public static TraceRes TraceLine( Trace t )
 	{
 		var w = GmodWorld.Current;
-		if ( w.Tracer != null ) return w.Tracer( t );
+		if ( w.Tracer != null ) { var tr = w.Tracer( t ); tr.StartPos = t.start; tr.Normal = SourceMath.Normalized( t.endpos - t.start ); return tr; }
 		var data = new TraceData { Start = t.start, EndPos = t.endpos, Filter = t.filter.Where( e => e?.Backing != null ).Select( e => e.Backing! ).ToList() };
 		var r = w.Game.TraceLine( data );
-		return new TraceRes { StartPos = t.start, Hit = r.Hit, HitWorld = r.HitWorld, HitNonWorld = r.Hit && !r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction };
+		return new TraceRes { StartPos = t.start, Hit = r.Hit, HitWorld = r.HitWorld, HitNonWorld = r.Hit && !r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction, Normal = SourceMath.Normalized( t.endpos - t.start ) };
 	}
 	public static void Effect( string name, EffectData d ) => GmodWorld.Current.RaiseEffect( name, d );
 	public static void PrecacheModel( string model ) { }
@@ -121,7 +119,7 @@ public static partial class util
 }
 
 /// <summary>hook.Call / hook.Add of the GAMEMODE hooks the addon fires.</summary>
-public static class hook
+public static partial class hook
 {
 	public static void Add( string name, string id, Func<object?[], object?> fn )
 	{

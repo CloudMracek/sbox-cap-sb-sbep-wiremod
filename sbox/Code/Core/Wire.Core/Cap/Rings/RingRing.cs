@@ -3,6 +3,7 @@
 using System;
 using Wire.Gmod;
 using static Wire.Gmod.Gmod;
+using static Wire.Gmod.GmodConst;
 
 namespace Wire.Cap.Rings;
 

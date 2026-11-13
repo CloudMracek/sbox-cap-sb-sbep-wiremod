@@ -23,6 +23,7 @@ public sealed partial class GmodWorld
 	readonly List<ConstraintRel> relations = new();
 	/// <summary>Every constraint of scripted entities (and the ones scripts made on engine entities) that is still alive.</summary>
 	public IReadOnlyList<ConstraintRel> Relations { get { relations.RemoveAll( r => !r.IsValid() ); return relations; } }
+	internal void RemoveRelation( ConstraintRel r ) => relations.Remove( r );
 	internal ConstraintRel AddRelation( string type, Entity a, Entity b, IGameConstraint? engine )
 	{
 		var r = new ConstraintRel { Type = type, A = a, B = b, Engine = engine };
@@ -49,17 +50,19 @@ public static partial class constraint
 		return true;
 	}
 
-	/// <summary>constraint.Weld(e1, e2, bone1, bone2, forcelimit, nocollide).</summary>
-	public static bool Weld( Entity a, Entity b, int bone1, int bone2, double forcelimit, bool nocollide )
+	/// <summary>constraint.Weld(e1, e2, bone1, bone2, forcelimit, nocollide): the constraint entity (IsValid / Remove), null when it was not made (GMod returns false).</summary>
+	public static Constraint? Weld( Entity a, Entity b, int bone1, int bone2, double forcelimit, bool nocollide )
 	{
 		var w = GmodWorld.Current;
-		if ( a == null || b == null || a == b ) return false;
-		if ( !(a.IsValid() || a.IsWorld()) || !(b.IsValid() || b.IsWorld()) ) return false;
+		if ( a == null || b == null || a == b ) return null;
+		if ( !(a.IsValid() || a.IsWorld()) || !(b.IsValid() || b.IsWorld()) ) return null;
 		IGameConstraint? engine = null;
 		if ( a.Backing != null && b.Backing != null ) engine = w.Game.CreateWeld( a.Backing, b.Backing, bone1, bone2, forcelimit );
-		w.AddRelation( "Weld", a, b, engine );
+		var rel = w.AddRelation( "Weld", a, b, engine );
 		if ( nocollide ) NoCollide( a, b, bone1, bone2 );
-		return true;
+		var c = new Constraint();
+		c.OnRemoved = () => { engine?.Remove(); w.RemoveRelation( rel ); };
+		return c;
 	}
 
 	/// <summary>The constraints of an entity: the relations of the shim and the ones the engine lists (ent.Constraints).</summary>

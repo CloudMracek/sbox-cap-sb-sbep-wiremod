@@ -249,6 +249,7 @@ E2EditorWindow
 		height: 24px;
 		padding: 0 10px;
 		justify-content: center;
+		align-items: flex-start;
 		cursor: pointer;
 		border-top: 1px solid #000000;
 		&.idle { background-color: #2a2a2a; color: #8a8a8a; }

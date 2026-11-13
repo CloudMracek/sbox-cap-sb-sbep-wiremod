@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/vector/gate_vector_rand.prefab",
+  "Title": "Random",
+  "Description": "Wire gate Random",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

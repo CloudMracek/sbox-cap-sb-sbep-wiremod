@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/doors_and_ramps/sgc_ramp.prefab",
+  "Title": "SGC Ramp",
+  "Description": "SGC Ramp (sgc_ramp)",
+  "Category": "Stargate/Doors and Ramps",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

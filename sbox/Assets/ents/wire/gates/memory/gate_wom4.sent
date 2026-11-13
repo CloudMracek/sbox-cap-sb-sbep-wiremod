@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/memory/gate_wom4.prefab",
+  "Title": "Write Only Memory(4 store)",
+  "Description": "Wire gate Write Only Memory(4 store) Inputs: Clk, AddrWrite, Data.",
+  "Category": "Wire/Gates/Memory",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

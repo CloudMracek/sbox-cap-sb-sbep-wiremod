@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/environment/base_terraformer.prefab",
+  "Title": "Planet Terraformer",
+  "Description": "Terraformes Planets",
+  "Category": "Spacebuild/Environment",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

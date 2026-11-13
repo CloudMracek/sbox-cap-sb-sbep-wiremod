@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/physics/gmod_wire_explosive.prefab",
+  "Title": "Wire Explosive",
+  "Description": "Creates a variety of different explosives for wire system.",
+  "Category": "Wire/Physics",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

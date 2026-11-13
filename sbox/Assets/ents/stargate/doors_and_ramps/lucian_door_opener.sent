@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/doors_and_ramps/lucian_door_opener.prefab",
+  "Title": "Lucian Door Opener",
+  "Description": "Lucian Door Opener (lucian_door_opener)",
+  "Category": "Stargate/Doors and Ramps",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

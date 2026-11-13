@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/arithmetic/gate_-2d.prefab",
+  "Title": "Subtract",
+  "Description": "Wire gate Subtract Inputs: A, B.",
+  "Category": "Wire/Gates/Arithmetic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

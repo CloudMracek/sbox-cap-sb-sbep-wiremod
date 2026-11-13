@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/other/other_probe.prefab",
+  "Title": "Environment Probe",
+  "Description": "Environment Probe (other_probe)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

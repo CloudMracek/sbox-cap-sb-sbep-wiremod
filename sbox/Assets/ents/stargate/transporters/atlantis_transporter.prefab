@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "831daa89-a7dc-bc63-ab69-54d11d7383b9",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "atlantis_transporter",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "46a55f12-1dbe-6ee4-e2db-f05560c96484",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/tiny/atl_transporter/atl_transporter.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "50023ebd-3561-4090-bbd6-51e8b9405f26",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/tiny/atl_transporter/atl_transporter.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "76240c99-8806-70d2-94fc-e6eaeb154cdd",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "b5051d12-a60a-2e08-1f6c-95c16dc9eb4e",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "atlantis_transporter"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "77ffd74b-750a-71fa-b3fd-ca343cef282e",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

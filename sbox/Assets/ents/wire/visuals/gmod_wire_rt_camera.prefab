@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "e152011b-1ad4-25ef-0f5c-8124b58ae1ea",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_rt_camera",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.2,0.2,0.2",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "c122da4f-879d-140f-eba6-1c582852fce0",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 0.2
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "77a14ca9-c56d-6707-c8a1-29c96605e0a4",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "models/dev/box.vmdl"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "6fb8108e-1a2c-46ad-1e7c-fa496079f256",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "IsTrigger": false,
+        "Scale": "50,50,50"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "e30d3839-7378-46c1-5c4f-0a3100f28006",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "0160ce29-1d9f-bb7a-4088-7824313ee544",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_rt_camera"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

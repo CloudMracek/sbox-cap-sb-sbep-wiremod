@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "abb8976d-85a0-7c83-40c3-e5573324eab2",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_speedometer",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "0884710e-86ae-82b3-f165-b95c4c32c90a",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_speed.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "9aa881ff-aa72-a27b-f06d-29e9b360af5b",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_speed.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "44966a43-dbdd-c7a7-cbf8-b280ff3a89b2",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "ae6630db-4f43-4c12-5848-4ec6b3a82e1e",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_speedometer"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

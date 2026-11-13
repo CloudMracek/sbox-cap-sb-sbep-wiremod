@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/input_output/gmod_wire_interactiveprop.prefab",
+  "Title": "Interactive Prop (Wire)",
+  "Description": "Opens a UI panel which controls outputs for use with wire system.",
+  "Category": "Wire/Input, Output",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

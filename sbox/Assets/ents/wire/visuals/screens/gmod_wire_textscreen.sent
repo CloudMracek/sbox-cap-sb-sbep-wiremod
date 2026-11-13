@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/visuals/screens/gmod_wire_textscreen.prefab",
+  "Title": "Wire Text Screen",
+  "Description": "Spawns a screen that displays text.",
+  "Category": "Wire/Visuals/Screens",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "8ff38f81-c00e-5d59-29ec-0d6108a83f43",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "transporter",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "e6cc56da-aab0-835a-4b0e-d38a6683b3ec",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/boba_fett/props/asgard_console/asgard_console.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "4489a1c2-cbad-bd0d-4536-2357f1d959b8",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/boba_fett/props/asgard_console/asgard_console.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "4b2f9a27-0395-7fea-6834-55321016c437",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "1f7f0351-4ac0-6dbe-6e64-dd11a427cb7f",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "transporter"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "6cb9f587-b3cc-b6b7-a594-4a95ae84abf5",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

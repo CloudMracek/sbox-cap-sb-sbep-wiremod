@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/vehicle_control/gmod_wire_pod.prefab",
+  "Title": "Wire Pod Controller",
+  "Description": "Spawn/link a Wire Pod controller.",
+  "Category": "Wire/Vehicle Control",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

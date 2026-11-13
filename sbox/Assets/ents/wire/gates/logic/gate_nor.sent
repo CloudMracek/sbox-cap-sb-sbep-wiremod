@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/logic/gate_nor.prefab",
+  "Title": "Not Or (None)",
+  "Description": "Outputs 1 if there are no inputs greater than 0. Inputs: A, B, C, D, E, F, G, H.",
+  "Category": "Wire/Gates/Logic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

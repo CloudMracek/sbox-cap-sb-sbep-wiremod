@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "e74ce842-6492-2fd9-1106-a574d063c94c",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_rt_screen",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "44a14ad6-ebb8-c853-7f33-121fce3fb1ac",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/kobilica/wiremonitorbig.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "b2c2c79f-e639-60c1-59b1-6a1969d6df84",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/kobilica/wiremonitorbig.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "7945498b-3156-3e44-893c-0585807da8b9",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "e0cfc473-e301-2511-766d-a4f990de4b9b",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_rt_screen"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

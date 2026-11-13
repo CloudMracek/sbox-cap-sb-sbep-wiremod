@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/vector/gate_vector_divide.prefab",
+  "Title": "Division",
+  "Description": "Wire gate Division Inputs: A, B.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

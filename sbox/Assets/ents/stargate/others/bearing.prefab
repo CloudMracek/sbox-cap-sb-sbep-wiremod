@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "960f55be-dbb0-7010-3983-6e9e63496e11",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "bearing",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "9c4880bf-c987-f36d-e051-6ee22f0c5658",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/gatebearing/bearing.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "40661f4b-d5e9-30ff-b654-4c6cbe65110c",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/gatebearing/bearing.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "83c9bd4a-4d2c-7079-ec57-0553b8038559",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "0adfbf4a-4252-9bec-5470-de50d24dcca1",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "bearing"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "4439a489-1e48-4a6a-8e5a-1377049ff64e",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

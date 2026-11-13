@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "89765c9c-2ed2-eb72-faa0-95073232a552",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_value",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "f2f11130-a55f-fc51-51f3-edb92bd8f4c9",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/kobilica/value.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "634a2ff6-b8d2-2753-4d73-4750f81b97f8",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/kobilica/value.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "d7bbd639-832f-240c-1add-dab7b4633629",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "55291fbe-7538-baf9-011c-dda39e688911",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_value"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

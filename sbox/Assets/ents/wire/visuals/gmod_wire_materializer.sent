@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/visuals/gmod_wire_materializer.prefab",
+  "Title": "Wire Materializer",
+  "Description": "Spawns a materializer for use with the wire system.",
+  "Category": "Wire/Visuals",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

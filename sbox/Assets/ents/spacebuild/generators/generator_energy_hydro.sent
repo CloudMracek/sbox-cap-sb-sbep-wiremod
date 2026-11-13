@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/generators/generator_energy_hydro.prefab",
+  "Title": "Hydro Generator",
+  "Description": "Hydro Generator (generator_energy_hydro)",
+  "Category": "Spacebuild/Generators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

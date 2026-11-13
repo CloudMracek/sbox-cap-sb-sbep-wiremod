@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "31140626-7f11-ed8a-1369-b427a89335dc",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_tollan",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "06796846-a22a-11cb-9282-b0b47eb3206a",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/alexalx/stargate_cebt/sgtbase.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "7c11e950-7668-6f2c-5219-cf640139d933",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/alexalx/stargate_cebt/sgtbase.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "7f616501-8d6c-3096-dadc-65892ae644ad",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "799fd4ab-1d3f-2cc0-779a-2fcb9eec52ea",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "stargate_tollan"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "388d916f-7ff7-9187-e2d2-b7461e360818",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

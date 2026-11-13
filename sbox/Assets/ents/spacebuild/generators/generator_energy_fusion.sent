@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/generators/generator_energy_fusion.prefab",
+  "Title": "Fusion Reactor",
+  "Description": "Fusion Reactor (generator_energy_fusion)",
+  "Category": "Spacebuild/Generators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

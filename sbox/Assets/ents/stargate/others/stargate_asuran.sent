@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/stargate_asuran.prefab",
+  "Title": "Asuran Satellite",
+  "Description": "Asuran Satellite (stargate_asuran)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

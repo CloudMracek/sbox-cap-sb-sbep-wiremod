@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "fd370e72-0e7d-20fa-94f7-240b18f469ce",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sodan_obelisk",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "c2325233-bcad-cdbc-bfea-242ddd4f5cf8",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/zsdaniel/ancient-obelisk/obelisk.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "b5451c8c-67d3-27a2-386b-248e71cfe001",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/zsdaniel/ancient-obelisk/obelisk.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "8e934120-73e7-aa4a-99bd-ba42b1a4f65d",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "af02af62-67cc-0d4e-7931-a86a0d56c3f5",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "sodan_obelisk"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "33055ee9-62f7-c3c6-94ff-138cec344e40",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

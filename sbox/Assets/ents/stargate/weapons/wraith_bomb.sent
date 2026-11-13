@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/weapons/wraith_bomb.prefab",
+  "Title": "Wraith Stun Bomb",
+  "Description": "Wraith Stun Bomb (wraith_bomb)",
+  "Category": "Stargate/Weapons",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

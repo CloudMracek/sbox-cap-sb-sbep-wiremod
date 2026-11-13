@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/physics/gmod_wire_weight.prefab",
+  "Title": "Wire Weight",
+  "Description": "Spawns a weight.",
+  "Category": "Wire/Physics",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

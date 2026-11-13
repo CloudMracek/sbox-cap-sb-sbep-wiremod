@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "8349e175-3c79-72ea-79c6-b12288015099",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "telchak",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "0daaf87f-6898-c8a8-7f20-cb949a9bcb1e",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/telchak/telchak.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "bc44a936-7de9-8730-4cd2-7bbd0d12c4c6",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/telchak/telchak.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "e942ac61-41c9-c448-4012-fe9b5257bd30",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "b90fac8b-15b1-7a2d-1274-649f7d8fdfa8",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "telchak"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "69781905-3f05-22ae-3630-dc244765418d",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

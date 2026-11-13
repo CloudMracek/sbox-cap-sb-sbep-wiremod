@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/storage/storage_gas.prefab",
+  "Title": "Gas Tank",
+  "Description": "Gas Tank (storage_gas)",
+  "Category": "Spacebuild/Storage",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

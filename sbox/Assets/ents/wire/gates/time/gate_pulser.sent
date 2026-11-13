@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/time/gate_pulser.prefab",
+  "Title": "Pulser",
+  "Description": "Activates for one tick every TickTime while Run is set. Inputs: Run, Reset, TickTime.",
+  "Category": "Wire/Gates/Time",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/other/kawoosh_hurt.prefab",
+  "Title": "Kawoosh",
+  "Description": "Kawoosh (kawoosh_hurt)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

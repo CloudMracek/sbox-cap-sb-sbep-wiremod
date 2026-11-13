@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/other/gmod_wire_cd_lock.prefab",
+  "Title": "Wire CD Lock",
+  "Description": "Wire CD Lock",
+  "Category": "Wire/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

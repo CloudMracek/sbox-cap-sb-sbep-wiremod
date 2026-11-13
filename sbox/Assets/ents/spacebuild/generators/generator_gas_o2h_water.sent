@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/generators/generator_gas_o2h_water.prefab",
+  "Title": "Water Air Extractor",
+  "Description": "Water Air Extractor (generator_gas_o2h_water)",
+  "Category": "Spacebuild/Generators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

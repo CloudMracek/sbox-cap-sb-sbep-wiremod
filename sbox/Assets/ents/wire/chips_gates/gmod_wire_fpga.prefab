@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "4948d7b6-e8e0-a91c-b6cd-a6171ebd437d",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_fpga",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "6fea668e-2eaa-8d20-f8a5-6850287704dd",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/bull/gates/processor.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "76bb711c-a8cc-61cd-cfbd-4abfecf9fc11",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/bull/gates/processor.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "4edf4146-b3da-a6d3-92ce-fb89ed984e28",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "1e3f642d-d6ca-3f5c-fead-0464291d2de5",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_fpga"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

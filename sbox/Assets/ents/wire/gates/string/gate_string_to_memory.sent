@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/string/gate_string_to_memory.prefab",
+  "Title": "String => Memory",
+  "Description": "Wire gate String => Memory Inputs: A.",
+  "Category": "Wire/Gates/String",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

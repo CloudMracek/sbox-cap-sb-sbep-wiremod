@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/vector/gate_vector_convto.prefab",
+  "Title": "Compose",
+  "Description": "Combines three numbers into a vector. Inputs: X, Y, Z.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

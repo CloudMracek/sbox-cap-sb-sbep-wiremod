@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "eed2feba-8b16-dae1-9c6f-7fad84b0a2ca",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ship_shield",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "832a4bc5-d0f2-03d8-a876-e95fa1ac18f0",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/shields/destiny_shield.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "3fff7ddc-1116-f5af-c569-6b811f4d5a23",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/shields/destiny_shield.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "2aa09306-c1ae-1564-1616-2cb2d951f950",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "4eddd83e-2c68-8cde-b76c-3a393f4f5c35",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "ship_shield"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "571cdbaf-cfd7-271d-9416-fb4aa1afeb0b",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

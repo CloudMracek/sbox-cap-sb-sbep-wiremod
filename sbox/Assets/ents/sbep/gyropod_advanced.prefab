@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "d87e0477-fa41-e875-15e7-9011956e68c8",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gyropod_advanced",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.2,0.2,0.2",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "4bd24c3e-6d45-0d91-5e31-98f3da664746",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 0.2
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "61f73b78-88c9-e587-25be-5d9e25e82058",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "models/dev/box.vmdl"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "9218eba4-97f1-02d9-1897-e5b71b8c095c",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "IsTrigger": false,
+        "Scale": "50,50,50"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "f9aa2a32-9970-3e2a-603a-12d85ed4133c",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "fa9fe3c2-387c-fe15-f32e-b753c37541d2",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gyropod_advanced"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "92238339-8a66-64d5-8deb-8aa2df91c5b9",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_gpu",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "49df1494-9ff0-45cd-555c-2a38e168aa02",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/cheeze/wires/cpu.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "c0590a98-289a-7a65-57e2-81353f1d8724",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/cheeze/wires/cpu.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "c6436f32-d8dd-76c4-3a30-f2512f76a188",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "03ed5e54-66ae-d54b-8ce7-3ef9236c7b8b",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_gpu"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

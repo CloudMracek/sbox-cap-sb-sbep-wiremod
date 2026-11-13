@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "10569b87-1eee-6468-c7b6-a8d55530e1a1",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gate_entity_applytorq",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "c825e095-a02d-9eba-de3e-e97f3c8f75ce",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_gate.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "408e12f1-652e-bcf0-ca3e-875a8ca6a8fe",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_gate.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "c4f7883b-01fb-5d31-d309-bc2b9dcc7f01",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.GateEntity",
+        "__guid": "6e192835-be72-3a9e-b1e1-0d83c8a4cf1c",
+        "__enabled": true,
+        "Flags": 0,
+        "Action": "entity_applytorq"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

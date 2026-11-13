@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/visuals/gmod_wire_fx_emitter.prefab",
+  "Title": "Wire FX Emitter",
+  "Description": "Wire FX Emitter Emits effects eh?",
+  "Category": "Wire/Visuals",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

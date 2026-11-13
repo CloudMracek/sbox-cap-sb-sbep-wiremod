@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "1e7a352f-05c8-ba2d-156f-528524d211f7",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sg_vehicle_glider",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "9792643d-b7f8-3af5-0531-3890e390612d",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/deathglider/deathglider.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "097e8db6-ecb3-14ca-407e-33a81f2105af",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/deathglider/deathglider.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "d916300b-871b-53a7-974f-387d20ba6824",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "8b32c7cb-be10-b11f-2351-1ccd0f9f861c",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "sg_vehicle_glider"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "045d7640-ac7b-19a3-d500-0add1e484f15",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

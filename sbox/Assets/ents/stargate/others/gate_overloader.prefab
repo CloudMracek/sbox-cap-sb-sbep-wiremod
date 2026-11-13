@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "ecabd811-ca0b-3cd8-9a3e-0394f0e9ad18",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gate_overloader",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "8bf599d1-8c80-1fc1-39e3-8ff296709566",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/pyro_overloader/overloader.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "6f7280f4-b8e4-70a9-697c-8e783a53eecd",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/pyro_overloader/overloader.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "c288d62e-0b2d-0378-ecb6-184dec69b527",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "fb1edeae-5dca-542f-e298-3cbb85d48dc6",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gate_overloader"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "e4da8715-32a6-b458-249d-4b7d7f6261ef",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

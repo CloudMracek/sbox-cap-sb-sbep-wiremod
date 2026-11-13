@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/chips_gates/gmod_wire_fpga.prefab",
+  "Title": "Wire FPGA",
+  "Description": "Spawns a field programmable gate array for use with the wire system.",
+  "Category": "Wire/Chips, Gates",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

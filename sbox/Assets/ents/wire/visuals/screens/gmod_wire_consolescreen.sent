@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/visuals/screens/gmod_wire_consolescreen.prefab",
+  "Title": "Wire Console Screen",
+  "Description": "Spawns a console screen",
+  "Category": "Wire/Visuals/Screens",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

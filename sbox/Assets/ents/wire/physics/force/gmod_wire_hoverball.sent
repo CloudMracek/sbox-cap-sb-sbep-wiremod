@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/physics/force/gmod_wire_hoverball.prefab",
+  "Title": "Wire Hoverball",
+  "Description": "Spawns a hoverball for use with the wire system.",
+  "Category": "Wire/Physics/Force",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

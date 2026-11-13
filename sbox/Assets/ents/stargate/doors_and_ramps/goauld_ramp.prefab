@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "28d3588f-5693-739c-dd4c-3eaae6c072d8",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "goauld_ramp",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "8a50c3c2-b454-fdd7-329a-02cf5f392e3b",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/boba_fett/ramps/ramp8.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "77bb7dfe-9f48-5300-a361-b3c399e63281",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/boba_fett/ramps/ramp8.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "f5e13059-a80f-e398-522f-912f0f974344",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "a3675dd2-56d3-0645-02fe-5918f7e78f83",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "goauld_ramp"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "8a88e234-ad85-2cb4-68a3-a0d7fbe53d78",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

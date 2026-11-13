@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "300ae93d-c068-46b5-6684-4eced81ce3ff",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_buoyancy",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "893bd7bf-fbd2-1f0d-e151-7ff11706d12e",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_siren.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "4e1ebfbe-0940-e518-97c0-28ca3e3c6c18",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_siren.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "294875ea-826e-c108-66c7-24f6c4d3ae3b",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "edbffa31-25a7-b09f-dc58-81467c898d38",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_buoyancy"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "45228c31-7bff-00c5-6e09-f77c2cdf4fda",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "naquadah_bottle",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "3b690acd-685c-e6a4-2001-d113ac589aeb",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/sandeno/naquadah_bottle.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "59626e7c-71cc-536c-cab6-0b6a4cb0b544",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/sandeno/naquadah_bottle.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "dc4a3653-6ed2-2f4f-f96c-1c030031491f",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "ac859431-0722-a429-f4a7-4e5a5e6a5f66",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "naquadah_bottle"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "eefdd87d-7979-8ba8-d58a-5dee7f2c5fd4",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

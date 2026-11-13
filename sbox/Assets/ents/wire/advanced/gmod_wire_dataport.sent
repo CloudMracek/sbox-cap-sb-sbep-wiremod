@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/advanced/gmod_wire_dataport.prefab",
+  "Title": "Wire Data Port",
+  "Description": "Spawns data port consisting of 8 ports",
+  "Category": "Wire/Advanced",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

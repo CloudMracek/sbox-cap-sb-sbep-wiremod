@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/gates_and_rings/ring_base_goauld.prefab",
+  "Title": "Rings (Goauld)",
+  "Description": "Rings (Goauld) (ring_base_goauld)",
+  "Category": "Stargate/Gates and Rings",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

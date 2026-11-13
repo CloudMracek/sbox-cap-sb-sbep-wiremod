@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/arithmetic/gate_rand.prefab",
+  "Title": "Random",
+  "Description": "Wire gate Random Inputs: A, B.",
+  "Category": "Wire/Gates/Arithmetic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

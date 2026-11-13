@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/gravitycontroller.prefab",
+  "Title": "Gravity Controller",
+  "Description": "Gravity Controller (gravitycontroller)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

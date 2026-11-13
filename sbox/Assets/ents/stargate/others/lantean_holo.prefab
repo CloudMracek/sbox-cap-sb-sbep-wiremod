@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "bca5bba7-3645-0241-65f4-8eb55ee6a358",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "lantean_holo",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "2c8db368-93bb-af09-ca8a-d905766a898c",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/markjaw/atlantis_holo/holo.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "b2239d58-bad1-bfb1-fd3f-5d11d5be71c6",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/markjaw/atlantis_holo/holo.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "ecc90ae7-30a4-1125-defb-bb07cd420bfc",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "63224db8-4b95-22af-3315-4c03b31c9700",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "lantean_holo"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "ce946604-b2e0-3f5c-d5d9-58717e49fa91",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

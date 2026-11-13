@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/brazier.prefab",
+  "Title": "Braziers",
+  "Description": "Braziers (brazier)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

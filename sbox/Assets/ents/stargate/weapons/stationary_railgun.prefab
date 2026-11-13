@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "2d2da4f9-5a84-ad6f-64b7-f58db9435070",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stationary_railgun",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "166b71f3-d21a-c7e0-85a2-9273cdfbd1c9",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/railgun/stand.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "e60d2fc2-82cc-1baf-5843-2f2490fba723",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/railgun/stand.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "0f0fd2af-acb1-ed6f-c55a-928de2d6b583",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "7a17df72-db51-b2a5-f07d-d08b31183421",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "stationary_railgun"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "a13a0593-f638-3b13-87a9-e04ff9c47619",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/string/gate_string_explode.prefab",
+  "Title": "Explode",
+  "Description": "Splits a string into an array by the separator pattern. Inputs: A, Separator.",
+  "Category": "Wire/Gates/String",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

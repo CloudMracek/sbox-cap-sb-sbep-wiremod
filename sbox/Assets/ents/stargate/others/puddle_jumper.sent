@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/puddle_jumper.prefab",
+  "Title": "Puddle Jumper",
+  "Description": "Puddle Jumper (puddle_jumper)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

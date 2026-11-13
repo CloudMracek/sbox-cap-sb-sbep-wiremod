@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/arithmetic/gate_floor.prefab",
+  "Title": "Floor (Round down)",
+  "Description": "Wire gate Floor (Round down) Inputs: A.",
+  "Category": "Wire/Gates/Arithmetic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

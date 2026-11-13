@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/angle/gate_angle_convfrom.prefab",
+  "Title": "Decompose",
+  "Description": "Splits an angle into three numbers. Inputs: A.",
+  "Category": "Wire/Gates/Angle",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

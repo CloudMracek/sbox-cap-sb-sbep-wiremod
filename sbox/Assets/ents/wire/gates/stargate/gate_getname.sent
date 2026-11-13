@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/stargate/gate_getname.prefab",
+  "Title": "Get stargate name",
+  "Description": "Wire gate Get stargate name Inputs: Ent.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

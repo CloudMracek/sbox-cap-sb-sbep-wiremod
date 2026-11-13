@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "bd8bb0af-0205-c372-6e72-89d2fce10376",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "storage_hot_liquid_nitrogen",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.2,0.2,0.2",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "456d8c97-835e-6a81-db3b-f8d7a59eaca4",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 0.2
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "7841152e-0098-1a7c-400f-89a5f8fe288e",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "models/dev/box.vmdl"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "dec7f12b-2bfc-491d-94a7-edc1bea449bb",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "IsTrigger": false,
+        "Scale": "50,50,50"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "53cb3d6c-98de-d11e-9098-1c50f92cdaaa",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "c1961710-1ad7-a101-0181-e65ecef1ab3c",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "storage_hot_liquid_nitrogen"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

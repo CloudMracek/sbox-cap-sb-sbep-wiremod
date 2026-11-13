@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "3776ac7d-2326-8abc-98f2-ad9e3b91223b",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "puddle_jumper",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "c877f67a-ff71-49c2-b28a-5b4a3df6944c",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/jumper/jumper.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "53864e44-6810-4fcd-f3cd-ad1d4164dd9e",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/jumper/jumper.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "dc4de909-fd7b-e554-2f53-2a9509a6c7ed",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "f20efab1-19d7-1e6f-a904-55090c799e0a",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "puddle_jumper"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "241d5ce5-c44d-b6e6-b14d-07c1163b17bd",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

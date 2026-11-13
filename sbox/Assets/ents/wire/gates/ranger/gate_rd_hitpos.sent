@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/ranger/gate_rd_hitpos.prefab",
+  "Title": "Hit Position",
+  "Description": "Outputs the hit position of the ranger. Inputs: A.",
+  "Category": "Wire/Gates/Ranger",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

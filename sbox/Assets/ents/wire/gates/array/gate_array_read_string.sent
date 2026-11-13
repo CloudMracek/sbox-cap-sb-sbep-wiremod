@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/array/gate_array_read_string.prefab",
+  "Title": "Array Read (STRING)",
+  "Description": "Attempts to get a string from the array at the index. Inputs: R, Index.",
+  "Category": "Wire/Gates/Array",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

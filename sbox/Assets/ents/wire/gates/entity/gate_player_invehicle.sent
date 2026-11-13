@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/entity/gate_player_invehicle.prefab",
+  "Title": "Is In Vehicle",
+  "Description": "Wire gate Is In Vehicle Inputs: Ent.",
+  "Category": "Wire/Gates/Entity",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/selection/gate_minmax.prefab",
+  "Title": "Value Range",
+  "Description": "Clamps the value to between Min and Max. Inputs: Min, Max, Value.",
+  "Category": "Wire/Gates/Selection",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

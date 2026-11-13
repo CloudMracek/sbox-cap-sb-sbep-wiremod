@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/storage/storage_gas_steam.prefab",
+  "Title": "Steam Tank",
+  "Description": "Steam Tank (storage_gas_steam)",
+  "Category": "Spacebuild/Storage",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

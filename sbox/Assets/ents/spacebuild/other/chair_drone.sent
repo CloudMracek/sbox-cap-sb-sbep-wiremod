@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/other/chair_drone.prefab",
+  "Title": "Flyable Drone",
+  "Description": "Flyable Drone (chair_drone)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

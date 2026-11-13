@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/vector/gate_vector_mag.prefab",
+  "Title": "Magnitude",
+  "Description": "Wire gate Magnitude Inputs: A.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

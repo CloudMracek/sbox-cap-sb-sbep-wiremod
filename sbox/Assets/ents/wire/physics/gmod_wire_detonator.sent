@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/physics/gmod_wire_detonator.prefab",
+  "Title": "Wire Detonator",
+  "Description": "Spawns a Detonator for use with the wire system.",
+  "Category": "Wire/Physics",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

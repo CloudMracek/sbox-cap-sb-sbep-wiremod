@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "bc75747f-8c86-8849-8913-f8a1b764d283",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "black_hole_power",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "4c901fd7-6b3b-36ac-ffe1-4f0a85b56b20",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/zup/shields/200_shield.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "eadb212e-7af8-1286-d8a7-186310a2cbe5",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/zup/shields/200_shield.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "de6f5b56-0fae-1ecc-ee4c-ff77cba3760c",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "37113b68-3953-0039-29ba-6970d6b4d388",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "black_hole_power"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "7f79b3d1-5ee9-c17e-cc60-131ec3c68af1",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

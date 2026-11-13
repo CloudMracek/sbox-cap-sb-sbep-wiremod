@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "260784a8-333b-fa87-17c7-78a3e004d48a",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "horizon_missile",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "c1755dc4-d9ad-3165-b30d-cb9af32657a2",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/horizon/warhead.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "95f2d04c-e1eb-9982-1e90-3d316ae5d7ef",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/horizon/warhead.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "7b754ccc-9c9c-6457-d5a1-ec8cdbc30ae1",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "fb7a331f-6687-4cab-eb55-6118b8a469a2",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "horizon_missile"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

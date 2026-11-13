@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/server/gate_sv_hostip.prefab",
+  "Title": "Host IP",
+  "Description": "Returns the server's IP address.",
+  "Category": "Wire/Gates/Server",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

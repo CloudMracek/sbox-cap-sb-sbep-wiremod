@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/string/gate_string_tochar.prefab",
+  "Title": "To Character",
+  "Description": "Tries to convert a number to a character. Inputs: A.",
+  "Category": "Wire/Gates/String",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

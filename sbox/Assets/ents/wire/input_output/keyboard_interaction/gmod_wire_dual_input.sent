@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/input_output/keyboard_interaction/gmod_wire_dual_input.prefab",
+  "Title": "Wire Dual Input",
+  "Description": "Spawns a daul input for use with the wire system.",
+  "Category": "Wire/Input, Output/Keyboard Interaction",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

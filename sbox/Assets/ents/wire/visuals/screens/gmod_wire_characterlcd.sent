@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/visuals/screens/gmod_wire_characterlcd.prefab",
+  "Title": "Wire Character LCD",
+  "Description": "Spawns a Character LCD, which can be used to display text",
+  "Category": "Wire/Visuals/Screens",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

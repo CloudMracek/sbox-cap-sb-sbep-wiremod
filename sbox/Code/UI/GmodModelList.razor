@@ -1,0 +1,64 @@
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using Sandbox;
+@using Sandbox.UI;
+@inherits Panel
+@namespace Wire.Sbox
+
+<SpawnMenuContent>
+
+    <Header>
+        <SpawnMenuToolbar>
+            <Left>
+                <TextEntry Placeholder="Search models" class="filter menu-input" Value:bind=@Filter />
+            </Left>
+        </SpawnMenuToolbar>
+    </Header>
+
+    <Body>
+        @if ( Entries.Count == 0 )
+        {
+            <SpawnMenuEmptyState Icon="search_off" Subtitle="#spawnmenu.empty.try_another_category" />
+        }
+        else
+        {
+            <VirtualGrid Items=@Entries ItemSize=@(new Vector2( 123, 123 ))>
+                <Item Context="item">
+                    @if ( item is GmodModel entry )
+                    {
+                        <SpawnMenuIcon Ident=@($"prop:{entry.Sbox}") Title=@entry.Name />
+                    }
+                </Item>
+            </VirtualGrid>
+        }
+    </Body>
+
+</SpawnMenuContent>
+
+@code
+{
+    /// <summary>The addon id (sprops, sbep, cap...), empty for all.</summary>
+    public string Addon { get; set; } = "";
+    /// <summary>The folder under models/, subfolders included, empty for all.</summary>
+    public string Folder { get; set; } = "";
+
+    private string Filter
+    {
+        get;
+        set { field = value; Rebuild(); }
+    }
+
+    private List<GmodModel> Entries = new();
+
+    protected override void OnParametersSet()
+    {
+        Rebuild();
+    }
+
+    void Rebuild()
+    {
+        Entries = GmodModels.Find( Addon, Folder, Filter );
+        StateHasChanged();
+    }
+}

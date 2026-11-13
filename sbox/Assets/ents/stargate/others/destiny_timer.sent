@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/destiny_timer.prefab",
+  "Title": "Destiny Timer",
+  "Description": "Destiny Timer (destiny_timer)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

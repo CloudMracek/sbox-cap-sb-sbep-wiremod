@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "1fb80782-63a3-d301-c814-4f322d3e5221",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_las_receiver",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "0fc2750d-b292-0dea-d697-f57f5115a778",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_range.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "f7ea9119-efcb-621d-2cfc-184b447399df",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_range.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "c537877f-c72a-2956-0f06-0adb7972d6f8",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "b49d7cd4-bf3e-3a5a-d8ce-67025efc50a1",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_las_receiver"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

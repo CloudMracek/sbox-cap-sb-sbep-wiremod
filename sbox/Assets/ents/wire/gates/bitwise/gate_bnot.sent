@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/bitwise/gate_bnot.prefab",
+  "Title": "Not",
+  "Description": "Wire gate Not Inputs: A.",
+  "Category": "Wire/Gates/Bitwise",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

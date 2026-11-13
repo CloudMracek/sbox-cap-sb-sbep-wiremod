@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/gate_nuke_rings.prefab",
+  "Title": "Nuke Rings",
+  "Description": "Nuke Rings (gate_nuke_rings)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

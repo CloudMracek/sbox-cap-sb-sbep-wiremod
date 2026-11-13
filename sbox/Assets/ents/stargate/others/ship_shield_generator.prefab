@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "9cbf31ee-ebd5-a32d-7a8f-ab2e85999281",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ship_shield_generator",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "546424aa-d764-c6a1-dc24-1bec70755b5c",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/micropro/shield_gen.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "2643c8af-3e07-6d80-c164-fe68d691aa80",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/micropro/shield_gen.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "c94cd7e8-2f87-4e39-f124-60c0226551e4",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "4e5cc2eb-1ae5-2998-5702-7031ac3a36fb",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "ship_shield_generator"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "4cc41d74-ea0b-ceac-c42e-2bdb9c0340a4",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/doors_and_ramps/goauld_ramp.prefab",
+  "Title": "2010 Ramp",
+  "Description": "2010 Ramp (goauld_ramp)",
+  "Category": "Stargate/Doors and Ramps",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

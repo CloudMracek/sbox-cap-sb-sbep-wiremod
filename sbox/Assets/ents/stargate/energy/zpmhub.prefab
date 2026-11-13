@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "6ba90006-bef7-dff6-9e8c-b71ec986e190",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "zpmhub",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "b3dc406b-40fa-f312-e9ac-c29f677120ff",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/pg_props/pg_zpm/pg_zpm_hub.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "1f9c5fa1-eb57-56a2-7ace-2eb15b41d7ed",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/pg_props/pg_zpm/pg_zpm_hub.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "4a2aa925-4515-3ea7-05c9-7d20240d2c49",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "df83522d-a0f1-e835-afb7-babc04e780ef",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "zpmhub"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "08ea17a2-0644-4141-a4ed-f65f9cf30a5b",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

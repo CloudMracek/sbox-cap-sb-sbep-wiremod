@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/cloaking.prefab",
+  "Title": "Cloaking",
+  "Description": "Cloaking (cloaking)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

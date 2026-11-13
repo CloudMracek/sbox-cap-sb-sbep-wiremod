@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/teltak_button.prefab",
+  "Title": "Tel'Tak Button",
+  "Description": "Tel'Tak Button (teltak_button)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

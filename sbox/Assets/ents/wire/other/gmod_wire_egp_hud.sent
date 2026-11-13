@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/other/gmod_wire_egp_hud.prefab",
+  "Title": "Wire E2 Graphics Processor HUD",
+  "Description": "Wire E2 Graphics Processor HUD",
+  "Category": "Wire/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

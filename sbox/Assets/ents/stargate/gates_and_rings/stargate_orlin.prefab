@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "0f02ac44-6a95-f9b7-af5b-07d85e8ed1fa",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_orlin",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "5a72f498-3c67-28e0-fccc-6446451c97f9",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/zsdaniel/minigate-ramp/ramp.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "dd67f38a-5d06-071c-4213-0e2b94e34c29",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/zsdaniel/minigate-ramp/ramp.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "fbdd8419-5816-825e-2ae6-34fae883fcc7",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "b8071209-67b7-71e5-9849-8ad13a1816c9",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "stargate_orlin"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "bdab2721-39ef-1c85-38c2-7b7594f93da7",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

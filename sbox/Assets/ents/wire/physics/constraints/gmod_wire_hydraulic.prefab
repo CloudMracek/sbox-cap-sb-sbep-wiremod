@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "3c06cc3c-cc82-a2d8-e6e9-74aaba973a0f",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_hydraulic",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "dd09ddc3-7092-29e4-1a68-650861479676",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/beer/wiremod/hydraulic.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "69a5c0a6-0645-cfa8-daad-e96b4f4b8798",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/beer/wiremod/hydraulic.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "01343b99-c37e-aeb9-9a7c-579bee5510cf",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "3ffd50eb-24bf-a142-1aec-1bdfc94f4ce8",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_hydraulic"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

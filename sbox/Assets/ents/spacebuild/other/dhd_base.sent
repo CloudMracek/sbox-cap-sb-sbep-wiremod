@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/other/dhd_base.prefab",
+  "Title": "DHD_base",
+  "Description": "DHD_base (dhd_base)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

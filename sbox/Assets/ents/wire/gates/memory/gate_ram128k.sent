@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/memory/gate_ram128k.prefab",
+  "Title": "RAM(128kb)",
+  "Description": "Wire gate RAM(128kb) Inputs: Clk, AddrRead, AddrWrite, Data, Reset.",
+  "Category": "Wire/Gates/Memory",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

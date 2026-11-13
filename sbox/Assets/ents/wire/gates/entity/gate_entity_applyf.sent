@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/entity/gate_entity_applyf.prefab",
+  "Title": "Apply Force",
+  "Description": "Wire gate Apply Force Inputs: Ent, Vec.",
+  "Category": "Wire/Gates/Entity",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "c3169fd3-d454-1352-8906-5f7b2b284557",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dhd_atlantis",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "8e770e6b-f908-8ace-d5ec-db4969c968ed",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/markjaw/dhd_new/dhd_base.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "7db89489-7ab7-6075-516a-5b13f00d28c7",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/markjaw/dhd_new/dhd_base.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "a97fe2d8-5fce-f28f-4f0a-382cf22ab744",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "d017eafd-2d25-aa53-1849-6b6c0ae611f9",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "dhd_atlantis"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "8ccfb26b-b7cf-3fe6-94e4-1332b18f31b9",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

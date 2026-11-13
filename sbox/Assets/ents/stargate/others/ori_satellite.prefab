@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "c4f6ea4c-926e-3d4f-07a2-0708ed4c7bdf",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ori_satellite",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "54e472b1-d878-beaa-75bf-f24adc89c5b9",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/ori_sat/ori_sat.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "d8ee69cb-12c6-8825-85e8-64a339555fca",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/ori_sat/ori_sat.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "f73543fd-38cb-bce8-0f2c-a8a84392b95c",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "ade03808-1eaf-b992-4b0e-e4200cfd3580",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "ori_satellite"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "a7df23b2-a0b2-cd8d-9f04-7456ba08cf0c",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

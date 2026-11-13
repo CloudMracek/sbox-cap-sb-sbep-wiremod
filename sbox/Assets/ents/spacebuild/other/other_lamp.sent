@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/other/other_lamp.prefab",
+  "Title": "Lamp",
+  "Description": "Lamp (other_lamp)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

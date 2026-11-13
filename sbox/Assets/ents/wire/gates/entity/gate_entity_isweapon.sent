@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/entity/gate_entity_isweapon.prefab",
+  "Title": "Is Weapon",
+  "Description": "Wire gate Is Weapon Inputs: Ent.",
+  "Category": "Wire/Gates/Entity",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

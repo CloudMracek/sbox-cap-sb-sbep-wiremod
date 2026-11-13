@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/find/gate_find_incone.prefab",
+  "Title": "Find In Cone",
+  "Description": "Finds all entities within a spherical cone. Returns an array of entities. Filter accepts a Lua pattern for class name. Ignore is an array of entities to exclude. Updates at most once per second. Inputs: Clk, Position, Direction, Length, Degrees, Filter, Ignore.",
+  "Category": "Wire/Gates/Find",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

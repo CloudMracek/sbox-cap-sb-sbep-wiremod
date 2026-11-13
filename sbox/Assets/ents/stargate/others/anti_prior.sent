@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/anti_prior.prefab",
+  "Title": "Anti Prior Device",
+  "Description": "Anti Prior Device (anti_prior)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

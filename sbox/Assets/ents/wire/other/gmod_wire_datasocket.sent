@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/other/gmod_wire_datasocket.prefab",
+  "Title": "Wire Data Socket",
+  "Description": "Wire Data Socket",
+  "Category": "Wire/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

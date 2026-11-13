@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "264b192c-38ed-94df-0cac-4b95efc83cab",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_movie",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "4d182ccf-9127-f13b-9e79-d7ee90521cee",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/stargate/base_movie.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "95b48bd5-5182-df04-3f92-e79e48bc75c8",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/stargate/base_movie.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "99607a36-610f-820d-a183-d8e370fdd493",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "b4e37ac6-7c78-aaf8-64a6-92cf89e541f9",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "stargate_movie"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "f56eabd5-8a1c-a3bd-c027-b2c4adc8c1e6",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

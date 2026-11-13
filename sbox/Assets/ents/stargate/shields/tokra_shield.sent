@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/shields/tokra_shield.prefab",
+  "Title": "Tokra Shield",
+  "Description": "Tokra Shield (tokra_shield)",
+  "Category": "Stargate/Shields",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

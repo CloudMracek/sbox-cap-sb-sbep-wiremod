@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/energy/sgc_zpm_hub.prefab",
+  "Title": "SGC Hub Mk2",
+  "Description": "SGC Hub Mk2 (sgc_zpm_hub)",
+  "Category": "Stargate/Energy",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

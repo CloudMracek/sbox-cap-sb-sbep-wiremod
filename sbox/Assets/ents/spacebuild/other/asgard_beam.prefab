@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "14385c19-1698-2a99-02b5-6af3cfc3902e",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "asgard_beam",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "6f486f4b-946e-d79b-93cf-2e7e6ae829a7",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/asgard_turret/asgard_turret.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "9cbed025-6632-22a7-506b-8b763c3292d7",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/asgard_turret/asgard_turret.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "f581e427-b9ff-41e3-19ad-ea6c2aa03a96",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "bdc797d3-9b60-a425-06e0-ea58b5b63013",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "asgard_beam"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/trig/gate_atan_d.prefab",
+  "Title": "Atan(Deg)",
+  "Description": "Wire gate Atan(Deg) Inputs: A.",
+  "Category": "Wire/Gates/Trig",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

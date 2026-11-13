@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "5222b77b-54c6-0f0b-2e92-ed5eb7731279",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dhd_concept",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "9636dc8f-ef01-de70-10d1-338c552f118f",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/markjaw/dhd/dhd_base.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "8f31a7a2-6da1-1c36-f4ce-f987d6150202",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/markjaw/dhd/dhd_base.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "a7e30242-7de2-6758-1210-6003c3d97596",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "ec05c371-d132-7cf7-8ab6-0d548f8383bb",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "dhd_concept"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "628ab185-eed8-4d02-1c9e-486b5cafdb6a",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

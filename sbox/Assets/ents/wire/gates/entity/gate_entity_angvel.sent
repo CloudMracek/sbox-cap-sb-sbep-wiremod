@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/entity/gate_entity_angvel.prefab",
+  "Title": "Angular Velocity",
+  "Description": "Wire gate Angular Velocity Inputs: Ent.",
+  "Category": "Wire/Gates/Entity",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

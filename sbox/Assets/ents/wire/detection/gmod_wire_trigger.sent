@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/detection/gmod_wire_trigger.prefab",
+  "Title": "Wire Trigger",
+  "Description": "Spawns a Trigger",
+  "Category": "Wire/Detection",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

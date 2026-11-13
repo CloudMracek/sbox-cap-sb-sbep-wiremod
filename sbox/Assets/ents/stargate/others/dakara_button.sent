@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/dakara_button.prefab",
+  "Title": "Dakara Buttons",
+  "Description": "Dakara Buttons (dakara_button)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

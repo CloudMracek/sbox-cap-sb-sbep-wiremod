@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/sodan_obelisk.prefab",
+  "Title": "Sodan Obelisk",
+  "Description": "Sodan Obelisk (sodan_obelisk)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/memory/gmod_wire_data_transferer.prefab",
+  "Title": "Wire Data Transferer",
+  "Description": "Spawns a data transferer.",
+  "Category": "Wire/Memory",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

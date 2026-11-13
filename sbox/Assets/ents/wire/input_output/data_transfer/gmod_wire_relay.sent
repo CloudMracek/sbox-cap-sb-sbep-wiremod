@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/input_output/data_transfer/gmod_wire_relay.prefab",
+  "Title": "Wire Relay",
+  "Description": "Spawns a multi pole, multi throw relay switch.",
+  "Category": "Wire/Input, Output/Data Transfer",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

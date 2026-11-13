@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/stargate/gate_getatlantistplist.prefab",
+  "Title": "Get atlantis transporter address list",
+  "Description": "Wire gate Get atlantis transporter address list Inputs: Ent, Refresh.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

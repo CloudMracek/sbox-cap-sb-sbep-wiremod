@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/gates_and_rings/dhd_sg1.prefab",
+  "Title": "DHD (SG1)",
+  "Description": "DHD (SG1) (dhd_sg1)",
+  "Category": "Stargate/Gates and Rings",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

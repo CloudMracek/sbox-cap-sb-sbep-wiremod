@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/cloaking_generator.prefab",
+  "Title": "Cloaking Generator",
+  "Description": "Cloaking Generator (cloaking_generator)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

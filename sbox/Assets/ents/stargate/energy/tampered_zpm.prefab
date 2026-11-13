@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "e09ba985-485c-189e-ba86-045db26391c5",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "tampered_zpm",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "d05ac97d-2a9d-30bc-e3d9-3def54e82874",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/pg_props/pg_zpm/pg_zpm.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "d17ed9bf-4950-5367-2429-34b0b2f345f1",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/pg_props/pg_zpm/pg_zpm.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "01e75168-7123-21ad-9e05-1ba574a77bbd",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "f5e787f3-a872-025a-d37b-7c478507b2bf",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "tampered_zpm"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "0f8a5f04-83f5-1554-7845-5cab70f72648",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

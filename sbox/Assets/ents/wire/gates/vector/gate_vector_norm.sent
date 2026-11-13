@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/vector/gate_vector_norm.prefab",
+  "Title": "Normalise",
+  "Description": "Outputs the vector adjusted to have a magnitude of 1. Inputs: A.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

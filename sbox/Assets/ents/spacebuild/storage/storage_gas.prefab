@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "da1e6d2f-6efa-76e5-5d64-a0208dcd4a89",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "storage_gas",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.2,0.2,0.2",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "eed18c43-27c6-b035-e0f2-9cbc591fdd9b",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 0.2
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "77beff3a-de67-296e-297a-89cf60a5bff2",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "models/dev/box.vmdl"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "9d506f30-f3d8-4db8-a97c-dc3c6d229434",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "IsTrigger": false,
+        "Scale": "50,50,50"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "0c3c983b-ea00-613e-6d02-9f39f2121665",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "61961de8-e6f3-d2b3-5bd7-4deba8b3ac83",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "storage_gas"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

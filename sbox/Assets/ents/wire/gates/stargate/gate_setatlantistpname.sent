@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/stargate/gate_setatlantistpname.prefab",
+  "Title": "Set atlantis transporter name",
+  "Description": "Wire gate Set atlantis transporter name Inputs: Ent, Name, Set.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

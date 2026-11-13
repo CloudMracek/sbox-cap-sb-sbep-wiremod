@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "c872c48a-a857-8a5e-a677-94d229461383",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dakara_button",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "25cf5a31-4bbb-6a19-1550-6d97c777c780",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/beer/wiremod/numpad.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "991139b5-fc64-3c32-cdf2-1cfe3dbcfaf8",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/beer/wiremod/numpad.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "f6fabc71-5811-fdca-bbc0-146443bc0dd4",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "e95f677e-b1da-ecd6-9be4-d06ebd70e8f8",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "dakara_button"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "3b1adc4c-073d-05db-8cc7-8cdea2b5f592",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

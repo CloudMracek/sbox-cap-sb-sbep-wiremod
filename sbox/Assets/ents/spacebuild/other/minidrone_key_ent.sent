@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/other/minidrone_key_ent.prefab",
+  "Title": "Minidrone Platform Key",
+  "Description": "Minidrone Platform Key (minidrone_key_ent)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

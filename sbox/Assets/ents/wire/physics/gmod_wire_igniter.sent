@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/physics/gmod_wire_igniter.prefab",
+  "Title": "Wire Igniter",
+  "Description": "Spawns a constant igniter prop for use with the wire system.",
+  "Category": "Wire/Physics",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

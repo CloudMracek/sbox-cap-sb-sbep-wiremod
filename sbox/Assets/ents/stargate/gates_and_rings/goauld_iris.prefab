@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "17c0b4a5-8a34-9daf-bd61-b5d988a91a3f",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "goauld_iris",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "c8a38fb9-23d1-955b-61ce-9b7e54b5cd54",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/shields/goauld_iris.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "2eee645f-a497-2f7d-d085-c276c6a60559",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/shields/goauld_iris.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "72245641-4125-fd71-20e3-bb5aeea479a4",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "8f3d1bc7-2c9e-b96b-eaf6-4e2e128bc31b",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "goauld_iris"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "f9a60d79-e48b-e6a3-f7ea-5cabc326a8f9",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

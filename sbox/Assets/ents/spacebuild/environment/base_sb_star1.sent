@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/environment/base_sb_star1.prefab",
+  "Title": "Star",
+  "Description": "Star (base_sb_star1)",
+  "Category": "Spacebuild/Environment",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

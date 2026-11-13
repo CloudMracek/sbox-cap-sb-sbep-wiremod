@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/highspeed/gate_highspeed_write.prefab",
+  "Title": "Highspeed Write",
+  "Description": "Wire gate Highspeed Write Inputs: Clk, Memory, Address, Data.",
+  "Category": "Wire/Gates/Highspeed",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

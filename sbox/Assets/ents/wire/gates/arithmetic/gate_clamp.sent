@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/arithmetic/gate_clamp.prefab",
+  "Title": "Clamp",
+  "Description": "Wire gate Clamp Inputs: A, Min, Max.",
+  "Category": "Wire/Gates/Arithmetic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

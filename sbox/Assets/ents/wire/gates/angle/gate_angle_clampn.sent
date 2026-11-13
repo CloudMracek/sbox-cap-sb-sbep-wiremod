@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/angle/gate_angle_clampn.prefab",
+  "Title": "Clamp (numbers)",
+  "Description": "Wire gate Clamp (numbers) Inputs: A, Min, Max.",
+  "Category": "Wire/Gates/Angle",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

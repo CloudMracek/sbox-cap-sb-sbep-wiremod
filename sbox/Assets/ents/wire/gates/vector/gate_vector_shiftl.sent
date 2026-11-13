@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/vector/gate_vector_shiftl.prefab",
+  "Title": "Shift Components Left",
+  "Description": "Wire gate Shift Components Left Inputs: A.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

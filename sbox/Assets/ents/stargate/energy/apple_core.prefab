@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "60af2534-ba4b-2db1-842b-9519e50d845f",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "apple_core",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "7e598b96-060e-6546-c242-9c6aee96941a",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/assassin21/apple_core/core.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "6fae4c80-5417-09e1-9e74-ccfed1a68359",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/assassin21/apple_core/core.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "a66bbfce-9afd-8ea9-e7a9-0465a14600ba",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "d8fa23bb-d508-3e3d-2bf3-92bff46ad463",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "apple_core"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "a02e7245-e8ec-2056-1e55-dceeb7322e3e",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

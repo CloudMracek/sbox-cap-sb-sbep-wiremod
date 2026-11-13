@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/stargate/gate_setgroup.prefab",
+  "Title": "Set stargate group",
+  "Description": "Wire gate Set stargate group Inputs: Ent, Group, Set.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

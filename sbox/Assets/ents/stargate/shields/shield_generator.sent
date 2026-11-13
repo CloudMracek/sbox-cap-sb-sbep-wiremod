@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/shields/shield_generator.prefab",
+  "Title": "Shield Generator",
+  "Description": "Shield Generator (shield_generator)",
+  "Category": "Stargate/Shields",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

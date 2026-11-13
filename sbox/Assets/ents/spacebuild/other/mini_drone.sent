@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/other/mini_drone.prefab",
+  "Title": "Mini Drone",
+  "Description": "Mini Drone (mini_drone)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

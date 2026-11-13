@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/input_output/keyboard_interaction/gmod_wire_textentry.prefab",
+  "Title": "Text Entry (Wire)",
+  "Description": "Input strings into a prompt to be used with the wire system.",
+  "Category": "Wire/Input, Output/Keyboard Interaction",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "3b8bded6-f37e-a24b-aefa-fa8797f06781",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_adv_input",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "21694115-2526-3663-97b4-68985392443a",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/beer/wiremod/numpad.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "8c3a98a6-61d0-5b65-4da7-9bf559ff8242",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/beer/wiremod/numpad.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "f0cda16b-d063-6711-bb5a-1497feeeec43",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "7211a780-78f6-a3d3-6356-dc471b2e10c8",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_adv_input"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

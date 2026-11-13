@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/time/gate_timer.prefab",
+  "Title": "Timer",
+  "Description": "Counts time upward while Run is set. Inputs: Run, Reset.",
+  "Category": "Wire/Gates/Time",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

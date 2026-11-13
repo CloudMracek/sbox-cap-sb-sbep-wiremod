@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/sbep/gyropod_advanced.prefab",
+  "Title": "Advanced Gyro Pod",
+  "Description": "Advanced Gyro Pod (gyropod_advanced)",
+  "Category": "SBEP",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

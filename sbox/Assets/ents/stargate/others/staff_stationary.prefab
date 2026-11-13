@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "73719266-2c97-0918-8466-8094774b98da",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "staff_stationary",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "a14d5da8-38aa-d3f0-c5c6-2999df624227",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/staffweapon/stand.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "b22e8e9b-3f3f-4e5a-3ef3-274dc59065b7",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/staffweapon/stand.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "be69d6b1-3145-4579-c486-00185be8f48f",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "1c8c8094-185a-ea30-83d7-480ce2b5e50f",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "staff_stationary"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "e4d951bc-e236-e4f5-b676-8964a34b6f2f",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

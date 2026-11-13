@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/generators/generator_energy_wind.prefab",
+  "Title": "Wind Generator",
+  "Description": "Wind Generator (generator_energy_wind)",
+  "Category": "Spacebuild/Generators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

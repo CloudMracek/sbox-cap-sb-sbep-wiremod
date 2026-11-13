@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/server/gate_sv_tickinterval.prefab",
+  "Title": "Tick Interval",
+  "Description": "Returns the server's tick interval in seconds.",
+  "Category": "Wire/Gates/Server",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

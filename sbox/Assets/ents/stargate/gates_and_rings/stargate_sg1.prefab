@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "359ec40b-2b41-7962-2ea4-fa0b612f1a16",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_sg1",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "235de0fb-b93c-e134-d944-710ed0b29b68",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/stargate/base.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "a0b29671-116c-2ea1-4e57-42b78922b0e3",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/stargate/base.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "bfd68659-73cb-3945-c017-8c04fee4c98f",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "344a6274-2b95-8c46-70f1-dee43860981f",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "stargate_sg1"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "946c3907-6337-0e1b-b20e-218399128332",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

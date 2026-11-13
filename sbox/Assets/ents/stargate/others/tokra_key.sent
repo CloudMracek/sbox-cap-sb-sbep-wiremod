@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/tokra_key.prefab",
+  "Title": "Tokra Shield Controller",
+  "Description": "Tokra Shield Controller (tokra_key)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

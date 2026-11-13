@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/string/gate_string_replace.prefab",
+  "Title": "Replace",
+  "Description": "Replaces each occurance of the ToBeReplaced pattern with the Replacer pattern. Inputs: String, ToBeReplaced, Replacer.",
+  "Category": "Wire/Gates/String",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

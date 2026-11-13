@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/vehicle_control/gmod_wire_exit_point.prefab",
+  "Title": "Wire Vehicle Exit Point",
+  "Description": "Wire Vehicle Exit Point",
+  "Category": "Wire/Vehicle Control",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/gates_and_rings/stargate_movie.prefab",
+  "Title": "Stargate (Movie)",
+  "Description": "Stargate (Movie) (stargate_movie)",
+  "Category": "Stargate/Gates and Rings",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

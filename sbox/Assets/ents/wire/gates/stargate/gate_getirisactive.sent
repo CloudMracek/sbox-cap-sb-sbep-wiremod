@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/stargate/gate_getirisactive.prefab",
+  "Title": "Get stargate iris active",
+  "Description": "Wire gate Get stargate iris active Inputs: Ent.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

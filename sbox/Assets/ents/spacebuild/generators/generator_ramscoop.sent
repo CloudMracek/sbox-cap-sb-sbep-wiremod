@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/generators/generator_ramscoop.prefab",
+  "Title": "Ram Scoop",
+  "Description": "Ram Scoop (generator_ramscoop)",
+  "Category": "Spacebuild/Generators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

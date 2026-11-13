@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/array/gate_array_gettype.prefab",
+  "Title": "Array Get Type",
+  "Description": "Gets the type of the element at the index as a string. Inputs: R, Index.",
+  "Category": "Wire/Gates/Array",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

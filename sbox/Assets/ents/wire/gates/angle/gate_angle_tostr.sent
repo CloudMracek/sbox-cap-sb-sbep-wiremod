@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/angle/gate_angle_tostr.prefab",
+  "Title": "To String",
+  "Description": "Wire gate To String Inputs: A.",
+  "Category": "Wire/Gates/Angle",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

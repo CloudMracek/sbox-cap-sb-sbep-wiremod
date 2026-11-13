@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "b92af0a2-31bb-b104-01d0-407844d34dc8",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "atlantis_transporter_doors",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "58daa214-d06a-5155-1662-4c726bc305b2",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/doors/atl_door2_part.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "5421d5d3-b702-1f52-576c-a4a61b0a6dd4",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/doors/atl_door2_part.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "819c15b9-6109-3a7d-6609-dfd68d942f90",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "421b92a3-8497-70c4-d28e-a46f442bead0",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "atlantis_transporter_doors"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "cdcd0045-f12d-c28c-392e-021320c3bb9f",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

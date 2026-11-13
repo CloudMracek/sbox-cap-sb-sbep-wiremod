@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/stargate/gate_setgalaxy.prefab",
+  "Title": "Set stargate galaxy",
+  "Description": "Wire gate Set stargate galaxy Inputs: Ent, Galaxy, Set.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

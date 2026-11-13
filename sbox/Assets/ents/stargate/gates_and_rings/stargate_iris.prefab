@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "d8ce797d-463f-a45f-c8d4-b6c079b46415",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_iris",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "5492e5b3-c63b-a3bc-98c6-a4dc7335296b",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/zup/stargate/iris.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "8527639f-5d4d-5c5f-8960-fabe11afb7fc",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/zup/stargate/iris.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "95115c25-febb-6bee-a667-5a794dda8e98",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "a75adfaf-9553-e51f-2275-28759fd7ce1c",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "stargate_iris"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "ab747a57-9154-b822-c6f2-533930a1f493",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

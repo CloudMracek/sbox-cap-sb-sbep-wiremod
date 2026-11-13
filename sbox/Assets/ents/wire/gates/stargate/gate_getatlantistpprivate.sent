@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/stargate/gate_getatlantistpprivate.prefab",
+  "Title": "Get atlantis transporter private",
+  "Description": "Wire gate Get atlantis transporter private Inputs: Ent.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

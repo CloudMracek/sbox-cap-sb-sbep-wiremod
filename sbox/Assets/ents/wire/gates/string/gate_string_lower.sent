@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/string/gate_string_lower.prefab",
+  "Title": "Lowercase",
+  "Description": "Wire gate Lowercase Inputs: A.",
+  "Category": "Wire/Gates/String",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

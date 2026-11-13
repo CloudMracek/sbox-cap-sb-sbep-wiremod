@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/doors_and_ramps/cap_doors_contr.prefab",
+  "Title": "Door Controller",
+  "Description": "Door Controller (cap_doors_contr)",
+  "Category": "Stargate/Doors and Ramps",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

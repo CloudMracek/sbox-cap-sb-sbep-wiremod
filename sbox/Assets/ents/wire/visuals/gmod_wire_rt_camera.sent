@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/visuals/gmod_wire_rt_camera.prefab",
+  "Title": "Improved RT Camera",
+  "Description": "Places Render Target cameras",
+  "Category": "Wire/Visuals",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

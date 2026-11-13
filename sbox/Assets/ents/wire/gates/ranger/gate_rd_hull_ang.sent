@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/ranger/gate_rd_hull_ang.prefab",
+  "Title": "Hull Trace (By Angle)",
+  "Description": "Performs a box-shaped (hull) trace from a start position along an angle for a set distance, and outputs ranger data. If Parent is provided, StartPos and Angle are treated as local offset and local angle relative to that entity. Inputs: StartPos, Angle, Distance, Size, Filter, Parent.",
+  "Category": "Wire/Gates/Ranger",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

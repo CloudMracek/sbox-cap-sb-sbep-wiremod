@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/arithmetic/gate_-25.prefab",
+  "Title": "Modulo",
+  "Description": "Wire gate Modulo Inputs: A, B.",
+  "Category": "Wire/Gates/Arithmetic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

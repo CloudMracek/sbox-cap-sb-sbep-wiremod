@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/weapons/gate_nuke.prefab",
+  "Title": "Nuke",
+  "Description": "Nuke (gate_nuke)",
+  "Category": "Stargate/Weapons",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

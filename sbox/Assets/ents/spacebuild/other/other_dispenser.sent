@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/other/other_dispenser.prefab",
+  "Title": "Suit Dispenser",
+  "Description": "Suit Dispenser (other_dispenser)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

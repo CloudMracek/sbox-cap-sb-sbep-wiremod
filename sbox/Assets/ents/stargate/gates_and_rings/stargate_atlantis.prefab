@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "a588cc8c-4e97-3cc9-c75c-dbfb9d482789",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_atlantis",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "d9d1adfb-ad8c-0bc2-c8b0-8e73d0d1c3ce",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/stargate/base_atlantis.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "9cd04073-3851-7aa4-75c2-db0163b3aeea",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/stargate/base_atlantis.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "8d53954c-0495-8c06-404c-8b14ab61f40b",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "65617b9d-49bb-95a6-6262-b8256ee1c33d",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "stargate_atlantis"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "f5f0cc63-e81a-4efc-3277-f59d2acd3894",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

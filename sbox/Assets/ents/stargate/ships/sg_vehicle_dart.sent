@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/ships/sg_vehicle_dart.prefab",
+  "Title": "Wraith Dart",
+  "Description": "Wraith Dart (sg_vehicle_dart)",
+  "Category": "Stargate/Ships",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

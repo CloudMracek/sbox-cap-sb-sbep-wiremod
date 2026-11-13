@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "ec258060-fa18-247a-8cf0-159b51606a88",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "wraiths_grenade",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "57ca3826-fd21-df19-0989-abab6c0a9091",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/pg_props/pg_weapons/pg_wraith_hands_granate_w.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "6ca755f1-0392-ee12-77be-d9b5de442427",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/pg_props/pg_weapons/pg_wraith_hands_granate_w.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "8cc85df3-5de7-d00a-1272-01391ca9ddea",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "5f618b09-ef85-2d50-19b0-a4f7c80d0b0b",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "wraiths_grenade"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

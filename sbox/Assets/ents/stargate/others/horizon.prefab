@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "d32dd068-b375-1ce5-6ce7-c2f2a72b2019",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "horizon",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "a46c73b1-38df-c68a-8691-5a0f3b73357d",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/horizon/horizon.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "e7f3af77-be86-5ffc-8c60-3448ef88655c",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/horizon/horizon.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "27804d47-feae-3fb3-0d81-0026d55ae97c",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "3e9fc096-1db9-79ed-24a7-892c6f2b993f",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "horizon"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "38f891c6-7e49-f22d-e007-419c87c41210",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/array/gate_array_find_entity.prefab",
+  "Title": "Array Find (ENTITY)",
+  "Description": "Outputs the index of the specified entity if it exists in the array. Inputs: R, Value.",
+  "Category": "Wire/Gates/Array",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

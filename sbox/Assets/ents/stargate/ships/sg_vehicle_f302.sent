@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/ships/sg_vehicle_f302.prefab",
+  "Title": "F-302",
+  "Description": "F-302 (sg_vehicle_f302)",
+  "Category": "Stargate/Ships",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

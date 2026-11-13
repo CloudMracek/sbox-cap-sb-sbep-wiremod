@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/resource_distribution/resource_node.prefab",
+  "Title": "Resource Distribution Entity",
+  "Description": "Base for all RD Sents",
+  "Category": "Spacebuild/Resource Distribution",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

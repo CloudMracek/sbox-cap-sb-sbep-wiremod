@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "832c0d46-92f5-af4f-5827-079ff561d05c",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ring_panel_ancient",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "343139f1-710b-858c-a3b9-2812e2af2e08",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/ring_panel/ancient_panel.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "d27200ad-79c6-b189-ddf3-c47d1a000595",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/ring_panel/ancient_panel.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "fc67069f-f47b-2196-b6db-db06a5e40a8d",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "60aa338e-4642-713d-8aae-441ca0613ca2",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "ring_panel_ancient"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "0f23bce0-ea86-b616-bff1-516563d4d1c8",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

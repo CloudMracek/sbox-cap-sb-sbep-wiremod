@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/dakara_building.prefab",
+  "Title": "Dakara Weapon",
+  "Description": "Dakara Weapon (dakara_building)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

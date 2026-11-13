@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/vector/gate_vector_clampn.prefab",
+  "Title": "Clamp (numbers)",
+  "Description": "Clamps the vector's components between numbers Min and Max. Inputs: A, Min, Max.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

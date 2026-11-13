@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/stargate/others/sgc_server.prefab",
+  "Title": "SGC Computer server",
+  "Description": "SGC Computer server (sgc_server)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

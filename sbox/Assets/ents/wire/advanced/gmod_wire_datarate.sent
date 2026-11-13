@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/advanced/gmod_wire_datarate.prefab",
+  "Title": "Wire Data Transferrer",
+  "Description": "Spawns a data transferrer. Data transferrer acts like identity gate for hi-speed and regular links",
+  "Category": "Wire/Advanced",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

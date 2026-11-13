@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/memory/gmod_wire_data_satellitedish.prefab",
+  "Title": "Wire Data Satellite Dish",
+  "Description": "Spawns a Satellite Dish.",
+  "Category": "Wire/Memory",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

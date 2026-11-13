@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "409c6e14-38cf-850f-ee1d-04cea4643214",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dakara_wave",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "9419fe43-7a76-f35d-305a-714f2b9ccde3",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/zup/shields/1024_shield.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "74013000-179b-d642-c570-b3f8e9536f28",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/zup/shields/1024_shield.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "bea52324-0fdf-d09f-9e0e-5bb7c349e1c0",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "740886bb-c467-082f-c6b4-1a1b016d4ffb",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "dakara_wave"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

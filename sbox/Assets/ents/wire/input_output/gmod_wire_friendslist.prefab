@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "5387519b-a351-ca1c-4d70-8969bf48354d",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_friendslist",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "c9505cd2-2b05-4377-b86f-6fd3745ae2f0",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/kobilica/value.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "917b72cd-f396-e31f-0997-72ec7f77d806",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/kobilica/value.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "25a6b6ef-bc9f-8526-395e-2ac4ec91c283",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "4a7d15c7-28f7-4a71-8478-f154e6d1a3b9",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_friendslist"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

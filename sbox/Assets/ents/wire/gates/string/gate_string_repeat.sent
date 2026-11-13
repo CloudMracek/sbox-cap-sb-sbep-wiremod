@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/gates/string/gate_string_repeat.prefab",
+  "Title": "Repeat",
+  "Description": "Repeats a string by Num times. Inputs: A, Num.",
+  "Category": "Wire/Gates/String",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

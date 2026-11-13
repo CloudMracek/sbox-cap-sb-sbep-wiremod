@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/spacebuild/generators/generator_energy_steam_turbine.prefab",
+  "Title": "Steam Turbine",
+  "Description": "Steam Turbine (generator_energy_steam_turbine)",
+  "Category": "Spacebuild/Generators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

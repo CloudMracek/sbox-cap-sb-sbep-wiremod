@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/input_output/data_transfer/gmod_wire_twoway_radio.prefab",
+  "Title": "Wire Two-way Radio",
+  "Description": "Spawns a two-way radio for use with the wire system.",
+  "Category": "Wire/Input, Output/Data Transfer",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

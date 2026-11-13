@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "192db05d-cd26-4a89-3289-6d2dc6ca3369",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "lucian_door_opener",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "a4c07ebe-bef1-1427-ab7b-c8b8e58f79e7",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/gmod4phun/lucian_door_opener.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "1d4b3e02-82a0-91a9-e20c-48676a55fc05",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/gmod4phun/lucian_door_opener.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "c4d39456-2c5c-1a89-29be-fe678b3ba1ef",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "d93ef5e5-9778-f3ff-c0bb-d26f72eb6ce3",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "lucian_door_opener"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "0924dc20-da38-c5e3-ddae-03a4a335f1d1",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

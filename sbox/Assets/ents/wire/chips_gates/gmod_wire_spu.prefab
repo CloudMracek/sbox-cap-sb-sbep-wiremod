@@ -1,0 +1,55 @@
+{
+  "RootObject": {
+    "__guid": "7fdc2494-88b6-c8cc-799d-e83d555020c7",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_spu",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "638581c8-5886-c428-2d4c-1d94b37d7fa3",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/cheeze/wires/cpu.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "661f850b-cb55-5af6-9df5-a1e028f479cd",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/cheeze/wires/cpu.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "41c738bd-67f4-5839-f6c0-0e36d4cdb99f",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "96249a6b-5d47-ad74-e158-8a18e9932b14",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_spu"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

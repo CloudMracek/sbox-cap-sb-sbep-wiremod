@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/advanced/gmod_wire_addressbus.prefab",
+  "Title": "Wire Address Bus",
+  "Description": "Spawns an address bus. Address spaces may overlap!",
+  "Category": "Wire/Advanced",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

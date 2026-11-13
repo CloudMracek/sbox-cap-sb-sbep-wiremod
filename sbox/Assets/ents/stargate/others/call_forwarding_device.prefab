@@ -1,0 +1,61 @@
+{
+  "RootObject": {
+    "__guid": "1f24eac9-9da5-3036-6a32-8b15fdd6a88f",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "call_forwarding_device",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "0d09c470-1e78-fec3-fdee-0ef3fdc5137d",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/assassin21/dial_device/dial_device.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "6d4536ea-7452-a203-b2d8-98c9e14f3366",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/assassin21/dial_device/dial_device.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "d3888d58-6652-814d-203c-4cb6246e3969",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "7b7054e4-7e11-b74c-7041-76afb48c0515",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "call_forwarding_device"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "30336196-dd93-09c4-1e91-c7e761270d29",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

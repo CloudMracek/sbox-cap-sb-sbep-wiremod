@@ -1,0 +1,10 @@
+{
+  "Prefab": "ents/wire/other/gmod_wire_cameracontroller.prefab",
+  "Title": "Wire Camera Controller",
+  "Description": "Wire Camera Controller",
+  "Category": "Wire/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

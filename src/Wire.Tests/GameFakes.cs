@@ -24,6 +24,7 @@ class FakePhysics : IGamePhysics
 	public Ang GetAngles() => Angles;
 	public Vec3 GetVelocity() => Velocity;
 	public void SetVelocity( Vec3 v ) { Velocity = v; SetVelocityCalls++; }
+	public void SetPos( Vec3 p ) => Pos = p;
 	public Vec3 GetAngleVelocity() => AngleVelocity;
 	public void SetAngleVelocity( Vec3 v ) { AngleVelocity = v; SetAngleVelocityCalls++; }
 	public void ApplyForceCenter( Vec3 f ) => CenterForces.Add( f );
@@ -284,6 +285,8 @@ class FakeEntity : IGameEntity
 	// ---- hologram.lua ----
 	static string F( Vec3 v ) => $"{v.X},{v.Y},{v.Z}";
 	public void SetPos( Vec3 pos ) { Pos = pos; Log.Add( "pos " + F( pos ) ); }
+	public void SetVelocity( Vec3 v ) { Velocity = v; Log.Add( "entvel " + F( v ) ); }
+	public void SetHoverTargetZ( double z ) => Log.Add( "hoverz " + z );
 	public void SetLocalPos( Vec3 pos ) { Pos = pos; Log.Add( "localpos " + F( pos ) ); }
 	public void SetLocalAngles( Ang ang ) { Yaw = ang.Y; Log.Add( "localang " + ang.P + "," + ang.Y + "," + ang.R ); }
 	public void SetModel( string model ) { Model = model; Log.Add( "model " + model ); }
@@ -566,7 +569,12 @@ class FakeWorld : IGameWorld
 	public TraceResult TraceLine( TraceData d ) => DoTrace( "line", d );
 	public TraceResult TraceHull( TraceData d ) => DoTrace( "hull", d );
 	public TraceResult TraceEntity( TraceData d, IGameEntity ent ) => DoTrace( "entity " + ent.EntIndex, d );
-	public bool IsInWorld( Vec3 pos ) => true;
+	public Func<Vec3, bool> InWorld = _ => true;
+	public bool IsInWorld( Vec3 pos ) => InWorld( pos );
+	public readonly List<(string Name, int Ent, Vec3 Origin)> EntityEffects = new();
+	public void Effect( string name, IGameEntity entity, Vec3 origin ) => EntityEffects.Add( (name, entity.EntIndex, origin) );
+	public readonly List<int> PropSpawned = new();
+	public void PropSpawnedEffect( IGameEntity entity ) => PropSpawned.Add( entity.EntIndex );
 	public Func<Vec3, int> PointContentsAt { get; set; } = _ => 0;
 	public int PointContents( Vec3 pos ) => PointContentsAt( pos );
 	public bool CanTool( IGamePlayer p, IGameEntity e, string tool ) { ToolChecks.Add( tool ); return AllowTool; }

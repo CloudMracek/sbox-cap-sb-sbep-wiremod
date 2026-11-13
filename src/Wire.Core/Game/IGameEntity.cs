@@ -276,6 +276,10 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	void SetSchedule( string schedule ) { }
 	/// <summary>Entity:SetAngles(ang).</summary>
 	void SetAngles( Ang ang ) { }
+	/// <summary>Entity:SetVelocity(velocity): sets the velocity of a non-physics entity (a player's is added to).</summary>
+	void SetVelocity( Vec3 velocity ) { }
+	/// <summary>The teleporter's ClassSpecificActions: moves a hoverball's target height (SetZTarget / SetTargetZ / dt.TargetZ by class); other entities ignore it.</summary>
+	void SetHoverTargetZ( double z ) { }
 	/// <summary>NPC:Give(weaponClass): e.g. "ai_weapon_smg1".</summary>
 	void NpcGive( string weaponClass ) { }
 	/// <summary>NPC:GetEnemy(): null for none.</summary>
@@ -590,6 +594,8 @@ public interface IGamePhysics
 	Ang GetAngles();
 	Vec3 GetVelocity();
 	void SetVelocity( Vec3 velocity );
+	/// <summary>PhysObj:SetPos(pos).</summary>
+	void SetPos( Vec3 pos ) { }
 	Vec3 GetAngleVelocity();
 	void SetAngleVelocity( Vec3 angVel );
 	void ApplyForceCenter( Vec3 force );

@@ -523,6 +523,8 @@ partial class SboxEntity : IGameEntity
 	}
 
 	public void SetAngles( Ang ang ) { if ( IsValid ) Go.WorldRotation = Rot( ang ); }
+	/// <summary>Entity:SetVelocity: sets the body's velocity (GMod adds it to a player's; players are moved by their controller here, so only bodies are handled).</summary>
+	public void SetVelocity( Vec3 velocity ) { if ( IsValid && Get<Rigidbody>() is { } rb ) rb.Velocity = ToS( velocity ); }
 
 	/// <summary>
 	/// NPC:Give: S&amp;box CombatNpcs carry one weapon from their WeaponChoices prefabs; the weapon is not swapped

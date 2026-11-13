@@ -100,6 +100,10 @@ public interface IGameWorld
 	bool CanPunt( IGamePlayer player, IGameEntity target );
 	/// <summary>util.Effect(name, effectdata with only the origin set): plays a visual effect such as "Explosion".</summary>
 	void Effect( string name, Vec3 origin ) { }
+	/// <summary>util.Effect(name, effectdata with an entity and an origin): the effect that follows <paramref name="entity"/> ("jump_out" / "jump_in"); hosts without the entity form play it at the origin.</summary>
+	void Effect( string name, IGameEntity entity, Vec3 origin ) => Effect( name, origin );
+	/// <summary>DoPropSpawnedEffect(ent): the spawn flash on a prop.</summary>
+	void PropSpawnedEffect( IGameEntity entity ) { }
 	/// <summary>MakeProp(ply, pos, ang, model, {}, {}) (the spawn effect only when <paramref name="effect"/>): a physics prop; null when the host cannot spawn one.</summary>
 	IGameEntity? SpawnProp( IGamePlayer? owner, Vec3 pos, Ang ang, string model, bool effect ) => null;
 	/// <summary>hook.Run("WireUse", ply, ent, user) ~= false: the gmod_wire_user's veto hook.</summary>

@@ -68,6 +68,7 @@ public static class EntityRegistry
 		Add( w => new WireVehicle( w ) );
 		Add( w => new WireEyePod( w ) );
 		Add( w => new WirePod( w ) );
+		Add( w => new WireTeleporter( w ) );
 		Add( w => new WireLasReceiver( w ) );
 		Add( w => new WireDetonator( w ) );
 		Add( w => new WireDamageDetector( w ) );

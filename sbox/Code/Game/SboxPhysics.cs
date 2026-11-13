@@ -30,6 +30,7 @@ sealed class SboxPhysics : IGamePhysics
 	public Ang GetAngles() => ToW( body.WorldRotation );
 	public Vec3 GetVelocity() => ToW( body.Velocity );
 	public void SetVelocity( Vec3 v ) => body.Velocity = ToS( v );
+	public void SetPos( Vec3 pos ) => body.WorldPosition = ToS( pos );
 
 	const double RadToDeg = 180 / Math.PI;
 

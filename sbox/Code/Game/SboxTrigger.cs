@@ -27,6 +27,24 @@ public sealed partial class SboxGameWorld
 	/// <summary>Approximate util.Effect: S&amp;box has no Source effect names, so nothing is shown.</summary>
 	public void Effect( string name, Vec3 origin ) { }
 
+	/// <summary>
+	/// Approximate MakeProp: a fresh object with the model, a model collider and a Rigidbody. Source's prop_physics extras
+	/// (ownership, undo, cleanup lists, the spawn effect) have no S&amp;box counterpart here, so owner and effect are ignored.
+	/// </summary>
+	public IGameEntity SpawnProp( IGamePlayer owner, Vec3 pos, Ang ang, string model, bool effect )
+	{
+		var m = Model.Load( model );
+		if ( m == null ) return null;
+		var go = scene.CreateObject();
+		go.Name = "prop_physics";
+		go.WorldPosition = ToS( pos );
+		go.WorldRotation = Rot( ang );
+		go.Components.Create<ModelRenderer>().Model = m;
+		go.Components.Create<ModelCollider>().Model = m;
+		go.Components.Create<Rigidbody>();
+		return Wrap( go );
+	}
+
 	IGameEntity Touching( Collider c ) => Wrap( c.GameObject.Root );
 }
 

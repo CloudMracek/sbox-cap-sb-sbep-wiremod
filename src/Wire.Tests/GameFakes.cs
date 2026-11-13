@@ -484,6 +484,17 @@ class FakeConstraint : IGameConstraint
 class FakeWorld : IGameWorld
 {
 	public readonly List<FakeConstraint> Made = new();
+	public readonly List<FakeEntity> Spawned = new();
+	public bool RefuseSpawn;
+	public IGameEntity? SpawnProp( IGamePlayer? owner, Vec3 pos, Ang ang, string model, bool effect )
+	{
+		if ( RefuseSpawn ) return null;
+		var e = new FakeEntity( 500 + Spawned.Count, "prop_physics" ) { Pos = pos, Yaw = ang.Y, Model = model, Owner = owner, Phys = new FakePhysics() };
+		e.Log.Add( "spawn effect " + effect );
+		Spawned.Add( e );
+		Entities[e.EntIndex] = e;
+		return e;
+	}
 	public bool RefuseConstraints;
 	public IGameConstraint? CreateWeld( IGameEntity e1, IGameEntity e2, int b1, int b2, double forceLimit )
 	{

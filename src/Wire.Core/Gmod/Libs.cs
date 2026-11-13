@@ -81,7 +81,7 @@ public static class player
 }
 
 /// <summary>game.GetWorld().</summary>
-public static class game
+public static partial class game
 {
 	public static Entity GetWorld() { var w = GmodWorld.Current; return w.WorldEntity ??= new Entity { World = w, ClassName = "worldspawn", Backing = null, IsWorldEntity = true }; }
 }

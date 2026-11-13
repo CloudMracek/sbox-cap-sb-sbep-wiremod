@@ -1,0 +1,39 @@
+using Wire.Gmod;
+
+namespace Wire.Cap.Weapons;
+
+/// <summary>
+/// The file level registrations of the staff, zat and GDO Lua files (weapon_staff, ori_staff_weapon, weapon_zat, weapon_gdo, energy_pulse,
+/// the energy_muzzle / zat_* effects and iris_computer), made once per world.
+/// </summary>
+public static class WeaponClasses
+{
+	const string Key = "cap.weapons.classes";
+
+	public static GmodWorld Register( WireWorld wire )
+	{
+		var w = GmodWorld.For( wire );
+		if ( wire.Globals.ContainsKey( Key ) ) return w.Enter();
+		wire.Globals[Key] = true;
+		w.Enter();
+		// weapons (the scripted SWEP classes are what ents.Create / Give instantiate)
+		w.Register( "weapon_staff", () => new WeaponStaff() );
+		w.Register( "ori_staff_weapon", () => new OriStaffWeapon() );
+		w.Register( "weapon_zat", () => new WeaponZat() );
+		w.Register( "weapon_gdo", () => new WeaponGdo() );
+		WeaponStaff.Load( w, () => new WeaponStaff() );
+		OriStaffWeapon.Load( w, () => new OriStaffWeapon() );
+		WeaponZat.Load( w, () => new WeaponZat() );
+		WeaponGdo.Load( w, () => new WeaponGdo() );
+		// projectile and effects
+		EnergyPulse.Load( w );
+		EnergyPulseCl.Load( w );
+		EnergyMuzzle.Load( w );
+		ZatImpact.Load( w );
+		ZatDisintegrate.Load( w );
+		ZatTracer.Load( w );
+		// iris_computer
+		IrisComputer.Register( w );
+		return w;
+	}
+}

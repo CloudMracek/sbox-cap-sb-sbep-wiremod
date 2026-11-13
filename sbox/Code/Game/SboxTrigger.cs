@@ -24,6 +24,9 @@ public sealed partial class SboxGameWorld
 		return t;
 	}
 
+	/// <summary>Approximate util.Effect: S&amp;box has no Source effect names, so nothing is shown.</summary>
+	public void Effect( string name, Vec3 origin ) { }
+
 	IGameEntity Touching( Collider c ) => Wrap( c.GameObject.Root );
 }
 

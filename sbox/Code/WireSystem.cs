@@ -64,7 +64,7 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 		PollHolds();
 		PollPlayers();
 		PollWeapons();
-		foreach ( var dead in game.Reap() ) EntityLib.EntityRemoved( World, dead );
+		foreach ( var dead in game.Reap() ) { World.Hooks.EntityRemoved( dead ); EntityLib.EntityRemoved( World, dead ); }
 		World.TickInterval = Time.Delta;
 		World.Tick();
 	}
@@ -207,6 +207,7 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 		if ( first )
 		{
 			PlayerLib.FriendStatus( World, ply, "" );
+			World.Hooks.PlayerInitialSpawn( ply );
 			PlayerLib.PlayerInitialSpawn( World, ply );
 		}
 		PlayerLib.PlayerSpawn( World, ply );
@@ -226,7 +227,7 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 		downActions.Remove( conn.Id );
 		var ply = game.Wrap( Player.FindForConnection( conn )?.GameObject ) as IGamePlayer;
 		if ( lastPlayer.Remove( conn.Id, out var last ) ) ply ??= last;
-		if ( ply != null ) PlayerLib.PlayerDisconnected( World, ply );
+		if ( ply != null ) { World.Hooks.PlayerDisconnected( ply ); PlayerLib.PlayerDisconnected( World, ply ); }
 	}
 
 	/// <summary>
@@ -237,7 +238,7 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 	{
 		if ( !Networking.IsHost || e.Sender is not { } sender ) return;
 		if ( game.Wrap( Player.FindForConnection( sender )?.GameObject ) is IGamePlayer ply )
-			ChatLib.PlayerSay( World, ply, e.Message ?? "", false );
+			{ World.Hooks.PlayerSay( ply, e.Message ?? "" ); ChatLib.PlayerSay( World, ply, e.Message ?? "", false ); }
 	}
 
 	/// <summary>PostEntityTakeDamage: the "entityDamage" event for players and NPCs that lost health.</summary>
@@ -245,7 +246,7 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 	{
 		if ( !Networking.IsHost || game.Wrap( e.Victim.GameObject ) is not { } victim ) return;
 		var info = e.DamageInfo;
-		DamageLib.PostEntityTakeDamage( World, victim, new GameDamage
+		var dmg = new GameDamage
 		{
 			Damage = e.Damage,
 			MaxDamage = e.Damage,
@@ -253,7 +254,9 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 			Attacker = game.Wrap( e.Attacker.GameObject ),
 			Inflictor = game.Wrap( info.Attacker ),
 			Weapon = game.Wrap( info.Weapon ),
-		} );
+		};
+		World.Hooks.PostEntityTakeDamage( victim, dmg );
+		DamageLib.PostEntityTakeDamage( World, victim, dmg );
 	}
 
 	// ---- gamemode events ----
@@ -269,12 +272,12 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 	void Global.IControlEvents.OnControlStarted( ControlEvent e )
 	{
 		if ( Networking.IsHost && game.Wrap( e.Player?.GameObject ) is IGamePlayer ply && game.Wrap( e.Target ) is { } veh )
-			EntityLib.PlayerEnteredVehicle( World, ply, veh );
+			{ World.Hooks.PlayerEnteredVehicle( ply, veh ); EntityLib.PlayerEnteredVehicle( World, ply, veh ); }
 	}
 
 	void Global.IControlEvents.OnControlStopped( ControlEvent e )
 	{
 		if ( Networking.IsHost && game.Wrap( e.Player?.GameObject ) is IGamePlayer ply && game.Wrap( e.Target ) is { } veh )
-			EntityLib.PlayerLeaveVehicle( World, ply, veh );
+			{ World.Hooks.PlayerLeaveVehicle( ply, veh ); EntityLib.PlayerLeaveVehicle( World, ply, veh ); }
 	}
 }

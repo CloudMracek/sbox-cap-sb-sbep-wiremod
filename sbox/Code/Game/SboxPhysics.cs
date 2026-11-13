@@ -62,6 +62,7 @@ sealed class SboxPhysics : IGamePhysics
 	/// <summary>No friction contact list in S&amp;box: empty.</summary>
 	public IReadOnlyList<FrictionContact> GetFrictionSnapshot() => Array.Empty<FrictionContact>();
 	public bool IsAsleep() => body.Sleeping;
+	public void Wake() => body.Sleeping = false;
 	public bool IsGravityEnabled() => body.Gravity;
 	/// <summary>No penetration test in S&amp;box: never penetrating.</summary>
 	public bool IsPenetrating() => false;

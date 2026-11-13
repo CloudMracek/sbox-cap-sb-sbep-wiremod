@@ -12,6 +12,8 @@ class FakePhysics : IGamePhysics
 	public Ang Angles;
 	public double Mass = 10;
 	public bool Moveable = true;
+	public int Wakes;
+	public void Wake() => Wakes++;
 	public readonly List<Vec3> CenterForces = new();
 	public readonly List<(Vec3 Force, Vec3 Position)> OffsetForces = new();
 	public int SetVelocityCalls, SetAngleVelocityCalls;
@@ -403,6 +405,8 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public string UserGroup = "user", Steam64 = "76561197960265728";
 	public bool Admin, SuperAdmin, Flashlight, Speaking, Bot, Typing, God;
 	public Ang LocalEye;
+	public Ang? EyeSet;
+	public void SetEyeAngles( Ang a ) => EyeSet = a;
 	public double Account = 4690, PingValue;
 	public int User = 1;
 	public readonly HashSet<int> Keys = new(), KeysLast = new();
@@ -582,6 +586,8 @@ class FakeWorld : IGameWorld
 	public bool CanPickup( IGamePlayer p, IGameEntity e ) => AllowPickup;
 	public bool CanPunt( IGamePlayer p, IGameEntity e ) => AllowPunt;
 	public bool CanUse( IGamePlayer p, IGameEntity e ) => AllowUse;
+	public readonly List<(string Name, Vec3 Origin)> Effects = new();
+	public void Effect( string name, Vec3 origin ) => Effects.Add( (name, origin) );
 	public bool AllowWireUse = true;
 	public bool WireUseAllowed( IGamePlayer p, IGameEntity e, IGameEntity user ) => AllowWireUse;
 	public readonly List<FakeTrigger> Triggers = new();

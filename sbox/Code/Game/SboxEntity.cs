@@ -720,6 +720,8 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 
 	public override Ang EyeAngles() => P != null ? ToW( P.EyeTransform.Rotation ) : GetAngles();
 	public override Vec3 GetShootPos() => EyePos();
+	/// <summary>Sets the controller's eye angles (roll is dropped, as the controller keeps pitch and yaw).</summary>
+	public void SetEyeAngles( Ang angles ) { if ( C != null ) C.EyeAngles = ToS( angles ); }
 
 	public string GetUserGroup() => IsSuperAdmin() ? "superadmin" : Permissions.Has( Conn, Permissions.Admin ) ? "admin" : "user";
 	public bool IsAdmin() => Permissions.Has( Conn, Permissions.Admin );

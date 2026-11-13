@@ -98,6 +98,8 @@ public interface IGameWorld
 	bool CanPickup( IGamePlayer player, IGameEntity target );
 	/// <summary>WireLib.CanPunt(player, target): hook.Run("GravGunPunt", ...) ~= false / CPPI.</summary>
 	bool CanPunt( IGamePlayer player, IGameEntity target );
+	/// <summary>util.Effect(name, effectdata with only the origin set): plays a visual effect such as "Explosion".</summary>
+	void Effect( string name, Vec3 origin ) { }
 	/// <summary>hook.Run("WireUse", ply, ent, user) ~= false: the gmod_wire_user's veto hook.</summary>
 	bool WireUseAllowed( IGamePlayer player, IGameEntity target, IGameEntity user ) => true;
 	/// <summary>

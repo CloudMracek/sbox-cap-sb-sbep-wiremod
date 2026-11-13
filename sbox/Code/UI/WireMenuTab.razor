@@ -4,6 +4,7 @@
 @using Sandbox;
 @using Sandbox.UI;
 @using Wire.Menu;
+@using Wire.Editor;
 @using Wire.Tools;
 @inherits Panel
 @implements IUtilityTab
@@ -17,6 +18,11 @@
     <div class="wm-side">
         <TextEntry class="wm-filter" Placeholder="Filter" Value=@filter OnTextEdited=@OnFilter HasClearButton=@false />
 
+        <div class="wm-editor-entry @( editorOpen ? "active" : "" )" @onclick=@OpenEditor>
+            <span class="wm-icon">📝</span>
+            <label>Expression 2 Editor</label>
+        </div>
+
         <div class="wm-tree">
             @foreach ( var root in Tree() )
             {
@@ -25,6 +31,12 @@
         </div>
     </div>
 
+    @if ( editorOpen )
+    {
+        <E2EditorPanel class="wm-e2" @ref="editor" OnClose=@CloseEditor />
+    }
+    else
+    {
     <UISettingsPane Title=@PaneTitle() Revision=@version>
         <Body>
         @if ( Selected != null )
@@ -33,6 +45,10 @@
             @if ( !string.IsNullOrEmpty( e.Description ) )
             {
                 <div class="wm-desc">@e.Description</div>
+            }
+            @if ( e.Short == "gates" )
+            {
+                @RenderGates()
             }
             @foreach ( var c in e.Controls )
             {
@@ -45,6 +61,7 @@
         }
         </Body>
     </UISettingsPane>
+    }
 
 </root>
 
@@ -59,8 +76,32 @@
     HashSet<string> favourites;
     string presetName = "";
     bool naming;
+    bool editorOpen;
+    E2EditorPanel editor;
+    string pendingCode;
+    string pendingPath;
+    string modelTab = "";
+    string gateFilter = "";
+    readonly HashSet<string> gateOpen = new( StringComparer.OrdinalIgnoreCase );
+    List<GateGroup> gateGroups;
+    string hoverDesc = "";
+    Dictionary<string, ModelPreview> previews = new();
 
-    protected override int BuildHash() => HashCode.Combine( Selected?.Mode, filter, version, expanded.Count, favourites?.Count, Game.Language.SelectedCode );
+    protected override int BuildHash() => HashCode.Combine( Selected?.Mode, filter, version, expanded.Count, favourites?.Count, Game.Language.SelectedCode, editorOpen );
+
+    // ---- the Expression 2 editor (shown in place of the control panel) --------------------------------------------
+    void OpenEditor() { OpenEditor( null, null ); }
+
+    void OpenEditor( string code, string path )
+    {
+        editorOpen = true;
+        pendingCode = code;
+        pendingPath = path;
+        if ( editor.IsValid() && code is not null ) editor.SetCode( code, path ?? "" );
+        Bump();
+    }
+
+    void CloseEditor() { editorOpen = false; Bump(); }
 
     void Bump() { version++; StateHasChanged(); }
 
@@ -183,6 +224,8 @@
     {
         if ( Selected is null || WireMenu.IsOptions( Selected ) ) return;
         if ( Player.FindLocalPlayer()?.GetWeapon<Toolgun>()?.GetCurrentMode() is not WireStoolTool mode ) return;
+        if ( Selected.Short == "gates" && Player.FindLocalPlayer()?.GetWeapon<Toolgun>()?.GetCurrentMode() is WireGateTool gateTool && Get( "action" ) is { Length: > 0 } action && gateTool.Gate != action )
+            gateTool.Gate = action;
         var settings = WireMenu.SettingsString( Selected, values );
         if ( mode.Stool != Selected.Short ) mode.Stool = Selected.Short;
         if ( mode.Settings != settings ) mode.Settings = settings;
@@ -191,6 +234,16 @@
     public override void Tick()
     {
         base.Tick();
+        if ( E2EditorHub.OpenRequested )
+        {
+            E2EditorHub.OpenRequested = false;
+            OpenEditor( E2EditorHub.RequestedCode, E2EditorHub.RequestedPath );
+        }
+        if ( editorOpen && pendingCode is not null && editor.IsValid() )
+        {
+            editor.SetCode( pendingCode, pendingPath ?? "" );
+            pendingCode = null;
+        }
         if ( IsVisible ) Push();
     }
 
@@ -289,23 +342,7 @@
             }
             case ControlKind.Model:
             {
-                var current = Get( "model" );
-                @if ( c.Models.Length > 1 )
-                {
-                    <div class="wm-models">
-                        @foreach ( var m in c.Models )
-                        {
-                            var model = m;
-                            <div class="wm-model @( string.Equals( model, current, StringComparison.OrdinalIgnoreCase ) ? "active" : "" )" tooltip=@model @onclick=@( () => Set( "model", model ) )>
-                                <label>@ModelName( model )</label>
-                            </div>
-                        }
-                    </div>
-                }
-                <div class="wm-row">
-                    <label class="wm-label">Model:</label>
-                    <TextEntry class="wm-grow" Value=@current OnTextEdited=@( (string s) => Set( "model", s ) ) />
-                </div>
+                @RenderModels( e, c )
                 break;
             }
             case ControlKind.Check:
@@ -387,11 +424,117 @@
             }
             case ControlKind.Button:
             {
-                <div class="wm-row"><div class="wm-btn wide wm-grow">@c.Label</div></div>
+                <div class="wm-row"><div class="wm-btn wide wm-grow" @onclick=@( () => ClickButton( e, c ) )>@c.Label</div></div>
                 break;
             }
         }
     };
+
+    void ClickButton( ToolMenuEntry e, ToolControl c )
+    {
+        if ( e.Short != "expression2" ) return;
+        if ( c.Label == "New Expression" ) OpenEditor( E2Scripts.NewScript, "" );
+        else OpenEditor();
+    }
+
+    // ---- gate selection (gates.lua BuildCPanel: search box, tree of groups, description of the gate) ------------------
+    RenderFragment RenderGates() => __builder =>
+    {
+        var selected = Get( "action" );
+        var picked = GateMenu.Find( selected );
+        <div class="wm-col">
+            <TextEntry class="wm-gate-search" Placeholder="Search..." Value=@gateFilter OnTextEdited=@( (string t) => { gateFilter = t ?? ""; Bump(); } ) />
+            <div class="wm-gates">
+                @if ( gateFilter.Length > 0 )
+                {
+                    <div class="wm-gate-head"><label class="wm-grow">Gate Name</label><label class="wm-gate-cat">Category</label></div>
+                    @foreach ( var g in GateMenu.Search( gateFilter ) )
+                    {
+                        var gate = g;
+                        <div class="wm-gate @( gate.Key == selected ? "active" : "" )" tooltip=@gate.Description @onclick=@( () => PickGate( gate ) )>
+                            <label class="wm-grow">@gate.Name</label>
+                            <label class="wm-gate-cat">@gate.Group</label>
+                        </div>
+                    }
+                }
+                else
+                {
+                    @foreach ( var group in GateGroups() )
+                    {
+                        var gr = group;
+                        var isOpen = gateOpen.Contains( gr.Name );
+                        <div class="wm-cat @( isOpen ? "open" : "" )" @onclick=@( () => { if ( !gateOpen.Remove( gr.Name ) ) gateOpen.Add( gr.Name ); Bump(); } )>
+                            <span class="wm-arrow">@( isOpen ? "▾" : "▸" )</span>
+                            <label>@gr.Name</label>
+                        </div>
+                        @if ( isOpen )
+                        {
+                            @foreach ( var g in gr.Gates )
+                            {
+                                var gate = g;
+                                <div class="wm-gate indent @( gate.Key == selected ? "active" : "" )" tooltip=@gate.Description @onclick=@( () => PickGate( gate ) )>
+                                    <label>@gate.Name</label>
+                                </div>
+                            }
+                        }
+                    }
+                }
+            </div>
+            <div class="wm-gate-desc">@( picked is null ? "" : picked.Group + ": " + picked.Name + ( string.IsNullOrEmpty( picked.Description ) ? "" : " - " + picked.Description ) )</div>
+        </div>
+    };
+
+    List<GateGroup> GateGroups() => gateGroups ??= GateMenu.Groups();
+
+    void PickGate( GateItem gate )
+    {
+        Set( "action", gate.Key );
+        gateOpen.Add( gate.Group );
+    }
+
+    // ---- model select (DWireModelSelect / DWireModelSelectMulti): tabs of tiles, the model a pick maps to is previewed ----
+    RenderFragment RenderModels( ToolMenuEntry e, ToolControl c ) => __builder =>
+    {
+        var current = Get( "model" );
+        var tabs = ModelLists.TabsFor( e );
+        <div class="wm-col">
+            @if ( tabs.Count > 0 )
+            {
+                var tab = tabs.FirstOrDefault( t => t.Label == modelTab ) ?? tabs[0];
+                @if ( tabs.Count > 1 )
+                {
+                    <div class="wm-tabs">
+                        @foreach ( var t in tabs )
+                        {
+                            var tt = t;
+                            <div class="wm-tab @( tt == tab ? "active" : "" )" @onclick=@( () => { modelTab = tt.Label; Bump(); } )>@tt.Label</div>
+                        }
+                    </div>
+                }
+                <div class="wm-modelgrid">
+                    @foreach ( var m in tab.Models )
+                    {
+                        var model = m;
+                        <div class="wm-tile @( string.Equals( model, current, StringComparison.OrdinalIgnoreCase ) ? "active" : "" )" tooltip=@model @onclick=@( () => Set( "model", model ) )>
+                            <ModelPreview class="wm-tile-view" @ref=@PreviewRef( model ) />
+                            <label>@ModelMap.DisplayName( model )</label>
+                        </div>
+                    }
+                </div>
+            }
+            <div class="wm-row">
+                <label class="wm-label">Model:</label>
+                <TextEntry class="wm-grow" Value=@current OnTextEdited=@( (string s) => Set( "model", s ) ) />
+            </div>
+            @if ( current.Length > 0 )
+            {
+                var map = ModelMap.Resolve( current );
+                <div class="wm-modelnote">Source model files cannot be loaded in S&box; the object spawns as @map.Path (scale @map.Scale).</div>
+            }
+        </div>
+    };
+
+    Action<ModelPreview> PreviewRef( string model ) => p => { if ( p is not null ) p.Show( model ); };
 
     static IEnumerable<(string, string)> ColorChannels( ToolControl c )
     {

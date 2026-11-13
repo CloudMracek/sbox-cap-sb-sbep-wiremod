@@ -243,4 +243,83 @@ WireMenuTab
 		width: 14px;
 		color: #8c919a;
 	}
+
+	.wm-editor-entry
+	{
+		flex-direction: row;
+		align-items: center;
+		flex-shrink: 0;
+		height: 24px;
+		padding: 0 8px;
+		gap: 6px;
+		cursor: pointer;
+		border: 1px solid rgba( 111, 158, 209, 0.247 );
+		background-color: rgba( 52, 66, 88, 0.6 );
+		border-radius: 2px;
+		&:hover { background-color: rgba( 72, 96, 132, 0.8 ); }
+		&.active { background-color: rgba( 72, 96, 132, 0.95 ); }
+	}
+
+	.wm-e2 { flex-grow: 1; min-width: 0px; }
+
+	.wm-gate-search
+	{
+		height: 24px;
+		padding: 0 6px;
+		background-color: rgba( 22, 24, 27, 0.96 );
+		border: 1px solid rgba( 0, 0, 0, 0.75 );
+		color: #cfd2d8;
+	}
+
+	.wm-gates
+	{
+		flex-direction: column;
+		height: 320px;
+		flex-shrink: 0;
+		overflow-y: scroll;
+		border: 1px solid rgba( 111, 158, 209, 0.247 );
+		background-color: rgba( 28, 32, 40, 0.7 );
+	}
+
+	.wm-gate, .wm-gate-head { flex-direction: row; flex-shrink: 0; height: 20px; align-items: center; padding: 0 6px; cursor: pointer; }
+	.wm-gate.indent { padding-left: 26px; }
+	.wm-gate:hover { background-color: rgba( 111, 158, 209, 0.15 ); }
+	.wm-gate.active { background-color: rgba( 111, 158, 209, 0.4 ); }
+	.wm-gate-head { color: #8fa3bd; cursor: default; }
+	.wm-gate-cat { width: 90px; color: #8fa3bd; }
+	.wm-gate-desc { min-height: 30px; color: #9fb3cc; }
+
+	.wm-tabs { flex-direction: row; gap: 2px; flex-shrink: 0; }
+	.wm-tab { padding: 3px 12px; cursor: pointer; background-color: rgba( 40, 48, 62, 0.8 ); &.active { background-color: rgba( 72, 96, 132, 0.95 ); } }
+
+	.wm-modelgrid
+	{
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 4px;
+		max-height: 300px;
+		flex-shrink: 0;
+		overflow-y: scroll;
+		padding: 4px;
+		border: 1px solid rgba( 111, 158, 209, 0.247 );
+		background-color: rgba( 20, 22, 26, 0.7 );
+	}
+
+	.wm-tile
+	{
+		flex-direction: column;
+		align-items: center;
+		width: 72px;
+		height: 82px;
+		padding: 2px;
+		cursor: pointer;
+		border: 1px solid rgba( 255, 255, 255, 0.08 );
+		background-color: rgba( 36, 40, 48, 0.9 );
+		label { font-size: 9px; color: #9fb3cc; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+		&:hover { border-color: rgba( 111, 158, 209, 0.7 ); }
+		&.active { border-color: #6f9ed1; background-color: rgba( 72, 96, 132, 0.8 ); }
+	}
+
+	.wm-tile-view { width: 64px; height: 62px; flex-shrink: 0; }
+	.wm-modelnote { color: #7d8794; font-size: 10px; }
 }

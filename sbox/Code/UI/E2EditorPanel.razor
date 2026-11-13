@@ -1,0 +1,186 @@
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using Sandbox;
+@using Sandbox.UI;
+@using Wire.Editor;
+@inherits Panel
+@namespace Wire.Sbox
+
+<root class="e2">
+
+    <div class="e2-bar">
+        <div class="e2-btn" @onclick=@NewScript>New</div>
+        <div class="e2-btn" @onclick=@Save>Save</div>
+        <TextEntry class="e2-name" Placeholder="file name" Value=@saveName OnTextEdited=@( (string s) => { saveName = s; } ) />
+        <div class="e2-btn" @onclick=@DoValidate>Validate</div>
+        <div class="e2-btn" @onclick=@DoUpload>Upload</div>
+        <div class="e2-grow"></div>
+        <div class="e2-title">@Title()</div>
+        <div class="e2-btn" @onclick=@( () => OnClose?.Invoke() )>Close</div>
+    </div>
+
+    <div class="e2-body">
+
+        <div class="e2-files">
+            <TextEntry class="e2-filter" Placeholder="Filter" Value=@filter OnTextEdited=@( (string s) => { filter = s ?? ""; Refresh(); } ) />
+            <div class="e2-filelist">
+                @foreach ( var row in Rows() )
+                {
+                    var r = row;
+                    <div class="e2-row">
+                        <div class="e2-file @( r.IsFolder ? "folder" : "" ) @( !r.IsFolder && r.Path == currentPath ? "active" : "" )" style="padding-left: @( 6 + r.Depth * 12 )px" @onclick=@( () => ClickRow( r ) )>
+                            <span>@( r.IsFolder ? ( open.Contains( r.Path ) || filter.Length > 0 ? "▾" : "▸" ) : "" )</span>
+                            <label>@r.Name</label>
+                        </div>
+                        @if ( !r.IsFolder )
+                        {
+                            <div class="e2-del" @onclick=@( () => Delete( r ) )>x</div>
+                        }
+                    </div>
+                }
+                @if ( Rows().Count == 0 )
+                {
+                    <div class="e2-empty">No saved scripts. Type a name and press Save.</div>
+                }
+            </div>
+        </div>
+
+        <div class="e2-main">
+            <div class="e2-scroll" @ref="scroll">
+                <div class="e2-gutter">
+                    @for ( int i = 1; i <= LineCount(); i++ )
+                    {
+                        <div class="e2-ln">@i</div>
+                    }
+                </div>
+                <CodeEntry class="e2-code" @ref="entry" Value=@code OnTextEdited=@OnCode Style="height: @( LineCount() * 16 + 8 )px;" />
+            </div>
+            <div class="e2-status @( statusError ? "error" : "" )">@status</div>
+            <div class="e2-diags">
+                @foreach ( var d in diags )
+                {
+                    var dd = d;
+                    <div class="e2-diag @( dd.IsError ? "error" : "warn" )" @onclick=@( () => Goto( dd ) )>
+                        <label>@( dd.IsError ? "Error" : "Warning" ) @dd.Display</label>
+                    </div>
+                }
+            </div>
+        </div>
+
+    </div>
+
+</root>
+
+@code
+{
+    public Action OnClose { get; set; }
+
+    CodeEntry entry;
+    Panel scroll;
+    string code = E2Scripts.NewScript;
+    string currentPath = "";
+    string saveName = "";
+    string filter = "";
+    string status = "";
+    bool statusError;
+    int version;
+    List<E2Diagnostic> diags = new();
+    readonly HashSet<string> open = new( StringComparer.OrdinalIgnoreCase );
+    readonly E2Scripts scripts = new( new FsScriptStore() );
+    List<ScriptEntry> rows;
+
+    protected override int BuildHash() => HashCode.Combine( version, code?.Length, status, diags.Count, filter, currentPath );
+
+    void Refresh() { rows = null; version++; StateHasChanged(); }
+
+    /// <summary>Shows this script (null: the editor keeps what it has).</summary>
+    public void SetCode( string text, string path = "" )
+    {
+        if ( text is null ) return;
+        code = text;
+        currentPath = path ?? "";
+        saveName = currentPath.Length > 0 ? System.IO.Path.GetFileNameWithoutExtension( currentPath ) : "";
+        diags = new();
+        status = "";
+        if ( entry.IsValid() ) entry.Value = text;
+        Refresh();
+    }
+
+    string Title() { var n = E2Scripts.ScriptName( code ); return currentPath.Length > 0 ? currentPath + ( n.Length > 0 ? "  -  " + n : "" ) : ( n.Length > 0 ? n : "untitled" ); }
+
+    int LineCount() => 1 + ( code ?? "" ).Count( c => c == '\n' );
+
+    List<ScriptEntry> Rows() => rows ??= scripts.List( open, filter );
+
+    void OnCode( string text ) { code = text ?? ""; version++; }
+
+    void NewScript() { SetCode( E2Scripts.NewScript, "" ); saveName = ""; Say( "New expression", false ); }
+
+    void ClickRow( ScriptEntry r )
+    {
+        if ( r.IsFolder ) { if ( !open.Remove( r.Path ) ) open.Add( r.Path ); Refresh(); return; }
+        var text = scripts.Load( r.Path );
+        if ( text is null ) { Say( "Could not read " + r.Path, true ); return; }
+        SetCode( text, r.Path );
+        Say( "Opened " + r.Path, false );
+    }
+
+    void Delete( ScriptEntry r )
+    {
+        if ( scripts.Delete( r.Path ) ) { if ( currentPath == r.Path ) currentPath = ""; Say( "Deleted " + r.Path, false ); }
+        Refresh();
+    }
+
+    void Save()
+    {
+        code = entry.IsValid() ? entry.Text : code;
+        // a name with a folder ("sub/name") saves into that folder
+        var name = saveName ?? "";
+        var folder = "";
+        var slash = name.LastIndexOf( '/' );
+        if ( slash >= 0 ) { folder = name.Substring( 0, slash ); name = name.Substring( slash + 1 ); }
+        else if ( currentPath.Contains( '/' ) && string.IsNullOrWhiteSpace( saveName ) ) { folder = currentPath.Substring( 0, currentPath.LastIndexOf( '/' ) ); }
+        if ( string.IsNullOrWhiteSpace( name ) ) { var n = E2Scripts.ScriptName( code ); name = n; }
+        if ( string.IsNullOrWhiteSpace( name ) ) { Say( "Give the script a file name first", true ); return; }
+        var saved = scripts.Save( folder, name, code );
+        if ( saved is null ) { Say( "That file name is not usable", true ); return; }
+        currentPath = saved;
+        saveName = System.IO.Path.GetFileNameWithoutExtension( saved );
+        Say( "Saved " + saved, false );
+        Refresh();
+    }
+
+    void DoValidate()
+    {
+        code = entry.IsValid() ? entry.Text : code;
+        diags = E2Syntax.Validate( code );
+        var errors = diags.Count( d => d.IsError );
+        if ( errors > 0 ) Say( errors + " error" + ( errors == 1 ? "" : "s" ) + ": " + diags.First( d => d.IsError ).Display, true );
+        else Say( diags.Count > 0 ? "Validation successful, " + diags.Count + " warning(s)" : "Validation successful", false );
+        version++;
+    }
+
+    void DoUpload()
+    {
+        code = entry.IsValid() ? entry.Text : code;
+        diags = E2Syntax.Validate( code );
+        var err = diags.FirstOrDefault( d => d.IsError );
+        if ( err is not null ) { Say( "Not uploaded: " + err.Display, true ); version++; return; }
+        E2EditorHub.RaiseUpload( code );
+        Say( "Uploaded " + code.Length + " characters as the Expression 2 tool's script", false );
+        version++;
+    }
+
+    void Goto( E2Diagnostic d )
+    {
+        if ( d.Line < 1 || !entry.IsValid() ) return;
+        var lines = code.Split( '\n' );
+        int offset = 0;
+        for ( int i = 0; i < d.Line - 1 && i < lines.Length; i++ ) offset += lines[i].Length + 1;
+        entry.Focus();
+        entry.CaretPosition = Math.Min( offset + Math.Max( d.Col - 1, 0 ), code.Length );
+    }
+
+    void Say( string text, bool error ) { status = text; statusError = error; }
+}

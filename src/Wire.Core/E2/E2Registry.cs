@@ -392,6 +392,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.ChatLib.Register( r );
 		Lib.ConsoleLib.Register( r );
 		Lib.WirelinkLib.Register( r );
+		Lib.CompatLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

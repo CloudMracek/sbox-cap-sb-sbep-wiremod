@@ -98,6 +98,13 @@ public interface IGameWorld
 	bool CanPickup( IGamePlayer player, IGameEntity target );
 	/// <summary>WireLib.CanPunt(player, target): hook.Run("GravGunPunt", ...) ~= false / CPPI.</summary>
 	bool CanPunt( IGamePlayer player, IGameEntity target );
+	/// <summary>hook.Run("WireUse", ply, ent, user) ~= false: the gmod_wire_user's veto hook.</summary>
+	bool WireUseAllowed( IGamePlayer player, IGameEntity target, IGameEntity user ) => true;
+	/// <summary>
+	/// ents.Create("gmod_wire_trigger_entity") as a non-solid touch volume parented to <paramref name="parent"/>: a box of
+	/// mins..maxs centred on the parent's local offset that reports the entities entering and leaving. Null: the host cannot make one.
+	/// </summary>
+	IGameTrigger? CreateTrigger( IGameEntity parent, Vec3 localOffset, Vec3 mins, Vec3 maxs ) => null;
 	/// <summary>WireLib.CanUse(player, target): hook.Run("PlayerUse", ...) ~= false / CPPI (E2's own PlayerUse hook is run by the caller).</summary>
 	bool CanUse( IGamePlayer player, IGameEntity target );
 	/// <summary>
@@ -254,6 +261,17 @@ public static class WireGlob
 		foreach ( var e in all ) if ( e.IsValid && Match( e.ClassName, pattern ) ) ret.Add( e );
 		return ret;
 	}
+}
+
+/// <summary>A touch volume (SetTrigger(true) entity): Entity:StartTouch / EndTouch go to the callbacks.</summary>
+public interface IGameTrigger
+{
+	bool IsValid { get; }
+	Action<IGameEntity>? StartTouch { get; set; }
+	Action<IGameEntity>? EndTouch { get; set; }
+	/// <summary>SetCollisionBounds(mins, maxs) and SetPos(parent:LocalToWorld(offset)).</summary>
+	void SetBounds( Vec3 mins, Vec3 maxs, Vec3 localOffset );
+	void Remove();
 }
 
 /// <summary>The util.TraceLine / util.TraceHull argument table.</summary>

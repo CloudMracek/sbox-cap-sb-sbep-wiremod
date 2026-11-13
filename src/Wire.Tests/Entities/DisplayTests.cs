@@ -496,4 +496,74 @@ public class DisplayTests
 		Dev.Set( reset, 1.0 ); // clears the screen
 		Assert.Equal( 0.0, l.ReadCell( 5 ) );
 	}
+
+	// ---- graphics tablet ----
+
+	static TraceResult Aim( IGameEntity ent, double x, double y, double z, double fraction = 0.001 ) => new()
+	{
+		Entity = ent, Fraction = fraction, HitPos = new Vec3( x, y, z ), HitNormal = new Vec3( 0, 0, 1 ), Normal = new Vec3( 0, 0, -1 ), Hit = true
+	};
+
+	[Fact]
+	public void GraphicsTabletOutputsTheAimedPositionOnTheScreenFace()
+	{
+		var (w, f) = Mk();
+		var t = WithModel( w, f, new WireGraphicsTablet( w ), "models/hunter/plates/plate1x1.mdl" );
+		Assert.Equal( "gmod_wire_graphics_tablet", t.ClassName );
+		var self = f.EntityOf( t )!;
+		var ply = new FakePlayer( 3, "Aimer" );
+		f.Players.Add( ply );
+		// monitor: offset (0,0,1.7), rot (0,90,0), RS = 46.55/1024, so the face spans 46.55 units; local x = world y, local y = -world x.
+		ply.EyeTrace = Aim( self, 0, 11.6375, 1.7 );
+		Dev.Tick( w, 12 );
+		Assert.Equal( 0.75, Dev.N( t, "X" ), 4 );
+		Assert.Equal( 0.5, Dev.N( t, "Y" ), 4 );
+		Assert.Equal( 1.0, Dev.N( t, "OnScreen" ) );
+		Assert.Equal( 0.0, Dev.N( t, "Use" ) );
+		Assert.Equal( "X = 0.750000, Y = 0.500000, Use = 0, On Screen = 1\n", t.OverlayText );
+		ply.EyeTrace = Aim( self, -11.6375, 0, 1.7 );
+		ply.Keys.Add( 32 );
+		Dev.Tick( w, 12 );
+		Assert.Equal( 0.5, Dev.N( t, "X" ), 4 );
+		Assert.Equal( 0.25, Dev.N( t, "Y" ), 4 );
+		Assert.Equal( 1.0, Dev.N( t, "Use" ) );
+		ply.EyeTrace = Aim( self, 0, 40, 1.7 ); // beyond the face: off screen, the use key still counts while aiming at the entity
+		Dev.Tick( w, 12 );
+		Assert.Equal( 0.0, Dev.N( t, "OnScreen" ) );
+		Assert.Equal( 0.5, Dev.N( t, "X" ), 4 ); // outputs keep the last on-screen value
+		Assert.Equal( 1.0, Dev.N( t, "Use" ) );
+		ply.EyeTrace = Aim( self, 0, 11.6375, 1.7, 0.01 ); // 164 units away: too far
+		Dev.Tick( w, 12 );
+		Assert.Equal( 0.0, Dev.N( t, "Use" ) );
+		Assert.Equal( 0.0, Dev.N( t, "OnScreen" ) );
+	}
+
+	[Fact]
+	public void GraphicsTabletGraphModeCentresTheCursor()
+	{
+		var (w, f) = Mk();
+		var t = WithModel( w, f, new WireGraphicsTablet( w ), "models/hunter/plates/plate1x1.mdl", new Dictionary<string, object> { ["gmode"] = 1.0 } );
+		Assert.True( t.CursorMode );
+		var ply = new FakePlayer( 3, "Aimer" );
+		f.Players.Add( ply );
+		ply.EyeTrace = Aim( f.EntityOf( t )!, 0, 11.6375, 1.7 );
+		Dev.Tick( w, 12 );
+		Assert.Equal( 0.5, Dev.N( t, "X" ), 4 ); // 0.75 * 2 - 1
+		Assert.Equal( 0.0, Dev.N( t, "Y" ), 4 );
+	}
+
+	[Fact]
+	public void GraphicsTabletIgnoresOtherEntities()
+	{
+		var (w, f) = Mk();
+		var t = WithModel( w, f, new WireGraphicsTablet( w ), "models/hunter/plates/plate1x1.mdl" );
+		var other = new FakeEntity( 99, "prop_physics" );
+		var ply = new FakePlayer( 3, "Aimer" );
+		f.Players.Add( ply );
+		ply.EyeTrace = Aim( other, 0, 11.6375, 1.7 );
+		ply.Keys.Add( 1 );
+		Dev.Tick( w, 12 );
+		Assert.Equal( 0.0, Dev.N( t, "OnScreen" ) );
+		Assert.Equal( 0.0, Dev.N( t, "Use" ) );
+	}
 }

@@ -283,6 +283,7 @@ class FakeEntity : IGameEntity
 	public void SetLocalPos( Vec3 pos ) { Pos = pos; Log.Add( "localpos " + F( pos ) ); }
 	public void SetLocalAngles( Ang ang ) { Yaw = ang.Y; Log.Add( "localang " + ang.P + "," + ang.Y + "," + ang.R ); }
 	public void SetModel( string model ) { Model = model; Log.Add( "model " + model ); }
+	public void Use( IGamePlayer? activator, IGameEntity? caller ) => Log.Add( $"use {activator?.EntIndex} {caller?.EntIndex}" );
 	public void SetParent( IGameEntity? parent ) { Parent = parent; Log.Add( "parent " + (parent?.EntIndex.ToString() ?? "nil") ); }
 	public void FollowBone( IGameEntity? parent, int bone ) { if ( parent == null ) Parent = null; else Parent = parent; Log.Add( "follow " + (parent?.EntIndex.ToString() ?? "nil") + " " + bone ); }
 	public void SetParentAttachment( string attachment ) => Log.Add( "attach " + attachment );
@@ -581,6 +582,15 @@ class FakeWorld : IGameWorld
 	public bool CanPickup( IGamePlayer p, IGameEntity e ) => AllowPickup;
 	public bool CanPunt( IGamePlayer p, IGameEntity e ) => AllowPunt;
 	public bool CanUse( IGamePlayer p, IGameEntity e ) => AllowUse;
+	public bool AllowWireUse = true;
+	public bool WireUseAllowed( IGamePlayer p, IGameEntity e, IGameEntity user ) => AllowWireUse;
+	public readonly List<FakeTrigger> Triggers = new();
+	public IGameTrigger? CreateTrigger( IGameEntity parent, Vec3 localOffset, Vec3 mins, Vec3 maxs )
+	{
+		var t = new FakeTrigger { Parent = parent, Offset = localOffset, Mins = mins, Maxs = maxs };
+		Triggers.Add( t );
+		return t;
+	}
 	public bool CanDamage( IGamePlayer p, IGameEntity e ) => AllowDamage;
 	public readonly HashSet<string> BlockedCommands = new(), BlockedByHook = new(), BlockedConVars = new();
 	public readonly Dictionary<string, double> Cvars = new();
@@ -670,4 +680,16 @@ class FakeSound : IGameSound
 	public double GetPitch() => Pitch;
 	public double GetVolume() => Volume;
 	public bool IsPlaying() => Playing;
+}
+
+
+class FakeTrigger : IGameTrigger
+{
+	public IGameEntity? Parent;
+	public Vec3 Offset, Mins, Maxs;
+	public bool IsValid { get; set; } = true;
+	public Action<IGameEntity>? StartTouch { get; set; }
+	public Action<IGameEntity>? EndTouch { get; set; }
+	public void SetBounds( Vec3 mins, Vec3 maxs, Vec3 localOffset ) { Mins = mins; Maxs = maxs; Offset = localOffset; }
+	public void Remove() => IsValid = false;
 }

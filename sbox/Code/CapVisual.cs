@@ -176,6 +176,7 @@ public sealed partial class CapVisual : Component
 	};
 
 	bool partsMade;
+	readonly GameObject[] chevParts = new GameObject[9];
 	GameObject ringPart;
 	float ringAngle;
 	Vector3 ringAxis = Vector3.Forward;
@@ -232,15 +233,10 @@ public sealed partial class CapVisual : Component
 				ringAxis = sz.x <= sz.y && sz.x <= sz.z ? Vector3.Forward : sz.y <= sz.z ? Vector3.Left : Vector3.Up;
 				if ( parts.Ring != null ) ringPart = MakePart( "ring", parts.Ring, Rotation.Identity );
 				// chevron i sits at -i*40 degrees around the gate axis (Lua: ang - Angle(Up * i * 40))
-				for ( int i = 1; i <= 9; i++ ) MakePart( "chevron " + i, parts.Chev, Rotation.FromAxis( ringAxis, -i * 40 ) );
+				for ( int i = 1; i <= 9; i++ ) chevParts[i - 1] = MakePart( "chevron " + i, parts.Chev, Rotation.FromAxis( ringAxis, -i * 40 ) );
 			}
 		}
-		// the ring turns while the gate dials (a plain spin; the originals' symbol-accurate ring is not simulated)
-		if ( ringPart.IsValid() )
-		{
-			if ( Active && !Open && !Inbound ) ringAngle += Time.Delta * 30f;
-			ringPart.LocalRotation = Rotation.FromAxis( ringAxis, ringAngle );
-		}
+		RingChevronAnim();
 	}
 
 	// ---- event horizon ----

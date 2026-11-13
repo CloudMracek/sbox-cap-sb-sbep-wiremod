@@ -160,8 +160,18 @@ public sealed class SgGate
 		Target = Net.FindGate( this, address );
 		int count = address.EndsWith( '#' ) ? address.Length : address.Length + 1;
 		ChevTotal = ChevsOf( count );
-		ChevMask = 0; sched.Clear(); tracking = false;
+		ChevMask = 0; sched.Clear(); tracking = false; ActiveSegment = 0;
 		double t0 = Net.Now;
+		if ( Kind == GateKind.Supergate )
+		{
+			// stargate_supergate dialling.lua: the 72 segments light up one after the other, the horizon opens when the sequence ends
+			Phase = 7; NextStep = double.MaxValue;
+			SegmentRun( t0, !slow, false );
+			double end = t0 + 0.1 + (slow ? 36 : 7);
+			At( end, () => LockOn( end, 0.0 ) );
+			if ( Target != null && !Target.Active && Target != this ) Target.BeginInboundSuper( this, t0, !slow );
+			return true;
+		}
 		if ( slow )
 		{
 			// SetStatus d=0.1, all chevrons off, ring stopped; then one spin per symbol (OUTBOUND DIALLING (slow))
@@ -239,6 +249,26 @@ public sealed class SgGate
 		if ( Target != null && !Target.Active && Target != this ) Target.BeginInbound( this, t0, c );
 	}
 
+	/// <summary>The segment that lit last (the "Active Segment" wire output of the supergate), 0 when none.</summary>
+	public int ActiveSegment;
+
+	/// <summary>Sequence:Dial of the supergate: sound at once, SetStatus 0.1 s later, then LightUp with a tick of 0.48 s (slow) or 0.07 s (fast, inbound), 72 times.</summary>
+	void SegmentRun( double t0, bool fast, bool inbound )
+	{
+		double tick = fast || inbound ? 0.07 : 0.48, start = t0 + (inbound && !fast ? 29 : 0) + 0.1;
+		if ( inbound && !fast ) At( t0, () => Fx( "sg_super" ) ); else At( t0, () => Fx( "sg_super" ) );
+		for ( int i = 1; i <= 72; i++ ) { int n = i; At( start + n * tick, () => { ActiveSegment = n; Fx( "sg_segment", 0, n ); } ); }
+	}
+
+	/// <summary>The called supergate: the same segments light up on its side (slow: after 29 s, so both finish together).</summary>
+	internal void BeginInboundSuper( SgGate from, double t0, bool fast )
+	{
+		Epoch++; sched.Clear(); tracking = false;
+		Status = SgStatus.Dialling; Phase = 7; NextStep = double.MaxValue; Inbound = true; Partner = null; InboundFrom = from;
+		Chevrons = 0; ChevTotal = from.ChevTotal; Dialled = ""; ChevMask = 0; Pending = ""; ActiveSegment = 0;
+		SegmentRun( t0, fast, true );
+	}
+
 	/// <summary>The called gate of a fast dial: its chevrons light one after the other (the same random timeline, 1.9 s or 0.9 s longer with SGC Type) until the caller locks.</summary>
 	internal void BeginInbound( SgGate from, double t0, int c )
 	{
@@ -270,7 +300,7 @@ public sealed class SgGate
 		{
 			sched.Clear(); Epoch++;
 			if ( Ring.On ) ActivateRing( false );
-			Status = SgStatus.Idle; Phase = 0; Inbound = false; Chevrons = 0; ChevMask = 0; Dialled = ""; InboundFrom = null;
+			Status = SgStatus.Idle; Phase = 0; Inbound = false; Chevrons = 0; ChevMask = 0; Dialled = ""; InboundFrom = null; ActiveSegment = 0;
 		}
 	}
 
@@ -626,7 +656,7 @@ public sealed class SgGate
 		Epoch++; Status = SgStatus.Failed; DialFailReason = reason; Chevrons = 0; Dialled = ""; ChevMask = 0;
 		sched.Clear(); tracking = false;
 		if ( Ring.On ) ActivateRing( false );
-		ManualDial = false; WireBlock = false; wireAddr.Clear(); RingSymbol = ""; DialingSymbol = "";
+		ManualDial = false; WireBlock = false; wireAddr.Clear(); RingSymbol = ""; DialingSymbol = ""; ActiveSegment = 0;
 		Target?.CancelInboundFrom( this );
 		NextStep = Net.Now + 1.0; Phase = 4;
 	}
@@ -683,8 +713,8 @@ public sealed class SgGate
 	void Reset( double now )
 	{
 		var p = Partner;
-		Status = SgStatus.Idle; Phase = 0; Chevrons = 0; Dialled = ""; Inbound = false; Partner = null; EH.Open = false; ChevMask = 0;
-		if ( p != null && p.Partner == this ) { p.Status = SgStatus.Idle; p.Phase = 0; p.Chevrons = 0; p.Dialled = ""; p.Inbound = false; p.Partner = null; p.EH.Open = false; p.ChevMask = 0; }
+		Status = SgStatus.Idle; Phase = 0; Chevrons = 0; Dialled = ""; Inbound = false; Partner = null; EH.Open = false; ChevMask = 0; if ( ActiveSegment != 0 ) Fx( "sg_segment", 0, 0 ); ActiveSegment = 0;
+		if ( p != null && p.Partner == this ) { p.Status = SgStatus.Idle; p.Phase = 0; p.Chevrons = 0; p.Dialled = ""; p.Inbound = false; p.Partner = null; p.EH.Open = false; p.ChevMask = 0; p.ActiveSegment = 0; }
 	}
 }
 

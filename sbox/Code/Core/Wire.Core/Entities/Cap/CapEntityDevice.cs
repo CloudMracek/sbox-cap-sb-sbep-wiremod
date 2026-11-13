@@ -76,6 +76,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public int ChevMask, ChevTotal = 7;
 	public double RingAngle, RingSpeed;
 	/// <summary>Stargate wire outputs of the ring (Ring Symbol, Ring Rotation, Dialing / Dialed Symbol, SGC Type, Earth Point of Origin).</summary>
+	public int ActiveSegment;
 	public string RingSymbol = "", DialingSymbol = "", DialedSymbol = "";
 	public int RingRotation;
 	public bool SgcTypeOn, EarthOrigin;
@@ -104,7 +105,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		Set( "Ring Symbol", RingSymbol ); Set( "Ring Rotation", (double)RingRotation );
 		Set( "Dialing Symbol", DialingSymbol ); Set( "Dialed Symbol", DialedSymbol );
 		Set( "SGC Type", SgcTypeOn ? 1.0 : 0.0 ); Set( "Earth Point of Origin", EarthOrigin ? 1.0 : 0.0 );
-		Set( "Received", Received );
+		Set( "Received", Received ); Set( "Active Segment", (double)ActiveSegment );
 		Set( "Iris Active", IrisOn ? 1.0 : 0.0 );
 		if ( Kind == CapKind.Iris ) Set( "Activated", ActiveFlag ? 1.0 : 0.0 );
 		Set( "Energy", Energy );

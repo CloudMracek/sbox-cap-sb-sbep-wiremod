@@ -83,6 +83,8 @@ public sealed partial class CapVisual
 			case "eh_tp": if ( Scene.Camera is { } cam && (cam.WorldPosition - a).Length < 250 ) CapScreenFx.Teleport(); break;
 			case "eh_enter": EnterEffect( a, f, id, b.x > 0 ); break;
 			case "iris_hit": CapSound.Play( IrisSnd( "hit" ), WorldPosition, 1f, Rand( 0.98f, 1.03f ) ); break;
+			case "sg_super": SuperSegments( 0 ); CapSound.Play( "stargate/supergate/supergate.wav", WorldPosition, 1f ); break;
+			case "sg_segment": SuperSegments( id ); break;
 			case "sg_ring": RingSound( f ); break;
 			case "sg_ringstop": RingSoundStop(); break;
 			case "sg_ringpitch": RingSoundPitch( f ); break;
@@ -279,6 +281,25 @@ public sealed partial class CapVisual
 			_ => "weapons/dest_single.wav",
 		};
 		CapSound.Play( snd, pos, 0.9f, Rand( 0.95f, 1.05f ) );
+	}
+
+	readonly List<GameObject> superSeg = new();
+
+	/// <summary>Supergate segments (stargate_supergate): 72 pieces of radius 2375 around the gate, lit one by one; 0 starts a new run and clears the old.</summary>
+	void SuperSegments( int i )
+	{
+		if ( i == 0 ) { foreach ( var o in superSeg ) if ( o.IsValid() ) o.Destroy(); superSeg.Clear(); return; }
+		var path = Wire.Menu.AssetManifest.Resolve( "models/iziraider/supergate/segment.mdl" );
+		var rot = WorldRotation * Rotation.FromAxis( Vector3.Forward, 5f * i );
+		float a = 5f * i * MathF.PI / 180f;
+		var pos = WorldPosition + WorldRotation * (Vector3.Forward * 10 + Vector3.Up * MathF.Cos( a ) * 2375 + Vector3.Left * -MathF.Sin( a ) * 2375);
+		var go = new GameObject( true, "segment" ) { WorldPosition = pos, WorldRotation = rot };
+		if ( !string.IsNullOrEmpty( path ) )
+		{
+			var m = Model.Load( path );
+			if ( m != null && !m.IsError ) go.AddComponent<ModelRenderer>().Model = m;
+		}
+		superSeg.Add( go );
 	}
 
 	void DroneSpawn( Vector3 pos, Vector3 vel, int id )

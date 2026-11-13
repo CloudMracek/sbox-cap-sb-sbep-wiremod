@@ -303,7 +303,7 @@ public sealed class StargateHost
 		{
 			d.ActiveFlag = g.Active; d.OpenFlag = g.IsOpen; d.InboundFlag = g.Inbound;
 			d.Chevron = g.Chevrons; d.ChevMask = g.ChevMask; d.ChevTotal = g.ChevTotal; d.RingAngle = g.Ring.Angle; d.RingSpeed = g.Ring.Speed;
-			d.RingSymbol = g.RingSymbol; d.RingRotation = g.RingRotation; d.DialingSymbol = g.DialingSymbol; d.DialedSymbol = g.DialedSymbol;
+			d.ActiveSegment = g.ActiveSegment; d.RingSymbol = g.RingSymbol; d.RingRotation = g.RingRotation; d.DialingSymbol = g.DialingSymbol; d.DialedSymbol = g.DialedSymbol;
 			d.SgcTypeOn = g.SgcType; d.EarthOrigin = g.Concept;
 			if ( g.Status == SgStatus.Failed && g.FailChevrons < 0 ) d.Chevron = g.FailChevrons;
 			d.Dialling = g.Status == SgStatus.Idle || g.Status == SgStatus.Failed ? "" : g.Pending;

@@ -241,4 +241,20 @@ public class StargateHostTests
 		g.DialGate( "ABC#", null );
 		Assert.True( g.OpenFlag );
 	}
+
+	[Fact]
+	public void SupergateLightsSegmentsThenOpens()
+	{
+		var w = new WireWorld(); var game = new FakeWorld(); w.Game = game; w.TickInterval = 0.05;
+		var a = (CapEntityDevice)EntityRegistry.Create( w, "stargate_supergate" )!;
+		var b = (CapEntityDevice)EntityRegistry.Create( w, "stargate_supergate" )!;
+		((FakeEntity)game.EntityOf( b )!).Pos = new Vec3( 20000, 0, 0 );
+		a.GateAddr = "ABCDEF"; b.GateAddr = "GHIJKL"; a.GateGrp = b.GateGrp = "g";
+		a.DialGate( "GHIJKL#", null );
+		for ( int i = 0; i < 3 / 0.05; i++ ) w.Tick();
+		Assert.InRange( a.Outputs!["Active Segment"].Value is double d ? d : -1, 35, 48 );
+		Assert.False( a.OpenFlag );
+		for ( int i = 0; i < 30 / 0.05; i++ ) w.Tick();
+		Assert.True( a.OpenFlag ); Assert.True( b.OpenFlag );
+	}
 }

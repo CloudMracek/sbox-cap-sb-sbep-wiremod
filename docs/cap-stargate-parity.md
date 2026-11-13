@@ -48,5 +48,10 @@ Original behaviours read from sources/RafaelDeJongh_cap (stargate_base, stargate
 - [ ] iris_computer code menu (Use) and the GDO weapon that sends codes: with the weapons in the next section
 - [~] Sounds: open / close pitched 98..103 %, atlantis set for the shield, idle loop 1.5 s after closing, OpenEnergy, model hidden 3.6 s after opening (shield at once); the model is a static OBJ in S&box, the iris_close / iris_open animation is not available; not observed in play
 
+## Supergate (stargate_supergate/init.lua, modules/dialling.lua)
+
+- [x] Dial timeline: slow 0.48 s per segment over 36 s, fast 0.07 s per segment over 7 s, the gate opens when the sequence ends; the called supergate runs 0.07 s segments (slow: after 29 s); "Active Segment" wire output 1..72, 0 on reset (unit-tested)
+- [~] 72 segment models (radius 2375, roll 5 per step) spawned as they light up, supergate.wav at the start, cleared on reset; orientation and size not observed in play
+
 ## Verification limits
 Converted models are static (no animations), no refraction shader, many original sounds are not in sbox/Assets/capsounds.

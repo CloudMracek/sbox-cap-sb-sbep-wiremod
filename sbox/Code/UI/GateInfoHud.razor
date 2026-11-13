@@ -1,0 +1,44 @@
+@using System
+@using Sandbox
+@using Sandbox.UI
+@inherits PanelComponent
+@namespace Wire.Sbox
+
+<root class="gate-info-hud">
+    @if ( text.Length > 0 )
+    {
+        <label class="gate-info @( blocked ? "blocked" : "" )">@text</label>
+    }
+</root>
+
+@code
+{
+    string text = "";
+    bool blocked;
+    static GateInfoHud instance;
+
+    /// <summary>Creates the HUD once a stargate exists (HUDPaint hook ShowAddressAndGroupAndName of stargate_base cl_init.lua).</summary>
+    public static void Ensure()
+    {
+        if ( instance.IsValid() || Game.ActiveScene is not { } scene ) return;
+        var go = scene.CreateObject();
+        go.Name = "Stargate info HUD";
+        go.Flags |= GameObjectFlags.NotSaved;
+        go.AddComponent<ScreenPanel>().ZIndex = 90;
+        instance = go.AddComponent<GateInfoHud>();
+    }
+
+    protected override void OnUpdate()
+    {
+        text = ""; blocked = false;
+        // the hook does not draw while a dialogue with a free mouse is open (gui.MousePos() ~= 0,0)
+        if ( Mouse.Visible || Scene.Camera is not { } cam ) return;
+        var tr = Scene.Trace.Ray( cam.WorldPosition, cam.WorldPosition + cam.WorldRotation.Forward * 8192 ).WithoutTags( "player" ).Run();
+        if ( !tr.Hit || !tr.GameObject.IsValid() ) return;
+        var vis = tr.GameObject.GetComponentInParent<CapVisual>();
+        if ( !vis.IsValid() || vis.GateInfo.Length == 0 ) return;
+        text = vis.GateInfo; blocked = vis.GateBlockedFlag;
+    }
+
+    protected override int BuildHash() => HashCode.Combine( text, blocked );
+}

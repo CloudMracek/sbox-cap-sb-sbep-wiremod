@@ -75,6 +75,10 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	/// <summary>Stargate sim: lit chevrons (bit n-1 = chevron n), chevrons of the dial, ring roll (degrees) and ring speed (deg/s).</summary>
 	public int ChevMask, ChevTotal = 7;
 	public double RingAngle, RingSpeed;
+	/// <summary>Stargate wire outputs of the ring (Ring Symbol, Ring Rotation, Dialing / Dialed Symbol, SGC Type, Earth Point of Origin).</summary>
+	public string RingSymbol = "", DialingSymbol = "", DialedSymbol = "";
+	public int RingRotation;
+	public bool SgcTypeOn, EarthOrigin;
 	public bool IrisOn;
 	public bool Busy;
 	public string RingAddr = "";
@@ -97,6 +101,9 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		Set( "Chevron", (double)Chevron );
 		Set( "Chevron Locked", Chevron >= 7 ? 1.0 : 0.0 );
 		Set( "Dialing Address", Dialling );
+		Set( "Ring Symbol", RingSymbol ); Set( "Ring Rotation", (double)RingRotation );
+		Set( "Dialing Symbol", DialingSymbol ); Set( "Dialed Symbol", DialedSymbol );
+		Set( "SGC Type", SgcTypeOn ? 1.0 : 0.0 ); Set( "Earth Point of Origin", EarthOrigin ? 1.0 : 0.0 );
 		Set( "Received", Received );
 		Set( "Iris Active", IrisOn ? 1.0 : 0.0 );
 		Set( "Energy", Energy );
@@ -122,6 +129,10 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 			case "Dial Mode": DialMode = v; return;
 			case "Press Button":
 				if ( v >= 1 && Kind == CapKind.Dhd && Simulated ) Wire.Cap.Stargate.StargateHost.For( World ).Press( this, v );
+				return;
+			case "Rotate Ring": case "Ring Speed Mode": case "Chevron Encode": case "Chevron 7 Lock": case "SGC Type":
+			case "Encode Symbol": case "Lock Symbol":
+				if ( Kind == CapKind.Gate && Simulated ) Wire.Cap.Stargate.StargateHost.For( World ).WireInput( this, name, v, value as string ?? "" );
 				return;
 			case "Disable Use": UseDisabled = v > 0; return;
 			case "Disable Sound": SoundDisabled = v > 0; return;

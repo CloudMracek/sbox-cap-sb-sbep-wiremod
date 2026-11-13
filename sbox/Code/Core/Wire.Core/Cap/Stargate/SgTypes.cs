@@ -50,6 +50,7 @@ public sealed class SgConfig
 	public int ShowInboundAddress = 2;        // stargate_show_inbound_address
 	public bool AtlantisOverride = true;      // stargate_atlantis_override
 	public bool DhdCloseIncoming = true;      // stargate_dhd_close_incoming
+	public bool CanDialGroupsWire = true;     // stargate_candial_groups_wire
 	public bool CanDialGroupsDhd = true;      // stargate_candial_groups_dhd
 	public bool DhdMenu = true;               // stargate_dhd_menu
 	public bool DhdRing = true;               // stargate_dhd_ring

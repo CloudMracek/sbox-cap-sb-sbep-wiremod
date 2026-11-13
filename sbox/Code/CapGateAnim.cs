@@ -30,6 +30,18 @@ public sealed partial class CapVisual
 		chev7Len = longAnim ? 1.433f : 1.033f;
 	}
 
+	// chevron.mdl sequences @LockUnlock (31 frames) and @LockUnlockLong (43 frames), 30 fps: the Z travel of bone ChevLight04 normalised to its 2.4962 unit maximum
+	static readonly float[] CurveShort = { 0.000f, 0.100f, 0.202f, 0.305f, 0.408f, 0.512f, 0.613f, 0.714f, 0.812f, 0.908f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.908f, 0.812f, 0.714f, 0.613f, 0.512f, 0.408f, 0.305f, 0.202f, 0.100f, 0.000f };
+	static readonly float[] CurveLong = { 0.000f, 0.000f, 0.083f, 0.167f, 0.254f, 0.338f, 0.424f, 0.510f, 0.595f, 0.678f, 0.761f, 0.843f, 0.923f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.915f, 0.829f, 0.740f, 0.649f, 0.557f, 0.463f, 0.371f, 0.277f, 0.183f, 0.091f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f };
+
+	static float Chev7Curve( float t, bool longAnim )
+	{
+		var c = longAnim ? CurveLong : CurveShort;
+		float f = Math.Clamp( t * 30f, 0, c.Length - 1 );
+		int i = (int)f;
+		return i >= c.Length - 1 ? c[^1] : MathX.Lerp( c[i], c[i + 1], f - i );
+	}
+
 	void RingSound( float pitch )
 	{
 		RingSoundStop();
@@ -37,6 +49,9 @@ public sealed partial class CapVisual
 		ringSnd = CapSound.Play( "alexalx/stargate/gate_roll_long.wav", WorldPosition, 1f, pitch / 100f );
 		if ( ringSnd.IsValid() ) { ringSnd.Parent = GameObject; ringSnd.FollowParent = true; }
 	}
+
+	/// <summary>Ring Speed Mode while the ring turns: SoundPlayer:ChangePitch.</summary>
+	void RingSoundPitch( float pitch ) { if ( ringSnd.IsValid() ) ringSnd.Pitch = pitch / 100f; }
 
 	void RingSoundStop()
 	{
@@ -56,7 +71,7 @@ public sealed partial class CapVisual
 		var inRef = ringAxis.z > 0.9f ? Vector3.Forward : Vector3.Up;
 		float inv = 1f / Math.Max( 0.0001f, WorldScale.x );
 		float t = Time.Now - chev7Start;
-		float dip = t >= 0 && t < chev7Len ? MathF.Sin( t / chev7Len * MathF.PI ) : 0;
+		float dip = t >= 0 && t < chev7Len ? Chev7Curve( t, chev7Len > 1.2f ) : 0;
 		for ( int i = 1; i <= 9; i++ )
 		{
 			var part = chevParts[i - 1];

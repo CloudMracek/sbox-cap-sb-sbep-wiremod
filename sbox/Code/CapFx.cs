@@ -83,11 +83,13 @@ public sealed partial class CapVisual
 			case "eh_tp": if ( Scene.Camera is { } cam && (cam.WorldPosition - a).Length < 250 ) CapScreenFx.Teleport(); break;
 			case "sg_ring": RingSound( f ); break;
 			case "sg_ringstop": RingSoundStop(); break;
+			case "sg_ringpitch": RingSoundPitch( f ); break;
+			case "sg_chev9": CapSound.Play( "stargate/universe/fail3.wav", WorldPosition, 1f, 1.08f ); break;
 			case "sg_c7": Chev7Anim( f, id == 1 ); break;
 			case "dhd_snd": DhdSound( id == 1 ); break;
 			case "sg_chev":
 				// ChevronSound: slow dial chevron / chevron2, DHD (fast) chevron_dhd, lock chevron_lock, inbound chevron_incoming; pitch 97..104
-				CapSound.Play( f switch { 1 => "stargate/chevron_dhd.mp3", 2 => "stargate/chevron_lock.mp3", 3 => "stargate/chevron_incoming.mp3", 4 => $"stargate/chevron/chev_usual_{Game.Random.Int( 1, 7 )}.wav", _ => Game.Random.Int( 1, 2 ) == 1 ? "stargate/chevron.mp3" : "stargate/chevron2.mp3" }, WorldPosition, 1f, Game.Random.Float( 0.97f, 1.04f ) );
+				CapSound.Play( f switch { 1 => "stargate/chevron_dhd.mp3", 2 => "stargate/chevron_lock.mp3", 3 => "stargate/chevron_incoming.mp3", 5 => Game.Random.Int( 1, 2 ) == 1 ? "stargate/sgc_chevron.mp3" : "stargate/sgc_chevron2.mp3", 6 => Game.Random.Int( 1, 3 ) switch { 1 => "stargate/sg1/lock.mp3", 2 => "stargate/sg1/lock_2.mp3", _ => "stargate/sg1/lock_3.mp3" }, 4 => $"stargate/chevron/chev_usual_{Game.Random.Int( 1, 7 )}.wav", _ => Game.Random.Int( 1, 2 ) == 1 ? "stargate/chevron.mp3" : "stargate/chevron2.mp3" }, WorldPosition, 1f, Game.Random.Float( 0.97f, 1.04f ) );
 				break;
 			case "asgard_tp": AsgardFx( a, b ); break;
 		}

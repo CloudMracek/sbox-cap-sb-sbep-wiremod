@@ -50,6 +50,10 @@ public sealed class StargateHost
 		dhds.Remove( d );
 	}
 
+	/// <summary>The ring wire inputs of stargate_sg1 (Rotate Ring, Ring Speed Mode, Chevron Encode, Chevron 7 Lock, Encode Symbol, Lock Symbol, SGC Type).</summary>
+	public bool WireInput( CapEntityDevice d, string name, double v, string text = "" )
+		=> gates.TryGetValue( d, out var g ) && g.WireInput( name, v, text );
+
 	public SgGate? GateOf( CapEntityDevice d ) => gates.TryGetValue( d, out var g ) ? g : null;
 	public SgDhd? DhdOf( CapEntityDevice d ) => dhds.TryGetValue( d, out var h ) ? h : null;
 
@@ -190,6 +194,8 @@ public sealed class StargateHost
 					break;
 			}
 		}
+		foreach ( var g in gates.Values ) g.Concept = false;
+		foreach ( var h in dhds.Values ) if ( h.ClassName == "dhd_concept" && h.Gate != null && (h.Gate.Pos - h.Pos).Length <= Net.Cfg.DhdRange ) h.Gate.Concept = true;
 		// Irises: a stargate_iris / goauld_iris entity guards the nearest gate; a gate's own iris toggle does the same.
 		foreach ( var g in gates.Values ) if ( g.Iris != null ) g.Iris.Activated = false;
 		foreach ( var (d, g) in gates )
@@ -231,6 +237,9 @@ public sealed class StargateHost
 		{
 			d.ActiveFlag = g.Active; d.OpenFlag = g.IsOpen; d.InboundFlag = g.Inbound;
 			d.Chevron = g.Chevrons; d.ChevMask = g.ChevMask; d.ChevTotal = g.ChevTotal; d.RingAngle = g.Ring.Angle; d.RingSpeed = g.Ring.Speed;
+			d.RingSymbol = g.RingSymbol; d.RingRotation = g.RingRotation; d.DialingSymbol = g.DialingSymbol; d.DialedSymbol = g.DialedSymbol;
+			d.SgcTypeOn = g.SgcType; d.EarthOrigin = g.Concept;
+			if ( g.Status == SgStatus.Failed && g.FailChevrons < 0 ) d.Chevron = g.FailChevrons;
 			d.Dialling = g.Status == SgStatus.Idle || g.Status == SgStatus.Failed ? "" : g.Pending;
 			d.Received = g.Inbound ? g.Partner?.Address ?? "" : d.Received;
 			d.Refresh();

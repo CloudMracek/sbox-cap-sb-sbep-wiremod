@@ -1,4 +1,5 @@
 using Wire.Cap.Stargate;
+using System;
 using Xunit;
 
 namespace Wire.Tests.Cap;
@@ -234,5 +235,117 @@ public class DhdMenuInputTests
 		Assert.Equal( "GHIJKL#", DhdMenu.DialString( "ghijkl" ) );
 		Assert.Equal( "ABCDEFM@#", DhdMenu.DialString( "ABCDEFM@" ) );
 		Assert.Equal( "ABCDEFSGI", DhdMenu.DialString( "ABCDEFSGI" ) );
+	}
+}
+
+public class StargateRingWireTests
+{
+	static (SgNetwork n, SgGate a, SgGate b) Pair()
+	{
+		var n = new SgNetwork();
+		var a = n.Add( "A", GateKind.Sg1, "ABCDEF", new Vec3( 0, 0, 0 ), new Ang( 0, 0, 0 ), "g" );
+		var b = n.Add( "B", GateKind.Sg1, "GHIJKL", new Vec3( 5000, 0, 0 ), new Ang( 0, 180, 0 ), "g" );
+		return (n, a, b);
+	}
+
+	static double now;
+	static void Until( SgNetwork n, Func<bool> done, double max = 60 )
+	{
+		double end = now + max;
+		for ( ; now < end && !done(); now += 0.1 ) n.Update( now );
+	}
+
+	[Fact]
+	public void FastDialOpensAtTheOldTimeAndRingTurnsEarly()
+	{
+		var (n, a, b) = Pair();
+		n.Rng = new Random( 7 );
+		a.Dial( "GHIJKL#" );
+		n.Run( 0, 0.95 );
+		Assert.True( a.Ring.On );                       // ActivateRing 0.1 s after the call, not 1.0 s
+		n.Run( 0.95, 8.4 );
+		Assert.False( a.IsOpen );
+		n.Run( 8.4, 8.7 );
+		Assert.True( a.IsOpen && b.IsOpen );
+	}
+
+	[Fact]
+	public void InboundChevronsLightOneByOne()
+	{
+		var (n, a, b) = Pair();
+		n.Rng = new Random( 3 );
+		a.Dial( "GHIJKL#" );
+		n.Run( 0, 4.5 );
+		Assert.Equal( SgStatus.Dialling, b.Status );
+		Assert.True( b.Inbound );
+		Assert.InRange( System.Numerics.BitOperations.PopCount( (uint)b.ChevMask ), 1, 6 );
+		n.Run( 4.5, 9.0 );
+		Assert.True( b.IsOpen );
+		Assert.Equal( 7, System.Numerics.BitOperations.PopCount( (uint)b.ChevMask ) );
+	}
+
+	[Fact]
+	public void AbortedDialResetsTheCalledGate()
+	{
+		var (n, a, b) = Pair();
+		a.Dial( "GHIJKL#" ); n.Run( 0, 3 );
+		a.Abort(); n.Run( 3, 4 );
+		Assert.Equal( SgStatus.Idle, b.Status ); Assert.Equal( 0, b.ChevMask );
+	}
+
+	[Fact]
+	public void RotateRingAndSpeedModes()
+	{
+		var (n, a, _) = Pair();
+		now = 0;
+		a.WireInput( "Ring Speed Mode", 3 );
+		a.WireInput( "Rotate Ring", 1 );
+		Until( n, () => false, 1.0 );
+		Assert.True( a.WireMoving ); Assert.Equal( 60, a.Ring.MaxSpeed ); Assert.Equal( 60, a.Ring.Speed ); Assert.NotEqual( 0, a.RingRotation );
+		a.WireInput( "Ring Speed Mode", -1 );
+		Assert.Equal( 7.5, a.Ring.MaxSpeed );
+		a.WireInput( "Rotate Ring", 0 );
+		Until( n, () => false, 0.2 );
+		Assert.False( a.WireMoving ); Assert.Equal( 0, a.Ring.Speed ); Assert.Equal( 0, a.RingRotation );
+	}
+
+	[Fact]
+	public void EncodeSymbolStopsTheRingAndLightsTheChevron()
+	{
+		var (n, a, _) = Pair();
+		now = 0;
+		a.WireInput( "Encode Symbol", 0, "G" );
+		Until( n, () => a.Chevrons == 1, 40 );
+		Assert.Equal( 1, a.Chevrons ); Assert.Equal( "G", a.Dialled ); Assert.Equal( "G", a.DialedSymbol );
+		Until( n, () => !a.WireBlock, 5 );
+		Assert.False( a.WireBlock );
+	}
+
+	[Fact]
+	public void WireDialsAWholeAddress()
+	{
+		var (n, a, _) = Pair();
+		var b = n.Add( "C", GateKind.Sg1, "NTRMBZ", new Vec3( 0, 5000, 0 ), new Ang( 0, 0, 0 ), "g" );
+		now = 0;
+		foreach ( var c in "NTRMBZ" )
+		{
+			a.WireInput( "Encode Symbol", 0, c.ToString() );
+			Until( n, () => a.Chevrons == "NTRMBZ".IndexOf( c ) + 1 && !a.WireBlock, 60 );
+		}
+		Assert.Equal( 6, a.Chevrons );
+		a.WireInput( "Lock Symbol", 0, "#" );
+		Until( n, () => a.IsOpen, 80 );
+		Assert.True( a.IsOpen ); Assert.True( b.IsOpen );
+	}
+
+	[Fact]
+	public void EncodeWithoutASymbolFailsTheDial()
+	{
+		var (n, a, _) = Pair();
+		now = 0;
+		a.WireInput( "Rotate Ring", 1 );
+		a.WireInput( "Chevron Encode", 1 );   // nothing under chevron 7 yet
+		Assert.Equal( SgStatus.Failed, a.Status );
+		Assert.True( a.FailChevrons < 0 );
 	}
 }

@@ -31,6 +31,9 @@ public sealed partial class CapVisual : Component
 	[Sync] public float OpenDelay { get; set; } = 1.5f;
 	[Sync] public float OpenTime { get; set; } = 2.2f;
 	[Sync] public string KawooshKind { get; set; } = "sg1";
+	/// <summary>The line of the stargate info HUD (HUDPaint ShowAddressAndGroupAndName): empty when the gate has no address; blocked gates draw it red.</summary>
+	[Sync] public string GateInfo { get; set; } = "";
+	[Sync] public bool GateBlockedFlag { get; set; }
 
 	DeviceEntity DeviceComp => GetComponent<DeviceEntity>();
 
@@ -52,7 +55,17 @@ public sealed partial class CapVisual : Component
 		Entered = d.DialString ?? "";
 		DhdLit = d.DhdLit ?? ""; DhdFlags = d.DhdFlags;
 		HostFx( d );
-		if ( d.Kind == CapKind.Gate && Wire.Cap.Stargate.StargateHost.For( d.World ).GateOf( d ) is { } g ) { Radius = (float)g.Radius; OpenDelay = (float)g.Data.OpeningDelay; OpenTime = (float)g.Data.OpenTime; KawooshKind = g.Data.Kawoosh; }
+		if ( d.Kind == CapKind.Gate && Wire.Cap.Stargate.StargateHost.For( d.World ).GateOf( d ) is { } g ) { Radius = (float)g.Radius; OpenDelay = (float)g.Data.OpeningDelay; OpenTime = (float)g.Data.OpenTime; KawooshKind = g.Data.Kawoosh; GateInfo = GateInfoLine( d, g ); GateBlockedFlag = d.BlockedGate; }
+	}
+
+	static string GateInfoLine( CapEntityDevice d, Wire.Cap.Stargate.SgGate g )
+	{
+		if ( d.GateAddr.Length == 0 ) return "";
+		var name = d.GateNm.Length > 0 ? d.GateNm : "N/A";
+		bool isGroup = g.Kind != Wire.Cap.Stargate.GateKind.Supergate, sgu = g.Kind == Wire.Cap.Stargate.GateKind.Universe;
+		if ( g.Net.Cfg.GroupSystem && isGroup && d.GateGrp.Length > 0 ) return $"Address: {d.GateAddr} - {(sgu ? "Type" : "Group")}: {d.GateGrp} - Name: {name}";
+		if ( isGroup && !sgu ) return $"Address: {d.GateAddr} - Name: {name} - Is Galaxy: {(d.GalaxyGate ? "Yes" : "No")}";
+		return $"Address: {d.GateAddr} - Name: {name}";
 	}
 
 	/// <summary>The dial menu's DIAL: the host dials the listed address on this DHD's gate (DHD-like fast dial when checked, else the slow dialling computer).</summary>
@@ -111,6 +124,7 @@ public sealed partial class CapVisual : Component
 	protected override void OnUpdate()
 	{
 		if ( Kind.Length == 0 ) return;
+		if ( Kind == "Gate" && GateInfo.Length > 0 ) GateInfoHud.Ensure();
 		if ( !seeded )
 		{
 			// A device that appears already open (late join, reload): show it without the transition sounds.

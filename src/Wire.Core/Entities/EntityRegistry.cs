@@ -12,6 +12,10 @@ public static class EntityRegistry
 	static EntityRegistry()
 	{
 		Add( w => new WireButton( w ) );
+		Add( w => new GyropodAdvanced( w ) );
+		Add( w => new WirelessGyropod( w ) );
+		Add( w => new LivableModule( w ) );
+		Add( w => new SbepSprite( w ) );
 		Add( w => new WireEgp( w ) );
 		Add( w => new WireEgpEmitter( w ) );
 		Add( w => new WireEgpHud( w ) );

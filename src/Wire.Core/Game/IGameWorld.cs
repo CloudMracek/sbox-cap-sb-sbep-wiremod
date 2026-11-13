@@ -208,6 +208,9 @@ public interface IGameWorld
 	/// <summary>SoundDuration(path): seconds, null (nil) when unknown.</summary>
 	double? SoundDuration( string path ) => null;
 
+	/// <summary>net.Start(message) ... net.Broadcast(): a wire client message to every player; hosts without a client for it ignore it.</summary>
+	void BroadcastNet( string message, params object?[] args ) { }
+
 	// ---- hologram.lua (E2) ----
 
 	/// <summary>ents.Create("gmod_wire_hologram") with position, angles, model and owner set and spawned (non-solid); null when it cannot be made.</summary>

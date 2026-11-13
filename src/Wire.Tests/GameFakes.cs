@@ -640,6 +640,8 @@ class FakeWorld : IGameWorld
 	public bool CanDamage( IGamePlayer p, IGameEntity e ) => AllowDamage;
 	public readonly HashSet<string> BlockedCommands = new(), BlockedByHook = new(), BlockedConVars = new();
 	public readonly Dictionary<string, double> Cvars = new();
+	public readonly List<(string Msg, object?[] Args)> Broadcasts = new();
+	public void BroadcastNet( string message, params object?[] args ) => Broadcasts.Add( (message, args) );
 	public bool IsConCommandBlocked( string c ) => BlockedCommands.Contains( c );
 	public bool CanConCmd( IGamePlayer p, string c ) => !BlockedByHook.Contains( c );
 	public bool CanConVar( IGamePlayer p, string c ) => !BlockedConVars.Contains( c );

@@ -74,6 +74,7 @@ public static class EntityRegistry
 		Add( w => new WireAdvEmarker( w ) );
 		Add( w => new WireEmarker( w ) );
 		Add( w => new WireHoloGrid( w ) );
+		Add( w => new WireHoloEmitter( w ) );
 		Add( w => new WireLasReceiver( w ) );
 		Add( w => new WireDetonator( w ) );
 		Add( w => new WireDamageDetector( w ) );

@@ -18,6 +18,11 @@ public static class EntityRegistry
 		Add( w => new WirelessGyropod( w ) );
 		Add( w => new LivableModule( w ) );
 		Add( w => new SbepSprite( w ) );
+		Add( w => new SbepDoor( w ) );
+		Add( w => new SbepDoorController( w ) );
+		Add( w => new SbepDockingClamp( w ) );
+		Add( w => new SbepElevHousing( w ) );
+		Add( w => new SbepElevSystem( w ) );
 		Add( w => new WireEgp( w ) );
 		Add( w => new WireEgpEmitter( w ) );
 		Add( w => new WireEgpHud( w ) );

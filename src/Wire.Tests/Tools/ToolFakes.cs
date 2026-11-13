@@ -68,6 +68,7 @@ sealed class FakeToolEnv : IToolEnv
 	public readonly List<string> Notes = new();
 	public void Notify( string text, int type, double duration ) => Notes.Add( text );
 
+	public WireDevice? LookupDevice( IGameEntity e ) => e is FakeEntity f && Devices.TryGetValue( f, out var d ) ? d : null;
 	public WireDevice DeviceOf( IGameEntity e ) => Devices[(FakeEntity)e];
 	public static TraceResult Hit( IGameEntity? ent, Vec3 pos, Vec3 normal ) => new() { Hit = true, Entity = ent, HitPos = pos, HitNormal = normal, HitNonWorld = ent != null && !ent.IsWorld(), Fraction = 0.5 };
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Wire.Entities;
 
 namespace Wire.Tools;
 
@@ -10,9 +11,9 @@ namespace Wire.Tools;
 public sealed class ToolConVars
 {
 	readonly Dictionary<string, string> defaults;
-	readonly Dictionary<string, string> values = new();
+	readonly Dictionary<string, string> values = new( StringComparer.OrdinalIgnoreCase ); // convar names are case-insensitive
 
-	public ToolConVars( IReadOnlyDictionary<string, string> defaults ) => this.defaults = new Dictionary<string, string>( defaults );
+	public ToolConVars( IReadOnlyDictionary<string, string> defaults ) => this.defaults = new Dictionary<string, string>( defaults, StringComparer.OrdinalIgnoreCase );
 
 	public void Set( string name, string value ) => values[name] = value;
 
@@ -37,6 +38,8 @@ public interface IToolEnv
 	ToolConVars ConVars { get; }
 	/// <summary>The wire world (device lookup, timers).</summary>
 	WireWorld World { get; }
+	/// <summary>The device behind a game entity (what ENT:LinkEnt etc. are called on); null for plain props.</summary>
+	WireDevice? LookupDevice( IGameEntity ent ) => null;
 
 	/// <summary>SWEP:CheckLimit(name): below the sbox_max&lt;name&gt; limit (the host shows the limit hint otherwise).</summary>
 	bool CheckLimit( string limitName );

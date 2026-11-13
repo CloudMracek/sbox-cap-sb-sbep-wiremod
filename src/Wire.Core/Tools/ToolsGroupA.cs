@@ -8,6 +8,12 @@ public static class ToolsGroupA
 	public static IEnumerable<Func<WireTool>> All => new Func<WireTool>[]
 	{
 		() => new ButtonTool(),
+		() => new SevenSegTool(), () => new AdvEmarkerTool(), () => new AdvInputTool(), () => new AddressBusTool(),
+		() => new BalloonDeployerTool(), () => new BuoyancyTool(), () => new CamTool(), () => new CdDiskTool(),
+		() => new CdRayTool(), () => new CharacterLcdTool(), () => new ColorerTool(), () => new ConsoleScreenTool(),
+		() => new DamageDetectorTool(), () => new DataPlugTool(), () => new DataPortTool(), () => new DataRateTool(),
+		() => new DataSatelliteDishTool(), () => new DataStoreTool(), () => new DataTransfererTool(), () => new DetonatorTool(),
+		() => new DhddTool(), () => new DigitalScreenTool(), () => new DualInputTool(), () => new DynamicButtonTool(),
 	};
 }
 

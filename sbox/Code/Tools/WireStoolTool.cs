@@ -224,12 +224,12 @@ sealed class SboxToolEnv : IToolEnv, IToolEnvE, IToolEnvGroupD
 		var go = WireSpawn.Device( className, new Transform( ToS( pos ), Rot( ang ) ), default, true, m.Path, m.Scale, src.Length > 0 ? ModelMap.Shape( src ) : default, cap?.Kind );
 		var ent = go.AddComponent<DeviceEntity>();
 		if ( cap != null ) go.AddComponent<CapVisual>();
-		// stargate_base: phys:EnableMotion(false) (a stargate weighs 32 tons), the gate stands where it was placed
-		if ( cap?.Kind == Wire.Entities.CapKind.Gate && go.GetComponent<Rigidbody>() is { } rb ) rb.MotionEnabled = false;
 		ent.ClassKey = className;
 		ent.SettingsSpec = DeviceEntity.FormatSettings( settings );
 		Ownable.Set( go, caller );
 		go.NetworkSpawn( true, null );
+		// stargate_base: phys:EnableMotion(false) (a stargate weighs 32 tons), the gate stands where it was placed (set after the spawn: before it the body ignores it)
+		if ( cap?.Kind == Wire.Entities.CapKind.Gate && go.GetComponent<Rigidbody>() is { } rb ) rb.MotionEnabled = false;
 		tool.TrackCreated( go );
 		Created.Add( go );
 		return sys.Game.Wrap( go );

@@ -313,12 +313,29 @@ public sealed class CapCreatorTool : CapTool
 	public override int MaxDefault => 0;
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["type"] = "0", ["name"] = "0", ["arg"] = "0" };
 
+	/// <summary>The z offset of the class's SpawnFunction above the hit position (0: not a gate that has one).</summary>
+	public static double GateSpawnLift( string cls ) => cls switch
+	{
+		"stargate_sg1" or "stargate_infinity" or "stargate_movie" or "stargate_atlantis" or "stargate_tollan" or "stargate_universe" => 90,
+		"stargate_orlin" => 57,
+		_ => 0,
+	};
+
 	public override bool LeftClick( TraceResult trace )
 	{
 		if ( Num( "type" ) == 0 )
 		{
 			var name = Info( "name" );
 			if ( name.Length == 0 ) return true;
+			// The gates' SpawnFunction: HitPos + (0,0,90) (Orlin 57), yaw facing the player, upright; the base is then frozen.
+			var lift = GateSpawnLift( name );
+			if ( lift > 0 )
+			{
+				var aim = SourceMath.VectorAngles( Owner.GetAimVector() );
+				var gate = Env.MakeWireEnt( name, trace.HitPos + new Vec3( 0, 0, lift ), new Ang( 0, (aim.Y + 180) % 360, 0 ), "", NoSettings2 );
+				if ( gate != null ) Env.SetPos( gate, trace.HitPos + new Vec3( 0, 0, lift ) );
+				return true;
+			}
 			var ent = Env.MakeWireEnt( name, trace.HitPos, PlaceAngle( trace ), "", NoSettings2 );
 			if ( ent != null ) Env.SetPos( ent, trace.HitPos - trace.HitNormal * Env.ObbMins( ent ).Z );
 		}

@@ -173,6 +173,17 @@ public interface IGameWorld
 	double GetMinFrictionMass() => 5;
 	/// <summary>physenv.GetPerformanceSettings().MaxAngularVelocity (default 3636).</summary>
 	double GetMaxAngularVelocity() => 3636;
+
+	// ---- sound.lua (E2) ----
+
+	/// <summary>CreateSound(entity, path, allPlayersFilter): null when the engine cannot make sounds.</summary>
+	IGameSound? CreateSound( IGameEntity entity, string path ) => null;
+	/// <summary>WireLib.SoundExists(path, ply): the sanitised path to use, null (nil) when not allowed (ply nil: the sound must exist).</summary>
+	string? SoundExists( string path, IGamePlayer? ply ) => path;
+	/// <summary>WireLib.ClampSoundLevel(level) with wire_sound_max_level 255.</summary>
+	double ClampSoundLevel( double level ) => level <= 0 ? 255 : System.Math.Min( level, 255 );
+	/// <summary>SoundDuration(path): seconds, null (nil) when unknown.</summary>
+	double? SoundDuration( string path ) => null;
 }
 
 /// <summary>ents.FindByClass's wildcard match (a "*" matches any run of characters), case-insensitive as the engine's.</summary>

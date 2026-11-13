@@ -816,4 +816,22 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 	{
 		if ( Inventory is { } inv && FindWeapon( classname ) is { } w ) inv.Remove( w );
 	}
+
+	// ---- sound.lua ----
+
+	/// <summary>Approximate: pitch is a percentage (100 normal), the level maps to the handle's Decibels.</summary>
+	public void EmitSound( string path, double level, double? pitch, double? volume )
+	{
+		if ( !Go.IsValid() ) return;
+		var h = Sound.Play( path, Go.WorldPosition );
+		if ( !h.IsValid() ) return;
+		h.Parent = Go;
+		h.FollowParent = true;
+		h.Decibels = (float)level;
+		if ( pitch != null ) h.Pitch = (float)(pitch.Value / 100);
+		if ( volume != null ) h.Volume = (float)volume.Value;
+	}
+
+	/// <summary>Approximate: S&amp;box cannot stop a sound by name; nothing happens.</summary>
+	public void StopSound( string name ) { }
 }

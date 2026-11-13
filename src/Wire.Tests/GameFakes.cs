@@ -272,6 +272,8 @@ class FakeEntity : IGameEntity
 	public void SetClip1( int amount ) => Clip1Value = amount;
 	public void SetClip2( int amount ) => Clip2Value = amount;
 	public string? GetToolMode() => ToolMode;
+	public void EmitSound( string path, double level, double? pitch, double? volume ) => Log.Add( $"emit {path} {level} {pitch?.ToString() ?? "-"} {volume?.ToString() ?? "-"}" );
+	public void StopSound( string name ) => Log.Add( "stopsound " + name );
 
 	/// <summary>Engine calls the library tests assert on, in order.</summary>
 	public readonly List<string> Log = new();
@@ -530,4 +532,33 @@ class FakeWorld : IGameWorld
 	public double GetMaxFrictionMass() => 2600;
 	public double GetMinFrictionMass() => 6;
 	public double GetMaxAngularVelocity() => 3700;
+	public readonly List<FakeSound> Sounds = new();
+	public readonly List<string> SoundPaths = new();
+	public IGameSound? CreateSound( IGameEntity entity, string path ) { var snd = new FakeSound( entity, path ); Sounds.Add( snd ); return snd; }
+	/// <summary>Paths starting with "bad" are refused; "~" is replaced by "!" (the engine rewrites paths).</summary>
+	public string? SoundExists( string path, IGamePlayer? ply ) { SoundPaths.Add( path + (ply == null ? "|noply" : "") ); return path.StartsWith( "bad" ) ? null : path.Replace( '~', '!' ); }
+	public double ClampSoundLevel( double level ) => level <= 0 ? 100 : System.Math.Min( level, 100 );
+	public double? SoundDuration( string path ) => path == "known" ? 2.5 : null;
+}
+
+class FakeSound : IGameSound
+{
+	public readonly IGameEntity Entity;
+	public readonly string Path;
+	public readonly List<string> Log = new();
+	public bool Playing;
+	public double Volume = 1, Pitch = 100, Dsp, Level = 75;
+	public FakeSound( IGameEntity e, string path ) { Entity = e; Path = path; }
+	public void Play() { Playing = true; Log.Add( "play" ); }
+	public void Stop() { Playing = false; Log.Add( "stop" ); }
+	public void FadeOut( double seconds ) { Log.Add( "fade " + seconds ); }
+	public void ChangeVolume( double volume, double fade ) { Volume = volume; Log.Add( $"vol {volume} {fade}" ); }
+	public void ChangePitch( double pitch, double fade ) { Pitch = pitch; Log.Add( $"pitch {pitch} {fade}" ); }
+	public void SetDSP( double dsp ) { Dsp = dsp; Log.Add( "dsp " + dsp ); }
+	public double GetDSP() => Dsp;
+	public void SetSoundLevel( double level ) { Level = level; Log.Add( "level " + level ); }
+	public double GetSoundLevel() => Level;
+	public double GetPitch() => Pitch;
+	public double GetVolume() => Volume;
+	public bool IsPlaying() => Playing;
 }

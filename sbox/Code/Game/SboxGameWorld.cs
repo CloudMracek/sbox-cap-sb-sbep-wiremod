@@ -416,4 +416,21 @@ public sealed class SboxGameWorld : IGameWorld
 		=> double.TryParse( ConsoleSystem.GetValue( name, "" ), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v ) ? v : def;
 
 	public bool GetCvarBool( string name ) => GetCvarNumber( name, 0 ) != 0;
+
+	// ---- sound.lua ----
+
+	public IGameSound CreateSound( IGameEntity entity, string path ) => Of( entity ) is { } go && go.IsValid() ? new SboxSound( go, path ) : null;
+
+	/// <summary>
+	/// Approximate: the path is stripped of quote characters and cut to 260 characters like GMod's, but S&amp;box has no
+	/// sound scripts, file listing or per-player unique-path limit to check against, so every path is allowed.
+	/// </summary>
+	public string SoundExists( string path, IGamePlayer ply )
+	{
+		path = path.Length > 260 ? path.Substring( 0, 260 ) : path;
+		return path.Replace( "\"", "" ).Replace( "?", "" ).Replace( "'", "" );
+	}
+
+	/// <summary>Approximate: S&amp;box cannot read a sound's length without loading it, so it is unknown (0).</summary>
+	public double? SoundDuration( string path ) => null;
 }

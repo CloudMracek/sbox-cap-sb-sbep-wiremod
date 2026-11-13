@@ -26,6 +26,10 @@ public sealed class StargateHost
 	{
 		world = w;
 		Net.Bodies = FindBodies;
+		Net.OnFx = ( g, name, f, id ) =>
+		{
+			foreach ( var (d, sg) in gates ) if ( ReferenceEquals( sg, g ) ) { CapFxBus.For( world ).Raise( d, name, default, default, f, id ); break; }
+		};
 		w.AddThinkHook( Key, Tick );
 	}
 
@@ -167,7 +171,8 @@ public sealed class StargateHost
 		foreach ( var (d, g) in gates )
 		{
 			d.ActiveFlag = g.Active; d.OpenFlag = g.IsOpen; d.InboundFlag = g.Inbound;
-			d.Chevron = g.Chevrons; d.Dialling = g.Status == SgStatus.Idle || g.Status == SgStatus.Failed ? "" : g.Pending;
+			d.Chevron = g.Chevrons; d.ChevMask = g.ChevMask; d.ChevTotal = g.ChevTotal; d.RingAngle = g.Ring.Angle; d.RingSpeed = g.Ring.Speed;
+			d.Dialling = g.Status == SgStatus.Idle || g.Status == SgStatus.Failed ? "" : g.Pending;
 			d.Received = g.Inbound ? g.Partner?.Address ?? "" : d.Received;
 			d.Refresh();
 		}

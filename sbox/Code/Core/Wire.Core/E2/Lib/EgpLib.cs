@@ -369,21 +369,21 @@ public static class EgpLib
 			if ( count < min ) return EgpObject.Null;
 			return Make( s, a[0], cls, D( ("index", a[1]), ("vertices", vs) ) );
 		}
-		foreach ( var (fn, cls, min) in new[] { ("egpPoly", "Poly", 3), ("egpPolyOutline", "PolyOutline", 3), ("egpLineStrip", "LineStrip", 2) } )
+		E2Fn varargs( string c, int m ) => ( s, a, t ) =>
 		{
-			var c = cls; var m = min;
-			r.Def( $"egpobject wirelink:{fn}( number index, ...args )", ( s, a, t ) =>
-			{
-				if ( !Ok( s, a[0] ) ) return EgpObject.Null;
-				if ( !EgpOps.ValidEgp( W( a[0] ) ) ) return s.Throw<object?>( "Invalid wirelink!", EgpObject.Null );
-				return poly( s, a, c, m, VertsFromArgs( a, t, 2 ), a.Length - 2 );
-			} );
-			r.Def( $"egpobject wirelink:{fn}( number index, array args )", ( s, a, t ) =>
-			{
-				var arr = (List<object?>)a[2]!;
-				return poly( s, a, c, m, VertsFromArray( arr ), arr.Count );
-			} );
-		}
+			if ( !Ok( s, a[0] ) ) return EgpObject.Null;
+			if ( !EgpOps.ValidEgp( W( a[0] ) ) ) return s.Throw<object?>( "Invalid wirelink!", EgpObject.Null );
+			return poly( s, a, c, m, VertsFromArgs( a, t, 2 ), a.Length - 2 );
+		};
+		E2Fn arrayForm( string c, int m ) => ( s, a, t ) =>
+		{
+			var arr = (List<object?>)a[2]!;
+			return poly( s, a, c, m, VertsFromArray( arr ), arr.Count );
+		};
+		r.Def( "egpobject wirelink:egpPoly( number index, ...args )", varargs( "Poly", 3 ) );
+		r.Def( "egpobject wirelink:egpPoly( number index, array args )", arrayForm( "Poly", 3 ) );
+		r.Def( "egpobject wirelink:egpPolyOutline( number index, ...args )", varargs( "PolyOutline", 3 ) );
+		r.Def( "egpobject wirelink:egpPolyOutline( number index, array args )", arrayForm( "PolyOutline", 3 ) );
 		r.Def( "void wirelink:egpAddVertices( number index, array args )", ( s, a, t ) =>
 		{
 			if ( !Ok( s, a[0] ) ) return null;
@@ -401,6 +401,9 @@ public static class EgpLib
 			}
 			return null;
 		} );
+
+		r.Def( "egpobject wirelink:egpLineStrip( number index, ...args )", varargs( "LineStrip", 2 ) );
+		r.Def( "egpobject wirelink:egpLineStrip( number index, array args )", arrayForm( "LineStrip", 2 ) );
 
 		r.SetCost( 15 );
 

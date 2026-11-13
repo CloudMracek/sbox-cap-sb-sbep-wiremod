@@ -294,18 +294,6 @@ public sealed class JanusDoorTool : CapFadingDoorTool
 	protected override string Done => "Janus Door has been created!";
 }
 
-public sealed class ShieldDoorTool : CapFadingDoorTool
-{
-	public override string ToolName => "shield_door";
-	public override string DisplayName => "Shield Door";
-	protected override string Done => "Shield Door has been created!";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["key"] = "5", ["toggle"] = "0", ["reversed"] = "0", ["r"] = "255", ["g"] = "255", ["b"] = "255",
-	};
-	protected override IEnumerable<(string, double)> Extra() => new[] { ("r", Num( "r" ) / 255), ("g", Num( "g" ) / 255), ("b", Num( "b" ) / 255) };
-}
-
 /// <summary>cap_creator: the CAP tab of the spawn menu; type 0 spawns the entity class given by name.</summary>
 public sealed class CapCreatorTool : CapTool
 {

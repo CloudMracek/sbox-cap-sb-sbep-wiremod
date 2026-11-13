@@ -180,7 +180,7 @@ public abstract class WireTool
 	bool HasCreateFlat => ClientConVar.ContainsKey( "createflat" );
 
 	/// <summary>WireToolObj:GetAngle(trace).</summary>
-	public Ang GetAngle( TraceResult trace )
+	public virtual Ang GetAngle( TraceResult trace )
 	{
 		Ang ang;
 		var n = trace.HitNormal;

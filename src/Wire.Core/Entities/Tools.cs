@@ -106,7 +106,7 @@ public class WireForcer : WireDevice
 }
 
 /// <summary>gmod_wire_grabber: welds whatever its beam points at to itself.</summary>
-public class WireGrabber : WireDevice
+public class WireGrabber : WireDevice, IE2Linkable
 {
 	public override string ClassName => "gmod_wire_grabber";
 	public override string PrintName => "Wire Grabber";
@@ -221,6 +221,10 @@ public class WireGrabber : WireDevice
 		else if ( iname.StartsWith( "Strength" ) ) WeldStrength = Math.Max( v, 0 );
 		else if ( iname == "Range" ) BeamLength = G.Clamp( v, 0, 32000 );
 	}
+
+	bool? IE2Linkable.E2Link( IGameEntity ent ) => LinkEnt( ent );
+	bool? IE2Linkable.E2Unlink( IGameEntity ent ) => UnlinkEnt();
+	bool IE2Linkable.E2Clear() { UnlinkEnt(); return true; }
 }
 
 /// <summary>gmod_wire_nailer: welds, axes or ball-sockets the two props its beam passes through.</summary>

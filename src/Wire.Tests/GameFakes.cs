@@ -624,6 +624,8 @@ class FakeWorld : IGameWorld
 	public void RegisterConstraint( IGamePlayer ply, string type, IGameConstraint c, IGameEntity? rope, bool isRope, bool undo ) => Registered.Add( $"{type} rope={isRope} undo={undo}" );
 	public void RemoveAllConstraints( IGameEntity ent ) => Removals.Add( "all " + ent.EntIndex );
 	public void RemoveConstraintsOfType( IGameEntity ent, string type ) => Removals.Add( type + " " + ent.EntIndex );
+	public readonly List<string> Uploads = new();
+	public void RemoteUploadRequest( IGamePlayer? player, IGameEntity chip, string filepath ) => Uploads.Add( chip.EntIndex + ":" + filepath );
 	public bool RefuseConstraints;
 	public IGameConstraint? CreateWeld( IGameEntity e1, IGameEntity e2, int b1, int b2, double forceLimit )
 	{

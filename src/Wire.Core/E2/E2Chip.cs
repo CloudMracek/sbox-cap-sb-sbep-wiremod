@@ -510,6 +510,9 @@ public class E2Chip : WireNode, IWireMemory
 		NextThink( World.CurTime );
 	}
 
+	/// <summary>`self.entity.trigger = { false, {} }`: while set, input changes do not execute the chip (wiring.lua).</summary>
+	public bool SuppressTrigger { get; set; }
+
 	/// <summary>ENT:TriggerInput(key, value)</summary>
 	public override void TriggerInput( string name, object value, OutputIterator? iter )
 	{
@@ -522,7 +525,7 @@ public class E2Chip : WireNode, IWireMemory
 
 		ExecuteEvent( "input", new object?[] { name } );
 
-		if ( Directives.TriggerAll == true || Directives.TriggerNames.Contains( name ) )
+		if ( !SuppressTrigger && (Directives.TriggerAll == true || Directives.TriggerNames.Contains( name )) )
 		{
 			Context!.TriggerInput = name;
 			Execute();

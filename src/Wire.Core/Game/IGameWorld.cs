@@ -361,6 +361,11 @@ public interface IGameWorld
 	void SendFile( IGamePlayer ply, string name, string data, bool append, System.Action onFinished ) { }
 	/// <summary>net "wire_expression2_request_list": asks the player's client for the entries of a directory; <paramref name="onList"/> is called later.</summary>
 	void RequestList( IGamePlayer ply, string dir, System.Action<IReadOnlyList<string>> onList ) { }
+
+	// ---- custom/remoteupload.lua ----
+
+	/// <summary>umsg "e2_remoteupload_request" to the player: the client opens <paramref name="filepath"/> and uploads it to <paramref name="chip"/>.</summary>
+	void RemoteUploadRequest( IGamePlayer? player, IGameEntity chip, string filepath ) { }
 }
 
 /// <summary>ents.FindByClass's wildcard match (a "*" matches any run of characters), case-insensitive as the engine's.</summary>

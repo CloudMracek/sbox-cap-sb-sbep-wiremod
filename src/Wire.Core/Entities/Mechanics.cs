@@ -90,7 +90,7 @@ public class WireDetonator : WireDevice
 }
 
 /// <summary>gmod_wire_damage_detector: reports the damage dealt to the linked entities within a tick.</summary>
-public class WireDamageDetector : WireDevice
+public class WireDamageDetector : WireDevice, IE2Linkable
 {
 	public override string ClassName => "gmod_wire_damage_detector";
 	public override string PrintName => "Wire Damage Detector";
@@ -299,6 +299,10 @@ public class WireDamageDetector : WireDevice
 		RegistryOf( World ).Detectors.Remove( this );
 		ClearEntities();
 	}
+
+	bool? IE2Linkable.E2Link( IGameEntity ent ) => LinkEnt( ent );
+	bool? IE2Linkable.E2Unlink( IGameEntity ent ) => UnlinkEnt( ent );
+	bool IE2Linkable.E2Clear() { ClearEntities(); return true; }
 }
 
 /// <summary>gmod_wire_exit_point: teleports players leaving a linked vehicle to a position and view angle.</summary>

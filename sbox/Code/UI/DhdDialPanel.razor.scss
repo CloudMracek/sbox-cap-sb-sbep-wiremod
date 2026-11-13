@@ -10,7 +10,7 @@ DhdDialPanel
 	pointer-events: all;
 	flex-direction: column;
 	width: 460px;
-	background-color: #1b1d22;
+	background-color: #2b2b2b;
 	border: 1px solid #000000;
 	box-shadow: 0px 6px 24px rgba( 0, 0, 0, 0.7 );
 	padding: 10px;
@@ -30,3 +30,4 @@ DhdDialPanel
 .dhd-btn { flex-grow: 1; height: 34px; background-color: #2b2d31; color: #e6e6e6; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
 .dhd-btn.dial { background-color: #a02020; font-weight: 700; }
 .dhd-btn.off { opacity: 0.4; }
+.dhd-lbl { color: #ffffff; font-size: 14px; }

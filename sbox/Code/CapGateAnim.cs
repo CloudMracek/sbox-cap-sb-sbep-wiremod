@@ -7,11 +7,12 @@ namespace Wire.Sbox;
 /// <summary>
 /// Ring and chevron animation of the dialling gate (stargate_sg1 ActivateRing / Chevron7Animation): the ring turns at 15 degrees per second
 /// while a symbol is dialled, flips direction with every locked chevron and pauses while it locks; chevrons light in order, chevron 7 sinks
-/// and rises (LockUnlock, 0.4 s). The original stops the ring on the symbol angle; here it stops on the chevron event.
+/// and rises (LockUnlock, 0.4 s). The ring stops on the angle of the dialled symbol.
 /// </summary>
 public sealed partial class CapVisual
 {
 	const float RingDegPerSec = 15f;
+	const string SymbolOrder = "?0JKNTR3MBZX*H69IGPL#@QFS1E4AU85OCW72YVD";
 	int animChevron;
 	int ringDir = 1;
 	float pauseUntil, chev7Start = -10;
@@ -37,7 +38,19 @@ public sealed partial class CapVisual
 
 		// ring: turns while dialling by hand (no fast DHD dial: the DHD sets Busy off and Dialling grows at once), pauses on a lock
 		bool spin = ringPart.IsValid() && Active && !Open && !Inbound && Time.Now >= pauseUntil && Chevron < total;
-		if ( spin ) ringAngle += ringDir * RingDegPerSec * Time.Delta;
+		if ( spin )
+		{
+			// the original stops the ring on the angle of the symbol being dialled (SymbolsLockGroup, 9 degrees per symbol)
+			char next = Chevron < Dialling.Length ? Dialling[Chevron] : '#';
+			int idx = SymbolOrder.IndexOf( char.ToUpperInvariant( next ) );
+			float step = RingDegPerSec * Time.Delta;
+			if ( idx >= 0 )
+			{
+				float delta = (((idx * 9f - ringAngle) * ringDir) % 360f + 360f) % 360f;
+				step = Math.Min( step, delta );
+			}
+			ringAngle += ringDir * step;
+		}
 		if ( ringPart.IsValid() ) ringPart.LocalRotation = Rotation.FromAxis( ringAxis, ringAngle );
 		if ( spin && !ringSnd.IsValid() )
 		{

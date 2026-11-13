@@ -33,6 +33,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( Wire.Cap.Transport.TransportHost.Handles( this ) ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
 		if ( Wire.Cap.Shield.ShieldHost.Handles( this ) ) Wire.Cap.Shield.ShieldHost.For( w ).Track( this );
 		if ( Wire.Cap.Weapons.WeaponHost.Handles( this ) ) Wire.Cap.Weapons.WeaponHost.For( w ).Track( this );
+		if ( Wire.Cap.Weapons.DroneHost.Handles( this ) ) Wire.Cap.Weapons.DroneHost.For( w ).Track( this );
 		if ( s.Kind == CapKind.Jammer ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
 	}
 
@@ -43,6 +44,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		Wire.Cap.Transport.TransportHost.For( World ).Untrack( this );
 		Wire.Cap.Shield.ShieldHost.For( World ).Untrack( this );
 		Wire.Cap.Weapons.WeaponHost.For( World ).Untrack( this );
+		Wire.Cap.Weapons.DroneHost.For( World ).Untrack( this );
 	}
 
 	bool RingsLive => World.Game != null;
@@ -101,6 +103,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( TransportLive && Wire.Cap.Transport.TransportHost.Handles( this ) && Wire.Cap.Transport.TransportHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Shield.ShieldHost.Handles( this ) && Wire.Cap.Shield.ShieldHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.WeaponHost.Handles( this ) && Wire.Cap.Weapons.WeaponHost.For( World ).Input( this, name, value ) ) return;
+		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) && Wire.Cap.Weapons.DroneHost.For( World ).Input( this, name, value ) ) return;
 		switch ( name )
 		{
 			case "Dial String": DialString = value as string ?? ""; return;
@@ -147,6 +150,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( Kind == CapKind.RingPanel && RingsLive ) { Wire.Cap.Rings.RingsHost.For( World ).PanelDial( this, "" ); return; }
 		if ( Kind == CapKind.Dhd && Simulated ) { Wire.Cap.Stargate.StargateHost.For( World ).Press( this, 13 ); return; }
 		if ( Kind is CapKind.Gate or CapKind.Dhd or CapKind.Rings ) return;
+		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) ) { Wire.Cap.Weapons.DroneHost.For( World ).Use( this ); return; }
 		if ( World.Game != null && ClassName == "shield_generator" ) { Wire.Cap.Shield.ShieldHost.For( World ).Toggle( this ); return; }
 		SetActive( !ActiveFlag );
 	}

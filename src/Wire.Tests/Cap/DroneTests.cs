@@ -1,0 +1,62 @@
+using System.Linq;
+using Wire.Cap.Weapons;
+using Wire.Entities;
+using Xunit;
+
+namespace Wire.Tests.Cap;
+
+public class DroneHostTests
+{
+	static (FakeWorld game, WireWorld w, CapEntityDevice t, FakeEntity ent) Setup( string cls )
+	{
+		var game = new FakeWorld(); var w = new WireWorld { Game = game, TickInterval = 0.05 };
+		var t = (CapEntityDevice)EntityRegistry.Create( w, cls )!;
+		var e = (FakeEntity)game.EntityOf( t )!;
+		e.Pos = Vec3.Zero;
+		return (game, w, t, e);
+	}
+
+	[Fact]
+	public void LaunchFiresDronesUpToTheCapAndReportsThem()
+	{
+		var (_, w, t, _) = Setup( "drone_launcher" );
+		t.TriggerInput( "Launch", 1.0, null );
+		for ( var i = 0; i < 80; i++ ) w.Tick();
+		var l = DroneHost.For( w ).Of( t )!;
+		Assert.Equal( 8, l.Count );
+		Assert.Equal( 0, l.Left );
+	}
+
+	[Fact]
+	public void UseFiresASingleDrone()
+	{
+		var (_, w, t, _) = Setup( "drone_launcher" );
+		t.Use( null, null );
+		for ( var i = 0; i < 40; i++ ) w.Tick();
+		Assert.Equal( 1, DroneHost.For( w ).Launched );
+	}
+
+	[Fact]
+	public void DroneBlastsWhatItHits()
+	{
+		var (game, w, t, _) = Setup( "drone_launcher" );
+		var victim = new FakeEntity( 900, "prop_physics" ) { Pos = new Vec3( 0, 0, 400 ) };
+		game.Entities[900] = victim; game.Found.Add( victim );
+		game.TraceFn = ( kind, d ) => d.EndPos.Z >= 400 ? new TraceResult { Hit = true, HitPos = new Vec3( 0, 0, 400 ), Entity = victim, HitNonWorld = true } : TraceResult.Miss( d );
+		t.Use( null, null );
+		for ( var i = 0; i < 200 && DroneHost.For( w ).Exploded == 0; i++ ) w.Tick();
+		Assert.Equal( 1, DroneHost.For( w ).Exploded );
+		Assert.Contains( victim.Log, l => l.StartsWith( "damage 150" ) );
+	}
+
+	[Fact]
+	public void KillRemovesTheDronesInTheAir()
+	{
+		var (_, w, t, _) = Setup( "drone_launcher" );
+		t.TriggerInput( "Launch", 1.0, null );
+		for ( var i = 0; i < 20; i++ ) w.Tick();
+		t.TriggerInput( "Launch", 0.0, null );
+		t.TriggerInput( "Kill", 1.0, null );
+		Assert.Equal( 0, DroneHost.For( w ).Of( t )!.Count );
+	}
+}

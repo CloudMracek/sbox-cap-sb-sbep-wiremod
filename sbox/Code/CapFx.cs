@@ -68,6 +68,9 @@ public sealed partial class CapVisual
 		switch ( name )
 		{
 			case "bolt": BoltSpawn( a, b, f, id ); break;
+			case "drone": DroneSpawn( a, b, id ); break;
+			case "drone_upd": if ( bolts.TryGetValue( id, out var dv ) && dv.Go.IsValid() ) { dv.Go.WorldPosition = a; dv.Vel = b; if ( b.Length > 1 ) dv.Go.WorldRotation = Rotation.LookAt( b.Normal ); } break;
+			case "drone_end": DroneEnd( id, a, f > 0 ); break;
 			case "bolt_end": BoltEnd( id, a, false ); break;
 			case "bolt_shield": BoltEnd( id, a, true ); break;
 			case "tracer": Tracer( a, b ); break;
@@ -263,6 +266,35 @@ public sealed partial class CapVisual
 			_ => "weapons/dest_single.wav",
 		};
 		CapSound.Play( snd, pos, 0.9f, Rand( 0.95f, 1.05f ) );
+	}
+
+	void DroneSpawn( Vector3 pos, Vector3 vel, int id )
+	{
+		var col = new Color( 1f, 0.75f, 0.35f );
+		var go = new GameObject( true, "drone" ) { WorldPosition = pos, WorldRotation = Rotation.LookAt( vel.Normal ) };
+		var path = Wire.Menu.AssetManifest.Resolve( "models/zup/drone/drone.mdl" );
+		if ( !string.IsNullOrEmpty( path ) )
+		{
+			var m = Model.Load( path );
+			if ( m != null && !m.IsError ) { var mr = go.AddComponent<ModelRenderer>(); mr.Model = m; }
+		}
+		var glow = new GameObject( true, "glow" ) { Parent = go, LocalPosition = Vector3.Backward * 20 };
+		var sp = glow.AddComponent<SpriteRenderer>();
+		sp.Sprite = Sprite.FromTexture( Glow() );
+		sp.Additive = true; sp.Lighting = false; sp.Shadows = false; sp.IsSorted = true;
+		sp.Billboard = SpriteRenderer.BillboardMode.Always;
+		sp.Size = new Vector2( 40 ); sp.Color = col;
+		var pl = go.AddComponent<PointLight>(); pl.LightColor = col; pl.Radius = 160;
+		bolts[id] = new BoltVis { Go = go, Vel = vel, Born = Time.Now };
+		CapSound.Play( "weapons/drone_shot.mp3", pos, 0.9f, Rand( 0.95f, 1.05f ) );
+	}
+
+	void DroneEnd( int id, Vector3 at, bool boom )
+	{
+		if ( bolts.Remove( id, out var b ) && b.Go.IsValid() ) b.Go.Destroy();
+		if ( !boom ) return;
+		Flash( at, 320, new Color( 1f, 0.6f, 0.2f ), 0.7f, 2.4f );
+		Flash( at, 160, new Color( 1f, 0.95f, 0.8f ), 0.35f, 1.6f );
 	}
 
 	void BoltEnd( int id, Vector3 at, bool shield )

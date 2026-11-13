@@ -103,7 +103,7 @@ public sealed class TraceRes
 	public Entity? Entity;
 	public double Fraction;
 	/// <summary>table.Copy(trace).</summary>
-	public TraceRes Copy() => (TraceRes)MemberwiseClone();
+	public TraceRes Copy() => new TraceRes { Hit = Hit, HitWorld = HitWorld, HitNonWorld = HitNonWorld, StartPos = StartPos, HitPos = HitPos, HitNormal = HitNormal, Entity = Entity, Fraction = Fraction };
 }
 
 /// <summary>util.* of GMod.</summary>

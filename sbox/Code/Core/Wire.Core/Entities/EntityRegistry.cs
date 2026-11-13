@@ -45,6 +45,13 @@ public static class EntityRegistry
 		Add( w => new WireExtBus( w ) );
 		Add( w => new WireHdd( w ) );
 		Add( w => new WireDhdd( w ) );
+		Add( w => new WirePixel( w ) );
+		Add( w => new WireScreen( w ) );
+		Add( w => new WireOscilloscope( w ) );
+		Add( w => new WireInteractiveProp( w ) );
+		Add( w => new WireDigitalScreen( w ) );
+		Add( w => new WireConsoleScreen( w ) );
+		Add( w => new WireCharacterLcd( w ) );
 	}
 
 	static void Add( Func<WireWorld, WireDevice> f )

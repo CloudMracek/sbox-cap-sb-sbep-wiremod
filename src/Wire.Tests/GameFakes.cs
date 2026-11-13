@@ -458,6 +458,15 @@ class FakePlayer : FakeEntity, IGamePlayer
 		Ammo[ammoType] = have + added;
 		return added;
 	}
+	public bool LaserLinks;
+	public readonly List<IGameEntity> LaserLinked = new();
+	public bool LinkLaserPointer( IGameEntity receiver )
+	{
+		if ( !LaserLinks ) return false;
+		LaserLinked.Add( receiver );
+		Weapons.Add( new FakeEntity( 800, "laserpointer" ) );
+		return true;
+	}
 	public void SelectWeapon( string classname ) { Selected.Add( classname ); if ( GetWeapon( classname ) is { } w ) ActiveWeapon = w; }
 	public void SetAmmo( int count, string ammoType ) => Ammo[ammoType] = count;
 	public void RemoveAmmo( int count, string ammoType ) => Ammo[ammoType] = Math.Max( 0, (int)GetAmmoCount( ammoType ) - count );
@@ -527,7 +536,7 @@ class FakeWorld : IGameWorld
 	public IGameEntity? EntityOf( WireNode node )
 	{
 		if ( !nodes.TryGetValue( node, out var e ) )
-			nodes[node] = e = new FakeEntity( 100 + nodes.Count, "gmod_wire_gate" );
+			nodes[node] = e = new FakeEntity( 100 + nodes.Count, node is Wire.Entities.WireDevice dev ? dev.ClassName : "gmod_wire_gate" );
 		e.Owner = GateOwner;
 		return e;
 	}

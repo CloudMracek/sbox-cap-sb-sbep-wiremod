@@ -15,8 +15,18 @@ public static class WireSpawn
 		go.WorldTransform = transform.WithScale( scale );
 
 		var mdl = Model.Load( model );
+		if ( mdl == null || mdl.IsError ) mdl = Model.Load( DefaultModel );
 		go.AddComponent<ModelRenderer>().Model = mdl;
-		go.AddComponent<ModelCollider>().Model = mdl;
+		if ( mdl.Physics?.Parts.Count > 0 ) go.AddComponent<ModelCollider>().Model = mdl;
+		else
+		{
+			// No physics in the model (dev models, unconverted originals): a box from its bounds keeps it solid, grabbable and traceable.
+			var b = mdl.Bounds;
+			var size = Vector3.Max( b.Size, new Vector3( 2 ) );
+			var box = go.AddComponent<BoxCollider>();
+			box.Scale = size;
+			box.Center = b.Center;
+		}
 		go.AddComponent<Rigidbody>();
 
 		if ( !noWeld && weldTo.IsValid() )

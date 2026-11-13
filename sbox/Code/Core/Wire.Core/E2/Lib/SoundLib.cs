@@ -175,24 +175,24 @@ public static class SoundLib
 		r.Def( "void soundStop( index )", ( s, a, t ) => { SoundStop( s, a[0]!, 0 ); return null; } );
 		r.Def( "void soundStop( index, fadetime )", ( s, a, t ) => { SoundStop( s, a[0]!, N( a[1] ) ); return null; } );
 
-		void Mod( string header, Action<IGameSound, object?[]> fn ) => r.Def( header, ( s, a, t ) =>
+		E2Fn Mod( Action<IGameSound, object?[]> fn ) => ( s, a, t ) =>
 		{
 			var snd = GetSound( s, a[0] );
 			if ( snd == null ) return s.Throw<object?>( "Invalid sound: " + Name( a[0]! ), null );
 			fn( snd, a );
 			return null;
-		} );
-		Mod( "void soundVolume(index, volume)", ( snd, a ) => snd.ChangeVolume( Math.Clamp( N( a[1] ), 0, 1 ), 0 ) );
-		Mod( "void soundVolume(index, volume, fadetime)", ( snd, a ) => snd.ChangeVolume( Math.Clamp( N( a[1] ), 0, 1 ), Math.Abs( N( a[2] ) ) ) );
-		Mod( "void soundPitch(index, pitch)", ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), 0 ) );
-		Mod( "void soundPitch(index, pitch, fadetime)", ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), Math.Abs( N( a[2] ) ) ) );
+		};
+		r.Def( "void soundVolume( index, volume )", Mod( ( snd, a ) => snd.ChangeVolume( Math.Clamp( N( a[1] ), 0, 1 ), 0 ) ) );
+		r.Def( "void soundVolume( index, volume, fadetime )", Mod( ( snd, a ) => snd.ChangeVolume( Math.Clamp( N( a[1] ), 0, 1 ), Math.Abs( N( a[2] ) ) ) ) );
+		r.Def( "void soundPitch( index, pitch )", Mod( ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), 0 ) ) );
+		r.Def( "void soundPitch( index, pitch, fadetime )", Mod( ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), Math.Abs( N( a[2] ) ) ) ) );
 
 		r.Def( "void soundStop( string index ) = e2function void soundStop( index )", ( s, a, t ) => { SoundStop( s, a[0]!, 0 ); return null; } );
 		r.Def( "void soundStop( string index, fadetime ) = e2function void soundStop( index, fadetime )", ( s, a, t ) => { SoundStop( s, a[0]!, N( a[1] ) ); return null; } );
-		Mod( "void soundVolume(string index, volume)", ( snd, a ) => snd.ChangeVolume( Math.Clamp( N( a[1] ), 0, 1 ), 0 ) );
-		Mod( "void soundVolume(string index, volume, fadetime)", ( snd, a ) => snd.ChangeVolume( Math.Clamp( N( a[1] ), 0, 1 ), Math.Abs( N( a[2] ) ) ) );
-		Mod( "void soundPitch(string index, pitch)", ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), 0 ) );
-		Mod( "void soundPitch(string index, pitch, fadetime)", ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), Math.Abs( N( a[2] ) ) ) );
+		r.Def( "void soundVolume( string index, volume ) = e2function void soundVolume( index, volume )", Mod( ( snd, a ) => snd.ChangeVolume( Math.Clamp( N( a[1] ), 0, 1 ), 0 ) ) );
+		r.Def( "void soundVolume( string index, volume, fadetime ) = e2function void soundVolume( index, volume, fadetime )", Mod( ( snd, a ) => snd.ChangeVolume( Math.Clamp( N( a[1] ), 0, 1 ), Math.Abs( N( a[2] ) ) ) ) );
+		r.Def( "void soundPitch( string index, pitch ) = e2function void soundPitch( index, pitch )", Mod( ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), 0 ) ) );
+		r.Def( "void soundPitch( string index, pitch, fadetime ) = e2function void soundPitch( index, pitch, fadetime )", Mod( ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), Math.Abs( N( a[2] ) ) ) ) );
 
 		r.Def( "void soundPurge()", ( s, a, t ) => { SoundPurge( s ); return null; } );
 
@@ -200,7 +200,7 @@ public static class SoundLib
 		r.Def( "number soundDuration(string sound)", ( s, a, t ) => Game( s ).SoundDuration( Str( a[0] ) ) ?? 0.0 );
 		r.SetCost( 5 );
 
-		void Dsp( string header ) => r.Def( header, ( s, a, t ) =>
+		E2Fn Dsp() => ( s, a, t ) =>
 		{
 			var snd = GetSound( s, a[0] );
 			if ( snd == null ) return null;
@@ -209,11 +209,11 @@ public static class SoundLib
 			snd.SetDSP( Math.Clamp( N( a[1] ), 0, 34 ) );
 			snd.Play();
 			return null;
-		} );
-		Dsp( "void soundDSP(index, dsp)" );
-		Dsp( "void soundDSP(string index, dsp)" );
+		};
+		r.Def( "void soundDSP( index, dsp )", Dsp() );
+		r.Def( "void soundDSP( string index, dsp ) = e2function void soundDSP( index, dsp )", Dsp() );
 
-		void Level( string header ) => r.Def( header, ( s, a, t ) =>
+		E2Fn Level() => ( s, a, t ) =>
 		{
 			var snd = GetSound( s, a[0] );
 			if ( snd == null ) return null;
@@ -221,26 +221,26 @@ public static class SoundLib
 			snd.SetSoundLevel( Game( s ).ClampSoundLevel( N( a[1] ) ) );
 			snd.Play();
 			return null;
-		} );
-		Level( "void soundLevel(index, level)" );
-		Level( "void soundLevel(string index, level)" );
+		};
+		r.Def( "void soundLevel( index, level )", Level() );
+		r.Def( "void soundLevel( string index, level ) = e2function void soundLevel( index, level )", Level() );
 
 		r.SetCost( 2 );
-		void Get( string header, Func<IGameSound, double> fn ) => r.Def( header, ( s, a, t ) =>
+		E2Fn Get( Func<IGameSound, double> fn ) => ( s, a, t ) =>
 		{
 			var snd = GetSound( s, a[0] );
 			return snd == null ? 0.0 : fn( snd );
-		} );
-		Get( "number soundDSP(index)", x => x.GetDSP() );
-		Get( "number soundDSP(string index)", x => x.GetDSP() );
-		Get( "number soundLevel(index)", x => x.GetSoundLevel() );
-		Get( "number soundLevel(string index)", x => x.GetSoundLevel() );
-		Get( "number soundPitch(index)", x => x.GetPitch() );
-		Get( "number soundPitch(string index)", x => x.GetPitch() );
-		Get( "number soundVolume(index)", x => x.GetVolume() );
-		Get( "number soundVolume(string index)", x => x.GetVolume() );
-		Get( "number soundPlaying(index)", x => x.IsPlaying() ? 1 : 0 );
-		Get( "number soundPlaying(string index)", x => x.IsPlaying() ? 1 : 0 );
+		};
+		r.Def( "number soundDSP( index )", Get( x => x.GetDSP() ) );
+		r.Def( "number soundDSP( string index ) = e2function number soundDSP( index )", Get( x => x.GetDSP() ) );
+		r.Def( "number soundLevel( index )", Get( x => x.GetSoundLevel() ) );
+		r.Def( "number soundLevel( string index ) = e2function number soundLevel( index )", Get( x => x.GetSoundLevel() ) );
+		r.Def( "number soundPitch( index )", Get( x => x.GetPitch() ) );
+		r.Def( "number soundPitch( string index ) = e2function number soundPitch( index )", Get( x => x.GetPitch() ) );
+		r.Def( "number soundVolume( index )", Get( x => x.GetVolume() ) );
+		r.Def( "number soundVolume( string index ) = e2function number soundVolume( index )", Get( x => x.GetVolume() ) );
+		r.Def( "number soundPlaying( index )", Get( x => x.IsPlaying() ? 1 : 0 ) );
+		r.Def( "number soundPlaying( string index ) = e2function number soundPlaying( index )", Get( x => x.IsPlaying() ? 1 : 0 ) );
 
 		r.SetCost( 20 );
 		r.Def( "void entity:emitSound(string soundName, number soundLevel, number pitchPercent, number volume)", ( s, a, t ) => { Emit( s, a[0], Str( a[1] ), N( a[2] ), N( a[3] ), N( a[4] ) ); return null; } );

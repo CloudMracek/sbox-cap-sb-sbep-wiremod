@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using Wire.Gates;
 
 namespace Wire.E2;
 
@@ -10,7 +11,7 @@ namespace Wire.E2;
 /// gmod_wire_expression2 (entities/gmod_wire_expression2/init.lua): compiles E2 code, maps @inputs/@outputs to
 /// wire ports, runs the script on triggers and keeps the ops / quota bookkeeping.
 /// </summary>
-public class E2Chip : WireNode
+public class E2Chip : WireNode, IWireMemory
 {
 	public E2Registry Registry { get; }
 
@@ -243,6 +244,34 @@ public class E2Chip : WireNode
 		CheckHardQuota();
 
 		if ( HasError ) Destruct();
+	}
+
+	// ---- hi-speed memory (ENT:ReadCell / ENT:WriteCell): the readCell / writeCell events ----
+
+	/// <summary>A chip always has the methods; they return nil without the event (wirelink.lua's isHiSpeed relies on it).</summary>
+	public bool HasReadCell => true;
+	public bool HasWriteCell => true;
+
+	/// <summary>ENT:ReadCell(Address): runs the readCell event; nil on hispeedSetError, an error or no handler.</summary>
+	public double? ReadCell( double address )
+	{
+		if ( HasError || Context == null || RegisteredEvents == null || !RegisteredEvents.ContainsKey( "readCell" ) ) return null;
+		var ctx = Context;
+		ctx.Data["hispeedIOError"] = false;
+		ctx.Data["readCellValue"] = 0.0;
+		ExecuteEvent( "readCell", new object?[] { address } );
+		if ( ctx.Data["hispeedIOError"] is true || HasError ) return null;
+		return ctx.Data["readCellValue"] as double?;
+	}
+
+	/// <summary>ENT:WriteCell(addr, value): runs the writeCell event; false (nil) on hispeedSetError, an error or no handler.</summary>
+	public bool WriteCell( double address, double value )
+	{
+		if ( HasError || Context == null || RegisteredEvents == null || !RegisteredEvents.ContainsKey( "writeCell" ) ) return false;
+		var ctx = Context;
+		ctx.Data["hispeedIOError"] = false;
+		ExecuteEvent( "writeCell", new object?[] { address, value } );
+		return !(ctx.Data["hispeedIOError"] is true || HasError);
 	}
 
 	/// <summary>ENT:Think()</summary>

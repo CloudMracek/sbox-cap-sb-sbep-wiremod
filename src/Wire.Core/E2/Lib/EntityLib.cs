@@ -234,7 +234,7 @@ public static class EntityLib
 	/// E2Lib.triggerEvent(name, args) for one world: every listening chip of that world, from the last to start
 	/// listening to the first. Entity arguments may be given as <see cref="IGameEntity"/> (made into references here).
 	/// </summary>
-	public static void TriggerEvent( WireWorld w, string name, object?[] args )
+	public static void TriggerEvent( WireWorld w, string name, object?[] args, E2Chip? omit = null )
 	{
 		for ( int k = 0; k < args.Length; k++ )
 			if ( args[k] is IGameEntity e ) args[k] = Ref( w.GameOrEmpty, e );
@@ -249,6 +249,7 @@ public static class EntityLib
 			{
 				if ( i >= listening.Count ) continue;
 				var chip = listening[i];
+				if ( chip == omit ) continue;
 				if ( chip.World == w ) chip.ExecuteEvent( name, (object?[])args.AsSpan().ToArray() );
 			}
 		}

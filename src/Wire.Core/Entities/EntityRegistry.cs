@@ -92,6 +92,12 @@ public static class EntityRegistry
 		Add( w => new WireExplosive( w ) );
 		Add( w => new WireSimpleExplosive( w ) );
 		Add( w => new WireIgniter( w ) );
+		Add( w => new WireForcer( w ) );
+		Add( w => new WireGrabber( w ) );
+		Add( w => new WireNailer( w ) );
+		Add( w => new WireColorer( w ) );
+		Add( w => new WirePainter( w ) );
+		Add( w => new WireMaterializer( w ) );
 		Add( w => new WireVectorThruster( w ) );
 	}
 

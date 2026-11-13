@@ -57,7 +57,7 @@ public class WireTurret : WireDevice
 		var angles = e?.GetAngles() ?? Ang.Zero;
 		Bullet.Src = origin;
 		Bullet.Dir = e?.GetForward() ?? new Vec3( 1, 0, 0 );
-		Bullet.Attacker = GetPlayer();
+		Bullet.Attacker = Ply;
 		Bullet.Callback = Outputs!["HitEntity"].Connected.Count > 0 || Outputs["Bullet"].Connected.Count > 0 ? BulletCallback : null;
 		NextShoot = now + Delay;
 		e?.FireBullets( Bullet, true );
@@ -315,7 +315,7 @@ public class WireExplosive : WireDevice
 		var e = GameEntity;
 		e?.Extinguish();
 		if ( !Exploding ) return;
-		var ply = GetPlayer();
+		var ply = Ply;
 		if ( InvisibleAtZero )
 		{
 			e?.SetCollisionGroup( 1 ); // COLLISION_GROUP_DEBRIS
@@ -407,7 +407,7 @@ public class WireSimpleExplosive : WireDevice
 		DisabledUntil = World.CurTime + (World.Game?.GetCvarNumber( "wire_explosive_delay", 0.2 ) ?? 0.2);
 		var e = GameEntity;
 		var pos = e?.GetPos() ?? Vec3.Zero;
-		if ( Damage > 0 ) World.Game?.BlastDamage( e, GetPlayer(), pos, Radius, Damage );
+		if ( Damage > 0 ) World.Game?.BlastDamage( e, Ply, pos, Radius, Damage );
 		World.Game?.Effect( "Explosion", pos );
 		Exploded = true;
 		ShowOutput();
@@ -454,7 +454,7 @@ public class WireIgniter : WireDevice
 		var allow = game.GetCvarNumber( "sbox_wire_igniters_allowtrgply", 1 ) > 0;
 		var hit = trace.Entity;
 		if ( hit is not { IsValid: true } ) return null;
-		if ( !game.CanProperty( GetPlayer(), hit, "ignite" ) ) return null;
+		if ( !game.CanProperty( Ply, hit, "ignite" ) ) return null;
 		if ( hit.IsPlayer() && (!TargetPlayers || !allow) ) return null;
 		if ( hit.IsWorld() ) return null;
 		return hit;

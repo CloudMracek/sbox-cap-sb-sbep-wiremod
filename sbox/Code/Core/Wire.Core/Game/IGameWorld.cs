@@ -83,6 +83,30 @@ public interface IGameWorld
 	/// be made. Hosts without constraints keep this default.
 	/// </summary>
 	IGameConstraint? CreateWeld( IGameEntity e1, IGameEntity e2, int bone1, int bone2, double forceLimit ) => null;
+	/// <summary>constraint.Axis(e1, e2, bone1, bone2, localPos1, localPos2, forcelimit); null when it cannot be made.</summary>
+	IGameConstraint? CreateAxis( IGameEntity e1, IGameEntity e2, int bone1, int bone2, Vec3 localPos1, Vec3 localPos2, double forceLimit ) => null;
+	/// <summary>constraint.Ballsocket(e1, e2, bone1, bone2, localPos (in e2), forcelimit); null when it cannot be made.</summary>
+	IGameConstraint? CreateBallsocket( IGameEntity e1, IGameEntity e2, int bone1, int bone2, Vec3 localPos, double forceLimit ) => null;
+	/// <summary>
+	/// The clutch's constraint.AdvBallsocket(e1, e2, 0, 0, origin, origin, 0, 0, -180, -180, -180, 180, 180, 180, f, f, f, 1, 0): a free
+	/// ball socket whose rotational friction is <paramref name="friction"/> on every axis; null when it cannot be made.
+	/// </summary>
+	IGameConstraint? CreateClutchSocket( IGameEntity e1, IGameEntity e2, double friction ) => null;
+	/// <summary>
+	/// constraint.Rope(e1, e2, 0, bone2, localPos1, localPos2, length, addlength, forcelimit, width, "cable/rope"): the constraint and its
+	/// visible rope entity (null when none); null when it cannot be made.
+	/// </summary>
+	(IGameConstraint Constraint, IGameEntity? Rope)? CreateRope( IGameEntity e1, IGameEntity e2, int bone2, Vec3 localPos1, Vec3 localPos2, double length, double addLength, double forceLimit, double width, string material ) => null;
+	/// <summary>constraint.CanConstrain(ent, bone): the entity is valid, has a physics object and is not a player.</summary>
+	bool CanConstrain( IGameEntity ent, int bone ) => ent.IsValid && ent.GetPhysicsObject() is { IsValid: true };
+	/// <summary>util.Decal(name, start, end, ignore): paints a decal on whatever the line hits.</summary>
+	void Decal( string name, Vec3 start, Vec3 end, IGameEntity ignore ) { }
+	/// <summary>ents.Create("gmod_balloon") with the model, owner, position, colour and force; null when the host has no balloons.</summary>
+	IGameEntity? CreateBalloon( string model, IGamePlayer? owner, Vec3 pos, WireColor color, double force, bool indestructible ) => null;
+	/// <summary>balloon:SetForce(force).</summary>
+	void SetBalloonForce( IGameEntity balloon, double force ) { }
+	/// <summary>balloon.Indestructible = value.</summary>
+	void SetBalloonIndestructible( IGameEntity balloon, bool indestructible ) { }
 	/// <summary>constraint.NoCollide(e1, e2, bone1, bone2); null when it cannot be made.</summary>
 	IGameConstraint? CreateNoCollide( IGameEntity e1, IGameEntity e2, int bone1, int bone2 ) => null;
 

@@ -532,6 +532,20 @@ class FakeWorld : IGameWorld
 		Made.Add( c );
 		return c;
 	}
+	public IGameConstraint? CreateAxis( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 l1, Vec3 l2, double forceLimit )
+	{
+		var c = new FakeConstraint { Kind = "Axis", ForceLimit = forceLimit };
+		Made.Add( c );
+		return c;
+	}
+	public IGameConstraint? CreateBallsocket( IGameEntity e1, IGameEntity e2, int b1, int b2, Vec3 l, double forceLimit )
+	{
+		var c = new FakeConstraint { Kind = "Ballsocket", ForceLimit = forceLimit };
+		Made.Add( c );
+		return c;
+	}
+	public readonly List<string> Decals = new();
+	public void Decal( string name, Vec3 start, Vec3 end, IGameEntity ignore ) => Decals.Add( name );
 	public IGameConstraint? CreateNoCollide( IGameEntity e1, IGameEntity e2, int b1, int b2 )
 	{
 		var c = new FakeConstraint { Kind = "NoCollide" };

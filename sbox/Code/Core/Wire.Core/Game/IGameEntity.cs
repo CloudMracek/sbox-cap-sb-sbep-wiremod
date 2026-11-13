@@ -683,6 +683,10 @@ public interface IGamePhysics
 	IReadOnlyList<FrictionContact> GetFrictionSnapshot();
 	/// <summary>PhysObj:Wake(): wakes the body from sleep.</summary>
 	void Wake() { }
+	/// <summary>PhysObj:SetVelocityInstantaneous(v): sets the velocity at once, bypassing the solver's damping.</summary>
+	void SetVelocityInstantaneous( Vec3 velocity ) => SetVelocity( velocity );
+	/// <summary>PhysObj:SetBuoyancyRatio(ratio).</summary>
+	void SetBuoyancyRatio( double ratio ) { }
 	bool IsAsleep();
 	bool IsGravityEnabled();
 	bool IsPenetrating();

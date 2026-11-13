@@ -435,6 +435,11 @@ public interface IGamePlayer : IGameEntity
 	/// <summary>Player:GetPlayerColor(): components in 0..1.</summary>
 	Vec3 GetPlayerColor();
 	void SetPlayerColor( Vec3 color );
+	/// <summary>
+	/// The las_receiver's link: gives the player the Wiremod "laserpointer" weapon when they have none (hook PlayerGiveSWEP permitting),
+	/// sets its Receiver to <paramref name="receiver"/> and selects it; false when no such weapon exists (hosts without it keep this default).
+	/// </summary>
+	bool LinkLaserPointer( IGameEntity receiver ) => false;
 	/// <summary>Player:GetWeaponColor(): components in 0..1.</summary>
 	Vec3 GetWeaponColor();
 	void SetWeaponColor( Vec3 color );

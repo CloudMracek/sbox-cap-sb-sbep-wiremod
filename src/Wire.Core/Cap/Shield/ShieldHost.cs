@@ -150,6 +150,30 @@ public sealed class ShieldHost
 		return null;
 	}
 
+	/// <summary>Does the segment a-b cross into a live shield? Then the shield takes the hit and <paramref name="at"/> is where it entered.</summary>
+	public bool Intercept( Vec3 a, Vec3 b, double strength, double fireFrequency, out Vec3 at )
+	{
+		at = b;
+		if ( !Live ) return false;
+		Sync();
+		foreach ( var (_, s) in shields )
+		{
+			if ( !s.Enabled || s.Depleted || s.Inside( a ) ) continue;
+			const int steps = 16;
+			for ( var i = 1; i <= steps; i++ )
+			{
+				var p = a + (b - a) * (i / (double)steps);
+				if ( !s.Inside( p ) ) continue;
+				s.Now = world.CurTime;
+				s.Hit( strength, fireFrequency );
+				Hits++;
+				at = p;
+				return true;
+			}
+		}
+		return false;
+	}
+
 	void Publish()
 	{
 		foreach ( var (d, s) in shields )

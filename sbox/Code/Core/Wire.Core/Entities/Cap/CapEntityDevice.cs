@@ -34,6 +34,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( s.Kind == CapKind.Rings ) Wire.Cap.Rings.RingsHost.For( w ).Track( this );
 		if ( Wire.Cap.Transport.TransportHost.Handles( this ) ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
 		if ( Wire.Cap.Shield.ShieldHost.Handles( this ) ) Wire.Cap.Shield.ShieldHost.For( w ).Track( this );
+		if ( Wire.Cap.Weapons.WeaponHost.Handles( this ) ) Wire.Cap.Weapons.WeaponHost.For( w ).Track( this );
 		if ( s.Kind == CapKind.Jammer ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
 	}
 
@@ -43,6 +44,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		Wire.Cap.Rings.RingsHost.For( World ).Untrack( this );
 		Wire.Cap.Transport.TransportHost.For( World ).Untrack( this );
 		Wire.Cap.Shield.ShieldHost.For( World ).Untrack( this );
+		Wire.Cap.Weapons.WeaponHost.For( World ).Untrack( this );
 	}
 
 	bool RingsLive => World.Game != null;
@@ -100,6 +102,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		double v = value is double d ? d : 0;
 		if ( TransportLive && Wire.Cap.Transport.TransportHost.Handles( this ) && Wire.Cap.Transport.TransportHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Shield.ShieldHost.Handles( this ) && Wire.Cap.Shield.ShieldHost.For( World ).Input( this, name, value ) ) return;
+		if ( World.Game != null && Wire.Cap.Weapons.WeaponHost.Handles( this ) && Wire.Cap.Weapons.WeaponHost.For( World ).Input( this, name, value ) ) return;
 		switch ( name )
 		{
 			case "Dial String": DialString = value as string ?? ""; return;

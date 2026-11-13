@@ -816,7 +816,7 @@ public sealed class CapSgAdrenalineThrown : CapEntityDevice
 
 public sealed class CapSgTurretBase : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Stargate Turret Base", CapKind.Turret, "base_anim", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "Stargate Turret Base", CapKind.Turret, "base_anim", "", new[] { "Fire", "Active", "Vector [VECTOR]", "Entity [ENTITY]" }, System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_turret_base";
 	public CapSgTurretBase( WireWorld w ) : base( w ) { }
@@ -824,7 +824,7 @@ public sealed class CapSgTurretBase : CapEntityDevice
 
 public sealed class CapSgTurretDaedalus : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Daedalus Turret", CapKind.Turret, "base_anim", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "Daedalus Turret", CapKind.Turret, "base_anim", "", new[] { "Fire", "Active", "Vector [VECTOR]", "Entity [ENTITY]" }, System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_turret_daedalus";
 	public CapSgTurretDaedalus( WireWorld w ) : base( w ) { }
@@ -832,7 +832,7 @@ public sealed class CapSgTurretDaedalus : CapEntityDevice
 
 public sealed class CapSgTurretDestmain : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Main Weapon", CapKind.Turret, "base_anim", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "Main Weapon", CapKind.Turret, "base_anim", "", new[] { "Fire", "Active", "Vector [VECTOR]", "Entity [ENTITY]" }, System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_turret_destmain";
 	public CapSgTurretDestmain( WireWorld w ) : base( w ) { }
@@ -840,7 +840,7 @@ public sealed class CapSgTurretDestmain : CapEntityDevice
 
 public sealed class CapSgTurretDestmed : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Medium Turret", CapKind.Turret, "base_anim", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "Medium Turret", CapKind.Turret, "base_anim", "", new[] { "Fire", "Active", "Vector [VECTOR]", "Entity [ENTITY]" }, System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_turret_destmed";
 	public CapSgTurretDestmed( WireWorld w ) : base( w ) { }
@@ -848,7 +848,7 @@ public sealed class CapSgTurretDestmed : CapEntityDevice
 
 public sealed class CapSgTurretDestsmall : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Small Turret", CapKind.Turret, "sg_turret_base", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "Small Turret", CapKind.Turret, "sg_turret_base", "", new[] { "Fire", "Active", "Vector [VECTOR]", "Entity [ENTITY]" }, System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_turret_destsmall";
 	public CapSgTurretDestsmall( WireWorld w ) : base( w ) { }
@@ -864,7 +864,7 @@ public sealed class CapSgTurretPart : CapEntityDevice
 
 public sealed class CapSgTurretShiprail : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Ship Railgun", CapKind.Turret, "sg_turret_base", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "Ship Railgun", CapKind.Turret, "sg_turret_base", "", new[] { "Fire", "Active", "Vector [VECTOR]", "Entity [ENTITY]" }, System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_turret_shiprail";
 	public CapSgTurretShiprail( WireWorld w ) : base( w ) { }
@@ -872,7 +872,7 @@ public sealed class CapSgTurretShiprail : CapEntityDevice
 
 public sealed class CapSgTurretTollan : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Ion Cannon", CapKind.Turret, "sg_turret_base", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "Ion Cannon", CapKind.Turret, "sg_turret_base", "", new[] { "Fire", "Active", "Vector [VECTOR]", "Entity [ENTITY]" }, System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_turret_tollan";
 	public CapSgTurretTollan( WireWorld w ) : base( w ) { }

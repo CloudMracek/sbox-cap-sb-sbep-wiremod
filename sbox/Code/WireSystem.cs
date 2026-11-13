@@ -137,8 +137,8 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 				foreach ( var (action, bind, button) in Binds )
 				{
 					bool now = conn.Down( action );
-					if ( now && down.Add( action ) ) PlayerLib.PlayerBindDown( World, ply, bind, button );
-					else if ( !now && down.Remove( action ) ) PlayerLib.PlayerBindUp( World, ply, bind, button );
+					if ( now && down.Add( action ) ) { PlayerLib.PlayerBindDown( World, ply, bind, button ); if ( bind != null ) World.Hooks.PlayerBind( ply, bind, true ); }
+					else if ( !now && down.Remove( action ) ) { PlayerLib.PlayerBindUp( World, ply, bind, button ); if ( bind != null ) World.Hooks.PlayerBind( ply, bind, false ); }
 				}
 			}
 			if ( p.Controller is { } c ) { var cmd = new GameUserCmd(); PlayerLib.SetupMove( World, ply, MoveData( c ), cmd ); World.Hooks.SetupMove( ply, cmd ); }

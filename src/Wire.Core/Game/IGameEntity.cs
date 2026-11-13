@@ -83,6 +83,9 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	/// <summary>ent.Constraints: the constraint entities attached to this one (invalid ones may be listed).</summary>
 	IReadOnlyList<GameConstraint> GetConstraints() => System.Array.Empty<GameConstraint>();
 
+	/// <summary>Vehicle:GetThirdPersonMode(): the driver's camera is third person.</summary>
+	bool GetThirdPersonMode() => false;
+
 	/// <summary>Entity:GetAttachments(): the model's attachments, or null (GMod returns nil without a model).</summary>
 	IReadOnlyList<GameAttachment>? GetAttachments();
 	/// <summary>Entity:LookupAttachment(name): the attachment id, 0 or -1 when there is none.</summary>
@@ -469,6 +472,15 @@ public interface IGamePlayer : IGameEntity
 	void WireClientError( string message );
 	/// <summary>net.Start(message) ... net.Send(player): a wire client message with its arguments (bits as bool, numbers as double, strings, entities); the engine layer shows what it can.</summary>
 	void WireNet( string message, params object?[] args ) { }
+	/// <summary>Player:SetArmor(n).</summary>
+	void SetArmor( double armor ) { }
+	/// <summary>Player:CrosshairEnable() / CrosshairDisable().</summary>
+	void SetCrosshair( bool enabled ) { }
+	/// <summary>
+	/// The pod controller's link: gives the player the Wiremod "remotecontroller" weapon when they have none (hook PlayerGiveSWEP permitting),
+	/// sets its Linked pod controller and selects it; false when no such weapon exists (hosts without it keep this default).
+	/// </summary>
+	bool LinkRemoteController( IGameEntity podController ) => false;
 	/// <summary>Player:Kill().</summary>
 	void Kill();
 	/// <summary>Player:ExitVehicle().</summary>

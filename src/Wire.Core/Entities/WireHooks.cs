@@ -16,8 +16,21 @@ public sealed class WireHooks
 	readonly List<(object Key, Action<IGamePlayer, IGameEntity> Fn)> enter = new();
 
 	readonly List<(object Key, Action<IGamePlayer, GameUserCmd> Fn)> setupMove = new();
+	readonly List<(object Key, Action<IGamePlayer, string, bool> Fn)> bind = new();
+	readonly List<(object Key, Func<IGameEntity, IGamePlayer, bool?> Fn)> canExit = new();
 	readonly List<(object Key, Action<IGameEntity> Fn)> removed = new();
 	readonly List<(object Key, Action<IGameEntity, GameDamage> Fn)> damaged = new();
+
+	/// <summary>hook.Add("PlayerBindDown" / "PlayerBindUp", key, fn(ply, binding, down)).</summary>
+	public void OnBind( object key, Action<IGamePlayer, string, bool> fn ) { RemoveBind( key ); bind.Add( (key, fn) ); }
+	public void RemoveBind( object key ) => bind.RemoveAll( s => ReferenceEquals( s.Key, key ) );
+	public void PlayerBind( IGamePlayer ply, string binding, bool down ) { foreach ( var s in bind.ToArray() ) s.Fn( ply, binding, down ); }
+
+	/// <summary>hook.Add("CanExitVehicle", key, fn(vehicle, ply)): a listener returning false stops the exit.</summary>
+	public void OnCanExitVehicle( object key, Func<IGameEntity, IGamePlayer, bool?> fn ) { RemoveCanExit( key ); canExit.Add( (key, fn) ); }
+	public void RemoveCanExit( object key ) => canExit.RemoveAll( s => ReferenceEquals( s.Key, key ) );
+	/// <summary>hook.Run("CanExitVehicle", vehicle, ply) ~= false.</summary>
+	public bool CanExitVehicle( IGameEntity vehicle, IGamePlayer ply ) { foreach ( var s in canExit.ToArray() ) if ( s.Fn( vehicle, ply ) == false ) return false; return true; }
 
 	/// <summary>hook.Add("SetupMove", key, fn(ply, movedata, cmd)) for the wire devices: only the command is passed.</summary>
 	public void OnSetupMove( object key, Action<IGamePlayer, GameUserCmd> fn ) { setupMove.RemoveAll( s => ReferenceEquals( s.Key, key ) ); setupMove.Add( (key, fn) ); }

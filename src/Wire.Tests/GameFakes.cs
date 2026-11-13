@@ -131,6 +131,8 @@ class FakeEntity : IGameEntity
 	public double BoundingRadius() => Radius;
 	public double Health() => HealthValue;
 	public double WaterLevel() => Water;
+	public bool ThirdPerson;
+	public bool GetThirdPersonMode() => ThirdPerson;
 	public int GetMoveType() => MoveType;
 
 	public virtual bool IsPlayer() => false;
@@ -400,6 +402,14 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public int Kills_;
 	public void Kill() { IsAlive = false; Kills_++; }
 	public int Exits;
+	public readonly List<(string Msg, object?[] Args)> Nets = new();
+	public void WireNet( string message, params object?[] args ) => Nets.Add( (message, args) );
+	public void SetArmor( double armor ) => ArmorValue = armor;
+	public bool? Crosshair;
+	public void SetCrosshair( bool enabled ) => Crosshair = enabled;
+	public IGameEntity? RemoteLinked;
+	public bool RemoteAvailable = true;
+	public bool LinkRemoteController( IGameEntity podController ) { if (RemoteAvailable) RemoteLinked = podController; return RemoteAvailable; }
 	public void ExitVehicle() { Exits++; InVeh = false; }
 	public int Strips;
 	public void StripWeapons() { Weapons.Clear(); Strips++; }

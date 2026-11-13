@@ -123,7 +123,6 @@ public class CorpusTests
 	{
 		["regressions/3195.txt"] = "noegpobject (egp) not ported",
 		["regressions/2958.txt"] = "soundDuration (sound.lua) not ported",
-		["runtime/types/number/index.txt"] = "wirelink.lua not ported",
 	};
 
 	/// <summary>

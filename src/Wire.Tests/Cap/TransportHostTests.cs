@@ -41,6 +41,23 @@ public class TransportHostTests
 	}
 
 	[Fact]
+	public void AtlantisButtonTogglesBothDoorsLikeCapDoorsContr()
+	{
+		var w = World( out _ );
+		var a = (CapEntityDevice)EntityRegistry.Create( w, "atlantis_transporter" )!;
+		var h = Wire.Cap.Transport.TransportHost.For( w );
+		var n = h.NodeOf( a )!;
+		h.Gm.Enter();
+		var btn = (Wire.Cap.Transport.CapDoorsContr)n.Button1!;
+		btn.PressButton();
+		Assert.True( btn.Pressed );
+		Assert.Equal( 1.0, a.Outputs!["Doors Opened"].Value );
+		Assert.True( n.IsDoorsOpen() );
+		for ( int i = 0; i < 30; i++ ) w.Tick(); // the "Skin" timer of 1 s releases the button
+		Assert.False( btn.Pressed );
+	}
+
+	[Fact]
 	public void AtlantisRefusesADuplicateName()
 	{
 		var w = World( out _ );

@@ -33,6 +33,7 @@ public sealed class TransportHost
 		Gm.Enter();
 		AtlantisTransporter.Register( Gm );
 		AtlantisTransporterDoors.Register( Gm );
+		CapDoorsContr.Register( Gm );
 		Transporter.Register( Gm );
 		Gm.OnSetWire += OnSetWire;
 		Gm.OnEmitSound += OnEmitSound;

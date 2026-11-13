@@ -481,6 +481,19 @@ public sealed partial class SboxGameWorld : IGameWorld
 		return "e2files/" + name;
 	}
 
+	/// <summary>S&amp;box has no single-player mode switch; a listen server host is treated as multiplayer (the stricter drive limits).</summary>
+	public bool SinglePlayer() => false;
+	static string SafePath( string path ) => "wire/" + path.Replace( "..", "_" );
+	public bool FileExists( string path ) => FileSystem.Data.FileExists( SafePath( path ) );
+	public string FileRead( string path ) => FileExists( path ) ? FileSystem.Data.ReadAllText( SafePath( path ) ) : null;
+	public void FileWrite( string path, string data )
+	{
+		var p = SafePath( path );
+		var dir = System.IO.Path.GetDirectoryName( p )?.Replace( '\\', '/' );
+		if ( !string.IsNullOrEmpty( dir ) ) FileSystem.Data.CreateDirectory( dir );
+		FileSystem.Data.WriteAllText( p, data );
+	}
+
 	public void RequestFile( IGamePlayer ply, string filename, Action<string> onData )
 	{
 		var path = FilePath( filename );

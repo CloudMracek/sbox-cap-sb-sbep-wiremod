@@ -620,6 +620,12 @@ class FakeWorld : IGameWorld
 	public void RequestFile( IGamePlayer ply, string filename, Action<string?> onData ) => FileRequests.Add( (ply, filename, onData) );
 	public void SendFile( IGamePlayer ply, string name, string data, bool append, Action onFinished ) { FileSends.Add( (ply, name, data, append, onFinished) ); if ( AutoFinishSends ) onFinished(); }
 	public void RequestList( IGamePlayer ply, string dir, Action<IReadOnlyList<string>> onList ) => ListRequests.Add( (ply, dir, onList) );
+	public bool SingleP;
+	public readonly Dictionary<string, string> Files = new();
+	public bool SinglePlayer() => SingleP;
+	public bool FileExists( string path ) => Files.ContainsKey( path );
+	public string? FileRead( string path ) => Files.TryGetValue( path, out var v ) ? v : null;
+	public void FileWrite( string path, string data ) => Files[path] = data;
 	public readonly List<FakeSound> Sounds = new();
 	public readonly List<string> SoundPaths = new();
 	public readonly List<FakeEntity> Holograms = new();

@@ -29,6 +29,9 @@ public class WireAddressBus : WireDevice
 		SetOverlayText( "Data rate: 0 bps" );
 	}
 
+	/// <summary>The entity wired into MemoryN (1-based slot i+1).</summary>
+	public WireNode? MemorySource( int i ) => Inputs!["Memory" + (i + 1)].Src;
+
 	public void Setup( double[] starts, double[] sizes, double[] offsets )
 	{
 		for ( int i = 0; i < 4; i++ )

@@ -162,18 +162,18 @@ public static class SoundLib
 		r.RegisterCallback( "destruct", s => { SoundPurge( s ); return null; } );
 
 		r.SetCost( 25 );
-		r.Def( "void soundPlay(index, duration, string path)", ( s, a, t ) => { SelfPlay( s, a[0], a[1], a[2], 0 ); return null; } );
-		r.Def( "void entity:soundPlay(index, duration, string path)", ( s, a, t ) => { Play( s, a[0], a[1], a[2], a[3], 0 ); return null; } );
-		r.Def( "void soundPlay(index, duration, string path, fade)", ( s, a, t ) => { SelfPlay( s, a[0], a[1], a[2], N( a[3] ) ); return null; } );
-		r.Def( "void entity:soundPlay(index, duration, string path, fade)", ( s, a, t ) => { Play( s, a[0], a[1], a[2], a[3], N( a[4] ) ); return null; } );
-		r.Def( "void soundPlay(string index, duration, string path)", ( s, a, t ) => { SelfPlay( s, a[0], a[1], a[2], 0 ); return null; } );
-		r.Def( "void entity:soundPlay(string index, duration, string path)", ( s, a, t ) => { Play( s, a[0], a[1], a[2], a[3], 0 ); return null; } );
-		r.Def( "void soundPlay(string index, duration, string path, fade)", ( s, a, t ) => { SelfPlay( s, a[0], a[1], a[2], N( a[3] ) ); return null; } );
-		r.Def( "void entity:soundPlay(string index, duration, string path, fade)", ( s, a, t ) => { Play( s, a[0], a[1], a[2], a[3], N( a[4] ) ); return null; } );
+		r.Def( "void soundPlay( index, duration, string path )", ( s, a, t ) => { SelfPlay( s, a[0], a[1], a[2], 0 ); return null; } );
+		r.Def( "void entity:soundPlay( index, duration, string path)", ( s, a, t ) => { Play( s, a[0], a[1], a[2], a[3], 0 ); return null; } );
+		r.Def( "void soundPlay( index, duration, string path, fade )", ( s, a, t ) => { SelfPlay( s, a[0], a[1], a[2], N( a[3] ) ); return null; } );
+		r.Def( "void entity:soundPlay( index, duration, string path, fade )", ( s, a, t ) => { Play( s, a[0], a[1], a[2], a[3], N( a[4] ) ); return null; } );
+		r.Def( "void soundPlay( string index, duration, string path ) = e2function void soundPlay( index, duration, string path )", ( s, a, t ) => { SelfPlay( s, a[0], a[1], a[2], 0 ); return null; } );
+		r.Def( "void entity:soundPlay( string index, duration, string path ) = e2function void entity:soundPlay( index, duration, string path )", ( s, a, t ) => { Play( s, a[0], a[1], a[2], a[3], 0 ); return null; } );
+		r.Def( "void soundPlay( string index, duration, string path, fade ) = e2function void soundPlay( index, duration, string path, fade )", ( s, a, t ) => { SelfPlay( s, a[0], a[1], a[2], N( a[3] ) ); return null; } );
+		r.Def( "void entity:soundPlay( string index, duration, string path, fade ) = e2function void entity:soundPlay( index, duration, string path, fade )", ( s, a, t ) => { Play( s, a[0], a[1], a[2], a[3], N( a[4] ) ); return null; } );
 
 		r.SetCost( 5 );
-		r.Def( "void soundStop(index)", ( s, a, t ) => { SoundStop( s, a[0]!, 0 ); return null; } );
-		r.Def( "void soundStop(index, fadetime)", ( s, a, t ) => { SoundStop( s, a[0]!, N( a[1] ) ); return null; } );
+		r.Def( "void soundStop( index )", ( s, a, t ) => { SoundStop( s, a[0]!, 0 ); return null; } );
+		r.Def( "void soundStop( index, fadetime )", ( s, a, t ) => { SoundStop( s, a[0]!, N( a[1] ) ); return null; } );
 
 		void Mod( string header, Action<IGameSound, object?[]> fn ) => r.Def( header, ( s, a, t ) =>
 		{
@@ -187,8 +187,8 @@ public static class SoundLib
 		Mod( "void soundPitch(index, pitch)", ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), 0 ) );
 		Mod( "void soundPitch(index, pitch, fadetime)", ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), Math.Abs( N( a[2] ) ) ) );
 
-		r.Def( "void soundStop(string index)", ( s, a, t ) => { SoundStop( s, a[0]!, 0 ); return null; } );
-		r.Def( "void soundStop(string index, fadetime)", ( s, a, t ) => { SoundStop( s, a[0]!, N( a[1] ) ); return null; } );
+		r.Def( "void soundStop( string index ) = e2function void soundStop( index )", ( s, a, t ) => { SoundStop( s, a[0]!, 0 ); return null; } );
+		r.Def( "void soundStop( string index, fadetime ) = e2function void soundStop( index, fadetime )", ( s, a, t ) => { SoundStop( s, a[0]!, N( a[1] ) ); return null; } );
 		Mod( "void soundVolume(string index, volume)", ( snd, a ) => snd.ChangeVolume( Math.Clamp( N( a[1] ), 0, 1 ), 0 ) );
 		Mod( "void soundVolume(string index, volume, fadetime)", ( snd, a ) => snd.ChangeVolume( Math.Clamp( N( a[1] ), 0, 1 ), Math.Abs( N( a[2] ) ) ) );
 		Mod( "void soundPitch(string index, pitch)", ( snd, a ) => snd.ChangePitch( Math.Clamp( N( a[1] ), 0, 255 ), 0 ) );

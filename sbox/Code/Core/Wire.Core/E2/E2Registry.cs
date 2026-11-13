@@ -214,6 +214,7 @@ public sealed class E2Registry : IE2Registry
 	// ---- extpp ----
 
 	static readonly Regex CommentRx = new( @"^(.*?\))\s*--.*$", RegexOptions.CultureInvariant );
+	static readonly Regex InlineBodyRx = new( @"^(.*?\))\s+return\b.*\bend$", RegexOptions.CultureInvariant );
 	static readonly Regex AliasRx = new( @"^(.*?\))\s*=\s*e2function\s+.*$", RegexOptions.CultureInvariant );
 	static readonly Regex HeaderRx = new( @"^([a-z][a-z0-9]*)\s+([a-z0-9]*?)\s*(:?)\s*([-+*%/^=!><&|$\[\]A-Za-z0-9_]*)\((.*)\)$", RegexOptions.CultureInvariant );
 	static readonly Regex VarTblRx = new( @"^\s*\.\.\.([A-Za-z0-9]+)\s*$", RegexOptions.CultureInvariant );
@@ -288,6 +289,9 @@ public sealed class E2Registry : IE2Registry
 		// a trailing Lua comment on the header line ("e2function ... -- note") is not part of it
 		var comment = CommentRx.Match( header );
 		var bare = comment.Success ? comment.Groups[1].Value : header;
+		// one-line bodies ("e2function string f( x ) return g( x ) end") carry their body on the header line
+		var inline = InlineBodyRx.Match( bare );
+		if ( inline.Success ) bare = inline.Groups[1].Value;
 		var alias = AliasRx.Match( bare );
 		var m = HeaderRx.Match( alias.Success ? alias.Groups[1].Value : bare );
 		if ( !m.Success ) throw new ArgumentException( "PP syntax error: bad e2function header " + header );

@@ -54,6 +54,6 @@ public static class FunctionsLib
 
 		r.Def( "string function:getReturnType()", ( s, a, t ) => F( a[0], 46 ).Ret ?? "" );
 		r.Def( "string toString(function func)", ( s, a, t ) => ToStr( a[0] ) );
-		r.Def( "string function:toString()", ( s, a, t ) => ToStr( a[0] ) );
+		r.Def( "string function:toString() = e2function string toString(function func)", ( s, a, t ) => ToStr( a[0] ) );
 	}
 }

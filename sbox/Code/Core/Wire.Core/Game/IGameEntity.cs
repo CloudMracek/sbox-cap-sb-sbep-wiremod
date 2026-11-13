@@ -325,6 +325,11 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	void Dissolve( int type, double magnitude ) { }
 	/// <summary>Entity:SetSolid(solid): a SOLID_* value.</summary>
 	void SetSolid( int solid ) { }
+	/// <summary>
+	/// Entity:SetNotSolid(bool): the FSOLID_NOT_SOLID flag. Default (GAP): SOLID_NONE for true, SOLID_VPHYSICS (6) for false; an engine layer
+	/// that has the flag overrides this.
+	/// </summary>
+	void SetNotSolid( bool notSolid ) => SetSolid( notSolid ? 0 : 6 );
 	/// <summary>Entity:GetFriction().</summary>
 	double GetFriction() => 1;
 	/// <summary>Entity:SetFriction(friction).</summary>

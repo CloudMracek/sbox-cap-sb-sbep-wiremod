@@ -282,5 +282,5 @@ public sealed class EffectData
 	public Entity? Entity;
 	public int Flags;
 	/// <summary>The effect table is copied when it is handed to util.Effect (the engine reads it later; the Lua reuses one EffectData for two calls).</summary>
-	public EffectData Clone() => (EffectData)MemberwiseClone();
+	public EffectData Clone() => new EffectData { Origin = Origin, Start = Start, Normal = Normal, Magnitude = Magnitude, Scale = Scale, Radius = Radius, Entity = Entity, Flags = Flags };
 }

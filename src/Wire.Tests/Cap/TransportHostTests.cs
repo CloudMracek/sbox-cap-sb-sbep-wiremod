@@ -28,6 +28,32 @@ public class TransportHostTests
 	}
 
 	[Fact]
+	public void AtlantisToggleDoorsRunsTheDoorsTimelineAndPublishesDoorsOpened()
+	{
+		var w = World( out var game );
+		var a = (CapEntityDevice)EntityRegistry.Create( w, "atlantis_transporter" )!;
+		a.TriggerInput( "Toggle Doors", 1.0, null );
+		Assert.Equal( 1.0, a.Outputs!["Doors Opened"].Value );
+		Assert.True( a.OpenFlag );
+		a.TriggerInput( "Lock Doors", 1.0, null ); // ENT:TriggerInput: locking closes the open doors (only once the doors are idle again)
+		for ( int i = 0; i < 60; i++ ) w.Tick();
+		Assert.Equal( 0.0, a.Outputs["Doors Opened"].Value );
+	}
+
+	[Fact]
+	public void AtlantisRefusesADuplicateName()
+	{
+		var w = World( out _ );
+		var a = (CapEntityDevice)EntityRegistry.Create( w, "atlantis_transporter" )!;
+		var b = (CapEntityDevice)EntityRegistry.Create( w, "atlantis_transporter" )!;
+		((ICapDevice)a).AtlName = "lab";
+		((ICapDevice)b).AtlName = "lab";
+		a.TriggerInput( "Disable Dial Menu", 0.0, null ); // runs the host's sync
+		Assert.Equal( "lab", ((ICapDevice)a).AtlName );
+		Assert.NotEqual( "lab", ((ICapDevice)b).AtlName ); // SetAtlName: "No multiple rings please!"
+	}
+
+	[Fact]
 	public void AtlantisWithoutDestinationDoesNothing()
 	{
 		var w = World( out var game );

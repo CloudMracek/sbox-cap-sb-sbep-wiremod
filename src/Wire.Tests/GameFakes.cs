@@ -19,6 +19,8 @@ class FakePhysics : IGamePhysics
 	public int SetVelocityCalls, SetAngleVelocityCalls;
 	public bool? Collisions;
 	public void EnableCollisions( bool enable ) => Collisions = enable;
+	public bool? MotionEnabled;
+	public void EnableMotion( bool enable ) => MotionEnabled = enable;
 
 	public Vec3 GetPos() => Pos;
 	public Ang GetAngles() => Angles;

@@ -685,6 +685,8 @@ public interface IGamePhysics
 	IReadOnlyList<FrictionContact> GetFrictionSnapshot();
 	/// <summary>PhysObj:Wake(): wakes the body from sleep.</summary>
 	void Wake() { }
+	/// <summary>PhysObj:EnableMotion(enable): false freezes the body in place.</summary>
+	void EnableMotion( bool enable ) { }
 	/// <summary>PhysObj:SetVelocityInstantaneous(v): sets the velocity at once, bypassing the solver's damping.</summary>
 	void SetVelocityInstantaneous( Vec3 velocity ) => SetVelocity( velocity );
 	/// <summary>PhysObj:SetBuoyancyRatio(ratio).</summary>
@@ -865,3 +867,7 @@ public sealed class GameCameraState
 	public double Distance, MaxDistance;
 	public IGameEntity? Parent;
 }
+
+
+/// <summary>GPULib.GPU.GetInfo's monitor description: the screen's local offset, rotation and resolution scale.</summary>
+public sealed record GameMonitorInfo( Vec3 Offset, Ang Rot, double RS );

@@ -241,6 +241,20 @@ public interface IGameWorld
 	/// <summary>SoundDuration(path): seconds, null (nil) when unknown.</summary>
 	double? SoundDuration( string path ) => null;
 
+	/// <summary>gamemode.Call("OnPhysgunFreeze", freezer, phys, ent, ply): sandbox freezes the body.</summary>
+	void PhysgunFreeze( IGameEntity freezer, IGamePhysics phys, IGameEntity ent, IGamePlayer ply ) => phys.EnableMotion( false );
+	/// <summary>gamemode.Call("CanPlayerUnfreeze", ply, ent, phys): sandbox allows it.</summary>
+	bool CanPlayerUnfreeze( IGamePlayer ply, IGameEntity ent, IGamePhysics phys ) => true;
+
+	// ---- GPULib ----
+
+	/// <summary>screen.GPUEntity: the entity a screen currently shows, null (nil) when none.</summary>
+	IGameEntity? GpuEntity( IGameEntity screen ) => null;
+	/// <summary>GPULib.switchscreen(screen, target).</summary>
+	void GpuSwitchScreen( IGameEntity screen, IGameEntity target ) { }
+	/// <summary>GPULib.GPU.GetInfo({Entity = target}): the monitor description, null when the model has none.</summary>
+	GameMonitorInfo? GpuMonitorInfo( IGameEntity target ) => null;
+
 	/// <summary>sound.GetProperties(name): the sound script's key/value pairs, null (nil) when the name is not a sound script.</summary>
 	IReadOnlyDictionary<string, object>? SoundProperties( string name ) => null;
 	/// <summary>The extra wire inputs ("Name [TYPE]") declared by materials/improvedrt_screen/monitor_&lt;mtl&gt;.vmt; null when the file is unavailable (the host's file read).</summary>

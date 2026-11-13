@@ -106,6 +106,10 @@ public static class EntityRegistry
 		Add( w => new WireRtScreen( w ) );
 		Add( w => new WireTrail( w ) );
 		Add( w => new WireSoundEmitter( w ) );
+		Add( w => new WireFxEmitter( w ) );
+		Add( w => new WireFreezer( w ) );
+		Add( w => new WireGimbal( w ) );
+		Add( w => new WireGpuLibController( w ) );
 		Add( w => new WireVectorThruster( w ) );
 	}
 

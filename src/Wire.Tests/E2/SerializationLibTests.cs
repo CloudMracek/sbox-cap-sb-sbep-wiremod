@@ -26,12 +26,12 @@ public class SerializationLibTests
 		{ "string vonEncode(array data)", "vonEncode(array(\"a\\\\\", \"say \\\"hi\\\"\"))", "", "\"a\\v\"'say \\\"hi\\\"\"" },
 		{ "string vonEncode(array data)", "vonEncode(array(1 / 0, -1 / 0))", "", "ninf;-inf;" },
 		// the raw E2 table: fields in LuaJIT's order, size a number
-		{ "string vonEncode(table data)", "vonEncode(table(1, 2, array(1, 2, 3)))", "", "~'ntypes\":{'n\"'n\"'r\"}'s\":{}'n\":{n1;2;{n1;2;3}}'size\":n3;'stypes\":{}" },
-		{ "string vonEncode(table data)", "vonEncode(table(\"a\" = 1))", "", "~'ntypes\":{}'s\":{~'a\":n1}'n\":{}'size\":n1;'stypes\":{~'a\":'n\"}" },
-		{ "string vonEncode(table data)", "vonEncode(table())", "", "~'ntypes\":{}'s\":{}'n\":{}'size\":n0;'stypes\":{}" },
-		{ "string vonEncode(table data)", "vonEncode(T) + vonError()", "T = table() T[\"self\", table] = T",
+		{ "string vonEncode(table data) = e2function string vonEncode(array data)", "vonEncode(table(1, 2, array(1, 2, 3)))", "", "~'ntypes\":{'n\"'n\"'r\"}'s\":{}'n\":{n1;2;{n1;2;3}}'size\":n3;'stypes\":{}" },
+		{ "string vonEncode(table data) = e2function string vonEncode(array data)", "vonEncode(table(\"a\" = 1))", "", "~'ntypes\":{}'s\":{~'a\":n1}'n\":{}'size\":n1;'stypes\":{~'a\":'n\"}" },
+		{ "string vonEncode(table data) = e2function string vonEncode(array data)", "vonEncode(table())", "", "~'ntypes\":{}'s\":{}'n\":{}'size\":n0;'stypes\":{}" },
+		{ "string vonEncode(table data) = e2function string vonEncode(array data)", "vonEncode(T) + vonError()", "T = table() T[\"self\", table] = T",
 			"entities/gmod_wire_expression2/core/serialization.lua:202: Cannot encode a table with cyclic references" },
-		{ "string vonEncode(table data)", "vonEncode(table(1 = F)) + vonError()", "let F = function() {}",
+		{ "string vonEncode(table data) = e2function string vonEncode(array data)", "vonEncode(table(1 = F)) + vonError()", "let F = function() {}",
 			"wire/von.lua:207: vON: No serializer defined for type \"function\"!" },
 		{ "string vonError()", "vonError()", "", "" },
 
@@ -67,34 +67,34 @@ public class SerializationLibTests
 		{ "array vonDecode(string data)", "vonEncode(vonDecode(\"{#1#n7}$1;\"))", "", "{n7}{n7}" },
 
 		// ---- JSON ----
-		{ "string jsonEncode(table data)", "jsonEncode(table(1 = 1, 2 = 2))", "", "[1,2]" },
-		{ "string jsonEncode(table data)", "jsonEncode(table(\"foo\", \"bar\", 1, \"baz\", array(1.1, 2.2, 3.3)))", "", "[\"foo\",\"bar\",1,\"baz\",[1.1,2.2,3.3]]" },
-		{ "string jsonEncode(table data)", "jsonEncode(table(\"a\" = 1, \"b\" = \"x\"))", "", "{\"a\":1,\"b\":\"x\"}" },
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(table(1 = 1, 2 = 2))", "", "[1,2]" },
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(table(\"foo\", \"bar\", 1, \"baz\", array(1.1, 2.2, 3.3)))", "", "[\"foo\",\"bar\",1,\"baz\",[1.1,2.2,3.3]]" },
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(table(\"a\" = 1, \"b\" = \"x\"))", "", "{\"a\":1,\"b\":\"x\"}" },
 		// mixed keys: an object; vectors and angles are strings
-		{ "string jsonEncode(table data)", "jsonEncode(table(1 = 5, \"k\" = vec(1, 2.5, -3), \"a\" = ang(0, 90, 0)))", "", "{\"1\":5,\"k\":\"[1 2.5 -3]\",\"a\":\"{0 90 0}\"}" },
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(table(1 = 5, \"k\" = vec(1, 2.5, -3), \"a\" = ang(0, 90, 0)))", "", "{\"1\":5,\"k\":\"[1 2.5 -3]\",\"a\":\"{0 90 0}\"}" },
 		// arrays keep numbers and strings only, leaving holes
-		{ "string jsonEncode(table data)", "jsonEncode(table(array(1, vec(), 3)))", "", "[{\"1\":1,\"3\":3}]" },
-		{ "string jsonEncode(table data)", "jsonEncode(table())", "", "[]" },
-		{ "string jsonEncode(table data)", "jsonEncode(table(0.1, 1e-7, 1.5e300, -0.5, 123.456, 1e21, 2^63))", "", "[0.1,1e-7,1.5e300,-0.5,123.456,1e21,9223372036854776000.0]" },
-		{ "string jsonEncode(table data)", "jsonEncode(table(\"a\\\"\\\\\\n\" + toChar(1)))", "", "[\"a\\\"\\\\\\n\\u0001\"]" },
-		{ "string jsonEncode(table data)", "jsonEncode(table(comp(1, 2)))", "", "[[1,2]]" },
-		{ "string jsonEncode(table data)", "jsonEncode(T) + jsonError()", "T = table() T[1, table] = T",
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(table(array(1, vec(), 3)))", "", "[{\"1\":1,\"3\":3}]" },
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(table())", "", "[]" },
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(table(0.1, 1e-7, 1.5e300, -0.5, 123.456, 1e21, 2^63))", "", "[0.1,1e-7,1.5e300,-0.5,123.456,1e21,9223372036854776000.0]" },
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(table(\"a\\\"\\\\\\n\" + toChar(1)))", "", "[\"a\\\"\\\\\\n\\u0001\"]" },
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(table(comp(1, 2)))", "", "[[1,2]]" },
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(T) + jsonError()", "T = table() T[1, table] = T",
 			"entities/gmod_wire_expression2/core/serialization.lua:202: Cannot encode a table with cyclic references" },
 		// the same table twice is not a cycle
-		{ "string jsonEncode(table data)", "jsonEncode(table(T, T))", "T = table(1)", "[[1],[1]]" },
-		{ "string jsonEncode(table data, prettyprint)", "jsonEncode(table(1 = 1, \"a\" = array(1, \"x\"), \"e\" = table()), 1)", "",
+		{ "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", "jsonEncode(table(T, T))", "T = table(1)", "[[1],[1]]" },
+		{ "string jsonEncode( table data, prettyprint ) return jsonEncode_start( self, data, prettyprint ) end", "jsonEncode(table(1 = 1, \"a\" = array(1, \"x\"), \"e\" = table()), 1)", "",
 			"{\n\t\"1\": 1,\n\t\"a\": [\n\t\t1,\n\t\t\"x\"\n\t],\n\t\"e\": []\n}" },
-		{ "string jsonEncode(table data, prettyprint)", "jsonEncode(table(1, 2), 0)", "", "[1,2]" },
+		{ "string jsonEncode( table data, prettyprint ) return jsonEncode_start( self, data, prettyprint ) end", "jsonEncode(table(1, 2), 0)", "", "[1,2]" },
 		{ "string jsonError()", "jsonError()", "", "" },
-		{ "table jsonDecode(string data)", "T[1, string] + T[4, string] + T[5, table][2, number]", "T = jsonDecode(\"[\\\"foo\\\",\\\"bar\\\",1,\\\"baz\\\",[1.1,2.2,3.3]]\")", "foobaz2.2" },
+		{ "table jsonDecode( string data )", "T[1, string] + T[4, string] + T[5, table][2, number]", "T = jsonDecode(\"[\\\"foo\\\",\\\"bar\\\",1,\\\"baz\\\",[1.1,2.2,3.3]]\")", "foobaz2.2" },
 		// keys that are numbers become numbers, true becomes 1, "[x y z]" is a vector
-		{ "table jsonDecode(string data)", "T[3, number] + T[\"v\", vector]:y() + T[\"a\", table][2, number] + T:count() + \"\"",
+		{ "table jsonDecode( string data )", "T[3, number] + T[\"v\", vector]:y() + T[\"a\", table][2, number] + T:count() + \"\"",
 			"T = jsonDecode(\"{\\\"a\\\": [1, 2], \\\"3\\\": true, \\\"v\\\": \\\"[1 2 3]\\\"}\")", "8" },
-		{ "table jsonDecode(string data)", "T[3, number] + T:count() + jsonError()", "T = jsonDecode(\"[1,null,3]\")", "5" },
+		{ "table jsonDecode( string data )", "T[3, number] + T:count() + jsonError()", "T = jsonDecode(\"[1,null,3]\")", "5" },
 		// invalid JSON is an empty table and no error
-		{ "table jsonDecode(string data)", "T:count() + jsonError()", "T = jsonDecode(\"{bad\")", "0" },
-		{ "table jsonDecode(string data)", "T:count() + jsonError()", "T = jsonDecode(\"{\\\"nan\\\": 1}\")", "0table index is NaN" },
-		{ "table jsonDecode(string data)", "jsonEncode(jsonDecode(\"{\\\"x\\\":{\\\"y\\\":[true,\\\"\\\\u00e9\\\"]}}\"))", "", "{\"x\":{\"y\":[1,\"Ã©\"]}}" },
+		{ "table jsonDecode( string data )", "T:count() + jsonError()", "T = jsonDecode(\"{bad\")", "0" },
+		{ "table jsonDecode( string data )", "T:count() + jsonError()", "T = jsonDecode(\"{\\\"nan\\\": 1}\")", "0table index is NaN" },
+		{ "table jsonDecode( string data )", "jsonEncode(jsonDecode(\"{\\\"x\\\":{\\\"y\\\":[true,\\\"\\\\u00e9\\\"]}}\"))", "", "{\"x\":{\"y\":[1,\"Ã©\"]}}" },
 	};
 
 	public static readonly TheoryData<string, string, string, double> Cases = new()

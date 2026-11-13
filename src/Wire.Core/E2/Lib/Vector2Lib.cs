@@ -94,7 +94,7 @@ public static class Vector2Lib
 		} );
 		r.Def( "number vector2:dot(vector2 other)", ( s, a, t ) => { double[] v = X( a[0] ), o = X( a[1] ); return v[0] * o[0] + v[1] * o[1]; } );
 		r.Def( "number vector2:cross(vector2 other)", ( s, a, t ) => { double[] v = X( a[0] ), o = X( a[1] ); return v[0] * o[1] - v[1] * o[0]; } );
-		r.Def( "matrix2 vector2:outerProduct(vector2 other)", ( s, a, t ) =>
+		r.Def( "matrix vector2:outerProduct(vector2 other)", ( s, a, t ) =>
 		{
 			double[] v = X( a[0] ), o = X( a[1] );
 			return new[] { v[0] * o[0], v[0] * o[1], v[1] * o[0], v[1] * o[1] };

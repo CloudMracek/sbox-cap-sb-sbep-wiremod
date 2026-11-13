@@ -223,14 +223,14 @@ public class Vector2LibTests
 
 	public static readonly TheoryData<string> OtherSignatures = new()
 	{
-		"matrix2 vector2:outerProduct(vector2 other)",
+		"matrix vector2:outerProduct(vector2 other)",
 		RotateSignature,
 	};
 
 	[Fact]
 	public void OuterProducts()
 	{
-		Assert.Equal( new[] { 3.0, 4, 6, 8 }, (double[])Persist( "matrix2", "vec2(1,2):outerProduct(vec2(3,4))" )! );
+		Assert.Equal( new[] { 3.0, 4, 6, 8 }, (double[])Persist( "matrix", "vec2(1,2):outerProduct(vec2(3,4))" )! );
 		Assert.Equal( new[] { 1.0, 0, 0, 1, 2, 0, 0, 2, 3, 0, 0, 3, 4, 0, 0, 4 }, (double[])Persist( "matrix4", "vec4(1,2,3,4):outerProduct(vec4(1,0,0,1))" )! );
 	}
 

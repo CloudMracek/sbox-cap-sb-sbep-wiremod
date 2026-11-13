@@ -300,10 +300,10 @@ public static class FilesLib
 		r.Def( "number fileWriteQueued()", ( s, a, t ) => (double)QueueOf( St( s ).Downloads, Key( Player( s ) ) ).Items.Count, "[nodiscard]" );
 
 		r.SetCost( 100 );
-		r.Def( "number fileWrite(string filename, string data)", ( s, a, t ) => FileDownload( s, Str( a[0] ), Str( a[1] ), false ) ?? -1.0 );
-		r.Def( "number fileAppend(string filename, string data)", ( s, a, t ) => FileDownload( s, Str( a[0] ), Str( a[1] ), true ) ?? -1.0 );
+		r.Def( "number fileWrite( string filename, string data )", ( s, a, t ) => FileDownload( s, Str( a[0] ), Str( a[1] ), false ) ?? -1.0 );
+		r.Def( "number fileAppend( string filename, string data )", ( s, a, t ) => FileDownload( s, Str( a[0] ), Str( a[1] ), true ) ?? -1.0 );
 
-		r.Def( "number fileList(string dir)", ( s, a, t ) => FileList( s, Str( a[0] ) ) != null ? 1.0 : 0.0 );
+		r.Def( "number fileList( string dir )", ( s, a, t ) => FileList( s, Str( a[0] ) ) != null ? 1.0 : 0.0 );
 
 		r.SetCost( 3 );
 		r.Def( "number fileCanList()", ( s, a, t ) => QueueOf( St( s ).Lists, Key( Player( s ) ) ).Items.Count < MaxQueue ? 1.0 : 0.0, "[nodiscard]" );
@@ -319,14 +319,14 @@ public static class FilesLib
 		// upstream indexes the queue table itself (never the last entry), so this is always an empty array
 		r.Def( "array fileReadList()", ( s, a, t ) => new List<object?>(), "[" + Dep + ", nodiscard]" );
 
-		r.Def( "void runOnFile(active)", ( s, a, t ) =>
+		r.Def( "void runOnFile( active )", ( s, a, t ) =>
 		{
 			var set = StoreOf( s.Entity!.World ).RunOnFile;
 			if ( (double)a[0]! != 0 ) set.Add( s.Entity ); else set.Remove( s.Entity );
 			return null;
 		}, "[" + Dep + "]" );
 		r.Def( "number fileClk()", ( s, a, t ) => s.Data.ContainsKey( "runOnFile" ) ? 1.0 : 0.0, "[" + Dep + "]" );
-		r.Def( "number fileClk(string filename)", ( s, a, t ) => s.Data.ContainsKey( "runOnFile" ) && St( s ).FileName == Str( a[0] ) ? 1.0 : 0.0, "[" + Dep + "]" );
+		r.Def( "number fileClk( string filename )", ( s, a, t ) => s.Data.ContainsKey( "runOnFile" ) && St( s ).FileName == Str( a[0] ) ? 1.0 : 0.0, "[" + Dep + "]" );
 
 		r.Def( "void runOnList(active)", ( s, a, t ) =>
 		{
@@ -335,7 +335,7 @@ public static class FilesLib
 			return null;
 		}, "[" + Dep + "]" );
 		r.Def( "number fileListClk()", ( s, a, t ) => s.Data.ContainsKey( "runOnFileList" ) ? 1.0 : 0.0, "[" + Dep + "]" );
-		r.Def( "number fileListClk(string dir)", ( s, a, t ) => s.Data.ContainsKey( "runOnFileList" ) && St( s ).ListDir == Str( a[0] ) ? 1.0 : 0.0, "[" + Dep + "]" );
+		r.Def( "number fileListClk( string dir )", ( s, a, t ) => s.Data.ContainsKey( "runOnFileList" ) && St( s ).ListDir == Str( a[0] ) ? 1.0 : 0.0, "[" + Dep + "]" );
 
 		r.RegisterCallback( "construct", s =>
 		{

@@ -1185,7 +1185,7 @@ public static class SerializationLib
 		r.Def( "string vonError()", ( s, a, t ) => StateOf( s ).LastVonError ?? "" );
 
 		r.SetCost( 15 );
-		r.Def( "string vonEncode(table data)", ( s, a, t ) => VonEncode( s, a[0]! ) );
+		r.Def( "string vonEncode(table data) = e2function string vonEncode(array data)", ( s, a, t ) => VonEncode( s, a[0]! ) );
 
 		r.SetCost( 25 );
 		r.Def( "table vonDecodeTable(string data)", ( s, a, t ) =>
@@ -1199,8 +1199,8 @@ public static class SerializationLib
 		r.Def( "string jsonError()", ( s, a, t ) => StateOf( s ).LastJsonError ?? "" );
 
 		r.SetCost( 50 );
-		r.Def( "string jsonEncode(table data)", ( s, a, t ) => JsonEncode( s, (E2Table)a[0]!, 0 ) );
-		r.Def( "string jsonEncode(table data, prettyprint)", ( s, a, t ) => JsonEncode( s, (E2Table)a[0]!, (double)a[1]! ) );
-		r.Def( "table jsonDecode(string data)", ( s, a, t ) => JsonDecode( s, (string)a[0]! ) );
+		r.Def( "string jsonEncode( table data ) return jsonEncode_start( self, data, 0 ) end", ( s, a, t ) => JsonEncode( s, (E2Table)a[0]!, 0 ) );
+		r.Def( "string jsonEncode( table data, prettyprint ) return jsonEncode_start( self, data, prettyprint ) end", ( s, a, t ) => JsonEncode( s, (E2Table)a[0]!, (double)a[1]! ) );
+		r.Def( "table jsonDecode( string data )", ( s, a, t ) => JsonDecode( s, (string)a[0]! ) );
 	}
 }

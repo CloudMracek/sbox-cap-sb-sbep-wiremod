@@ -331,8 +331,8 @@ public static class TimerLib
 			Create( s, S( a[0] ), N( a[1] ), 1, (E2Lambda)a[2]! ) );
 
 		r.SetCost( 5 );
-		r.Def( "void timerStop(string rv1)", ( s, a, t ) => StopTimer( s, a ) );
-		r.Def( "void timerRemove(string rv1)", ( s, a, t ) => StopTimer( s, a ) );
+		r.Def( "void timerStop(string rv1) = e2function void stoptimer(string rv1)", ( s, a, t ) => StopTimer( s, a ) );
+		r.Def( "void timerRemove(string rv1) = e2function void stoptimer(string rv1)", ( s, a, t ) => StopTimer( s, a ) );
 
 		r.Def( "void timerSetDelay(string name, number delay)", ( s, a, t ) =>
 		{

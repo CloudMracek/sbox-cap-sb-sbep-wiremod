@@ -58,8 +58,8 @@ public class TimerLibTests
 		{ "string timer(number delay, function callback)", "Out = timer(0.25, 2, function() {}) + timer(0.25, " + F + ")", 6, "simpletimer_1simpletimer_2f" },
 		// still there while its last run runs
 		{ "void timer(string name, number delay, function callback)", "timer(\"t\", 0.25, function() { Out = Out + timerExists(\"t\") }) Out = \"-\"", 4, "-1" },
-		{ "void timerStop(string rv1)", "timer(\"t\", 0.25, " + F + ") timerStop(\"t\") Out = Out + timerExists(\"t\")", 4, "0" },
-		{ "void timerRemove(string rv1)", "timer(\"t\", 0.25, " + F + ") timerRemove(\"t\") Out = Out + timerExists(\"t\")", 4, "0" },
+		{ "void timerStop(string rv1) = e2function void stoptimer(string rv1)", "timer(\"t\", 0.25, " + F + ") timerStop(\"t\") Out = Out + timerExists(\"t\")", 4, "0" },
+		{ "void timerRemove(string rv1) = e2function void stoptimer(string rv1)", "timer(\"t\", 0.25, " + F + ") timerRemove(\"t\") Out = Out + timerExists(\"t\")", 4, "0" },
 		{ "void timerSetDelay(string name, number delay)", "timer(\"t\", 10, 1, " + F + ") timerSetDelay(\"t\", 0.25) Out = Out + timerGetDelay(\"t\")", 3, "0.25f" },
 		{ "number timerSetReps(string name, number repetitions)", "timer(\"t\", 0.25, 1, " + F + ") timerSetReps(\"t\", 2) Out = Out + timerGetReps(\"t\")", 8, "2ff" },
 		{ "void timerAdjust(string name, number delay, number repetitions)", "timer(\"t\", 10, 1, " + F + ") timerAdjust(\"t\", 0.25, 2) Out = Out + timerGetDelay(\"t\") + timerGetReps(\"t\")", 8, "0.252ff" },

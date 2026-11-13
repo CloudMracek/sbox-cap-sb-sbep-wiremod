@@ -768,7 +768,7 @@ public static class HologramLib
 		r.Def( "number holoClipsAvailable()", ( s, a, t ) => (double)MaxClips );
 
 		r.SetCost( 30 );
-		r.Def( "void holoClipEnabled(index, enabled)", ( s, a, t ) =>
+		r.Def( "void holoClipEnabled(index, enabled) -- Clip at first index", ( s, a, t ) =>
 		{
 			var h = H( s, a[0] );
 			if ( h == null ) return null;
@@ -784,7 +784,7 @@ public static class HologramLib
 			if ( e == 1 ) EnableClip( h, N( a[1] ), true ); else if ( e == 0 ) EnableClip( h, N( a[1] ), false );
 			return null;
 		} );
-		r.Def( "void holoClip(index, vector origin, vector normal, isglobal)", ( s, a, t ) =>
+		r.Def( "void holoClip(index, vector origin, vector normal, isglobal) -- Clip at first index", ( s, a, t ) =>
 		{
 			var h = H( s, a[0] );
 			if ( h == null ) return null;
@@ -798,7 +798,7 @@ public static class HologramLib
 			SetClip( h, N( a[1] ), V( a[2] ), V( a[3] ), N( a[4] ) != 0 ? 0 : h.Ent!.EntIndex );
 			return null;
 		} );
-		r.Def( "void holoClip(index, vector origin, vector normal, entity localent)", ( s, a, t ) =>
+		r.Def( "void holoClip(index, vector origin, vector normal, entity localent) -- Clip at first index", ( s, a, t ) =>
 		{
 			var le = Resolve( a[3] );
 			if ( !Valid( le ) ) return s.Throw<object?>( "Invalid entity!", null );

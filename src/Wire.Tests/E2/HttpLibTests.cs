@@ -10,9 +10,9 @@ public class HttpLibTests
 {
 	public static readonly TheoryData<string, string, string> Cases = new()
 	{
-		{ "void httpRequest(string url)", "httpRequest(\"http://x\") S = httpRequestUrl()", "http://x" },
-		{ "void httpRequest(string url)", "!httpRequest(\"\")", "error: httpRequest cooldown!" },
-		{ "void httpRequest(string url)", "!httpRequest(\"a\") httpRequest(\"b\")", "error: httpRequest cooldown!" },
+		{ "void httpRequest( string url )", "httpRequest(\"http://x\") S = httpRequestUrl()", "http://x" },
+		{ "void httpRequest( string url )", "!httpRequest(\"\")", "error: httpRequest cooldown!" },
+		{ "void httpRequest( string url )", "!httpRequest(\"a\") httpRequest(\"b\")", "error: httpRequest cooldown!" },
 		{ "number httpCanRequest()", "S = \"\" + httpCanRequest() httpRequest(\"a\") S = S + httpCanRequest()", "10" },
 		{ "number httpClk()", "S = \"\" + httpClk()", "0" },
 		{ "string httpData()", "S = \"[\" + httpData() + \"]\"", "[]" },
@@ -20,7 +20,7 @@ public class HttpLibTests
 		{ "string httpRequestUrl()", "S = \"[\" + httpRequestUrl() + \"]\"", "[]" },
 		{ "string httpUrlEncode(string data)", "S = httpUrlEncode(\"a b+c/d_e~f.g-h&é\")", "a+b%2Bc%2Fd_e~f.g-h%26%C3%A9" },
 		{ "string httpUrlDecode(string data)", "S = httpUrlDecode(\"a+b%2Bc%2fd%zz%4\")", "a b+c/d%zz%4" },
-		{ "void runOnHTTP(number rohttp)", "runOnHTTP(1) runOnHTTP(0) S = \"ok\"", "ok" },
+		{ "void runOnHTTP( number rohttp )", "runOnHTTP(1) runOnHTTP(0) S = \"ok\"", "ok" },
 	};
 
 	[Theory, MemberData( nameof( Cases ) )]

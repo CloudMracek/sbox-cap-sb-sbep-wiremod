@@ -496,25 +496,25 @@ public static class WirelinkLib
 		r.Def( "void wirelink:writeString(string text, x, y, textcolor, bgcolor)", writeString );
 		r.Def( "void wirelink:writeString(string text, x, y, textcolor)", writeString );
 		r.Def( "void wirelink:writeString(string text, x, y)", writeString );
-		r.Def( "void wirelink:writeString(string text, x, y, textcolor, vector bgcolor, flash)", writeString );
-		r.Def( "void wirelink:writeString(string text, x, y, vector textcolor, bgcolor, flash)", writeString );
-		r.Def( "void wirelink:writeString(string text, x, y, vector textcolor, vector bgcolor, flash)", writeString );
-		r.Def( "void wirelink:writeString(string text, x, y, textcolor, vector bgcolor)", writeString );
-		r.Def( "void wirelink:writeString(string text, x, y, vector textcolor, bgcolor)", writeString );
-		r.Def( "void wirelink:writeString(string text, x, y, vector textcolor, vector bgcolor)", writeString );
-		r.Def( "void wirelink:writeString(string text, x, y, vector textcolor)", writeString );
+		r.Def( "void wirelink:writeString(string text, x, y, textcolor, vector bgcolor, flash) = e2function void wirelink:writeString(string text, x, y, textcolor, bgcolor, flash)", writeString );
+		r.Def( "void wirelink:writeString(string text, x, y, vector textcolor, bgcolor, flash) = e2function void wirelink:writeString(string text, x, y, textcolor, bgcolor, flash)", writeString );
+		r.Def( "void wirelink:writeString(string text, x, y, vector textcolor, vector bgcolor, flash) = e2function void wirelink:writeString(string text, x, y, textcolor, bgcolor, flash)", writeString );
+		r.Def( "void wirelink:writeString(string text, x, y, textcolor, vector bgcolor) = e2function void wirelink:writeString(string text, x, y, textcolor, bgcolor)", writeString );
+		r.Def( "void wirelink:writeString(string text, x, y, vector textcolor, bgcolor) = e2function void wirelink:writeString(string text, x, y, textcolor, bgcolor)", writeString );
+		r.Def( "void wirelink:writeString(string text, x, y, vector textcolor, vector bgcolor) = e2function void wirelink:writeString(string text, x, y, textcolor, bgcolor)", writeString );
+		r.Def( "void wirelink:writeString(string text, x, y, vector textcolor) = e2function void wirelink:writeString(string text, x, y, textcolor)", writeString );
 
 		r.Def( "void wirelink:writeUnicodeString(string text, x, y, textcolor, bgcolor, flash)", writeUnicodeString );
 		r.Def( "void wirelink:writeUnicodeString(string text, x, y, textcolor, bgcolor)", writeUnicodeString );
 		r.Def( "void wirelink:writeUnicodeString(string text, x, y, textcolor)", writeUnicodeString );
 		r.Def( "void wirelink:writeUnicodeString(string text, x, y)", writeUnicodeString );
-		r.Def( "void wirelink:writeUnicodeString(string text, x, y, textcolor, vector bgcolor, flash)", writeUnicodeString );
-		r.Def( "void wirelink:writeUnicodeString(string text, x, y, vector textcolor, bgcolor, flash)", writeUnicodeString );
-		r.Def( "void wirelink:writeUnicodeString(string text, x, y, vector textcolor, vector bgcolor, flash)", writeUnicodeString );
-		r.Def( "void wirelink:writeUnicodeString(string text, x, y, textcolor, vector bgcolor)", writeUnicodeString );
-		r.Def( "void wirelink:writeUnicodeString(string text, x, y, vector textcolor, bgcolor)", writeUnicodeString );
-		r.Def( "void wirelink:writeUnicodeString(string text, x, y, vector textcolor, vector bgcolor)", writeUnicodeString );
-		r.Def( "void wirelink:writeUnicodeString(string text, x, y, vector textcolor)", writeUnicodeString );
+		r.Def( "void wirelink:writeUnicodeString(string text, x, y, textcolor, vector bgcolor, flash) = e2function void wirelink:writeUnicodeString(string text, x, y, textcolor, bgcolor, flash)", writeUnicodeString );
+		r.Def( "void wirelink:writeUnicodeString(string text, x, y, vector textcolor, bgcolor, flash) = e2function void wirelink:writeUnicodeString(string text, x, y, textcolor, bgcolor, flash)", writeUnicodeString );
+		r.Def( "void wirelink:writeUnicodeString(string text, x, y, vector textcolor, vector bgcolor, flash) = e2function void wirelink:writeUnicodeString(string text, x, y, textcolor, bgcolor, flash)", writeUnicodeString );
+		r.Def( "void wirelink:writeUnicodeString(string text, x, y, textcolor, vector bgcolor) = e2function void wirelink:writeUnicodeString(string text, x, y, textcolor, bgcolor)", writeUnicodeString );
+		r.Def( "void wirelink:writeUnicodeString(string text, x, y, vector textcolor, bgcolor) = e2function void wirelink:writeUnicodeString(string text, x, y, textcolor, bgcolor)", writeUnicodeString );
+		r.Def( "void wirelink:writeUnicodeString(string text, x, y, vector textcolor, vector bgcolor) = e2function void wirelink:writeUnicodeString(string text, x, y, textcolor, bgcolor)", writeUnicodeString );
+		r.Def( "void wirelink:writeUnicodeString(string text, x, y, vector textcolor) = e2function void wirelink:writeUnicodeString(string text, x, y, textcolor)", writeUnicodeString );
 
 		// Writes a null-terminated string to the given address. Returns the next free address or 0 on failure.
 		r.Def( "number wirelink:writeString(address, string data)", ( s, a, t ) =>

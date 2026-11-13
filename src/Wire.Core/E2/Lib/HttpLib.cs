@@ -97,7 +97,7 @@ public static class HttpLib
 		r.RegisterExtension( "http", false );
 
 		r.SetCost( 20 );
-		r.Def( "void httpRequest(string url)", ( s, a, t ) =>
+		r.Def( "void httpRequest( string url )", ( s, a, t ) =>
 		{
 			var ply = Player( s );
 			string url = (string)a[0]!;
@@ -139,7 +139,7 @@ public static class HttpLib
 		r.Def( "string httpRequestUrl()", ( s, a, t ) => Mine( s )?.Url ?? "" );
 		r.Def( "string httpUrlEncode(string data)", ( s, a, t ) => UrlEncode( (string)a[0]! ) );
 		r.Def( "string httpUrlDecode(string data)", ( s, a, t ) => UrlDecode( (string)a[0]! ) );
-		r.Def( "void runOnHTTP(number rohttp)", ( s, a, t ) =>
+		r.Def( "void runOnHTTP( number rohttp )", ( s, a, t ) =>
 		{
 			var set = StoreOf( s.Entity!.World ).RunOn;
 			if ( (double)a[0]! != 0 ) set.Add( s.Entity ); else set.Remove( s.Entity );

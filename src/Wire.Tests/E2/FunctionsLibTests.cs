@@ -19,8 +19,8 @@ public class FunctionsLibTests
 		{ "string toString(function func)", "toString(F)", "function(nxv2s): n" },
 		{ "string toString(function func)", "toString(V)", "function()" },
 		{ "string toString(function func)", "toString(Unset)", "nil" },
-		{ "string function:toString()", "V:toString()", "function()" },
-		{ "string function:toString()", "F:toString()", "function(nxv2s): n" },
+		{ "string function:toString() = e2function string toString(function func)", "V:toString()", "function()" },
+		{ "string function:toString() = e2function string toString(function func)", "F:toString()", "function(nxv2s): n" },
 	};
 
 	[Theory]

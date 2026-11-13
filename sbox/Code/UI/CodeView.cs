@@ -23,7 +23,7 @@ public sealed class CodeView : Panel
 	public int FontSize = 13;
 	public bool BracketMatch = true, HighlightCopies = true, ShowWhitespace;
 
-	readonly Panel gutter, content, inner, caretBar, lineHi, vbar, vthumb, hbar, hthumb;
+	readonly Panel gutter, content, inner, rectLayer, caretBar, lineHi, vbar, vthumb, hbar, hthumb;
 	readonly List<Label> lines = new(), numbers = new();
 	readonly List<(Panel P, int Row, int Ver)> rects = new();
 	readonly Label meter;
@@ -71,6 +71,7 @@ public sealed class CodeView : Panel
 		gutter = AddChild<Panel>( "cv-gutter" );
 		content = AddChild<Panel>( "cv-content" );
 		lineHi = content.AddChild<Panel>( "cv-linehi" );
+		rectLayer = content.AddChild<Panel>( "cv-inner" );
 		inner = content.AddChild<Panel>( "cv-inner" );
 		caretBar = content.AddChild<Panel>( "cv-caret" );
 		vbar = AddChild<Panel>( "cv-vbar" );
@@ -294,7 +295,7 @@ public sealed class CodeView : Panel
 
 	Panel Rect( int i, string cls )
 	{
-		while ( rects.Count <= i ) rects.Add( (inner.AddChild<Panel>( "cv-rect" ), -1, 0) );
+		while ( rects.Count <= i ) rects.Add( (rectLayer.AddChild<Panel>( "cv-rect" ), -1, 0) );
 		var p = rects[i].P;
 		return p;
 	}

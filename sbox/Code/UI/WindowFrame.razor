@@ -9,6 +9,7 @@
         <label class="win-icon">@Icon</label>
         <label class="win-name">@Title</label>
         <div class="win-btns">
+            <div class="wb" @onmousedown=@Stop @onclick=@ResetPos>◎</div>
             <div class="wb" @onmousedown=@Stop @onclick=@ToggleMin>_</div>
             <div class="wb" @onmousedown=@Stop @onclick=@ToggleMax>@( State.Maximized ? "❐" : "☐" )</div>
             <div class="wb close" @onmousedown=@Stop @onclick=@( () => OnClose?.Invoke() )>x</div>
@@ -43,8 +44,8 @@
 
     Vector2 ScreenSize()
     {
-        var p = Parent;
-        if ( p is null ) return new Vector2( 1920, 1080 );
+        var p = FindRootPanel();
+        if ( p is null || p.Box.Rect.Width < 10 ) return new Vector2( 1920, 1080 );
         return new Vector2( p.Box.Rect.Width * p.ScaleFromScreen, p.Box.Rect.Height * p.ScaleFromScreen );
     }
 
@@ -57,13 +58,22 @@
 
     Vector2 Mouse()
     {
-        var m = Parent.MousePosition;
+        var p = FindRootPanel();
+        var m = p is null ? default : p.MousePosition;
         return new Vector2( m.x * ScaleFromScreen, m.y * ScaleFromScreen );
     }
 
     void Stop( PanelEvent e ) { e.StopPropagation(); }
 
     void ToggleMin() { State.Minimized = !State.Minimized; E2EditorSession.Touch(); }
+
+    void ResetPos()
+    {
+        var s = ScreenSize();
+        State.W = Math.Min( State.W, s.x - 40 ); State.H = Math.Min( State.H, s.y - 40 );
+        State.X = Math.Max( 0, ( s.x - State.W ) / 2 ); State.Y = Math.Max( 0, ( s.y - State.H ) / 2 );
+        State.Maximized = false; E2EditorSession.Touch();
+    }
 
     void ToggleMax()
     {
@@ -80,7 +90,7 @@
         {
             var m = Mouse();
             var s = ScreenSize();
-            State.X = Math.Clamp( x0 + m.x - m0.x, -State.W + 120, Math.Max( 0, s.x - 60 ) );
+            State.X = Math.Clamp( x0 + m.x - m0.x, Math.Min( 0, 120 - State.W ), Math.Max( 0, s.x - 120 ) );
             State.Y = Math.Clamp( y0 + m.y - m0.y, 0, Math.Max( 0, s.y - 30 ) );
         }, null );
         e.StopPropagation();

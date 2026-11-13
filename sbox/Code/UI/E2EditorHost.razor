@@ -5,8 +5,8 @@
 @inherits PanelComponent
 @namespace Wire.Sbox
 
-<root class="e2host">
-    <div class="e2-layer" @onmouseup=@EndDrag>
+<root class="e2host" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; pointer-events: none;">
+    <div class="e2-layer" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; pointer-events: all;" @onmouseup=@EndDrag>
         @if ( E2EditorSession.Editor.Open )
         {
             <WindowFrame class="e2-win" State=@E2EditorSession.Editor Title=@EditorTitle() Icon="E2" OnClose=@CloseEditor>

@@ -1,0 +1,32 @@
+DhdDialPanel
+{
+	position: absolute;
+	left: 0px; top: 0px; width: 100%; height: 100%;
+	align-items: center; justify-content: center;
+	pointer-events: none;
+}
+.dhd-win
+{
+	pointer-events: all;
+	flex-direction: column;
+	width: 460px;
+	background-color: #1b1d22;
+	border: 1px solid #000000;
+	box-shadow: 0px 6px 24px rgba( 0, 0, 0, 0.7 );
+	padding: 10px;
+	gap: 8px;
+}
+.dhd-title { flex-direction: row; justify-content: space-between; }
+.dhd-name { color: #e6e6e6; font-size: 15px; }
+.dhd-close { color: #e6e6e6; padding: 0px 8px; cursor: pointer; }
+.dhd-addr { flex-direction: row; gap: 4px; justify-content: center; }
+.dhd-slot { width: 36px; height: 36px; background-color: #0e0f12; border: 1px solid #444444; color: #ffb347; font-size: 22px; align-items: center; justify-content: center; text-align: center; }
+.dhd-slot.full { border-color: #ffb347; }
+.dhd-glyphs { flex-direction: row; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.dhd-glyph { width: 56px; height: 40px; background-color: #2b2d31; color: #e6e6e6; font-size: 20px; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
+.dhd-glyph:hover { background-color: #3a3d44; }
+.dhd-glyph.on { background-color: #b35c00; }
+.dhd-row { flex-direction: row; gap: 6px; }
+.dhd-btn { flex-grow: 1; height: 34px; background-color: #2b2d31; color: #e6e6e6; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
+.dhd-btn.dial { background-color: #a02020; font-weight: 700; }
+.dhd-btn.off { opacity: 0.4; }

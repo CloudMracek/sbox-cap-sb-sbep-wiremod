@@ -55,6 +55,22 @@ public sealed class CapVisual : Component
 		Wire.Cap.Stargate.StargateHost.For( d.World ).Press( d, code );
 	}
 
+	/// <summary>The dial menu's DIAL: the host dials the address on this DHD's gate.</summary>
+	[Rpc.Host]
+	public void DialFromMenu( string address )
+	{
+		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d ) return;
+		Wire.Cap.Stargate.StargateHost.For( d.World ).DialFromPanel( d, address );
+	}
+
+	/// <summary>Use on a DHD: the central button. With nothing entered and an idle gate it opens the dial menu (this machine only).</summary>
+	public bool OpenMenuIfIdle()
+	{
+		if ( Kind != nameof( CapKind.Dhd ) || Active || Open || Entered.Length > 0 ) return false;
+		DhdDialPanel.Open( this );
+		return true;
+	}
+
 	// ---- every machine: sounds and visuals from the changes ----
 
 	bool seeded, wasActive, wasOpen, wasIris, wasBusy;

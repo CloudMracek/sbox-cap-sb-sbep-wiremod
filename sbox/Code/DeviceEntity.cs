@@ -38,6 +38,8 @@ public sealed class DeviceEntity : WireEntity, Component.IPressable
 
 	bool Component.IPressable.Press( Component.IPressable.Event e )
 	{
+		// The DHD's central button with nothing entered opens the dial menu (StarGate.VGUI.Menu); the menu lives on the pressing machine.
+		if ( GameObject.Root.GetComponent<CapVisual>() is { } cv && cv.OpenMenuIfIdle() ) return true;
 		UseFromWorld( e.Source.GameObject );
 		return true;
 	}

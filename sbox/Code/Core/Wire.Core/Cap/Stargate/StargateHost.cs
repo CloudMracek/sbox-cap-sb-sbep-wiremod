@@ -59,6 +59,17 @@ public sealed class StargateHost
 		return gates.TryGetValue( d, out var g ) && g.Dial( address.EndsWith( '#' ) || address.Length != 6 ? address : address + "#", slow );
 	}
 
+	/// <summary>The DHD menu's dial: the DHD's own gate dials slowly (ring and chevrons as on the DHD) unless it is busy or open.</summary>
+	public bool DialFromPanel( CapEntityDevice dhd, string address )
+	{
+		Sync();
+		var g = DhdOf( dhd )?.Gate;
+		if ( g == null || !dhds[dhd].InRange || g.Active || g.IsOpen ) return false;
+		var ok = g.Dial( address, true );
+		Publish();
+		return ok;
+	}
+
 	public void Abort( CapEntityDevice d )
 	{
 		if ( gates.TryGetValue( d, out var g ) ) g.Abort();

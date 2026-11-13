@@ -1,0 +1,82 @@
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using Sandbox
+@using Sandbox.UI
+@using Wire.Cap.Stargate
+@using Wire.Entities
+@inherits PanelComponent
+@namespace Wire.Sbox
+
+<root class="dhd-dial">
+    <div class="dhd-win">
+        <div class="dhd-title">
+            <label class="dhd-name">Dial menu</label>
+            <div class="dhd-close" @onclick=@Close>x</div>
+        </div>
+        <div class="dhd-addr">
+            @for ( int i = 0; i < 9; i++ )
+            {
+                var ch = i < Logic.Address.Length ? Logic.Address[i].ToString() : "";
+                <div class="dhd-slot @( ch != "" ? "full" : "" )">@ch</div>
+            }
+        </div>
+        <div class="dhd-glyphs">
+            @foreach ( var c in DhdPanel.Glyphs )
+            {
+                var g = c;
+                <div class="dhd-glyph @( Logic.Has( g ) ? "on" : "" )" @onclick=@( () => Logic.Toggle( g ) )>@g</div>
+            }
+        </div>
+        <div class="dhd-row">
+            <div class="dhd-btn" @onclick=@( () => Logic.Add( DhdPanel.Origin ) )>Origin #</div>
+            <div class="dhd-btn" @onclick=@Logic.Backspace>Back</div>
+            <div class="dhd-btn" @onclick=@Logic.Clear>Clear</div>
+            <div class="dhd-btn dial @( Logic.CanDial ? "" : "off" )" @onclick=@DoDial>DIAL</div>
+        </div>
+    </div>
+</root>
+
+@code
+{
+    public DhdPanel Logic { get; } = new();
+    CapVisual dhd;
+    static DhdDialPanel instance;
+
+    /// <summary>Opens the menu for a DHD (the central button with nothing entered).</summary>
+    public static void Open( CapVisual dhd )
+    {
+        if ( instance.IsValid() ) instance.GameObject.Destroy();
+        var scene = Game.ActiveScene;
+        if ( scene is null ) return;
+        var go = scene.CreateObject();
+        go.Name = "DHD dial menu";
+        go.Flags |= GameObjectFlags.NotSaved;
+        go.AddComponent<ScreenPanel>().ZIndex = 4000;
+        instance = go.AddComponent<DhdDialPanel>();
+        instance.dhd = dhd;
+        Mouse.Visibility = MouseVisibility.Visible;
+    }
+
+    void Close()
+    {
+        Mouse.Visibility = MouseVisibility.Auto;
+        GameObject.Destroy();
+    }
+
+    void DoDial()
+    {
+        if ( !Logic.CanDial || !dhd.IsValid() ) return;
+        dhd.DialFromMenu( Logic.DialString() );
+        Logic.Clear();
+        Close();
+    }
+
+    protected override void OnUpdate()
+    {
+        if ( Input.EscapePressed ) { Input.EscapePressed = false; Close(); }
+        if ( !dhd.IsValid() ) Close();
+    }
+
+    protected override int BuildHash() => HashCode.Combine( Logic.Address );
+}

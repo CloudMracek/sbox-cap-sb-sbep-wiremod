@@ -28,7 +28,13 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		var s = Spec;
 		if ( s.Inputs.Length > 0 ) WireLib.CreateInputs( this, s.Inputs );
 		if ( s.Outputs.Length > 0 ) WireLib.CreateOutputs( this, s.Outputs );
+		if ( s.Kind is CapKind.Gate or CapKind.Dhd or CapKind.Iris ) Wire.Cap.Stargate.StargateHost.For( w ).Track( this );
 	}
+
+	protected override void OnRemove() => Wire.Cap.Stargate.StargateHost.For( World ).Untrack( this );
+
+	/// <summary>True when the stargate simulation (a game world is attached) runs this device.</summary>
+	bool Simulated => Kind is CapKind.Gate or CapKind.Dhd && Wire.Cap.Stargate.StargateHost.For( World ).Live;
 
 	// ---- shared state ----
 	public bool ActiveFlag;
@@ -81,6 +87,9 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		{
 			case "Dial String": DialString = value as string ?? ""; return;
 			case "Dial Mode": DialMode = v; return;
+			case "Press Button":
+				if ( v >= 1 && Kind == CapKind.Dhd && Simulated ) Wire.Cap.Stargate.StargateHost.For( World ).Press( this, v );
+				return;
 			case "Disable Use": UseDisabled = v > 0; return;
 			case "Disable Sound": SoundDisabled = v > 0; return;
 			case "Start String Dial":
@@ -104,6 +113,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public override void Use( IGamePlayer? activator, IGameEntity? caller )
 	{
 		if ( UseDisabled ) return;
+		if ( Kind == CapKind.Dhd && Simulated ) { Wire.Cap.Stargate.StargateHost.For( World ).Press( this, 13 ); return; }
 		if ( Kind is CapKind.Gate or CapKind.Dhd or CapKind.Rings ) return;
 		SetActive( !ActiveFlag );
 	}
@@ -132,6 +142,12 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public void DialGate( string address, bool? mode )
 	{
 		if ( ActiveFlag || address.Length == 0 ) return;
+		if ( Simulated )
+		{
+			if ( Kind == CapKind.Gate ) Wire.Cap.Stargate.StargateHost.For( World ).Dial( this, address, mode == true );
+			else if ( Kind == CapKind.Dhd ) Wire.Cap.Stargate.StargateHost.For( World ).DhdOf( this )?.Gate?.Dial( address.EndsWith( '#' ) ? address : address + "#", mode == true );
+			return;
+		}
 		Dialling = address;
 		ActiveFlag = true;
 		OpenFlag = true;
@@ -142,6 +158,12 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public void NoxDialGate( string address ) => DialGate( address, null );
 	public void AbortDialling()
 	{
+		if ( Simulated )
+		{
+			var host = Wire.Cap.Stargate.StargateHost.For( World );
+			if ( Kind == CapKind.Gate ) host.Abort( this ); else host.DhdOf( this )?.Gate?.Abort();
+			return;
+		}
 		if ( !ActiveFlag && !OpenFlag ) return;
 		ActiveFlag = false; OpenFlag = false; InboundFlag = false; Chevron = 0; Dialling = "";
 		Refresh();

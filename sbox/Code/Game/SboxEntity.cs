@@ -453,6 +453,9 @@ partial class SboxEntity : IGameEntity
 		if ( Go.IsValid() ) Go.Destroy();
 	}
 
+	/// <summary>Approximate Entity:Dissolve: S&amp;box has no dissolver, so the object is destroyed (the stargate iris / kawoosh use it).</summary>
+	public void Dissolve( int type, double magnitude ) { if ( Go.IsValid() && !IsPlayer() ) Go.Destroy(); }
+
 	readonly Dictionary<string, string> nw2 = new();
 
 	/// <summary>

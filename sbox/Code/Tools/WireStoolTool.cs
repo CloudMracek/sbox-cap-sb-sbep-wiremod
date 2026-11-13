@@ -37,6 +37,8 @@ public sealed class WireStoolTool : ToolMode, IWireTool
 	bool IsDebugger => Stool == WireAdvNames.Debugger;
 	WireAdvDriver adv;
 	WireAdvDriver Adv => adv ??= new WireAdvDriver( this, () => Settings ) { Upload = Upload };
+	WireDebuggerDriver dbg;
+	WireDebuggerDriver Dbg => dbg ??= new WireDebuggerDriver( this, () => Settings );
 	string lastStool;
 
 	// Cached per stool name: the labels are read every frame by the tool panel.
@@ -50,16 +52,16 @@ public sealed class WireStoolTool : ToolMode, IWireTool
 	protected override void OnStart()
 	{
 		base.OnStart();
-		RegisterAction( ToolInput.Primary, () => IsAdv ? Adv.Primary : Info?.LeftHelp ?? "Use", () => Click( ToolInput.Primary ) );
-		RegisterAction( ToolInput.Secondary, () => IsAdv ? Adv.Secondary : Info?.RightHelp ?? "Use", () => Click( ToolInput.Secondary ) );
-		RegisterAction( ToolInput.Reload, () => IsAdv ? Adv.Reload : Info?.ReloadHelp ?? "Reload", () => Click( ToolInput.Reload ) );
+		RegisterAction( ToolInput.Primary, () => IsAdv ? Adv.Primary : IsDebugger ? WireDebuggerDriver.LeftHelp : Info?.LeftHelp ?? "Use", () => Click( ToolInput.Primary ) );
+		RegisterAction( ToolInput.Secondary, () => IsAdv ? Adv.Secondary : IsDebugger ? WireDebuggerDriver.RightHelp : Info?.RightHelp ?? "Use", () => Click( ToolInput.Secondary ) );
+		RegisterAction( ToolInput.Reload, () => IsAdv ? Adv.Reload : IsDebugger ? WireDebuggerDriver.ReloadHelp : Info?.ReloadHelp ?? "Reload", () => Click( ToolInput.Reload ) );
 	}
 
 	public override void OnControl()
 	{
 		if ( lastStool != Stool ) { adv?.OnDisabled(); lastStool = Stool; }
 		if ( IsAdv ) IsValidState = Adv.Update( DebugOverlay );
-		else if ( IsDebugger ) DrawDebugger();
+		else if ( IsDebugger ) IsValidState = Dbg.Update();
 		else if ( Stool == "expression2" ) PollEditorUpload();
 		base.OnControl();
 	}
@@ -69,18 +71,6 @@ public sealed class WireStoolTool : ToolMode, IWireTool
 		base.OnDisabled();
 		adv?.OnDisabled();
 		if ( subscribed ) { E2EditorHub.Upload -= OnEditorUpload; subscribed = false; }
-	}
-
-	void DrawDebugger()
-	{
-		var select = TraceSelect();
-		IsValidState = select.IsValid() && select.GameObject.GetComponentInParent<WireEntity>() != null;
-		if ( !IsValidState ) return;
-		var ent = select.GameObject.GetComponentInParent<WireEntity>();
-		var links = ent.Links().ToDictionary( l => l.Input, l => $"{l.Source.Name}.{l.Output}" );
-		var lines = ent.InputPorts.Select( p => $"in  {p.Name} [{p.Type}]" + (links.TryGetValue( p.Name, out var s ) ? $" <- {s}" : "") )
-			.Concat( ent.OutputPorts.Select( p => $"out {p.Name} [{p.Type}]" ) );
-		DebugOverlay.ScreenText( new Vector2( 40, 200 ), ent.Overlay + "\n\n" + string.Join( "\n", lines ), 14, TextFlag.LeftTop, Color.White, 0 );
 	}
 
 	[Rpc.Host( NetFlags.OwnerOnly )]
@@ -138,7 +128,16 @@ public sealed class WireStoolTool : ToolMode, IWireTool
 			}
 			return;
 		}
-		if ( IsDebugger ) return;
+		if ( IsDebugger )
+		{
+			switch ( input )
+			{
+				case ToolInput.Primary: Dbg.OnPrimary(); break;
+				case ToolInput.Secondary: Dbg.OnSecondary(); break;
+				default: Dbg.OnReload(); break;
+			}
+			return;
+		}
 		var select = TraceSelect();
 		if ( !select.IsValid() ) return;
 		Run( select, input, Settings, Stool );

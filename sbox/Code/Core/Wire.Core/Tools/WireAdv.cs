@@ -14,7 +14,7 @@ public static class WireAdvNames
 }
 
 /// <summary>A port as the wiring tool lists it: name and wire type ("NORMAL", "STRING", ...).</summary>
-public readonly record struct AdvPort( string Name, string Type );
+public readonly record struct AdvPort( string Name, string Type, string? Desc = null, bool Wired = false );
 
 /// <summary>One wire being drawn (wire_adv's Wiring[x]): input, the wirepoints in between, the output once chosen.</summary>
 public sealed class AdvWiring<TEnt> where TEnt : class
@@ -34,7 +34,7 @@ public sealed class AdvWiring<TEnt> where TEnt : class
 /// output entity (right click adds wirepoints), stage 2 picks the output; finished wirings are uploaded as one batch.
 /// Engine-free: entities are opaque keys, the engine layer supplies their ports.
 /// </summary>
-public sealed class WireAdvSession<TEnt> where TEnt : class
+public sealed partial class WireAdvSession<TEnt> where TEnt : class
 {
 	readonly Func<TEnt, IReadOnlyList<AdvPort>> inputsOf;
 	readonly Func<TEnt, IReadOnlyList<AdvPort>> outputsOf;
@@ -68,7 +68,21 @@ public sealed class WireAdvSession<TEnt> where TEnt : class
 
 	// ---- helpers ----
 	IReadOnlyList<AdvPort> Inputs( TEnt e ) => inputsOf( e ) ?? Array.Empty<AdvPort>();
-	IReadOnlyList<AdvPort> Outputs( TEnt e ) => outputsOf( e ) ?? Array.Empty<AdvPort>();
+	/// <summary>CachePorts: "Create Wirelink" / "Create Entity" are offered as extra outputs once a WIRELINK / ENTITY input was picked.</summary>
+	IReadOnlyList<AdvPort> Outputs( TEnt e )
+	{
+		var outs = outputsOf( e ) ?? Array.Empty<AdvPort>();
+		if ( !ShowWirelink && !ShowEntity ) return outs;
+		List<AdvPort>? copy = null;
+		if ( ShowWirelink && !outs.Any( o => o.Type == "WIRELINK" ) ) { copy = new( outs ); copy.Add( new AdvPort( CreateWirelink, "WIRELINK" ) ); }
+		if ( ShowEntity && !outs.Any( o => (o.Name == "entity" || o.Name == "Create Entity") && o.Type == "ENTITY" ) ) { copy ??= new( outs ); copy.Add( new AdvPort( CreateEntity, "ENTITY" ) ); }
+		return copy ?? outs;
+	}
+
+	public const string CreateWirelink = "Create Wirelink";
+	public const string CreateEntity = "Create Entity";
+	public bool ShowWirelink { get; private set; }
+	public bool ShowEntity { get; private set; }
 
 	/// <summary>The ports the wheel and the HUD walk for an entity at the current stage.</summary>
 	public IReadOnlyList<AdvPort> Listed( TEnt e ) => Stage == 0 ? Inputs( e ) : Outputs( e );
@@ -90,6 +104,8 @@ public sealed class WireAdvSession<TEnt> where TEnt : class
 		var w = FindWiring( e, name, type );
 		if ( w != null ) { wiring.Remove( w ); return; } // already started: the user cancels it
 		wiring.Add( new AdvWiring<TEnt> { InputName = name, InputType = type, InputEnt = e, InputPos = pos } );
+		if ( type == "WIRELINK" ) ShowWirelink = true;
+		else if ( type == "ENTITY" ) ShowEntity = true;
 	}
 
 	void WireEnd( AdvWiring<TEnt> w, string outputName ) { w.OutputName = outputName; NeedsUpload = true; }
@@ -101,6 +117,7 @@ public sealed class WireAdvSession<TEnt> where TEnt : class
 		wiring.Clear();
 		Stage = 0;
 		NeedsUpload = false;
+		ShowWirelink = ShowEntity = false;
 	}
 
 	// ---- memorized port index per entity and class (LoadMemorizedIndex) ----

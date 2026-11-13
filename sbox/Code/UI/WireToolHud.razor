@@ -1,0 +1,123 @@
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using Sandbox
+@using Sandbox.UI
+@using Wire.Tools
+@inherits PanelComponent
+@namespace Wire.Sbox
+
+<root>
+    @if ( adv != null && adv.Any )
+    {
+        <div class="adv-side left">
+            @if ( adv.Selected != null ) { @RenderList( adv.Selected ) }
+            @if ( adv.Inputs != null ) { @RenderList( adv.Inputs ) }
+        </div>
+        <div class="adv-side right">
+            @if ( adv.Outputs != null ) { @RenderList( adv.Outputs ) }
+        </div>
+    }
+
+    @if ( dbgIn != null && dbgIn.Count > 0 )
+    {
+        <div class="adv-side left"><div class="dbg-box">
+            @foreach ( var p in dbgIn )
+            {
+                <div class="dbg-row @( p.Wired ? "wired" : "" )">@PortText( p )</div>
+            }
+        </div></div>
+    }
+    @if ( dbgOut != null && dbgOut.Count > 0 )
+    {
+        <div class="adv-side right"><div class="dbg-box">
+            @foreach ( var p in dbgOut )
+            {
+                <div class="dbg-row">@PortText( p )</div>
+            }
+        </div></div>
+    }
+
+    @if ( dbgLayout != null && dbgLayout.Entries.Count > 0 )
+    {
+        <div class="dbg-lines" style="top: @(2 + (dbgToolgun ? 250 : 0))px; width: @(dbgLayout.Width)px; height: @(dbgLayout.LineCount * 14 + 16)px;">
+            @foreach ( var e in dbgLayout.Entries )
+            {
+                @foreach ( var l in e.Lines )
+                {
+                    <label class="dbg-line @( e.Alt ? "alt" : "" )" style="left: @(l.X + 10)px; top: @(l.Y + 10)px;">@l.Text</label>
+                }
+            }
+        </div>
+    }
+</root>
+
+@code
+{
+    // ---- state written by the tools every frame while they are active (owner client); stale data is not drawn ----
+    static AdvHudModel advModel; static double advStamp;
+    static IReadOnlyList<AdvPort> portsIn, portsOut; static double portsStamp;
+
+    public static void ShowAdv( AdvHudModel m ) { advModel = m; advStamp = Time.Now; }
+    public static void ShowDebuggerPorts( IReadOnlyList<AdvPort> inputs, IReadOnlyList<AdvPort> outputs ) { portsIn = inputs; portsOut = outputs; portsStamp = Time.Now; }
+
+    const double Fresh = 0.25;
+
+    AdvHudModel adv; IReadOnlyList<AdvPort> dbgIn, dbgOut; WireDebuggerHud.Layout dbgLayout; bool dbgToolgun;
+
+    static WireToolHud instance;
+
+    /// <summary>The one HUD object of the local client: a screen panel in the scene, created on first use.</summary>
+    public static void Ensure( Scene scene )
+    {
+        if ( instance.IsValid() || scene == null ) return;
+        var go = scene.CreateObject();
+        go.Name = "wire tool hud";
+        go.NetworkMode = NetworkMode.Never;
+        go.AddComponent<ScreenPanel>();
+        instance = go.AddComponent<WireToolHud>();
+    }
+
+    protected override void OnUpdate()
+    {
+        var now = Time.Now;
+        adv = now - advStamp < Fresh ? advModel : null;
+        (dbgIn, dbgOut) = now - portsStamp < Fresh ? (portsIn, portsOut) : (null, null);
+        dbgLayout = WireDebuggerDriver.CurrentLayout( out dbgToolgun );
+    }
+
+    static string PortText( AdvPort p ) => p.Type == "NORMAL" ? p.Name : $"{p.Name} [{p.Type}]";
+
+    RenderFragment RenderList( AdvHudList list ) => @<div class="adv-list" style="font-size: @(list.FontSize)px;">
+        <label class="adv-title">@list.Title:</label>
+        @foreach ( var r in list.Rows )
+        {
+            <div class="adv-row hl-@r.Highlight.ToString().ToLower() @( r.Blocked ? "blocked" : "" ) @( r.Wired ? "wired" : "" )" style="height: @(list.LineHeight)px;">
+                <label class="adv-name">@r.Name</label>
+                @if ( r.Count > 1 ) { <label class="adv-count">x@(r.Count)</label> }
+                @if ( r.Desc.Count > 0 )
+                {
+                    <div class="adv-desc">
+                        @foreach ( var d in r.Desc ) { <label>@d</label> }
+                    </div>
+                }
+            </div>
+        }
+    </div>;
+
+    protected override int BuildHash()
+    {
+        var h = new HashCode();
+        void List( AdvHudList l )
+        {
+            if ( l == null ) return;
+            h.Add( l.FontSize );
+            foreach ( var r in l.Rows ) { h.Add( r.Name ); h.Add( r.Count ); h.Add( r.Highlight ); h.Add( r.Blocked ); h.Add( r.Wired ); foreach ( var d in r.Desc ) h.Add( d ); }
+        }
+        if ( adv != null ) { List( adv.Inputs ); List( adv.Outputs ); List( adv.Selected ); }
+        if ( dbgIn != null ) foreach ( var p in dbgIn ) { h.Add( p.Name ); h.Add( p.Wired ); }
+        if ( dbgOut != null ) foreach ( var p in dbgOut ) h.Add( p.Name );
+        if ( dbgLayout != null ) { h.Add( dbgToolgun ); foreach ( var e in dbgLayout.Entries ) foreach ( var l in e.Lines ) h.Add( l.Text ); }
+        return h.ToHashCode();
+    }
+}

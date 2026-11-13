@@ -145,4 +145,79 @@ public class WireAdvTests
 		s.Think( a, false );
 		Assert.Equal( 2, s.Index );
 	}
+
+	[Fact]
+	public void HudListsInputsWithSelectedRowAndDescription()
+	{
+		var s = Mk();
+		var d = new E { Class = "dst", In = new[] { new AdvPort( "A", "NORMAL", "first\nsecond" ), new AdvPort( "B", "STRING", null, true ) } };
+		s.Think( d, false );
+		var m = s.BuildHud( d, false, 1920, 1080 );
+		Assert.NotNull( m.Inputs ); Assert.Null( m.Outputs ); Assert.Null( m.Selected );
+		Assert.Equal( AdvHighlight.Green, m.Inputs!.Rows[0].Highlight );
+		Assert.Equal( new[] { "first", "second" }, m.Inputs.Rows[0].Desc );
+		Assert.Equal( "B [STRING]", m.Inputs.Rows[1].Name );
+		Assert.True( m.Inputs.Rows[1].Wired );
+		Assert.Equal( 24, m.Inputs.FontSize );
+		s.LeftClick( d, Vec3.Zero, true, false ); // shift: stay at stage 0
+		m = s.BuildHud( d, false, 1920, 1080 );
+		Assert.Equal( AdvHighlight.PickedCurrent, m.Inputs!.Rows[0].Highlight );
+		Assert.Equal( "A", m.Selected!.Rows[0].Name );
+	}
+
+	[Fact]
+	public void HudOutputsGreyOutTypesNothingPickedCanTake()
+	{
+		var s = Mk(); var d = Dst(); var o = Src();
+		s.Think( d, false );
+		s.LeftClick( d, Vec3.Zero, false, false );
+		s.LeftClick( o, Vec3.Zero, false, false );
+		var m = s.BuildHud( null, false, 1920, 1080 );
+		Assert.Equal( 2, m.Stage );
+		Assert.Null( m.Inputs );
+		Assert.True( m.Outputs!.Rows[0].Blocked ); // STRING output, NORMAL input picked
+		Assert.False( m.Outputs.Rows[1].Blocked );
+		Assert.Equal( AdvHighlight.Green, m.Outputs.Rows[1].Highlight );
+	}
+
+	[Fact]
+	public void WirelinkInputOffersCreateWirelinkOutput()
+	{
+		var s = Mk();
+		var d = new E { Class = "dst", In = new[] { new AdvPort( "Link", "WIRELINK" ) } };
+		var o = new E { Class = "src", Out = new[] { new AdvPort( "X", "NORMAL" ) } };
+		s.Think( d, false );
+		s.LeftClick( d, Vec3.Zero, false, false );
+		Assert.Contains( s.Listed( o ), p => p.Name == "Create Wirelink" );
+	}
+
+	[Fact]
+	public void FontFitsLargestThatFits()
+	{
+		Assert.Equal( 24, WireAdvSession<E>.FitFont( 5, 1048 ) );
+		Assert.Equal( 14, WireAdvSession<E>.FitFont( 500, 1048 ) );
+		Assert.True( WireAdvSession<E>.FitFont( 40, 1048 ) < 24 );
+	}
+}
+
+public class WireDebuggerHudTests
+{
+	[Fact]
+	public void FormatsPortValuesAsDebuggerlib()
+	{
+		Assert.Equal( "1.500", WireDebuggerHud.FormatPort( "NORMAL", 1.5, false ) );
+		Assert.Equal( "\"hi\"", WireDebuggerHud.FormatPort( "STRING", "hi", false ) );
+		Assert.Equal( "(1.0,2.0,3.0)", WireDebuggerHud.FormatPort( "VECTOR", new Vec3( 1, 2, 3 ), false ) );
+		Assert.Equal( "WIRELINK", WireDebuggerHud.FormatPort( "WIRELINK", null, false ) );
+	}
+
+	[Fact]
+	public void LayoutIndentsContinuationLinesAndAlternatesColour()
+	{
+		var l = WireDebuggerHud.Build( new[] { "a (1) - \nIN: \nx:1.000\n", "b (2) - No info" }, true, s => s.Length * 6 );
+		Assert.Equal( 4, l.LineCount );
+		Assert.Equal( 17, l.Entries[0].Lines[1].X );
+		Assert.Equal( 42, l.Entries[0].Lines[2].X );
+		Assert.False( l.Entries[0].Alt ); Assert.True( l.Entries[1].Alt );
+	}
 }

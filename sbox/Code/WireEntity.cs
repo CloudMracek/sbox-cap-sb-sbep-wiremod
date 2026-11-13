@@ -21,6 +21,14 @@ public abstract class WireEntity : Component
 	/// <summary>"Input\tSourceGameObjectId\tOutput" per line.</summary>
 	[Sync] public string LinkSpec { get; set; } = "";
 	[Sync] public string Overlay { get; set; } = "";
+	/// <summary>Set by the wire debugger tool (host): while true the component's ports and values are synced as text (vertical / horizontal layout).</summary>
+	[Sync] public bool Debugged { get; set; }
+	[Sync] public string DebugVertical { get; set; } = "";
+	[Sync] public string DebugHorizontal { get; set; } = "";
+
+	/// <summary>The debugger tool (client) asks the host to sync this entity's port values as text.</summary>
+	[Rpc.Host]
+	public void SetDebugged( bool on ) => Debugged = on;
 
 	protected abstract WireNode CreateNode( WireWorld world );
 
@@ -64,8 +72,8 @@ public abstract class WireEntity : Component
 	/// <summary>Copies node state into the synced strings; assigning an unchanged string sends nothing.</summary>
 	void Publish()
 	{
-		InputSpec = Spec( Node.Inputs?.Values.OrderBy( p => p.Num ).Select( p => (p.Name, p.Type) ) );
-		OutputSpec = Spec( Node.Outputs?.Values.OrderBy( p => p.Num ).Select( p => (p.Name, p.Type) ) );
+		InputSpec = Spec( Node.Inputs?.Values.OrderBy( p => p.Num ), true );
+		OutputSpec = Spec( Node.Outputs?.Values.OrderBy( p => p.Num ), false );
 		var links = new StringBuilder();
 		if ( Node.Inputs != null )
 			foreach ( var i in Node.Inputs.Values.OrderBy( p => p.Num ) )
@@ -73,14 +81,33 @@ public abstract class WireEntity : Component
 					links.Append( i.Name ).Append( '\t' ).Append( src.GameObject.Id ).Append( '\t' ).Append( i.SrcId ).Append( '\n' );
 		LinkSpec = links.ToString();
 		Overlay = OverlayOf( Node );
+		if ( Debugged )
+		{
+			DebugVertical = Wire.Tools.WireDebuggerHud.Describe( Node, true );
+			DebugHorizontal = Wire.Tools.WireDebuggerHud.Describe( Node, false );
+		}
+		else if ( DebugVertical.Length > 0 ) { DebugVertical = ""; DebugHorizontal = ""; }
 	}
 
-	static string Spec( IEnumerable<(string Name, string Type)> ports )
-		=> ports == null ? "" : string.Concat( ports.Select( p => $"{p.Name}\t{p.Type}\n" ) );
+	// "Name\tTYPE\tdescription\twired": the description has its newlines escaped, wired is 1 for an input that has a wire.
+	static string Spec( IEnumerable<WirePort> ports, bool inputs )
+		=> ports == null ? "" : string.Concat( ports.Select( p =>
+			$"{p.Name}\t{p.Type}\t{(p.Desc ?? "").Replace( "\t", " " ).Replace( "\n", "\u0001" )}\t{(inputs && p is WireInput { Src: not null } ? 1 : 0)}\n" ) );
 
 	public static IReadOnlyList<(string Name, string Type)> ParseSpec( string spec )
+		=> ParsePorts( spec ).Select( p => (p.Name, p.Type) ).ToList();
+
+	/// <summary>The synced ports with description and wired flag (what wire_adv's HUD lists).</summary>
+	public static IReadOnlyList<Wire.Tools.AdvPort> ParsePorts( string spec )
 		=> spec.Split( '\n', StringSplitOptions.RemoveEmptyEntries )
-			.Select( l => l.Split( '\t' ) ).Where( p => p.Length == 2 ).Select( p => (p[0], p[1]) ).ToList();
+			.Select( l => l.Split( '\t' ) ).Where( p => p.Length >= 2 )
+			.Select( p => new Wire.Tools.AdvPort( p[0], p[1], p.Length > 2 && p[2].Length > 0 ? p[2].Replace( '\u0001', '\n' ) : null, p.Length > 3 && p[3] == "1" ) ).ToList();
+
+	string cachedInSpec, cachedOutSpec;
+	IReadOnlyList<Wire.Tools.AdvPort> cachedIn, cachedOut;
+	/// <summary>Ports with description / wired flag; parsed once per change of the synced spec (the HUD asks every frame).</summary>
+	public IReadOnlyList<Wire.Tools.AdvPort> InputList => cachedInSpec == InputSpec && cachedIn != null ? cachedIn : (cachedIn = ParsePorts( cachedInSpec = InputSpec ));
+	public IReadOnlyList<Wire.Tools.AdvPort> OutputList => cachedOutSpec == OutputSpec && cachedOut != null ? cachedOut : (cachedOut = ParsePorts( cachedOutSpec = OutputSpec ));
 
 	public IReadOnlyList<(string Name, string Type)> InputPorts => ParseSpec( InputSpec );
 	public IReadOnlyList<(string Name, string Type)> OutputPorts => ParseSpec( OutputSpec );

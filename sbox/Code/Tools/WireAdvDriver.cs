@@ -39,7 +39,7 @@ public sealed class WireAdvDriver
 	{
 		var ent = EntityOf( go );
 		if ( ent == null ) return None;
-		return (inputs ? ent.InputPorts : ent.OutputPorts).Select( p => new AdvPort( p.Name, p.Type ) ).ToArray();
+		return inputs ? ent.InputList : ent.OutputList;
 	}
 
 	/// <summary>The wire entity object under a trace hit (the device may be a child of what was hit).</summary>
@@ -125,7 +125,11 @@ public sealed class WireAdvDriver
 		var go = Aimed( tool.TraceSelect() );
 		var (kind, ent, names) = Session.Reload( go, Shift, Alt );
 		if ( kind == WireAdvSession<GameObject>.ReloadKind.Unwire ) unwire( ent, string.Join( "\n", names ) );
+		// Shift + Reload: remove the created wirelink / entity outputs (the "\n"-less marker name tells the host)
+		else if ( kind == WireAdvSession<GameObject>.ReloadKind.RemoveSpecialOutputs ) unwire( ent, RemoveSpecialMarker );
 	}
+
+	public const string RemoveSpecialMarker = "\u0001remove-special";
 
 	// ---- upload (client -> host) ----
 	void Send( List<AdvWiring<GameObject>> done ) => Upload?.Invoke( Encode( done ), settings() );
@@ -181,7 +185,8 @@ public sealed class WireAdvDriver
 			}
 			path.Add( new WirePathPoint( src.Node, ToW( ParseV( f[5] ) ) ) );
 
-			var err = WireLib.Link( dst.Node, f[0], src.Node, f[6], path );
+			var outName = WireAdvSpecialOutputs.Ensure( src.Node, f[6] );
+			var err = WireLib.Link( dst.Node, f[0], src.Node, outName, path );
 			if ( err != null ) { errors.Add( err ); continue; }
 			if ( dst.Node.Inputs != null && dst.Node.Inputs.TryGetValue( f[0], out var input ) )
 			{
@@ -216,6 +221,7 @@ public sealed class WireAdvDriver
 	{
 		var ent = EntityOf( go );
 		if ( ent?.Node == null ) return;
+		if ( names == RemoveSpecialMarker ) { WireAdvSpecialOutputs.Remove( ent.Node ); return; }
 		foreach ( var n in (names ?? "").Split( '\n', StringSplitOptions.RemoveEmptyEntries ) ) WireLib.LinkClear( ent.Node, n );
 	}
 
@@ -239,18 +245,8 @@ public sealed class WireAdvDriver
 			overlay.Line( from, s.Stage == 2 && s.CurrentEntity.IsValid() ? w.OutputEnt.WorldTransform.PointToWorld( ToS( w.OutputPos ) ) : end, Color.Yellow, 0 );
 		}
 
-		var shown = s.Stage == 2 ? s.CurrentEntity : aimed;
-		if ( !shown.IsValid() || EntityOf( shown ) is not { } ent ) return;
-		var ports = s.Stage == 0 ? Ports( shown, true ) : s.Stage == 2 ? Ports( shown, false ) : Ports( shown, false );
-		var lines = new List<string>();
-		for ( int i = 0; i < ports.Count; i++ )
-		{
-			var p = ports[i];
-			var mark = s.Stage == 0 ? (s.IsSelected( shown, p ) ? "#" : i == s.Index ? ">" : " ")
-				: s.Stage == 2 ? (i == s.Index ? ">" : s.IsBlocked( p ) ? "x" : " ") : (s.IsBlocked( p ) ? "x" : " ");
-			lines.Add( $"{mark} {p.Name}" + (p.Type != "NORMAL" ? $" [{p.Type}]" : "") );
-		}
-		var text = (string.IsNullOrEmpty( ent.Overlay ) ? "" : ent.Overlay + "\n\n") + string.Join( "\n", lines );
-		overlay.Text( shown.WorldPosition, text, 14, TextFlag.LeftTop, Color.White, 0, false );
+		// DrawHUD: the Inputs / Outputs / Selected lists around the crosshair (Razor panel WireToolHud)
+		WireToolHud.Ensure( tool.Scene );
+		WireToolHud.ShowAdv( s.BuildHud( aimed, Alt, (int)Screen.Width, (int)Screen.Height ) );
 	}
 }

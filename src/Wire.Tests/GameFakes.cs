@@ -487,6 +487,10 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public bool IsTyping() => Typing;
 	public bool KeyDown( int inKey ) => Keys.Contains( inKey );
 	public bool KeyDownLast( int inKey ) => KeysLast.Contains( inKey );
+	public bool KeyPressed( int inKey ) => Keys.Contains( inKey ) && !KeysLast.Contains( inKey );
+	public void SetMoveType( int moveType ) => MoveType = moveType;
+	public readonly List<bool> ViewModelDraws = new();
+	public void DrawViewModel( bool draw ) => ViewModelDraws.Add( draw );
 	public IReadOnlyCollection<int>? GetKeyState() => KeyState;
 	public double Ping() => PingValue;
 	public bool HasGodMode() => God;

@@ -260,6 +260,13 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	/// <summary>SWEP.Mode of a gmod_tool: the selected tool's name, null (nil) when unset.</summary>
 	string? GetToolMode();
 
+	// ---- sound.lua (E2) ----
+
+	/// <summary>Entity:EmitSound(path, level, pitch, volume); pitch and volume are null when not given (GMod defaults 100 and 1).</summary>
+	void EmitSound( string path, double level, double? pitch, double? volume ) { }
+	/// <summary>Entity:StopSound(name).</summary>
+	void StopSound( string name ) { }
+
 	// ---- npc.lua (E2). Default members: an engine layer without NPC control does nothing. ----
 
 	/// <summary>NPC:SetLastPosition(pos).</summary>

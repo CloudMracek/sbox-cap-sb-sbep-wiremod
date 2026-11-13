@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Sandbox;
 using Wire.Entities;
+using Wire.E2;
 using Wire.Gates;
+using Wire.Menu;
 using Wire.Tools;
 using CoreTool = Wire.Tools.WireTool;
 using static Wire.Sbox.SboxConvert;
@@ -58,6 +60,7 @@ public sealed class WireStoolTool : ToolMode, IWireTool
 		if ( lastStool != Stool ) { adv?.OnDisabled(); lastStool = Stool; }
 		if ( IsAdv ) IsValidState = Adv.Update( DebugOverlay );
 		else if ( IsDebugger ) DrawDebugger();
+		else if ( Stool == "expression2" ) PollEditorUpload();
 		base.OnControl();
 	}
 
@@ -65,6 +68,7 @@ public sealed class WireStoolTool : ToolMode, IWireTool
 	{
 		base.OnDisabled();
 		adv?.OnDisabled();
+		if ( subscribed ) { E2EditorHub.Upload -= OnEditorUpload; subscribed = false; }
 	}
 
 	void DrawDebugger()
@@ -93,6 +97,33 @@ public sealed class WireStoolTool : ToolMode, IWireTool
 		if ( !FireToolAction( ToolInput.Reload ) ) return;
 		WireAdvDriver.ApplyUnwire( ent, names );
 		FirePostToolAction( ToolInput.Reload );
+	}
+
+	/// <summary>net WireExpression2_OpenEditor / the chip download: shows the E2 editor of the Wire tab (with the chip's code for a download).</summary>
+	[Rpc.Owner]
+	internal void OpenE2Editor( string code ) => E2EditorHub.Open( code );
+
+	/// <summary>net wire_expression2_tool_upload: the editor's script goes to the chip.</summary>
+	[Rpc.Owner]
+	internal void E2Upload( GameObject chip )
+	{
+		if ( string.IsNullOrEmpty( E2EditorHub.UploadedCode ) || !chip.IsValid() ) return;
+		chip.GetComponentInParent<E2ChipEntity>()?.UploadCode( E2EditorHub.UploadedCode );
+	}
+
+	// The editor's Upload button sends the script to the chip the player aims at (a placed chip gets it through E2Upload).
+	string pendingUpload;
+	void OnEditorUpload( string code ) => pendingUpload = code;
+	bool subscribed;
+
+	void PollEditorUpload()
+	{
+		if ( !subscribed ) { E2EditorHub.Upload += OnEditorUpload; subscribed = true; }
+		if ( pendingUpload == null ) return;
+		var code = pendingUpload;
+		pendingUpload = null;
+		var chip = TraceSelect().IsValid() ? TraceSelect().GameObject?.GetComponentInParent<E2ChipEntity>() : null;
+		if ( chip != null ) chip.UploadCode( code );
 	}
 
 	void Click( ToolInput input )
@@ -199,6 +230,13 @@ sealed class SboxToolEnv : IToolEnv, IToolEnvE, IToolEnvGroupD
 		return sys.Game.Wrap( go );
 	}
 
+	/// <summary>The device object for a Source model of the Wire tab: its mapped S&amp;box model and scale.</summary>
+	static GameObject Spawn( string name, Vec3 pos, Ang ang, string model )
+	{
+		var m = ModelMap.Resolve( model ?? "" );
+		return WireSpawn.Device( name, new Transform( ToS( pos ), Rot( ang ) ), default, true, m.Path, m.Scale );
+	}
+
 	public void Setup( IGameEntity ent, IReadOnlyDictionary<string, object> settings )
 	{
 		if ( Go( ent )?.GetComponentInParent<DeviceEntity>() is not { } dev ) return;
@@ -245,6 +283,48 @@ sealed class SboxToolEnv : IToolEnv, IToolEnvE, IToolEnvGroupD
 		Created.Add( go );
 		return sys.Game.Wrap( go );
 	}
+
+	// ---- chips: expression2 ----
+	public IGameEntity MakeChip( string className, Vec3 pos, Ang ang, string model, IReadOnlyDictionary<string, object> settings )
+	{
+		if ( className != "gmod_wire_expression2" ) return null;
+		var go = Spawn( className, pos, ang, model );
+		go.AddComponent<E2ChipEntity>();
+		Ownable.Set( go, caller );
+		go.NetworkSpawn( true, null );
+		tool.TrackCreated( go );
+		Created.Add( go );
+		return sys.Game.Wrap( go );
+	}
+
+	E2ChipEntity ChipOf( IGameEntity e ) => Go( e )?.GetComponentInParent<E2ChipEntity>();
+
+	public void Net( IGamePlayer to, string message, params object[] args )
+	{
+		switch ( message )
+		{
+			case "WireExpression2_OpenEditor": tool.OpenE2Editor( null ); break;
+			case "wire_expression2_tool_upload":
+				if ( args.Length > 0 && args[0] is int idx && sys.Game.GetEntity( idx ) is { } e && Go( e ) is { } go ) tool.E2Upload( go );
+				break;
+		}
+	}
+
+	public void ChipCall( IGameEntity chip, string method, params object[] args )
+	{
+		var c = ChipOf( chip )?.Chip;
+		if ( c == null ) return;
+		if ( method == "Reset" ) c.Reset();
+		else if ( method == "Expression2Download" ) tool.OpenE2Editor( c.Original ?? "" );
+	}
+
+	public bool ChipQuery( IGameEntity chip, string query, object arg = null ) => query switch
+	{
+		"context" => ChipOf( chip )?.Chip?.Context != null,
+		_ => false,
+	};
+
+	public string ChipName( IGameEntity chip ) => ChipOf( chip )?.Chip?.Name ?? "";
 
 	// ---- IToolEnvGroupD: the wheel's motor constraint and the value tool's message have no S&box counterpart yet ----
 	public WheelMotor CreateMotor( IGameEntity wheel, IGameEntity target, int bone, Vec3 lpos1, Vec3 lpos2, double friction, double torque, double forcetime, double nocollide, double forcelimit ) => null;

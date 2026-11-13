@@ -14,6 +14,14 @@ public sealed class WireHooks
 	readonly List<(object Key, Action<IGamePlayer, string> Fn)> say = new();
 	readonly List<(object Key, Action<IGamePlayer, IGameEntity> Fn)> leave = new();
 
+	readonly List<(object Key, Action<IGamePlayer, bool> Fn)> presence = new();
+
+	/// <summary>PlayerInitialSpawn (joined = true) and PlayerDisconnected (joined = false).</summary>
+	public void OnPlayerPresence( object key, Action<IGamePlayer, bool> fn ) { RemovePresence( key ); presence.Add( (key, fn) ); }
+	public void RemovePresence( object key ) => presence.RemoveAll( s => ReferenceEquals( s.Key, key ) );
+	public void PlayerInitialSpawn( IGamePlayer ply ) { foreach ( var s in presence.ToArray() ) s.Fn( ply, true ); }
+	public void PlayerDisconnected( IGamePlayer ply ) { foreach ( var s in presence.ToArray() ) s.Fn( ply, false ); }
+
 	public void OnPlayerSay( object key, Action<IGamePlayer, string> fn ) { RemoveSay( key ); say.Add( (key, fn) ); }
 	public void RemoveSay( object key ) => say.RemoveAll( s => ReferenceEquals( s.Key, key ) );
 	public void OnLeaveVehicle( object key, Action<IGamePlayer, IGameEntity> fn ) { RemoveLeave( key ); leave.Add( (key, fn) ); }

@@ -74,7 +74,7 @@ public class SbepElevHousing : WireDevice
 		PartData.Model = data.Model;
 		PartData.ZUD = data.ZUD;
 		PartData.ZDD = data.ZDD;
-		PartData.AT = (int[])data.AT.Clone();
+		PartData.AT = data.AT.ToArray();
 		PartData.T = type;
 		PartData.TC = type[..1];
 		PartData.TF = type[1..];

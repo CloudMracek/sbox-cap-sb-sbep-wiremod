@@ -53,5 +53,13 @@ Original behaviours read from sources/RafaelDeJongh_cap (stargate_base, stargate
 - [x] Dial timeline: slow 0.48 s per segment over 36 s, fast 0.07 s per segment over 7 s, the gate opens when the sequence ends; the called supergate runs 0.07 s segments (slow: after 29 s); "Active Segment" wire output 1..72, 0 on reset (unit-tested)
 - [~] 72 segment models (radius 2375, roll 5 per step) spawned as they light up, supergate.wav at the start, cleared on reset; orientation and size not observed in play
 
+## Ring transporter (ring_base/init.lua, ring_ring.lua, ring_panel*.lua, energy_laser.lua)
+
+- [x] StartSequence / DoRings / ReadyChecks / DoTeleport / ReturnRings timeline: five rings leave at 3.7/3.5/3.0/2.5/2.0 s (ceiling 3.6 first), ready when within 10 units, teleport 0.3 s after both sets are ready, 10 s wait timeout, rings home at 0.2/0.7/1.0/1.2/1.4 s, usable again 3 s after the return (unit-tested)
+- [x] Ceiling rule (a world hit sends the rings to the ceiling, Lua precedence), bones lift, ground fix, player flash, allowed/protected rules, partner removal
+- [x] Wire inputs Dial Closest / Dial Address / Set Range / UnUsable as in ring_base, outputs Usable / Active
+- [x] Panels: button tables, GetAimingButton, Use (menu or button), PressButton timers (skin 0.5 s, reset 3 s / 2 s), DIAL, DoCallback with the 3571 laser code and the O'Neill beam (unit-tested for the sim)
+- [~] S&box visuals: rings follow per-ring exponential approach (shadow control approximation), static models (no up/down sequence), transportcore flash, panel 3D aim, skin groups, labels as projected text, dial window; not observed in play
+
 ## Verification limits
 Converted models are static (no animations), no refraction shader, many original sounds are not in sbox/Assets/capsounds.

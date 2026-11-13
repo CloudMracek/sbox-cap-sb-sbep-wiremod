@@ -41,6 +41,8 @@ public sealed class DeviceEntity : WireEntity, Component.IPressable
 		// A DHD takes the button the player aims at (ENT:GetCurrentButton); the central one with nothing entered opens the dial menu on the pressing machine.
 		if ( GameObject.Root.GetComponent<CapVisual>() is { Kind: nameof( CapKind.Dhd ) } cv )
 			return e.Ray is { } ray && cv.UseAt( ray );
+		if ( GameObject.Root.GetComponent<CapVisual>() is { Kind: nameof( CapKind.RingPanel ) } rp )
+			return e.Ray is { } rray && rp.PanelUseAt( rray );
 		UseFromWorld( e.Source.GameObject );
 		return true;
 	}

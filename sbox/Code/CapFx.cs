@@ -16,10 +16,10 @@ namespace Wire.Sbox;
 public sealed partial class CapVisual
 {
 	// ---- synced: rings and shields ----
-	[Sync] public int RingPh { get; set; }
-	[Sync] public float RingOff { get; set; }
 	[Sync] public Vector3 RingUp { get; set; } = Vector3.Up;
-	[Sync] public Vector3 RingEnd { get; set; }
+	/// <summary>ring_panel: the networked "ADDRESS" string and the model skin the Lua sets.</summary>
+	[Sync] public string PanelAddr { get; set; } = "";
+	[Sync] public int PanelSkin { get; set; }
 	[Sync] public bool ShieldOn { get; set; }
 	[Sync] public bool ShieldDead { get; set; }
 	[Sync] public bool ShieldBox { get; set; }
@@ -33,17 +33,12 @@ public sealed partial class CapVisual
 		if ( busWorld == null ) { busWorld = d.World; CapFxBus.For( busWorld ).Raised += OnBus; }
 		if ( d.Kind == CapKind.Rings && RingsHost.For( d.World ).NodeOf( d ) is { } n && d.GameEntity is { IsValid: true } e )
 		{
-			RingPh = (int)n.Phase;
-			if ( n.Phase == RingPhase.Idle ) { RingUp = SboxConvert.ToS( e.GetUp() ); RingEnd = SboxConvert.ToS( n.Pos ); }
-			if ( n.Phase == RingPhase.Extending && RingPhLast != (int)n.Phase )
-			{
-				// Lua DoRings: facing down (up . -z > 1/sqrt 2) the rings go to the ceiling hit minus 110, else they rise from the base
-				bool down = n.Up.Dot( new Vec3( 0, 0, -1 ) ) > 1 / Math.Sqrt( 2 );
-				RingOff = down ? (float)(n.EndPos - n.Pos).Dot( n.Up ) - 60 : 0;
-				RingEnd = SboxConvert.ToS( n.EndPos );
-				RingUp = SboxConvert.ToS( n.Up );
-			}
-			RingPhLast = (int)n.Phase;
+			if ( n.Phase == RingPhase.Idle ) RingUp = SboxConvert.ToS( e.GetUp() );
+		}
+		if ( d.Kind == CapKind.RingPanel && RingsHost.For( d.World ).PanelOf( d ) is { } rp )
+		{
+			PanelAddr = rp.AddressText;
+			PanelSkin = rp.Skin;
 		}
 		if ( ShieldHost.Handles( d ) && d.ClassName != "shield_identifier" && ShieldHost.For( d.World ).Of( d ) is { } s )
 		{
@@ -54,7 +49,6 @@ public sealed partial class CapVisual
 			ShieldStr = (float)s.Strength;
 		}
 	}
-	int RingPhLast;
 
 	void OnBus( CapFxBus.Fx f )
 	{
@@ -96,6 +90,15 @@ public sealed partial class CapVisual
 				CapSound.Play( f switch { 1 => "stargate/chevron_dhd.mp3", 2 => "stargate/chevron_lock.mp3", 3 => "stargate/chevron_incoming.mp3", 5 => Game.Random.Int( 1, 2 ) == 1 ? "stargate/sgc_chevron.mp3" : "stargate/sgc_chevron2.mp3", 6 => Game.Random.Int( 1, 3 ) switch { 1 => "stargate/sg1/lock.mp3", 2 => "stargate/sg1/lock_2.mp3", _ => "stargate/sg1/lock_3.mp3" }, 4 => $"stargate/chevron/chev_usual_{Game.Random.Int( 1, 7 )}.wav", _ => Game.Random.Int( 1, 2 ) == 1 ? "stargate/chevron.mp3" : "stargate/chevron2.mp3" }, WorldPosition, 1f, Game.Random.Float( 0.97f, 1.04f ) );
 				break;
 			case "asgard_tp": AsgardFx( a, b ); break;
+			case "ring_up": RingBegin( a, b, f > 0, id ); break;
+			case "ring_down": RingDown(); break;
+			case "ring_up_anim": RingClear(); break;
+			case "ring_fail": CapSound.Play( "common/warning.wav", WorldPosition, 1f, 0.7f ); break;
+			case "ring_core": Flash( a, 600, new Color( 244 / 255f, 247 / 255f, 172 / 255f ), 1.0f, 1f ); Flash( b, 600, new Color( 244 / 255f, 247 / 255f, 172 / 255f ), 1.0f, 1f ); break;
+			case "ring_material": Flash( a + Vector3.Up * 40, 160, new Color( 0.9f, 0.8f, 0.6f ), 1.2f ); break;
+			case "ring_flash": if ( Scene.Camera is { } rcam && (rcam.WorldPosition - a).Length < 250 ) CapScreenFx.Teleport(); break;
+			case "ring_laser": RingLaser( a, b, f ); break;
+			case "panel_snd": PanelSound( f ); break;
 		}
 	}
 
@@ -125,13 +128,18 @@ public sealed partial class CapVisual
 		Flash( to + Vector3.Up * 40, 110, new Color( 0.7f, 0.9f, 1f ), 1f );
 	}
 
-	// ---- rings: five rings come up one after the other (ring_base DoRings), then drop back ----
+	// ---- rings: five rings come up one after the other (ring_base DoRings), then drop back (ReturnRings) ----
+	// ring_ring follows its shadow controller (secondstoarrive 1): modelled as an exponential approach with a time constant of one second.
 
-	static readonly float[] RingDelay = { 3.7f, 3.5f, 3.0f, 2.5f, 2.0f };
+	static readonly float[] RingReturn = { 0.2f, 0.7f, 1.0f, 1.2f, 1.4f };
+	static readonly float[] RingLeaveCeiling = { 3.6f, 3.5f, 3.0f, 2.5f, 2.0f };
+	static readonly float[] RingLeaveNormal = { 3.7f, 3.5f, 3.0f, 2.5f, 2.0f };
 	readonly List<GameObject> ringObjs = new();
-	TimeSince sinceRingPhase;
-	int ringPhSeen;
-	Vector3 ringFrom;
+	readonly Vector3[] ringTarget = new Vector3[5], ringCur = new Vector3[5], ringFrom = new Vector3[5];
+	readonly float[] ringLeave = new float[5];
+	Vector3 ringStart;
+	float ringT0;
+	int ringMode; // 0 none, 1 going out, 2 coming home
 
 	string RingModelPath => Class switch
 	{
@@ -139,65 +147,77 @@ public sealed partial class CapVisual
 		_ => "models/Madman07/ancient_rings/ring.mdl",
 	};
 
+	void RingBegin( Vector3 start, Vector3 hit, bool ceiling, int oriFix )
+	{
+		CapSound.Play( "tech/ring_transporter2.wav", WorldPosition );
+		RingClear();
+		var up = RingUp.Normal;
+		ringStart = start; ringT0 = Time.Now; ringMode = 1;
+		var leave = ceiling ? RingLeaveCeiling : RingLeaveNormal;
+		var path = Wire.Menu.AssetManifest.Resolve( RingModelPath );
+		var mdl = path != null ? Model.Load( path ) : null;
+		for ( int i = 0; i < 5; i++ )
+		{
+			int k = i + 1;
+			ringTarget[i] = ceiling ? hit - up * 110 + up * 20f * (k - oriFix) : WorldPosition + up * 20f * (k + oriFix);
+			ringLeave[i] = leave[i];
+			ringCur[i] = start;
+			if ( mdl == null || mdl.IsError ) continue;
+			var go = new GameObject( true, "ring " + k ) { WorldPosition = start, WorldRotation = WorldRotation, WorldScale = WorldScale };
+			go.AddComponent<ModelRenderer>().Model = mdl;
+			ringObjs.Add( go );
+		}
+	}
+
+	void RingDown()
+	{
+		CapSound.Play( "tech/ring_transporter3.wav", WorldPosition );
+		if ( ringMode == 0 ) return;
+		for ( int i = 0; i < 5; i++ ) ringFrom[i] = ringCur[i];
+		ringT0 = Time.Now; ringMode = 2;
+	}
+
+	void RingClear()
+	{
+		foreach ( var g in ringObjs ) if ( g.IsValid() ) g.Destroy();
+		ringObjs.Clear();
+		ringMode = 0;
+	}
+
 	void RingsFx()
 	{
-		if ( RingPh != ringPhSeen )
+		if ( ringMode == 0 || ringObjs.Count == 0 ) return;
+		for ( int i = 0; i < ringObjs.Count && i < 5; i++ )
 		{
-			var old = ringPhSeen; ringPhSeen = RingPh; sinceRingPhase = 0;
-			if ( RingPh == (int)RingPhase.Extending )
-			{
-				CapSound.Play( "tech/ring_transporter2.wav", WorldPosition );
-				foreach ( var g in ringObjs ) if ( g.IsValid() ) g.Destroy();
-				ringObjs.Clear();
-				var path = Wire.Menu.AssetManifest.Resolve( RingModelPath );
-				var mdl = path != null ? Model.Load( path ) : null;
-				if ( mdl != null && !mdl.IsError )
-					for ( int i = 0; i < 5; i++ )
-					{
-						var go = new GameObject( true, "ring " + (i + 1) ) { WorldPosition = WorldPosition, WorldRotation = WorldRotation, WorldScale = WorldScale };
-						go.AddComponent<ModelRenderer>().Model = mdl;
-						ringObjs.Add( go );
-					}
-			}
-			else if ( RingPh == (int)RingPhase.Teleporting )
-			{
-				Flash( RingEnd, 140, new Color( 0.8f, 0.95f, 1f ), 0.8f );
-			}
-			else if ( RingPh == (int)RingPhase.Returning )
-			{
-				CapSound.Play( "tech/ring_transporter3.wav", WorldPosition, 0.8f );
-				for ( int i = 0; i < ringObjs.Count; i++ ) if ( ringObjs[i].IsValid() ) { ringFrom = ringObjs[i].WorldPosition; }
-				retPos = ringObjs.Select( g => g.IsValid() ? g.WorldPosition : WorldPosition ).ToArray();
-			}
-			else if ( RingPh == (int)RingPhase.Idle )
-			{
-				foreach ( var g in ringObjs ) if ( g.IsValid() ) g.Destroy();
-				ringObjs.Clear();
-			}
-		}
-		if ( ringObjs.Count == 0 ) return;
-		var up = RingUp.Normal;
-		for ( int i = 0; i < ringObjs.Count; i++ )
-		{
-			if ( !ringObjs[i].IsValid() ) continue;
-			var home = WorldPosition;
-			var top = WorldPosition + up * (RingOff + 20f * (i + 1));
 			Vector3 pos;
-			if ( RingPh == (int)RingPhase.Returning )
+			if ( ringMode == 1 )
 			{
-				float k = Math.Clamp( sinceRingPhase / 1.0f, 0f, 1f ); k = k * k * (3 - 2 * k);
-				pos = Vector3.Lerp( retPos != null && i < retPos.Length ? retPos[i] : top, home, k );
+				float t = Time.Now - ringT0 - ringLeave[i];
+				pos = t < 0 ? ringStart : ringTarget[i] - (ringTarget[i] - ringStart) * MathF.Exp( -t );
 			}
 			else
 			{
-				// ring i leaves RingDelay[i] seconds after the start and takes about a second to arrive
-				float k = Math.Clamp( (sinceRingPhase - (RingDelay[i] - 0.1f)) / 1.0f, 0f, 1f ); k = k * k * (3 - 2 * k);
-				pos = Vector3.Lerp( home, top, k );
+				float t = Time.Now - ringT0 - RingReturn[i];
+				pos = t < 0 ? ringFrom[i] : ringStart - (ringStart - ringFrom[i]) * MathF.Exp( -t );
 			}
-			ringObjs[i].WorldPosition = pos;
+			ringCur[i] = pos;
+			if ( ringObjs[i].IsValid() ) ringObjs[i].WorldPosition = pos;
 		}
 	}
-	Vector3[] retPos;
+
+	/// <summary>energy_laser of the O'Neill easter egg: a beam from the ring straight up, refreshed every 0.1 s while it fires.</summary>
+	void RingLaser( Vector3 a, Vector3 b, float f )
+	{
+		if ( f < 2 ) return;
+		var go = new GameObject( true, "ring laser" ) { WorldPosition = a };
+		var lr = go.AddComponent<LineRenderer>();
+		lr.UseVectorPoints = true;
+		lr.VectorPoints = new List<Vector3> { a, b };
+		lr.Width = 14f;
+		lr.Color = new Color( 0.5f, 0.75f, 1f );
+		lr.Lighting = false; lr.Opaque = false; lr.CastShadows = false;
+		timed.Add( (go, Time.Now + 0.15f) );
+	}
 
 	// ---- shields: a bubble with a rim, flashing where it takes a hit ----
 

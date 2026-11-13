@@ -138,6 +138,7 @@ public sealed partial class CapVisual : Component
 			case nameof( CapKind.Dhd ): DhdTick(); break;
 			case nameof( CapKind.Iris ): IrisTick( Active ); break;
 			case nameof( CapKind.Rings ): RingsTick(); break;
+			case nameof( CapKind.RingPanel ): PanelTick(); break;
 		}
 				ExtraPartsTick();
 		FxTick();

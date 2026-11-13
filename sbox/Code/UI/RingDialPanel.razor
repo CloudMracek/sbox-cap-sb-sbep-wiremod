@@ -1,0 +1,68 @@
+@using System
+@using Sandbox
+@using Sandbox.UI
+@inherits PanelComponent
+@namespace Wire.Sbox
+
+@* ring_panel.lua: the "Dial" window (RingPanelCap): a digits-only text entry and the dial button, which runs "doringsdial <text>" *@
+<root class="ring-dial">
+    <div class="ring-win">
+        <label class="ring-title">Please enter the address of the ring you want to dial (digits only, none twice) or leave it empty to dial the nearest one.</label>
+        <div class="ring-row">
+            <TextEntry @ref="entry" class="ring-entry" Value=@Address OnTextEdited=@Edited />
+            <div class="ring-btn" @onclick=@DoDial>Dial</div>
+        </div>
+        <div class="ring-close" @onclick=@Close>x</div>
+    </div>
+</root>
+
+@code
+{
+    CapVisual panel;
+    static RingDialPanel instance;
+    string Address = "";
+    TextEntry entry;
+
+    public static void Open( CapVisual panel )
+    {
+        if ( instance.IsValid() ) instance.GameObject.Destroy();
+        var scene = Game.ActiveScene;
+        if ( scene is null ) return;
+        var go = scene.CreateObject();
+        go.Name = "ring dial menu";
+        go.Flags |= GameObjectFlags.NotSaved;
+        go.AddComponent<ScreenPanel>().ZIndex = 4000;
+        instance = go.AddComponent<RingDialPanel>();
+        instance.panel = panel;
+        Mouse.Visibility = MouseVisibility.Visible;
+    }
+
+    // OnTextChanged: only the digits stay, each one once
+    void Edited( string text )
+    {
+        var seen = "";
+        foreach ( var c in text ?? "" ) if ( char.IsDigit( c ) && !seen.Contains( c ) ) seen += c;
+        Address = seen;
+        if ( entry.IsValid() && entry.Text != Address ) entry.Text = Address;
+    }
+
+    void DoDial()
+    {
+        if ( panel.IsValid() ) panel.PanelDialRpc( Address );
+        Close();
+    }
+
+    void Close()
+    {
+        Mouse.Visibility = MouseVisibility.Auto;
+        GameObject.Destroy();
+    }
+
+    protected override void OnUpdate()
+    {
+        if ( Input.EscapePressed ) { Input.EscapePressed = false; Close(); return; }
+        if ( !panel.IsValid() ) Close();
+    }
+
+    protected override int BuildHash() => HashCode.Combine( Address );
+}

@@ -29,7 +29,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( s.Inputs.Length > 0 ) WireLib.CreateInputs( this, s.Inputs );
 		if ( s.Outputs.Length > 0 ) WireLib.CreateOutputs( this, s.Outputs );
 		if ( s.Kind is CapKind.Gate or CapKind.Dhd or CapKind.Iris || this is CapIrisComputer ) Wire.Cap.Stargate.StargateHost.For( w ).Track( this );
-		if ( s.Kind == CapKind.Rings ) Wire.Cap.Rings.RingsHost.For( w ).Track( this );
+		if ( s.Kind is CapKind.Rings or CapKind.RingPanel ) Wire.Cap.Rings.RingsHost.For( w ).Track( this );
 		if ( Wire.Cap.Transport.TransportHost.Handles( this ) ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
 		if ( Wire.Cap.Shield.ShieldHost.Handles( this ) ) Wire.Cap.Shield.ShieldHost.For( w ).Track( this );
 		if ( Wire.Cap.Weapons.WeaponHost.Handles( this ) ) Wire.Cap.Weapons.WeaponHost.For( w ).Track( this );
@@ -138,16 +138,16 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 			case "Disable Use": UseDisabled = v > 0; return;
 			case "Disable Sound": SoundDisabled = v > 0; return;
 			case "Dial Closest":
-				if ( v >= 1 && Kind == CapKind.Rings && RingsLive ) Wire.Cap.Rings.RingsHost.For( World ).Dial( this, "" );
+				if ( Kind == CapKind.Rings && RingsLive && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { } dc ) { dc.WireDialClosest( v > 0 ); Wire.Cap.Rings.RingsHost.For( World ).Flush(); }
 				return;
 			case "Set Range":
-				if ( v >= 1 && Kind == CapKind.Rings && RingsLive && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { Busy: false } rn ) rn.WireRange = v;
+				if ( Kind == CapKind.Rings && RingsLive && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { } rn ) rn.WireSetRange( v );
 				return;
 			case "UnUsable":
-				if ( Kind == CapKind.Rings && RingsLive && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { } ru ) { ru.Unusable = v != 0; ru.Busy = v != 0 || ru.Phase != Wire.Cap.Rings.RingPhase.Idle; Refresh(); }
+				if ( Kind == CapKind.Rings && RingsLive && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { } ru ) { ru.WireUnusable( v > 0 ); Wire.Cap.Rings.RingsHost.For( World ).Flush(); Refresh(); }
 				return;
 			case "Dial Address" when Kind == CapKind.Rings:
-				if ( RingsLive ) { if ( value is string ra && ra != "" ) Wire.Cap.Rings.RingsHost.For( World ).Dial( this, ra ); }
+				if ( RingsLive ) { if ( value is string ra && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { } da ) { da.WireDialAddress( ra ); Wire.Cap.Rings.RingsHost.For( World ).Flush(); } }
 				else if ( value is string rs && rs != "" ) RingDial( rs );
 				return;
 			case "Start String Dial":
@@ -175,7 +175,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public override void Use( IGamePlayer? activator, IGameEntity? caller )
 	{
 		if ( UseDisabled ) return;
-		if ( Kind == CapKind.RingPanel && RingsLive ) { Wire.Cap.Rings.RingsHost.For( World ).PanelDial( this, "" ); return; }
+		if ( Kind == CapKind.RingPanel ) return; // the panel is used through RingsHost.PanelUse (3D aim) by the engine layer
 		if ( Kind == CapKind.Dhd && Simulated ) { Wire.Cap.Stargate.StargateHost.For( World ).Press( this, 13 ); return; }
 		if ( Kind is CapKind.Gate or CapKind.Dhd or CapKind.Rings ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) ) { Wire.Cap.Weapons.DroneHost.For( World ).Use( this ); return; }

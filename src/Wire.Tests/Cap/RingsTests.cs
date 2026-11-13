@@ -156,18 +156,64 @@ public class RingsHostTests
 		Assert.Equal( 1.0, a.Outputs["Usable"].Value );
 	}
 
-	[Fact]
-	public void PanelUseDialsTheNearestRing()
+	static (WireWorld w, CapEntityDevice a, CapEntityDevice b, CapEntityDevice panel) PanelSetup( string panelClass = "ring_panel_ancient" )
 	{
 		var game = new FakeWorld(); var w = new WireWorld { Game = game, TickInterval = 0.05 };
 		var a = (CapEntityDevice)EntityRegistry.Create( w, "ring_base_ancient" )!;
 		var b = (CapEntityDevice)EntityRegistry.Create( w, "ring_base_ancient" )!;
-		var panel = (CapEntityDevice)EntityRegistry.Create( w, "ring_panel_ancient" )!;
+		var panel = (CapEntityDevice)EntityRegistry.Create( w, panelClass )!;
 		((FakeEntity)game.EntityOf( a )!).Pos = new Vec3( 0, 0, 0 );
 		((FakeEntity)game.EntityOf( b )!).Pos = new Vec3( 2000, 0, 0 );
 		((FakeEntity)game.EntityOf( panel )!).Pos = new Vec3( 100, 0, 0 );
-		panel.Use( null, null );
+		((ICapDevice)a).RingAddress = "11"; ((ICapDevice)b).RingAddress = "22";
+		return (w, a, b, panel);
+	}
+
+	[Fact]
+	public void PanelButtonsTypeAnAddressAndDialDials()
+	{
+		var (w, a, b, panel) = PanelSetup();
+		var host = RingsHost.For( w );
+		Assert.Equal( RingPanelUse.Pressed, host.PanelUse( panel, "2" ) );
+		var p = host.PanelOf( panel )!;
+		Assert.Equal( "2", p.AddressText );
+		for ( int i = 0; i < 12; i++ ) w.Tick();
+		host.PanelUse( panel, "2" ); // a digit is only taken once
+		Assert.Equal( "2", p.AddressText );
+		host.PanelUse( panel, "DIAL" );
+		Assert.Equal( 1.0, a.Outputs!["Usable"].Value ); // no ring has address 2: the dial fails and nothing moves
+		Assert.Equal( 1.0, b.Outputs!["Usable"].Value );
+	}
+
+	[Fact]
+	public void PanelWithoutAimOpensTheMenuAndDialsTheTypedAddress()
+	{
+		var (w, a, b, panel) = PanelSetup();
+		var host = RingsHost.For( w );
+		Assert.Equal( RingPanelUse.Menu, host.PanelUse( panel, null ) );
+		Assert.True( host.PanelDial( panel, "22" ) );
 		Assert.Equal( 0.0, a.Outputs!["Usable"].Value );
-		Assert.Equal( 0.0, b.Outputs!["Usable"].Value );
+		Assert.Equal( 1.0, b.Outputs!["Active"].Value );
+	}
+
+	[Fact]
+	public void PanelAimingPicksTheButtonUnderTheCrosshair()
+	{
+		Assert.Equal( "DIAL", RingPanel.Aiming( "ring_panel_ancient", new Vec3( 1.53, 0.2, 8.0 ) ) );
+		Assert.Equal( "8", RingPanel.Aiming( "ring_panel_ancient", new Vec3( 1.53, 2.5, 4.6 ) ) );
+		Assert.Null( RingPanel.Aiming( "ring_panel_goauld", new Vec3( 2.55, 0, 0 ) ) );
+	}
+
+	[Fact]
+	public void WireUnusableBlocksDialAndClosestDials()
+	{
+		var (w, a, b, _) = PanelSetup();
+		a.TriggerInput( "UnUsable", 1.0, null );
+		Assert.Equal( 0.0, a.Outputs!["Usable"].Value );
+		a.TriggerInput( "Dial Closest", 1.0, null );
+		Assert.Equal( 1.0, b.Outputs!["Usable"].Value );
+		a.TriggerInput( "UnUsable", 0.0, null );
+		a.TriggerInput( "Dial Closest", 1.0, null );
+		Assert.Equal( 0.0, b.Outputs["Usable"].Value );
 	}
 }

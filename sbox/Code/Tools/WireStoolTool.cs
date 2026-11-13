@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Sandbox;
 using Wire.Entities;
+using Wire.Gates;
 using Wire.Tools;
 using CoreTool = Wire.Tools.WireTool;
 using static Wire.Sbox.SboxConvert;
@@ -74,7 +75,7 @@ public sealed class WireStoolTool : ToolMode, IWireTool
 }
 
 /// <summary>The stool environment on S&amp;box objects: devices are scaled dev boxes carrying a <see cref="DeviceEntity"/> (see WireSpawn).</summary>
-sealed class SboxToolEnv : IToolEnv
+sealed class SboxToolEnv : IToolEnv, IToolEnvE, IToolEnvGroupD
 {
 	readonly WireStoolTool tool;
 	readonly WireSystem sys;
@@ -166,6 +167,38 @@ sealed class SboxToolEnv : IToolEnv
 
 	public Vec3 ObbMins( IGameEntity ent ) => ent.OBBMins();
 	public Vec3 ObbMaxs( IGameEntity ent ) => ent.OBBMaxs();
+	// ---- IToolEnvE: gates and chips. Chips (expression2, cpu, gpu...) have no S&box entity yet: the defaults refuse. ----
+	public IGameEntity MakeGate( string action, bool noclip, Vec3 pos, Ang ang, string model )
+	{
+		if ( GateActions.Get( action ) is not { IsBanned: false } ) return null;
+		var go = WireSpawn.Device( "wire_gate", new Transform( ToS( pos ), Rot( ang ) ), default, true );
+		go.AddComponent<GateEntity>().Action = action;
+		Ownable.Set( go, caller );
+		go.NetworkSpawn( true, null );
+		tool.TrackCreated( go );
+		Created.Add( go );
+		return sys.Game.Wrap( go );
+	}
+
+	// ---- IToolEnvGroupD: the wheel's motor constraint and the value tool's message have no S&box counterpart yet ----
+	public WheelMotor CreateMotor( IGameEntity wheel, IGameEntity target, int bone, Vec3 lpos1, Vec3 lpos2, double friction, double torque, double forcetime, double nocollide, double forcelimit ) => null;
+	public void AddCleanup( string type, IGameConstraint constraint ) { }
+	public void DeleteOnRemove( IGameEntity owner, IGameEntity dependent )
+	{
+		if ( Go( owner ) is { } o && Go( dependent ) is { } d ) o.GetOrAddComponent<DeleteWith>().Dependents.Add( d );
+	}
+	public void SendValues( IReadOnlyList<ValueEntry> values ) { }
+
 	public WireDevice LookupDevice( IGameEntity ent ) => ent == null ? null : sys.Game.NodeOf( ent ) as WireDevice;
 	public void Notify( string text, int type, double duration ) => Owner?.AddNotify( text, type, duration );
+}
+
+/// <summary>owner:DeleteOnRemove(ent): the listed objects are destroyed with the owner.</summary>
+public sealed class DeleteWith : Component
+{
+	public List<GameObject> Dependents { get; } = new();
+	protected override void OnDestroy()
+	{
+		foreach ( var d in Dependents ) if ( d.IsValid() ) d.Destroy();
+	}
 }

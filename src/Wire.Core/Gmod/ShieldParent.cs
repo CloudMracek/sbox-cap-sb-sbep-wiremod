@@ -25,6 +25,10 @@ public class ShieldParent : Entity
 	public string Engage = "", Disengage = "";
 	public string[] Fail = Array.Empty<string>();
 	public List<Entity> AllowedPlayers = new();
+	/// <summary>ENT.Sounds of the generator (self.Parent.Sounds.Disengage).</summary>
+	public ShieldSounds Sounds = new();
+	/// <summary>ENT:GetFrequency() of the generator (the shield calls self.Parent:GetFrequency()).</summary>
+	public virtual double? GetFrequency() => Frequency;
 	public virtual bool Enabled() => Shield != null && Shield.IsValid();
 	public virtual void Status( bool b, bool nosound = false ) { }
 	public virtual void Hit( double strength, Vec3 normal, Vec3 pos, double? fireFrequency = null ) { }

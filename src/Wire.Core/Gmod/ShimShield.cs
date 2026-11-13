@@ -153,9 +153,17 @@ public sealed partial class EffectData
 public sealed partial class TraceRes
 {
 	public Vec3 StartPos;
+	/// <summary>trace.Normal: the unit direction of the trace.</summary>
+	public Vec3 Normal;
 	public bool HitNonWorld, HitNoDraw, HitSky, HitShield;
 	public int HitBox, HitGroup, MatType, PhysicsBone;
-	public TraceRes Copy() => (TraceRes)MemberwiseClone();
+	/// <summary>table.Copy of the trace result (field by field: MemberwiseClone is not on the S&box whitelist).</summary>
+	public TraceRes Copy() => new TraceRes
+	{
+		Hit = Hit, HitWorld = HitWorld, HitPos = HitPos, HitNormal = HitNormal, Entity = Entity, Fraction = Fraction,
+		StartPos = StartPos, Normal = Normal, HitNonWorld = HitNonWorld, HitNoDraw = HitNoDraw, HitSky = HitSky, HitShield = HitShield,
+		HitBox = HitBox, HitGroup = HitGroup, MatType = MatType, PhysicsBone = PhysicsBone,
+	};
 }
 
 public static partial class util

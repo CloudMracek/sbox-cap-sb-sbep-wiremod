@@ -108,10 +108,10 @@ public static partial class util
 	public static TraceRes TraceLine( Trace t )
 	{
 		var w = GmodWorld.Current;
-		if ( w.Tracer != null ) return w.Tracer( t );
+		if ( w.Tracer != null ) { var tr = w.Tracer( t ); tr.StartPos = t.start; tr.Normal = SourceMath.Normalized( t.endpos - t.start ); return tr; }
 		var data = new TraceData { Start = t.start, EndPos = t.endpos, Filter = t.filter.Where( e => e?.Backing != null ).Select( e => e.Backing! ).ToList() };
 		var r = w.Game.TraceLine( data );
-		return new TraceRes { Hit = r.Hit, HitWorld = r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction };
+		return new TraceRes { Hit = r.Hit, HitWorld = r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction, StartPos = t.start, Normal = SourceMath.Normalized( t.endpos - t.start ) };
 	}
 	public static void Effect( string name, EffectData d ) => GmodWorld.Current.RaiseEffect( name, d );
 	public static void PrecacheModel( string model ) { }
@@ -230,8 +230,8 @@ public static partial class StarGate
 	public static bool NotSpawnable( string cls, Entity? ply ) => false;
 	/// <summary>StarGate.GetConstrainedEnts(ent, max): GAP, the depth limit is not modelled; every constrained entity is returned (null when there are none).</summary>
 	public static List<Entity>? GetConstrainedEnts( Entity e, int max ) => constraint.HasConstraints( e ) ? constraint.GetAllConstrainedEntities( e ) : null;
-	/// <summary>StarGate.GetEntityCentre(ent): the centre of the entity's bounds; GAP: the origin of the entity.</summary>
-	public static Vec3 GetEntityCentre( Entity e ) => e.GetPos();
+	/// <summary>StarGate.GetEntityCentre(ent): the centre of the entity (LocalToWorld(OBBCenter)).</summary>
+	public static Vec3 GetEntityCentre( Entity e ) => e.LocalToWorld( e.OBBCenter() );
 	/// <summary>StarGate.WireRD.PostEntityPaste(self, ply, ent, created): GAP, the wire / resource distribution paste hook is the engine layer's.</summary>
 	public static void WireRDPostEntityPaste( Entity self, Entity? ply, Entity ent, object? created ) { }
 }

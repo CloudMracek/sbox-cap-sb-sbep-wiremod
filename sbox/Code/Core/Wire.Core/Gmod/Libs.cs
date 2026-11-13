@@ -7,7 +7,7 @@ using System.Linq;
 namespace Wire.Gmod;
 
 /// <summary>Global functions of GMod (CurTime(), IsValid(), ...); use with <c>using static Wire.Gmod.Gmod;</c>.</summary>
-public static class Gmod
+public static partial class Gmod
 {
 	public static double CurTime() => GmodWorld.Current.CurTime;
 	public static bool IsValid( Entity? e ) => e != null && e.IsValid();
@@ -96,7 +96,7 @@ public sealed class Trace
 }
 
 /// <summary>The TraceResult of util.TraceLine, with entities as the shim has them.</summary>
-public sealed class TraceRes
+public sealed partial class TraceRes
 {
 	public bool Hit, HitWorld;
 	public Vec3 HitPos, HitNormal;
@@ -105,15 +105,15 @@ public sealed class TraceRes
 }
 
 /// <summary>util.* of GMod.</summary>
-public static class util
+public static partial class util
 {
 	public static TraceRes TraceLine( Trace t )
 	{
 		var w = GmodWorld.Current;
-		if ( w.Tracer != null ) return w.Tracer( t );
+		if ( w.Tracer != null ) { var tr = w.Tracer( t ); tr.StartPos = t.start; tr.Normal = SourceMath.Normalized( t.endpos - t.start ); return tr; }
 		var data = new TraceData { Start = t.start, EndPos = t.endpos, Filter = t.filter.Where( e => e?.Backing != null ).Select( e => e.Backing! ).ToList() };
 		var r = w.Game.TraceLine( data );
-		return new TraceRes { Hit = r.Hit, HitWorld = r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction };
+		return new TraceRes { Hit = r.Hit, HitWorld = r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction, StartPos = t.start, Normal = SourceMath.Normalized( t.endpos - t.start ) };
 	}
 	public static void Effect( string name, EffectData d ) => GmodWorld.Current.RaiseEffect( name, d );
 	public static void PrecacheModel( string model ) { }
@@ -121,11 +121,11 @@ public static class util
 }
 
 /// <summary>constraint.* of GMod, over the constraints of the engine layer.</summary>
-public static class constraint
+public static partial class constraint
 {
 	/// <summary>constraint.NoCollide: the shim keeps no collision pairs (scripted entities have no collision shapes).</summary>
-	public static void NoCollide( Entity a, Entity b, int bone1, int bone2 ) { }
-	public static void Weld( Entity a, Entity b, int bone1, int bone2, double forcelimit, bool nocollide ) { }
+	public static void NoCollide( Entity a, Entity b, int bone1, int bone2 ) => GmodWorld.Current.OnNoCollide?.Invoke( a, b );
+	public static Constraint? Weld( Entity a, Entity b, int bone1, int bone2, double forcelimit, bool nocollide ) => GmodWorld.Current.OnWeld?.Invoke( a, b, forcelimit, nocollide );
 	public static bool HasConstraints( Entity e ) => e.Backing != null && e.World.Game.GetAllConstrainedEntities( e.Backing ) is { Count: > 1 };
 	public static List<Entity> GetAllConstrainedEntities( Entity e )
 	{
@@ -136,7 +136,7 @@ public static class constraint
 }
 
 /// <summary>hook.Call / hook.Add of the GAMEMODE hooks the addon fires.</summary>
-public static class hook
+public static partial class hook
 {
 	public static void Add( string name, string id, Func<object?[], object?> fn )
 	{
@@ -200,7 +200,7 @@ public static class duplicator
 }
 
 /// <summary>The StarGate.* helpers the Lua calls (lua/stargate/shared and server).</summary>
-public static class StarGate
+public static partial class StarGate
 {
 	/// <summary>StarGate.RampOffset.Ring / RingP (lua/stargate/shared/init.lua): ramp model -> (offset, optional angle).</summary>
 	public static readonly Dictionary<string, (Vec3 Pos, Ang? Ang)> RampOffsetRing = new()
@@ -232,8 +232,8 @@ public static class StarGate
 	public static bool NotSpawnable( string cls, Entity? ply ) => false;
 	/// <summary>StarGate.GetConstrainedEnts(ent, max): GAP, the depth limit is not modelled; every constrained entity is returned (null when there are none).</summary>
 	public static List<Entity>? GetConstrainedEnts( Entity e, int max ) => constraint.HasConstraints( e ) ? constraint.GetAllConstrainedEntities( e ) : null;
-	/// <summary>StarGate.GetEntityCentre(ent): the centre of the entity's bounds; GAP: the origin of the entity.</summary>
-	public static Vec3 GetEntityCentre( Entity e ) => e.GetPos();
+	/// <summary>StarGate.GetEntityCentre(ent): the centre of the entity (LocalToWorld(OBBCenter)).</summary>
+	public static Vec3 GetEntityCentre( Entity e ) => e.LocalToWorld( e.OBBCenter() );
 	/// <summary>StarGate.WireRD.PostEntityPaste(self, ply, ent, created): GAP, the wire / resource distribution paste hook is the engine layer's.</summary>
 	public static void WireRDPostEntityPaste( Entity self, Entity? ply, Entity ent, object? created ) { }
 }

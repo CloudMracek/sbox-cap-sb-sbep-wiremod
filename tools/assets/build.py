@@ -175,8 +175,8 @@ PHYS_HULL_RENDER = '''					{
 						parent_bone = ""
 						surface_prop = "%s"
 						collision_prop = "default"
-						faceMergeAngle = 20.0
-						maxHullVertices = 32
+						faceMergeAngle = 5.0
+						maxHullVertices = 128
 					},'''
 PHYS_FILE = '''					{
 						_class = "PhysicsHullFile"

@@ -52,23 +52,37 @@ def _ext(pts):
     lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]
     return lo, hi
 
-# yaw turns (and a mirror) tried to bring the physics into the render mesh's frame
-_ROTS = [lambda v: (v[0], v[1], v[2]), lambda v: (-v[1], v[0], v[2]), lambda v: (-v[0], -v[1], v[2]), lambda v: (v[1], -v[0], v[2])]
+# the 24 proper rotations (axis permutations with signs, det +1): the solid's bone frame can differ from the render frame by any of them
+def _make_rots():
+    import itertools
+    out = []
+    for perm in itertools.permutations(range(3)):
+        for sg in itertools.product((1, -1), repeat=3):
+            # determinant of the signed permutation matrix
+            inv = sum(1 for i in range(3) for j in range(i + 1, 3) if perm[i] > perm[j])
+            if (-1) ** inv * sg[0] * sg[1] * sg[2] != 1: continue
+            out.append((lambda p, s: (lambda v: (s[0] * v[p[0]], s[1] * v[p[1]], s[2] * v[p[2]])))(perm, sg))
+    out.sort(key=lambda f: 0 if f((1, 2, 3)) == (1, 2, 3) else 1)  # identity first: wins ties
+    return out
+_ROTS = _make_rots()
 
 def align(pieces, render_pts):
-    """The .phy frame of some models differs from the render mesh frame by a yaw; pick the turn whose bounds fit the render bounds best.
-    The collider is written in S&box axes directly (the physics OBJ import does not rotate, unlike the render OBJ)."""
+    """The .phy frame of some models differs from the render mesh frame by a rotation (bone pose); pick the one whose bounds fit the render bounds best."""
     rlo, rhi = _ext(render_pts)
     allv = [v for vs, _ in pieces for v in vs]
+    tol = 2e-3 * max(1.0, max(rhi[i] - rlo[i] for i in range(3)))
     best = None
     for r in _ROTS:
         lo, hi = _ext([r(v) for v in allv])
         err = sum(abs(lo[i] - rlo[i]) + abs(hi[i] - rhi[i]) for i in range(3))
-        if best is None or err < best[0] - 1e-6: best = (err, r)
+        if best is None or err < best[0] - tol: best = (err, r)
     return best[1]
 
 def write_obj(path, pieces, rot=None):
     rot = rot or _ROTS[0]
+    # the importer treats OBJ as Y-up and turns it (x,y,z)->(z,x,y), for the collider as for the render mesh: pre-apply the inverse (same as srcmodel.yup)
+    f = rot
+    rot = lambda v: (lambda q: (q[1], q[2], q[0]))(f(v))
     lines = []; base = 1
     for i, (verts, tris) in enumerate(pieces):
         lines.append("o piece_%d" % i)

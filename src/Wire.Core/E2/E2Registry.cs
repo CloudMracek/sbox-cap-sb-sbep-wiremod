@@ -402,6 +402,8 @@ public sealed class E2Registry : IE2Registry
 		Lib.HttpLib.Register( r );
 		Lib.FilesLib.Register( r );
 		Lib.HologramLib.Register( r );
+		Lib.EgpObjectLib.Register( r );
+		Lib.EgpLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );
@@ -411,6 +413,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.EntityLib.PostInit( r );
 		Lib.SelfAwareLib.PostInit( r );
 		Lib.WirelinkLib.PostInit( r );
+		Lib.EgpObjectLib.PostInit( r );
 		// wire_expression2_PostLoadExtensions: table.sort(extensions.list)
 		r.Extensions.Sort( string.CompareOrdinal );
 		return r;

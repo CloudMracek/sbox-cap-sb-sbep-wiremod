@@ -171,7 +171,7 @@ public class CoreLibTests
 		var mentioned = new HashSet<string?>();
 		foreach ( var data in new IEnumerable<object[]>[]
 		{
-			FirstRun, NumberLibTests.Cases, NumberLibTests.StringCases,
+			FirstRun, EgpLibTests.Cases, EgpLibTests.ObjCases, NumberLibTests.Cases, NumberLibTests.StringCases,
 			StringLibTests.NumCases, StringLibTests.StrCases, StringLibTests.ArrCases,
 			BitwiseLibTests.Cases, BitwiseLibTests.StrCases,
 			VectorLibTests.Cases, VectorLibTests.ApproxCases, VectorLibTests.VecCases, VectorLibTests.VecApproxCases,

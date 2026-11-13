@@ -14,6 +14,9 @@ public static class EntityRegistry
 	static EntityRegistry()
 	{
 		Add( w => new WireButton( w ) );
+		Add( w => new WireEgp( w ) );
+		Add( w => new WireEgpEmitter( w ) );
+		Add( w => new WireEgpHud( w ) );
 		Add( w => new WireDynamicButton( w ) );
 		Add( w => new WireValue( w ) );
 		Add( w => new WireInputKey( w ) );

@@ -98,6 +98,9 @@ public static class EntityRegistry
 		Add( w => new WireColorer( w ) );
 		Add( w => new WirePainter( w ) );
 		Add( w => new WireMaterializer( w ) );
+		Add( w => new WireClutch( w ) );
+		Add( w => new WireBuoyancy( w ) );
+		Add( w => new WireBalloonDeployer( w ) );
 		Add( w => new WireVectorThruster( w ) );
 	}
 

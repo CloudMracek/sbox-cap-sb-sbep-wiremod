@@ -544,6 +544,25 @@ class FakeWorld : IGameWorld
 		Made.Add( c );
 		return c;
 	}
+	public IGameConstraint? CreateClutchSocket( IGameEntity e1, IGameEntity e2, double friction )
+	{
+		var c = new FakeConstraint { Kind = "Clutch", ForceLimit = friction };
+		Made.Add( c );
+		return c;
+	}
+	public (IGameConstraint Constraint, IGameEntity? Rope)? CreateRope( IGameEntity e1, IGameEntity e2, int bone2, Vec3 l1, Vec3 l2, double length, double addLength, double forceLimit, double width, string material )
+	{
+		var c = new FakeConstraint { Kind = "Rope", ForceLimit = addLength };
+		Made.Add( c );
+		return (c, null);
+	}
+	public IGameEntity? CreateBalloon( string model, IGamePlayer? owner, Vec3 pos, WireColor color, double force, bool indestructible )
+	{
+		var e = new FakeEntity( 700 + Spawned.Count, "gmod_balloon" ) { Pos = pos, Model = model, Phys = new FakePhysics() };
+		Spawned.Add( e );
+		Entities[e.EntIndex] = e;
+		return e;
+	}
 	public readonly List<string> Decals = new();
 	public void Decal( string name, Vec3 start, Vec3 end, IGameEntity ignore ) => Decals.Add( name );
 	public IGameConstraint? CreateNoCollide( IGameEntity e1, IGameEntity e2, int b1, int b2 )

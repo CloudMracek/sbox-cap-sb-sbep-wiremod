@@ -210,6 +210,11 @@ public interface IGameWorld
 	/// </summary>
 	void HttpFetch( string url, System.Action<string, double> onSuccess, System.Action<string> onError ) { }
 
+	// ---- game.SinglePlayer() / file.* of the wire storage devices (hdd): the player-independent data directory ----
+	bool SinglePlayer() => false;
+	bool FileExists( string path ) => false;
+	string? FileRead( string path ) => null;
+	void FileWrite( string path, string data ) { }
 	// ---- files.lua (E2): transfers to and from the player's own data directory. No IO happens in wire. ----
 
 	/// <summary>

@@ -131,6 +131,7 @@ public sealed class WireWorld
 	public WireTimers Timers { get; }
 	/// <summary>The numpad impulses wire devices register (numpad.OnDown / OnUp).</summary>
 	public Entities.WireNumpad Numpad { get; } = new();
+	public Entities.WireHooks Hooks { get; } = new();
 
 	public WireWorld()
 	{

@@ -163,6 +163,9 @@ public class WireNumpadDevice : WireDevice
 		WireLib.CreateOutputs( this, KeyNames );
 	}
 
+	public override bool HasReadCell => true;
+	public override bool HasWriteCell => true;
+
 	public override double? ReadCell( double address )
 	{
 		address = Math.Floor( address );

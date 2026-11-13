@@ -132,6 +132,8 @@ public class WireValue : WireDevice
 		values = vals;
 	}
 
+	public override bool HasReadCell => true;
+
 	public override double? ReadCell( double address )
 	{
 		int a = (int)Math.Floor( address );

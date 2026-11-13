@@ -372,6 +372,8 @@ public sealed class GameConstraint
 	public string Type { get; set; } = "";
 	public bool IsValid { get; set; } = true;
 	public IGameEntity?[] Ents { get; set; } = new IGameEntity?[6];
+	/// <summary>The live constraint behind this entry (what constraint.FindConstraints(...).Constraint is), when the host can name it.</summary>
+	public IGameConstraint? Handle { get; set; }
 	public GameConstraint() { }
 	public GameConstraint( string type, IGameEntity? ent1, IGameEntity? ent2 ) { Type = type; Ents[0] = ent1; Ents[1] = ent2; }
 }
@@ -458,6 +460,8 @@ public interface IGamePlayer : IGameEntity
 	void E2Caption( string text, double duration, bool fromPlayer );
 	/// <summary>WireLib.ClientError: the "wire_clienterror" net message (shown to the player as an error).</summary>
 	void WireClientError( string message );
+	/// <summary>net.Start(message) ... net.Send(player): a wire client message with its arguments (bits as bool, numbers as double, strings, entities); the engine layer shows what it can.</summary>
+	void WireNet( string message, params object?[] args ) { }
 	/// <summary>Player:Kill().</summary>
 	void Kill();
 	/// <summary>Player:ExitVehicle().</summary>

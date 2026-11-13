@@ -101,12 +101,9 @@ public class CapToolTests
 	[InlineData( "stargate_cloaking" )]
 	[InlineData( "stargate_dhd" )]
 	[InlineData( "stargate_iris" )]
-	[InlineData( "stargate_shield" )]
 	[InlineData( "stargate_shield_identifier" )]
 	[InlineData( "supergate_dhd" )]
 	[InlineData( "tampered_zpm" )]
-	[InlineData( "tokra_shield_emmiter" )]
-	[InlineData( "tokra_shield_key" )]
 	[InlineData( "tollan_disabler" )]
 	[InlineData( "wraith_bomb" )]
 	[InlineData( "wraith_harvester" )]
@@ -150,6 +147,37 @@ public class CapToolTests
 		Assert.Equal( 39.0, s["toggle"] );
 		Assert.False( s.ContainsKey( "model" ) );
 		Assert.False( s.ContainsKey( "autoweld" ) );
+	}
+
+	[Fact]
+	public void StargateShieldRefusesPlayersAndTheLimitButUpdatesItsOwnClass()
+	{
+		// stargate_shield.lua: a hit on a shield_generator updates it (return true), no second one is spawned
+		var env = Mk( "stargate_shield" );
+		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( new FakePlayer( 9, "x" ), Up, Up ) ) );
+		env.LimitReached = true;
+		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
+		env.LimitReached = false;
+		Assert.Empty( env.Made );
+		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
+		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( env.Made[0], Vec3.Zero, Up ) ) );
+		Assert.Single( env.Made );
+	}
+
+	[Theory]
+	[InlineData( "tokra_shield_emmiter" )]
+	[InlineData( "tokra_shield_key" )]
+	public void TokraShieldToolsRefusePlayersAndTheLimitOnlyLikeTheLua( string tool )
+	{
+		// tokra_shield_emmiter.lua / tokra_shield_key.lua have no own-class refusal
+		var env = Mk( tool );
+		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( new FakePlayer( 9, "x" ), Up, Up ) ) );
+		env.LimitReached = true;
+		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
+		env.LimitReached = false;
+		Assert.Empty( env.Made );
+		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
+		Assert.Single( env.Made );
 	}
 
 	[Fact]

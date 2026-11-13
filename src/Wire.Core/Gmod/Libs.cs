@@ -42,7 +42,7 @@ public static class timer
 }
 
 /// <summary>ents.* of GMod.</summary>
-public static class ents
+public static partial class ents
 {
 	public static Entity Create( string className ) => GmodWorld.Current.Create( className );
 
@@ -113,7 +113,7 @@ public static partial class util
 		var r = w.Game.TraceLine( data );
 		return new TraceRes { StartPos = t.start, Hit = r.Hit, HitWorld = r.HitWorld, HitNonWorld = r.Hit && !r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction, Normal = SourceMath.Normalized( t.endpos - t.start ) };
 	}
-	public static void Effect( string name, EffectData d ) => GmodWorld.Current.RaiseEffect( name, d );
+	public static void Effect( string name, EffectData d ) => GmodWorld.Current.RaiseEffect( name, d.Clone() );
 	public static void PrecacheModel( string model ) { }
 	public static void BlastDamage( Entity? inflictor, Entity? attacker, Vec3 pos, double radius, double damage ) => GmodWorld.Current.RaiseBlast( inflictor, attacker, pos, radius, damage );
 }

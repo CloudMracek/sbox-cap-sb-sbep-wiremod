@@ -185,7 +185,7 @@ public partial class Entity
 	public object? GetWire( string name ) => wireOut.TryGetValue( name, out var v ) ? v : null;
 
 	// ---- physics ----
-	public void PhysicsInit( int solid ) { phys ??= new PhysObj( this ); }
+	public void PhysicsInit( int solid ) { phys ??= Backing?.GetPhysicsObject() is { } bp ? new PhysObj( this, bp ) : new PhysObj( this ); }
 	public PhysObj? GetPhysicsObject()
 	{
 		if ( phys != null ) return phys;
@@ -237,7 +237,7 @@ public partial class Entity
 
 	// ---- per-entity tables of a Lua ENT that other code pokes ----
 	public readonly Dictionary<string, object?> Tbl = new();
-	public object? this[string key] { get => Tbl.TryGetValue( key, out var v ) ? v : null; set => Tbl[key] = value; }
+	public object? this[string key] { get => Tbl.TryGetValue( key, out var v ) ? v : TblFallback( key ); set => Tbl[key] = value; }
 }
 
 /// <summary>PhysObj: what the scripts call on Entity:GetPhysicsObject(). Scripted entities get a kinematic body, engine entities their own.</summary>
@@ -252,7 +252,7 @@ public sealed partial class PhysObj
 	public void EnableCollisions( bool b ) { collisions = b; backing?.EnableCollisions( b ); }
 	public void EnableMotion( bool b ) { motion = b; backing?.EnableMotion( b ); }
 	public bool IsMotionEnabled() => backing?.IsMotionEnabled() ?? motion;
-	public void SetPos( Vec3 p ) { if ( backing != null ) backing.SetPos( p ); else ent.SetPos( p ); }
+	public void SetPos( Vec3 p ) { backing?.SetPos( p ); ent.SetPos( p ); } // the entity follows its body (a scripted entity on an engine body has both)
 	public Vec3 GetPos() => backing?.GetPos() ?? ent.GetPos();
 	public void ApplyForceCenter( Vec3 f ) => backing?.ApplyForceCenter( f );
 }
@@ -272,4 +272,6 @@ public sealed partial class EffectData
 	public double Magnitude, Scale, Radius;
 	public Entity? Entity;
 	public int Flags;
+	/// <summary>The effect table is copied when it is handed to util.Effect (the engine reads it later; the Lua reuses one EffectData for two calls).</summary>
+	public EffectData Clone() => new EffectData { Origin = Origin, Start = Start, Normal = Normal, Magnitude = Magnitude, Scale = Scale, Radius = Radius, Entity = Entity, Flags = Flags };
 }

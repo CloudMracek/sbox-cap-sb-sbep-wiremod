@@ -106,8 +106,6 @@ public partial class Entity
 	/// <summary>Player:SetViewEntity(ent): GAP, the view belongs to the engine layer, which reads this.</summary>
 	public Entity? ViewEntity;
 	public void SetViewEntity( Entity e ) => ViewEntity = e;
-	/// <summary>Player:EyeAngles().</summary>
-	public Ang EyeAngles() => GetAngles();
 	/// <summary>Player:ConCommand(line): the console command runs on the server (concommand.Add of the entity).</summary>
 	public void ConCommand( string line )
 	{

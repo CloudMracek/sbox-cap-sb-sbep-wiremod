@@ -23,12 +23,6 @@ public static partial class util
 	public static bool tobool( object? v ) => Gmod.tobool( v );
 }
 
-/// <summary>game.SinglePlayer(): the engine layer knows; a dedicated or multiplayer world answers false.</summary>
-public static partial class game
-{
-	public static bool SinglePlayer() => GmodWorld.Current.IsSinglePlayer?.Invoke() ?? false;
-}
-
 /// <summary>concommand.Add(name, fn): the console commands scripts register; the engine layer runs them with <see cref="GmodWorld.RunConCommand"/>.</summary>
 public static class concommand
 {

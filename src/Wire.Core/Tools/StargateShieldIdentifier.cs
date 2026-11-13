@@ -21,11 +21,11 @@ public sealed class StargateShieldIdentifierTool : StargateBaseTool
 	/// TOOL.List = "StargateShieldIdentModels": holds models for a selection in the tooltab and allows individual Angle and Position
 	/// offsets {Angle=Angle(1,2,3),Position=Vector(1,2,3)} for the GhostPreview.
 	/// </summary>
-	protected override IReadOnlyDictionary<string, ModelOffset> Models
+	public override IReadOnlyDictionary<string, ToolModel> Models
 	{
 		get
 		{
-			var l = new Dictionary<string, ModelOffset>();
+			var l = new Dictionary<string, ToolModel>();
 			l["models/props_lab/reciever01b.mdl"] = new();
 			l["models/micropro/shield_gen.mdl"] = new(); // Thanks micropro for this model!
 			l["models/props_combine/weaponstripper.mdl"] = new( new Ang( -90, 0, 0 ), new Vec3( 15, 0, -60 ) );
@@ -46,17 +46,17 @@ public sealed class StargateShieldIdentifierTool : StargateBaseTool
 
 	// Information about the SENT to spawn
 	protected override string EntityClass => "shield_identifier"; // TOOL.Entity.Class
-	protected override IReadOnlyList<string> EntityKeys => new[] { "model" }; // These keys will get saved from the duplicator
+	public override IReadOnlyList<string> EntityKeys => new[] { "model" }; // These keys will get saved from the duplicator
 	public override int MaxDefault => 5; // TOOL.Entity.Limit: a person generally can spawn 1 shield
 
 	// Add the topic texts, you see in the upper left corner
-	protected override IReadOnlyDictionary<string, string> Topic => new Dictionary<string, string>
+	public override IReadOnlyDictionary<string, string> Topic => new Dictionary<string, string>
 	{
 		["name"] = SGLanguage.GetMessage( "stool_stargate_shield_ident_spawner" ),
 		["desc"] = SGLanguage.GetMessage( "stool_stargate_shield_ident_create" ),
 		["0"] = SGLanguage.GetMessage( "stool_stargate_shield_ident_desc" ),
 	};
-	protected override IReadOnlyDictionary<string, string> Language => new Dictionary<string, string>
+	public override IReadOnlyDictionary<string, string> Language => new Dictionary<string, string>
 	{
 		["Undone"] = SGLanguage.GetMessage( "stool_stargate_shield_ident_undone" ),
 		["Cleanup"] = SGLanguage.GetMessage( "stool_stargate_shield_ident_cleanup" ),
@@ -88,14 +88,14 @@ public sealed class StargateShieldIdentifierTool : StargateBaseTool
 	}
 
 	//################# The PreEntitySpawn function is called before a SENT got spawned. Either by the duplicator or with the stool.@aVoN
-	protected override void PreEntitySpawn( IGamePlayer p, SentSpawn e, object?[] args )
+	public override void PreEntitySpawn( IGamePlayer p, IGameEntity e, params object?[] args )
 	{
 		var model = (string)args[0]!; // (p,e,model)
 		e.SetModel( model );
 	}
 
 	//################# Controlpanel @aVoN
-	protected override void ControlsPanel( ToolPanel Panel )
+	public override void ControlsPanel( ToolPanel Panel )
 	{
 		Panel.AddControl( "Label", new() { ["Text"] = SGLanguage.GetMessage( "stool_stargate_shield_ident_text" ) } );
 		Panel.AddControl( "PropSelect", new() { ["Label"] = SGLanguage.GetMessage( "stool_model" ), ["ConVar"] = "stargate_shield_identifier_model", ["Category"] = "", ["Models"] = Models } );

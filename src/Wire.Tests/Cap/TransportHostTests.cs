@@ -28,6 +28,49 @@ public class TransportHostTests
 	}
 
 	[Fact]
+	public void AtlantisToggleDoorsRunsTheDoorsTimelineAndPublishesDoorsOpened()
+	{
+		var w = World( out var game );
+		var a = (CapEntityDevice)EntityRegistry.Create( w, "atlantis_transporter" )!;
+		a.TriggerInput( "Toggle Doors", 1.0, null );
+		Assert.Equal( 1.0, a.Outputs!["Doors Opened"].Value );
+		Assert.True( a.OpenFlag );
+		a.TriggerInput( "Lock Doors", 1.0, null ); // ENT:TriggerInput: locking closes the open doors (only once the doors are idle again)
+		for ( int i = 0; i < 60; i++ ) w.Tick();
+		Assert.Equal( 0.0, a.Outputs["Doors Opened"].Value );
+	}
+
+	[Fact]
+	public void AtlantisButtonTogglesBothDoorsLikeCapDoorsContr()
+	{
+		var w = World( out _ );
+		var a = (CapEntityDevice)EntityRegistry.Create( w, "atlantis_transporter" )!;
+		var h = Wire.Cap.Transport.TransportHost.For( w );
+		var n = h.NodeOf( a )!;
+		h.Gm.Enter();
+		var btn = (Wire.Cap.Transport.CapDoorsContr)n.Button1!;
+		btn.PressButton();
+		Assert.True( btn.Pressed );
+		Assert.Equal( 1.0, a.Outputs!["Doors Opened"].Value );
+		Assert.True( n.IsDoorsOpen() );
+		for ( int i = 0; i < 30; i++ ) w.Tick(); // the "Skin" timer of 1 s releases the button
+		Assert.False( btn.Pressed );
+	}
+
+	[Fact]
+	public void AtlantisRefusesADuplicateName()
+	{
+		var w = World( out _ );
+		var a = (CapEntityDevice)EntityRegistry.Create( w, "atlantis_transporter" )!;
+		var b = (CapEntityDevice)EntityRegistry.Create( w, "atlantis_transporter" )!;
+		((ICapDevice)a).AtlName = "lab";
+		((ICapDevice)b).AtlName = "lab";
+		a.TriggerInput( "Disable Dial Menu", 0.0, null ); // runs the host's sync
+		Assert.Equal( "lab", ((ICapDevice)a).AtlName );
+		Assert.NotEqual( "lab", ((ICapDevice)b).AtlName ); // SetAtlName: "No multiple rings please!"
+	}
+
+	[Fact]
 	public void AtlantisWithoutDestinationDoesNothing()
 	{
 		var w = World( out var game );

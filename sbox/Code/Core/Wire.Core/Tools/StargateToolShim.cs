@@ -59,17 +59,22 @@ public static class surface
 /// <summary>numpad.Register / OnDown / OnUp / Remove over the impulses of <see cref="WireNumpad"/>.</summary>
 public static class numpad
 {
-	static readonly Dictionary<string, Action<IGamePlayer?, object?>> Registered = new();
-	public static void Register( string name, Action<IGamePlayer?, object?> fn ) => Registered[name] = fn;
+	static readonly Dictionary<string, Func<IGamePlayer?, object?, bool?>> Registered = new();
+	/// <summary>numpad.Register(name, fn(ply, ent)).</summary>
+	public static void Register( string name, Action<IGamePlayer?, object?> fn ) => Registered[name] = ( p, e ) => { fn( p, e ); return true; };
+	/// <summary>numpad.Register(name, fn(ply, ent)): the function returns false to be removed (nil keeps it).</summary>
+	public static void Register( string name, Func<IGamePlayer, IGameEntity, bool?> fn ) => Registered[name] = ( p, e ) => fn( p!, (IGameEntity)e! );
+	static bool Run( string name, IGamePlayer? p, object? e ) => !Registered.TryGetValue( name, out var f ) || f( p, e ) != false;
 	public static int OnDown( WireWorld w, IGamePlayer? ply, double key, string name, object? ent )
-		=> w.Numpad.OnDown( ply, (int)key, () => { if ( Registered.TryGetValue( name, out var f ) ) f( ply, ent ); return true; } );
+		=> w.Numpad.OnDown( ply, (int)key, () => Run( name, ply, ent ) );
 	public static int OnUp( WireWorld w, IGamePlayer? ply, double key, string name, object? ent )
-		=> w.Numpad.OnUp( ply, (int)key, () => { if ( Registered.TryGetValue( name, out var f ) ) f( ply, ent ); return true; } );
+		=> w.Numpad.OnUp( ply, (int)key, () => Run( name, ply, ent ) );
+	/// <summary>numpad.OnDown(ply, key, name, ent) of a stool: the world of the tool environment.</summary>
+	public static int OnDown( IToolEnv env, IGamePlayer ply, double key, string name, IGameEntity ent ) => OnDown( env.World, ply, key, name, ent );
+	/// <summary>numpad.OnUp(ply, key, name, ent) of a stool.</summary>
+	public static int OnUp( IToolEnv env, IGamePlayer ply, double key, string name, IGameEntity ent ) => OnUp( env.World, ply, key, name, ent );
 	public static void Remove( WireWorld w, int? id ) { if ( id is int i ) w.Numpad.Remove( i ); }
 }
-
-/// <summary>undo.AddFunction(fn, ...): an undo entry that runs a function (the host runs it when the undo happens).</summary>
-public sealed record UndoFunction( Action Run );
 
 /// <summary>What a tool environment may add to <see cref="IToolEnv"/> for the CAP stools (the host implements it where it can).</summary>
 public interface IToolEnvStargate
@@ -89,34 +94,6 @@ public sealed class ToolPanelControl
 	public ToolPanelControl SetToolTip( string tip ) { ToolTip = tip; return this; }
 }
 
-/// <summary>
-/// The Panel a tool's BuildCPanel / ControlsPanel fills (DForm). GAP: S&box has no DForm; the calls are recorded in order as data
-/// (control type and the table the Lua passes) for the Razor tool panel to draw: Panel:AddControl(type, data), Panel:NumSlider, Panel:CheckBox, Panel:Help.
-/// </summary>
-public sealed class ToolPanel
-{
-	public readonly List<ToolPanelControl> Controls = new();
-	public ToolPanelControl AddControl( string type, Dictionary<string, object?> data )
-	{
-		var c = new ToolPanelControl { Type = type, Data = data };
-		Controls.Add( c );
-		return c;
-	}
-	public ToolPanelControl NumSlider( string label, string command, double min, double max, int decimals )
-		=> AddControl( "NumSlider", new() { ["Label"] = label, ["Command"] = command, ["Min"] = min, ["Max"] = max, ["Decimals"] = decimals } );
-	public ToolPanelControl CheckBox( string label, string command ) => AddControl( "CheckBox", new() { ["Label"] = label, ["Command"] = command } );
-	public ToolPanelControl Help( string text ) => AddControl( "Help", new() { ["Text"] = text } );
-}
-
-/// <summary>An entity angle and position offset of a model of TOOL.List (list.Set(TOOL.List, model, {Angle=..., Position=...})).</summary>
-public sealed record ModelOffset( Ang? Angle = null, Vec3? Position = null );
-
-/// <summary>The entity a StarGate.TOOL spawner is about to spawn: PreEntitySpawn(p, e, ...) sets what ents.Create made before Spawn (e:SetModel).</summary>
-public sealed class SentSpawn
-{
-	public string Model = "";
-	public void SetModel( string m ) => Model = m;
-}
 
 /// <summary>A scripted entity that stands on an engine entity and takes Lua's per-instance function fields (ent.TriggerInput = fn, ent.PreEntityCopy = fn, ent:CallOnRemove).</summary>
 public sealed class FadingDoorEntity : Entity
@@ -287,151 +264,4 @@ public sealed class ShieldGeneratorHandle
 
 	/// <summary>e:UpdateKeys(...) with the shield generator keys.</summary>
 	public void UpdateKeys( IReadOnlyList<string> keys, params object?[] argc ) => StargateToolShim.UpdateKeys( env, ent, keys, argc );
-}
-
-/// <summary>
-/// weapons/gmod_tool/stargate_base_tool.lua: the base the CAP stools include (TOOL.Entity, TOOL.Topic, TOOL.Language, TOOL.Models, Register,
-/// CheckLimit, Weld, AddUndo, AddCleanup, AutoLink, SpawnSENT, SetPositionAndAngles ...), with StarGate.TOOL.CreateSpawner of lua/stargate/server/tool.lua.
-/// </summary>
-public abstract class StargateBaseTool : CapTool
-{
-	// TOOL.Entity = { Angle, Keys, Class, Limit }
-	/// <summary>TOOL.Entity.Angle: angle offset.</summary>
-	protected virtual Ang EntityAngle => Ang.Zero;
-	/// <summary>TOOL.Entity.Keys: these keys will be saved by the duplicator on a copy.</summary>
-	protected virtual IReadOnlyList<string> EntityKeys => Array.Empty<string>();
-	/// <summary>TOOL.Entity.Class (EntityClass), TOOL.Entity.Limit (MaxDefault).</summary>
-	public override string CapCategory => "Tech";
-	/// <summary>TOOL.Topic: ["name"], ["desc"], [0].</summary>
-	protected virtual IReadOnlyDictionary<string, string> Topic => new Dictionary<string, string>();
-	/// <summary>TOOL.Language: Undone, Cleanup, Cleaned, SBoxLimit.</summary>
-	protected virtual IReadOnlyDictionary<string, string> Language => new Dictionary<string, string>();
-	/// <summary>TOOL.Models (list.GetForEdit(TOOL.List)): model to offsets.</summary>
-	protected virtual IReadOnlyDictionary<string, ModelOffset> Models => new Dictionary<string, ModelOffset>();
-	public override string? LeftHelp => Topic.TryGetValue( "0", out var t ) ? t : null;
-	protected static bool tobool( object? v ) => Wire.Gmod.util.tobool( v );
-
-	/// <summary>TOOL:GetSettingsNames().</summary>
-	public List<string> GetSettingsNames() => ClientConVar.Keys.Select( k => Mode + "_" + k ).ToList();
-	/// <summary>TOOL:GetDefaultSettings().</summary>
-	public Dictionary<string, object?> GetDefaultSettings() => ClientConVar.ToDictionary( kv => Mode + "_" + kv.Key, kv => (object?)kv.Value );
-
-	/// <summary>TOOL:ControlsPanel(Panel): the tool's panel.</summary>
-	protected virtual void ControlsPanel( ToolPanel Panel ) { }
-
-	/// <summary>TOOL.BuildCPanel (set by TOOL:Register on the client when the tool has a ControlsPanel).</summary>
-	public void BuildCPanel( ToolPanel Panel )
-	{
-		if ( GmodWorld.CurrentOrNull != null && StarGateCfg.Get( "cap_disabled_tool", Mode, false ) )
-		{
-			Panel.Help( SGLanguage.GetMessage( "stool_disabled_tool" ) );
-			return;
-		}
-		// if (StarGate.HasInternet and self.Mode) then vgui.Create("SHelpButton") ...: GAP, no internet help button in S&box (StarGate.HasInternet is false)
-		ControlsPanel( Panel );
-	}
-
-	// ---- cleanups and limits ----
-
-	/// <summary>TOOL:AddUndo(p, ...).</summary>
-	protected void AddUndo( IGamePlayer p, params object?[] args )
-	{
-		var list = new List<object>();
-		foreach ( var v in args ) if ( v != null ) list.Add( v );
-		Env.Undo( EntityClass, list );
-	}
-
-	/// <summary>TOOL:AddCleanup(p, ...).</summary>
-	protected void AddCleanup( IGamePlayer p, params object?[] args )
-	{
-		foreach ( var v in args )
-		{
-			if ( v is IGameEntity e ) Env.AddCleanup( EntityClass, e );
-			else if ( v is IGameConstraint c ) Env.AddCleanupConstraint( EntityClass, c );
-		}
-	}
-
-	/// <summary>TOOL:CheckLimit().</summary>
-	protected bool CheckLimit() => Env.CheckLimit( EntityClass );
-
-	/// <summary>TOOL:Weld(e, e2, weld): first is the new SENT, second the one we shot; weld or freeze.</summary>
-	protected IGameConstraint? Weld( IGameEntity? e, IGameEntity? e2, bool weld )
-	{
-		if ( e is not { IsValid: true } ) return null;
-		if ( weld && e2 is { IsValid: true } )
-		{
-			var c = Env.Weld( e, e2, 0, false ); // constraint.Weld(e,e2,0,0,0,true)
-			if ( Env is IToolEnvStargate sg ) sg.DeleteOnRemove( e2, e ); // e2:DeleteOnRemove(e)
-			return c;
-		}
-		var phys = e.GetPhysicsObject();
-		if ( phys is { IsValid: true } ) phys.EnableMotion( false );
-		return null;
-	}
-
-	/// <summary>TOOL:AutoLink(e1, e2): links two SENTs with Resource Distribution.</summary>
-	protected void AutoLink( IGameEntity? e1, IGameEntity? e2 )
-	{
-		if ( !Wire.Gmod.StarGate.HasResourceDistribution ) return;
-		// Dev_Link(e1,e2,...) / CAF.GetAddon("Resource Distribution").Link(e1,e2.netid) / Environments e1:Link(e2): GAP, S&box has no resource distribution (HasResourceDistribution is false)
-	}
-
-	// ---- ghost entities ----
-
-	static double Mod( double a, double n ) => a - Math.Floor( a / n ) * n; // Lua's %
-
-	/// <summary>The angle half of TOOL:SetPositionAndAngles(e, trace).</summary>
-	protected Ang PositionAndAnglesAngle( TraceResult trace )
-	{
-		var mdl = Info( "model" ).Replace( '\\', '/' );
-		var ang = SourceMath.VectorAngles( trace.HitNormal ) + EntityAngle;
-		ang = ang with { P = Mod( ang.P + 90, 360 ) }; // Correct this little default Anglepitch!
-		// Special Angle Offset? Do this first
-		if ( Models.TryGetValue( mdl, out var m ) && m.Angle is { } ma ) ang = ang + ma;
-		// Now, rotate the prop around the surface normal (but only do this, if we hit some "ground" (not a on a wall - this looks strange and sometimes sucks!)
-		if ( Math.Abs( Dot( trace.HitNormal, new Vec3( 0, 0, 1 ) ) ) >= 1 / Math.Sqrt( 2 ) ) // angle is smaller than 45 degree
-			ang = SourceMath.RotateAroundAxis( ang, trace.HitNormal, SourceMath.VectorAngles( Owner.GetAimVector() ).Y + 180 );
-		return ang;
-	}
-	static double Dot( Vec3 a, Vec3 b ) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
-
-	/// <summary>TOOL:SetPositionAndAngles(e, trace). GAP: IToolEnv has no SetAngles; e:SetAngles(ang) is done by MakeWireEnt taking <see cref="PositionAndAnglesAngle"/>, here the position.</summary>
-	protected void SetPositionAndAngles( IGameEntity e, TraceResult trace )
-	{
-		var mdl = Info( "model" ).Replace( '\\', '/' );
-		var ang = PositionAndAnglesAngle( trace );
-		var pos = trace.HitPos - trace.HitNormal * Env.ObbMins( e ).Z;
-		Env.SetPos( e, pos );
-		// Add offset (if required by the model)
-		if ( Models.TryGetValue( mdl, out var m ) && m.Position is { } mp )
-			Env.SetPos( e, SourceMath.LocalToWorld( mp, Ang.Zero, pos, ang ).Pos );
-	}
-
-	// ---- StarGate.TOOL.CreateSpawner(class, unpack(self.Entity.Keys)) ----
-
-	/// <summary>TOOL.PreEntitySpawn(p, e, ...): called before a SENT got spawned.</summary>
-	protected virtual void PreEntitySpawn( IGamePlayer p, SentSpawn e, object?[] args ) { }
-	/// <summary>TOOL.PostEntitySpawn(p, e, ...): called after a SENT got spawned.</summary>
-	protected virtual void PostEntitySpawn( IGamePlayer p, IGameEntity e, object?[] args ) { }
-
-	/// <summary>
-	/// TOOL.SpawnSENT(self, p, trace, ...) with StarGate.TOOL.Entities[class].func(p, Angle(), trace.HitPos, ...): spawns the SENT.
-	/// GAPS: StarGate_Group.Error (the group system's load check), DoPropSpawnedEffect(e) (client eyecandy) and p:AddCount(class, e)
-	/// (the host counts the entity for sbox_max in MakeWireEnt).
-	/// </summary>
-	protected IGameEntity? SpawnSENT( IGamePlayer p, TraceResult trace, params object?[] arg )
-	{
-		if ( Wire.Gmod.StarGate.NotSpawnable( Mode, null ) ) return null; // StarGate.NotSpawnable(self.Mode,p,"tool")
-		// the spawner func
-		if ( !Env.CheckLimit( EntityClass ) ) return null; // Spawned too much!
-		var sent = new SentSpawn(); // ents.Create(class)
-		PreEntitySpawn( p, sent, arg ); // Calls the PreEntitySpawn function. There, you can add special things like setting modles etc
-		var e = Env.MakeWireEnt( EntityClass, trace.HitPos, PositionAndAnglesAngle( trace ), sent.Model, StargateToolShim.SettingsOf( EntityKeys, arg ) ); // e:SetAngles(ang) e:SetPos(pos) e:Spawn() e:Activate()
-		if ( e == null ) return null; // not e:IsValid()
-		PostEntitySpawn( p, e, arg ); // Calls the PostEntitySpawn function. There, you can add e.g. numpad bindings and other things
-		// Tell the duplicator, what to save for a restore
-		for ( int k = 0; k < EntityKeys.Count; k++ ) StargateToolShim.SetKey( Env, e, EntityKeys[k], k < arg.Length ? arg[k] : null );
-		SetPositionAndAngles( e, trace );
-		return e;
-	}
 }

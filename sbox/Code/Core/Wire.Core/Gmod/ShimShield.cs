@@ -68,7 +68,7 @@ public partial class Entity
 	// ---- bounds / solidity (GAP: scripted entities have no collision shape; the values are kept for the scripts that read them back) ----
 		public void SetCollisionBounds( Vec3 mins, Vec3 maxs ) { ObbMins = mins; ObbMaxs = maxs; }
 	public bool NotSolid;
-	public void SetNotSolid( bool b ) => NotSolid = b;
+	public void SetNotSolid( bool b ) { NotSolid = b; Backing?.SetNotSolid( b ); }
 	/// <summary>Entity:PhysicsInitSphere(radius): GAP, no engine sphere shape; a kinematic body is created and the radius kept.</summary>
 	public double SphereRadius;
 	public bool PhysicsInitSphere( double r ) { SphereRadius = r; phys ??= new PhysObj( this ); return true; }
@@ -105,7 +105,9 @@ public partial class Entity
 	/// <summary>wire_rd GetWire(key, default, out): the input value, else default, else 0 (the output value when out is true).</summary>
 	public double GetWire( string name, double def, bool output = false )
 	{
-		var d = output ? wireOutValue( name ) : wireIn.TryGetValue( name, out var v ) ? v : null;
+		object? d;
+		if ( Backing != null && World.Game.CapDeviceOf( Backing ) is { HasWire: true } cd ) d = cd.GetWire( name, def, output ); // the engine device answers for a jamming device
+		else d = output ? wireOutValue( name ) : wireIn.TryGetValue( name, out var v ) ? v : null;
 		return d switch { double x => x, int i => i, bool b => b ? 1 : 0, _ => def };
 	}
 	object? wireOutValue( string n ) => GetWire( n );

@@ -61,5 +61,33 @@ Original behaviours read from sources/RafaelDeJongh_cap (stargate_base, stargate
 - [x] Panels: button tables, GetAimingButton, Use (menu or button), PressButton timers (skin 0.5 s, reset 3 s / 2 s), DIAL, DoCallback with the 3571 laser code and the O'Neill beam (unit-tested for the sim)
 - [~] S&box visuals: rings follow per-ring exponential approach (shadow control approximation), static models (no up/down sequence), transportcore flash, panel 3D aim, skin groups, labels as projected text, dial window; not observed in play
 
+## Merge status of the three translated groups (rings, shields, transporters + stools)
+
+State after merging the rings, shields and transporter/stool branches into main. Everything below is unit-tested through the shim
+(`dotnet test`, 5445 tests) and compiles in the S&box whitelist check (`tools/check.sh`); nothing here was run in play mode.
+
+### Rings
+- [x] ring_base, ring_ring, ring_panel*, energy_laser run as translated entities on the shared shim (unit-tested).
+- [~] Laser versus shield: the ring laser now calls the single `StarGate.Trace` (StarGateTracelines.cs of the shield port), so
+      `IsInShieldCore`, `IsRayBoxIntersect` and `RayPhysicsPluckerIntersect` apply to it. No dedicated test covers a laser stopped by a shield; not observed in play.
+- [ ] Open: the S&box visuals listed in the ring section above remain unobserved.
+
+### Shields
+- [x] shield_generator, shield_core, ship shield, shield_identifier, tokra emitter and key, shield tracelines are translated entities (unit-tested through ShieldHost).
+- [~] The shield host chains the default touch probe so ring and laser classes keep theirs (unit-tested for the reflect case only).
+- [ ] Open: collisions of real physics bodies with a shield bubble, the bubble render and sounds are not observed in play.
+
+### Transporters (Atlantis and Asgard transporter, CAP doors controller)
+- [x] AtlantisTransporter*, Transporter, CapDoorsContr translated 1:1 on the shared shim; the old TransportSim is removed (TransportHost tests ported).
+- [~] Teleport of real props and players, the beam effects and the sounds go through the engine layer: not observed in play.
+- [ ] Open: Resource Distribution is not part of the addon (AddResource / GetResource are no-ops, as with RD absent in the Lua).
+
+### Stools
+- [x] The 34 CAP stools of CapStools/ plus the four shield stools of Tools/ share one base (`StargateBaseTool`, `ToolPanel`, one `numpad`).
+- [x] shield_door is registered once, from CapStools/ShieldDoor.cs. The second port (Tools/ShieldDoor.cs of the shield branch) was removed as a duplicate.
+- [~] Gaps (isolated in the shims, with the Lua call beside them): Derma panels (ToolPanel only records the controls), client sounds (surface.PlaySound), the internet help button.
+- [~] The shield stools now spawn through the shared SpawnerMake (convars as settings, `e:SetModel` in PreEntitySpawn); the duplicator key save (`SetKey`) that the old shield base did after spawn is not part of the shared base. Not covered by a test.
+- [ ] Not observed in play: ghost preview, spawn effects, control panels.
+
 ## Verification limits
 Converted models are static (no animations), no refraction shader, many original sounds are not in sbox/Assets/capsounds.

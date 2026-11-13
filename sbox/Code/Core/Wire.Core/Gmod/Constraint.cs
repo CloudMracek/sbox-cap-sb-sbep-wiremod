@@ -50,6 +50,9 @@ public static partial class constraint
 		return true;
 	}
 
+	/// <summary>constraint.NoCollide(e1, e2, bone1, bone2, 0, true) as the doors call it (extra arguments are ignored by GMod).</summary>
+	public static bool NoCollide( Entity a, Entity b, int bone1, int bone2, double a5, bool a6 ) => NoCollide( a, b, bone1, bone2 );
+
 	/// <summary>constraint.Weld(e1, e2, bone1, bone2, forcelimit, nocollide): the constraint entity (IsValid / Remove), null when it was not made (GMod returns false).</summary>
 	public static Constraint? Weld( Entity a, Entity b, int bone1, int bone2, double forcelimit, bool nocollide )
 	{
@@ -111,7 +114,7 @@ public static partial class StarGate
 	/// StarGate.GetConstrainedEnts(ent, max_passes) (lua/stargate/server/entity.lua): the entities within max_passes constraint hops of
 	/// ent, the world included when a constraint reaches it; empty when ent has no constraints, null when it ran out of passes.
 	/// </summary>
-	public static List<Entity>? GetConstrainedEnts( Entity ent, int? max_passes, int? passes = null, Dictionary<Entity, Entity>? entities = null, HashSet<ConstraintKey>? cons = null )
+	public static List<Entity>? GetConstrainedEnts( Entity ent, int? max_passes = null, int? passes = null, Dictionary<Entity, Entity>? entities = null, HashSet<ConstraintKey>? cons = null )
 	{
 		if ( !ent.IsValid() ) return new List<Entity>();
 		entities ??= new(); cons ??= new();

@@ -18,15 +18,15 @@ public sealed class TokraShieldEmmiterTool : StargateBaseTool
 	};
 
 	protected override string EntityClass => "tokra_emmiter"; // TOOL.Entity.Class
-	protected override IReadOnlyList<string> EntityKeys => new[] { "model" }; // These keys will get saved from the duplicator
+	public override IReadOnlyList<string> EntityKeys => new[] { "model" }; // These keys will get saved from the duplicator
 	public override int MaxDefault => 2; // TOOL.Entity.Limit
-	protected override IReadOnlyDictionary<string, string> Topic => new Dictionary<string, string>
+	public override IReadOnlyDictionary<string, string> Topic => new Dictionary<string, string>
 	{
 		["name"] = SGLanguage.GetMessage( "stool_tokra_shield_emmiter_spawner" ),
 		["desc"] = SGLanguage.GetMessage( "stool_tokra_shield_emmiter_create" ),
 		["0"] = SGLanguage.GetMessage( "stool_tokra_shield_emmiter_desc" ),
 	};
-	protected override IReadOnlyDictionary<string, string> Language => new Dictionary<string, string>
+	public override IReadOnlyDictionary<string, string> Language => new Dictionary<string, string>
 	{
 		["Undone"] = SGLanguage.GetMessage( "stool_tokra_shield_emmiter_undone" ),
 		["Cleanup"] = SGLanguage.GetMessage( "stool_tokra_shield_emmiter_cleanup" ),
@@ -48,13 +48,13 @@ public sealed class TokraShieldEmmiterTool : StargateBaseTool
 		return true;
 	}
 
-	protected override void PreEntitySpawn( IGamePlayer p, SentSpawn e, object?[] args )
+	public override void PreEntitySpawn( IGamePlayer p, IGameEntity e, params object?[] args )
 	{
 		var model = (string)args[0]!; // (p,e,model,toggle)
 		e.SetModel( model );
 	}
 
-	protected override void ControlsPanel( ToolPanel Panel )
+	public override void ControlsPanel( ToolPanel Panel )
 	{
 		Panel.CheckBox( SGLanguage.GetMessage( "stool_autoweld" ), "tokra_shield_emmiter_autoweld" );
 	}

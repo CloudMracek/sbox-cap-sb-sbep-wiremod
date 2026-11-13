@@ -1,29 +1,43 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Wire.Entities;
+using Wire.Gmod;
 
 namespace Wire.Cap.Transport;
 
 /// <summary>
-/// Runs <see cref="AtlNetwork"/> (atlantis_transporter) and <see cref="AsgardTransporter"/> (transporter) for the entities of a world
-/// through <see cref="IGameWorld"/>: finds bodies in the cabin or sphere, moves them when the sims say so, publishes the outputs.
+/// The engine glue of the translated transporters: puts the scripted <see cref="AtlantisTransporter"/> (atlantis_transporter) and
+/// <see cref="Transporter"/> (transporter) on top of the engine devices of a world (<see cref="GmodWorld.Attach{T}"/>), forwards the wire inputs,
+/// maps the shim's events to the engine (wire outputs, <see cref="CapFxBus"/> "atl_start" / "asgard_tp", notifications of the SendLua strings).
+/// The transport itself is the Lua translation (transporter.lua, atlantis_transporter/*), not a simulation here.
 /// </summary>
 public sealed class TransportHost
 {
 	const string Key = "cap.transport.host";
-	public readonly AtlNetwork Net = new();
 	readonly WireWorld world;
+	public readonly GmodWorld Gm;
 	readonly List<CapEntityDevice> devices = new();
-	readonly Dictionary<CapEntityDevice, AtlNode> atl = new();
-	readonly Dictionary<AtlNode, CapEntityDevice> owners = new();
-	readonly Dictionary<CapEntityDevice, AsgardTransporter> asgard = new();
-	readonly Dictionary<IGameEntity, TpBody> bodies = new();
+	readonly Dictionary<CapEntityDevice, AtlantisTransporter> atl = new();
+	readonly Dictionary<CapEntityDevice, Transporter> asgard = new();
+	readonly Dictionary<Entity, CapEntityDevice> owners = new();
+	/// <summary>What the device fields held when last pushed to / pulled from the scripted entity (the device edits the name, the Lua net receiver edits the entity).</summary>
+	readonly Dictionary<CapEntityDevice, (string Name, string Group, bool Priv, bool Loc)> synced = new();
 
 	TransportHost( WireWorld w )
 	{
 		world = w;
-		Net.FindBox = ( mn, mx ) => Bodies( world.GameOrEmpty.FindInBox( mn, mx ), null, 0, null );
-		Net.Constrained = n => owners.TryGetValue( n, out var d ) && d.GameEntity is { } e && w.GameOrEmpty.GetAllConstrainedEntities( e ) is { } l ? l : Array.Empty<object>();
+		// One GmodWorld per WireWorld: the other translated hosts share it through the same key.
+		Gm = GmodWorld.For( w );
+		Gm.Enter();
+		AtlantisTransporter.Register( Gm );
+		AtlantisTransporterDoors.Register( Gm );
+		CapDoorsContr.Register( Gm );
+		Transporter.Register( Gm );
+		Gm.OnSetWire += OnSetWire;
+		Gm.OnEmitSound += OnEmitSound;
+		Gm.OnSoundAt += OnSoundPlay;
+		Gm.OnUmsg += OnUmsg;
 		w.AddThinkHook( Key, Tick );
 	}
 
@@ -38,192 +52,175 @@ public sealed class TransportHost
 	public static bool Handles( CapEntityDevice d ) => d.Kind == CapKind.AtlTransporter || d.ClassName == "transporter";
 
 	public bool Live => world.Game != null;
+	/// <summary>Jammers are tracked too (CapEntityDevice asks); the translated transporter finds them through the engine itself (ents.FindInSphere / CapDeviceOf).</summary>
 	public void Track( CapEntityDevice d ) { if ( !devices.Contains( d ) ) devices.Add( d ); }
-	public void Untrack( CapEntityDevice d ) { devices.Remove( d ); asgard.Remove( d ); if ( atl.Remove( d, out var n ) ) { owners.Remove( n ); Net.Remove( n ); } }
-	public AtlNode? NodeOf( CapEntityDevice d ) { Sync(); return atl.TryGetValue( d, out var n ) ? n : null; }
-	public AsgardTransporter? AsgardOf( CapEntityDevice d ) { Sync(); return asgard.TryGetValue( d, out var a ) ? a : null; }
 
+	public void Untrack( CapEntityDevice d )
+	{
+		devices.Remove( d );
+		synced.Remove( d );
+		Gm.Enter();
+		if ( atl.Remove( d, out var a ) ) { owners.Remove( a ); if ( a.IsValid() ) a.Remove(); }
+		if ( asgard.Remove( d, out var t ) ) { owners.Remove( t ); if ( t.IsValid() ) t.Remove(); }
+	}
+
+	public AtlantisTransporter? NodeOf( CapEntityDevice d ) { Sync(); return atl.TryGetValue( d, out var n ) ? n : null; }
+	public Transporter? AsgardOf( CapEntityDevice d ) { Sync(); return asgard.TryGetValue( d, out var a ) ? a : null; }
+
+	// ENT:TriggerInput names of atlantis_transporter/init.lua (the wire inputs the Lua handles)
+	static readonly HashSet<string> atlInputs = new() { "Teleport", "Destination", "Toggle Doors", "Disable Dial Menu", "Disable Edit Menu", "Should be closed", "Disable auto-open", "Disable auto-close", "Lock Doors", "Lock Console" };
+	static readonly HashSet<string> asgardInputs = new() { "Origin", "Dest", "Origin X", "Origin Y", "Origin Z", "Dest X", "Dest Y", "Dest Z", "Teleport Everything", "Send", "Retrieve" };
+
+	/// <summary>ICapDevice.AtlTeleport: the dial menu sets the destination (net "atlantis_transport", bit 1) and teleports.</summary>
 	public bool AtlTeleport( CapEntityDevice d )
 	{
-		var n = NodeOf( d );
-		if ( n == null ) return false;
-		Net.Now = world.CurTime;
-		var ok = n.Teleport();
-		if ( ok && n.Target != null && owners.TryGetValue( n.Target, out var td ) ) { CapFxBus.For( world ).Raise( d, "atl_start", n.Pos ); CapFxBus.For( world ).Raise( td, "atl_start", n.Target.Pos ); }
-		Publish();
-		return ok;
+		var a = NodeOf( d );
+		if ( a == null ) return false;
+		Gm.Enter();
+		PushState( d, a );
+		a.Destination = d.AtlDest;
+		a.Teleport();
+		d.Busy = a.Busy;
+		return a.Busy;
 	}
 
-	/// <summary>Wire inputs of both transporters; true when the name was one of theirs.</summary>
+	/// <summary>Wire inputs of both transporters (ENT:TriggerInput of the translation); true when the name was one of theirs.</summary>
 	public bool Input( CapEntityDevice d, string name, object value )
 	{
-		double v = value is double x ? x : 0;
+		Gm.Enter();
 		if ( d.Kind == CapKind.AtlTransporter )
 		{
-			var n = NodeOf( d );
-			if ( n == null ) return false;
-			switch ( name )
-			{
-				case "Teleport": if ( v > 0 ) AtlTeleport( d ); return true;
-				case "Destination": d.AtlDest = value as string ?? ""; n.Destination = d.AtlDest; return true;
-				case "Group": d.AtlGroupValue = value as string ?? ""; n.SetGroup( d.AtlGroupValue ); return true;
-				case "Toggle Doors": if ( v > 0 ) { n.ToggleDoors(); Publish(); } return true;
-				case "Lock Doors": n.DoorsLocked = v > 0; if ( n.DoorsLocked ) n.DoorsOpen = false; Publish(); return true;
-				case "Lock Console": n.ConsoleLocked = v > 0; return true;
-				case "Should be closed": n.OnlyClosed = v > 0; return true;
-				case "Disable auto-open": n.NoAutoOpen = v > 0; return true;
-				case "Disable auto-close": n.NoAutoClose = v > 0; return true;
-			}
-			return false;
+			var a = NodeOf( d );
+			if ( a == null || !atlInputs.Contains( name ) ) return false;
+			if ( name == "Destination" ) d.AtlDest = value as string ?? "";
+			a.TriggerInput( name, value );
+			d.Busy = a.Busy; d.OpenFlag = a.IsDoorsOpen();
+			return true;
 		}
-		var a = AsgardOf( d );
-		if ( a == null ) return false;
-		switch ( name )
-		{
-			case "Origin": if ( value is Vec3 o ) a.Origin = o; return true;
-			case "Dest": if ( value is Vec3 t ) a.Destination = t; return true;
-			case "Origin X": a.Origin = a.Origin with { X = v }; return true;
-			case "Origin Y": a.Origin = a.Origin with { Y = v }; return true;
-			case "Origin Z": a.Origin = a.Origin with { Z = v }; return true;
-			case "Dest X": a.Destination = a.Destination with { X = v }; return true;
-			case "Dest Y": a.Destination = a.Destination with { Y = v }; return true;
-			case "Dest Z": a.Destination = a.Destination with { Z = v }; return true;
-			case "Teleport Everything": a.TeleportEverything = v != 0; return true;
-			case "Send": if ( v != 0 ) AsgardTeleport( d, a.Origin, a.Destination ); return true;
-			case "Retrieve": if ( v != 0 ) AsgardTeleport( d, a.Destination, a.Origin ); return true;
-		}
-		return false;
+		var t = AsgardOf( d );
+		if ( t == null || !asgardInputs.Contains( name ) ) return false;
+		t.TriggerInput( name, value );
+		return true;
 	}
 
+	/// <summary>The "Send" / "Retrieve" of the Asgard transporter: ENT:Teleport(from, to, ply).</summary>
 	public bool AsgardTeleport( CapEntityDevice d, Vec3 from, Vec3 to )
 	{
-		var a = AsgardOf( d );
-		if ( a == null ) return false;
-		var ok = a.Teleport( from, to, world.CurTime );
-		if ( ok ) CapFxBus.For( world ).Raise( d, "asgard_tp", from, to );
-		Publish();
-		return ok;
+		var t = AsgardOf( d );
+		if ( t == null ) return false;
+		Gm.Enter();
+		asgardFired = false;
+		currentAsgard = d;
+		try { t.Teleport( from, to, Gm.WrapOrNull( d.Ply ) ); } finally { currentAsgard = null; }
+		return asgardFired;
 	}
+
+	bool asgardFired;
 
 	void Tick()
 	{
 		if ( !Live ) return;
 		Sync();
-		Net.Update( world.CurTime );
-		foreach ( var a in asgard.Values ) a.Update( world.CurTime );
-		Apply();
-		Publish();
 	}
 
 	void Sync()
 	{
 		if ( !Live ) return;
-		Net.Now = world.CurTime;
+		Gm.Enter();
 		devices.RemoveAll( d => !d.IsValid );
 		foreach ( var d in new List<CapEntityDevice>( atl.Keys ) ) if ( !d.IsValid ) Untrack( d );
+		foreach ( var d in new List<CapEntityDevice>( asgard.Keys ) ) if ( !d.IsValid ) Untrack( d );
 		foreach ( var d in devices )
 		{
 			if ( d.GameEntity is not { IsValid: true } e ) continue;
 			if ( d.Kind == CapKind.AtlTransporter )
 			{
-				if ( !atl.TryGetValue( d, out var n ) )
+				if ( !atl.TryGetValue( d, out var a ) )
 				{
-					n = Net.Add( e.GetPos(), e.GetAngles() );
-					atl[d] = n; owners[n] = d;
-					n.Group = d.AtlGroupValue.Length > 0 ? d.AtlGroupValue : n.Group;
+					a = Gm.Attach<AtlantisTransporter>( "atlantis_transporter", e );
+					atl[d] = a; owners[a] = d;
+					a.Owner = Gm.WrapOrNull( d.Ply );
+					a.Spawn(); // ENT:Initialize
+					a.CreateDoors( a.Owner ); // ENT:SpawnFunction's e:CreateDoors(p); e:OnReloaded()
+					a.OnReloaded();
+					if ( d.AtlGroupValue.Length > 0 ) a.TGroup = d.AtlGroupValue;
+					synced[d] = (a.TName, a.TGroup, a.TPrivate, a.TLocal);
 				}
-				if ( !n.Busy ) { n.Pos = e.GetPos(); n.Angles = e.GetAngles(); }
-				if ( d.AtlNameValue != n.Name && !n.SetName( d.AtlNameValue ) ) d.AtlNameValue = n.Name;
-				if ( d.AtlGroupValue.Length > 0 && d.AtlGroupValue != n.Group ) n.SetGroup( d.AtlGroupValue );
-				n.Private = d.AtlPriv; n.Local = d.AtlLoc; n.Destination = d.AtlDest;
+				PushState( d, a );
+				d.Busy = a.Busy;
+				d.OpenFlag = a.IsDoorsOpen();
 			}
 			else if ( d.ClassName == "transporter" )
 			{
-				if ( !asgard.TryGetValue( d, out var a ) )
+				if ( !asgard.TryGetValue( d, out var t ) )
 				{
-					a = new AsgardTransporter { Owner = d.Ply };
-					a.Find = ( c, r ) => Bodies( world.GameOrEmpty.FindInSphere( c, r ), c, r, d );
-					a.InWorld = p => world.GameOrEmpty.IsInWorld( p );
-					a.ConstrainedToSelf = () => d.GameEntity is { } self && world.GameOrEmpty.GetAllConstrainedEntities( self ) is { } l ? Handles( l ) : Array.Empty<object>();
-					a.Jammers = ( c, r ) => Jammers();
-					asgard[d] = a;
+					t = Gm.Attach<Transporter>( "transporter", e );
+					asgard[d] = t; owners[t] = d;
+					t.Owner = Gm.WrapOrNull( d.Ply );
+					t.Spawn(); // ENT:Initialize
 				}
-				a.Pos = e.GetPos();
 			}
 		}
 	}
 
-	static IEnumerable<object> Handles( IReadOnlyList<IGameEntity> l ) { var r = new List<object>(); foreach ( var e in l ) r.Add( e ); return r; }
-
-	IEnumerable<Jammer> Jammers()
+	/// <summary>The device's name / group / private / local (set from the tools and the console) reach the scripted entity through its own setters; what the entity changed (its net receiver) comes back.</summary>
+	void PushState( CapEntityDevice d, AtlantisTransporter a )
 	{
-		foreach ( var d in devices )
-			if ( d.Kind == CapKind.Jammer && d.GameEntity is { IsValid: true } e ) yield return new Jammer( e.GetPos(), d.JamRadius, d.ActiveFlag, d.JamImmune, d.Ply );
+		if ( !synced.TryGetValue( d, out var s ) ) s = (a.TName, a.TGroup, a.TPrivate, a.TLocal);
+		if ( d.AtlNameValue != s.Name ) { a.SetAtlName( d.AtlNameValue ); }
+		if ( d.AtlGroupValue.Length > 0 && d.AtlGroupValue != s.Group ) { a.SetAtlGrp( d.AtlGroupValue ); }
+		if ( d.AtlPriv != s.Priv ) a.SetAtlPrivate( d.AtlPriv );
+		if ( d.AtlLoc != s.Loc ) a.SetAtlLocal( d.AtlLoc );
+		d.AtlNameValue = a.TName; d.AtlGroupValue = a.TGroup; d.AtlPriv = a.TPrivate; d.AtlLoc = a.TLocal;
+		synced[d] = (a.TName, a.TGroup, a.TPrivate, a.TLocal);
 	}
 
-	void Publish()
+	// ---- the shim's events to the engine ----
+
+	void OnSetWire( Entity e, string name, object? value )
 	{
-		foreach ( var (d, n) in atl )
+		if ( !owners.TryGetValue( e, out var d ) ) return;
+		double v = value switch { bool b => b ? 1.0 : 0.0, int i => i, double x => x, _ => 0.0 };
+		if ( e is AtlantisTransporter && name == "Active" )
 		{
-			d.Busy = n.Busy; d.ActiveFlag = n.Wire_Active; d.OpenFlag = n.DoorsOpen;
-			d.Teleports = n.Arrivals;
-			if ( d.HasPort( "Active", true ) ) WireLib.TriggerOutput( d, "Active", n.Wire_Active ? 1.0 : 0.0 );
-			if ( d.HasPort( "Doors Opened", true ) ) WireLib.TriggerOutput( d, "Doors Opened", n.DoorsOpen ? 1.0 : 0.0 );
+			d.ActiveFlag = v != 0;
+			if ( v != 0 ) d.Teleports++;
 		}
-		foreach ( var (d, a) in asgard )
-		{
-			if ( d.HasPort( "Targets at Origin", true ) ) WireLib.TriggerOutput( d, "Targets at Origin", (double)a.TargetsAtOrigin );
-			if ( d.HasPort( "Targets at Destination", true ) ) WireLib.TriggerOutput( d, "Targets at Destination", (double)a.TargetsAtDestination );
-			if ( d.HasPort( "Teleport Distance", true ) ) WireLib.TriggerOutput( d, "Teleport Distance", (a.Origin - a.Destination).Length );
-		}
+		if ( d.HasPort( name, true ) ) WireLib.TriggerOutput( d, name, value is string s ? s : v );
 	}
 
-	IEnumerable<TpBody> Bodies( IReadOnlyList<IGameEntity> found, Vec3? center, double radius, CapEntityDevice? self )
+	void OnEmitSound( Entity e, string path, double level, double pitch )
 	{
-		var game = world.GameOrEmpty;
-		var list = new List<TpBody>();
-		foreach ( var e in found )
-		{
-			if ( !e.IsValid || e.IsWorld() ) continue;
-			if ( center is { } c && (e.GetPos() - c).Length > radius ) continue;
-			if ( self != null && ReferenceEquals( e, self.GameEntity ) ) continue;
-			if ( !bodies.TryGetValue( e, out var b ) ) bodies[e] = b = new TpBody( e, e.GetPos() );
-			b.Pos = e.GetPos(); b.Angles = e.GetAngles(); b.Class = e.ClassName; b.Model = e.GetModel() ?? "";
-			b.IsPlayer = e.IsPlayer(); b.IsNpc = e.IsNPC(); b.Valid = true;
-			b.HasPhysics = b.IsPlayer || e.GetPhysicsObject() is { IsValid: true };
-			b.Parented = e.GetParent() != null;
-			var con = game.GetAllConstrainedEntities( e );
-			b.ConstrainedToWorld = con is { Count: > 1 } && ContainsWorld( con );
-			b.Constrained = new List<TpBody>();
-			if ( con != null ) foreach ( var o in con ) if ( o.IsValid && !ReferenceEquals( o, e ) && o.GetPhysicsObject() is { IsValid: true } ) b.Constrained.Add( BodyOf( o ) );
-			b.Constrained.Add( b );
-			list.Add( b );
-		}
-		return list;
+		// ENT:EmitSound(self.Sound, ...) of the Atlantis transporter at both ends: the energy flash and the sound of CapFx "atl_start".
+		if ( e is AtlantisTransporter && owners.TryGetValue( e, out var d ) && path.EndsWith( "atlantis_transport.wav", StringComparison.OrdinalIgnoreCase ) )
+			CapFxBus.For( world ).Raise( d, "atl_start", e.GetPos() );
 	}
 
-	TpBody BodyOf( IGameEntity e )
+	Vec3? asgardFrom;
+
+	void OnSoundPlay( string path, Vec3 pos, double level, double pitch )
 	{
-		if ( !bodies.TryGetValue( e, out var b ) ) bodies[e] = b = new TpBody( e, e.GetPos() );
-		b.Pos = e.GetPos(); b.Class = e.ClassName; b.Model = e.GetModel() ?? ""; b.HasPhysics = true; b.Valid = true;
-		return b;
+		// sound.Play(rnds, from) then sound.Play(rnds, to) of Transporter:Teleport: the pair is one teleport (CapFx "asgard_tp": a = from, b = to).
+		if ( !path.StartsWith( "tech/asgard_", StringComparison.OrdinalIgnoreCase ) ) return;
+		if ( asgardFrom is not { } from ) { asgardFrom = pos; return; }
+		asgardFrom = null;
+		asgardFired = true;
+		// the source is the device that was told to teleport; a teleport from the Lua's own entry points (net receiver, Use) uses the first one
+		var src = currentAsgard;
+		if ( src == null ) foreach ( var d in asgard.Keys ) { src = d; break; }
+		if ( src != null ) CapFxBus.For( world ).Raise( src, "asgard_tp", from, pos );
 	}
 
-	static bool ContainsWorld( IReadOnlyList<IGameEntity> l ) { foreach ( var e in l ) if ( e.IsWorld() ) return true; return false; }
+	CapEntityDevice? currentAsgard;
 
-	void Apply()
+	static readonly Regex notifyRx = new( @"AddNotify\(SGLanguage\.GetMessage\(""(\w+)""\),\s*NOTIFY_(\w+),\s*(\d+)\)", RegexOptions.Compiled );
+
+	void OnUmsg( string name, Entity? ply, IReadOnlyList<object> args )
 	{
-		var moved = new List<TpBody>( Net.Moved );
-		foreach ( var a in asgard.Values ) { moved.AddRange( a.Moved ); a.Moved.Clear(); }
-		Net.Moved.Clear();
-		foreach ( var b in moved )
-		{
-			if ( b.Handle is not IGameEntity e || !e.IsValid ) continue;
-			e.SetPos( b.Pos );
-			if ( b.IsPlayer ) e.GetPlayer()?.SetEyeAngles( new Ang( e.EyeAngles().P, b.Angles.Y, 0 ) );
-			else e.SetAngles( b.Angles );
-			if ( !b.IsPlayer && e.GetPhysicsObject() is { IsValid: true } ph ) ph.SetPos( b.Pos );
-		}
-		foreach ( var dead in new List<IGameEntity>( bodies.Keys ) ) if ( !dead.IsValid ) bodies.Remove( dead );
+		// ply:SendLua("GAMEMODE:AddNotify(SGLanguage.GetMessage(key), NOTIFY_*, secs); surface.PlaySound(...)"): the player's hint popup.
+		if ( name != "SendLua" || ply?.Backing?.GetPlayer() is not { } p || args.Count == 0 || args[0] is not string code ) return;
+		var m = notifyRx.Match( code );
+		if ( !m.Success ) return;
+		p.AddNotify( SGLanguage.GetMessage( m.Groups[1].Value ), m.Groups[2].Value == "ERROR" ? 1 : 0, double.Parse( m.Groups[3].Value ) );
 	}
 }

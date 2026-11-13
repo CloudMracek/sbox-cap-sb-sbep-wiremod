@@ -43,11 +43,11 @@ public sealed class StargateShieldTool : StargateBaseTool
 	/// TOOL.List = "StargateShieldModels": holds models for a selection in the tooltab and allows individual Angle and Position offsets
 	/// {Angle=Angle(1,2,3),Position=Vector(1,2,3)} for the GhostPreview.
 	/// </summary>
-	protected override IReadOnlyDictionary<string, ModelOffset> Models
+	public override IReadOnlyDictionary<string, ToolModel> Models
 	{
 		get
 		{
-			var l = new Dictionary<string, ModelOffset>();
+			var l = new Dictionary<string, ToolModel>();
 			l["models/micropro/shield_gen.mdl"] = new(); // Thanks micropro for this model!
 			l["models/props_combine/weaponstripper.mdl"] = new( new Ang( -90, 0, 0 ), new Vec3( 15, 0, -60 ) );
 			l["models/props_docks/dock01_cleat01a.mdl"] = new();
@@ -68,17 +68,17 @@ public sealed class StargateShieldTool : StargateBaseTool
 	// Information about the SENT to spawn
 	protected override string EntityClass => "shield_generator"; // TOOL.Entity.Class
 	// These keys will get saved from the duplicator
-	protected override IReadOnlyList<string> EntityKeys => new[] { "toggle_shield", "model", "size", "immunity", "strength_multiplier", "r", "g", "b", "bubble", "containment", "passing_draw", "Strength", "anti_noclip" };
+	public override IReadOnlyList<string> EntityKeys => new[] { "toggle_shield", "model", "size", "immunity", "strength_multiplier", "r", "g", "b", "bubble", "containment", "passing_draw", "Strength", "anti_noclip" };
 	public override int MaxDefault => 1; // TOOL.Entity.Limit: a person generally can spawn 1 shield
 
 	// Add the topic texts, you see in the upper left corner
-	protected override IReadOnlyDictionary<string, string> Topic => new Dictionary<string, string>
+	public override IReadOnlyDictionary<string, string> Topic => new Dictionary<string, string>
 	{
 		["name"] = SGLanguage.GetMessage( "stool_stargate_shield_spawner" ),
 		["desc"] = SGLanguage.GetMessage( "stool_stargate_shield_create" ),
 		["0"] = SGLanguage.GetMessage( "stool_stargate_shield_desc" ),
 	};
-	protected override IReadOnlyDictionary<string, string> Language => new Dictionary<string, string>
+	public override IReadOnlyDictionary<string, string> Language => new Dictionary<string, string>
 	{
 		["Undone"] = SGLanguage.GetMessage( "stool_stargate_shield_undone" ),
 		["Cleanup"] = SGLanguage.GetMessage( "stool_stargate_shield_cleanup" ),
@@ -172,14 +172,14 @@ public sealed class StargateShieldTool : StargateBaseTool
 	}
 
 	//################# The PreEntitySpawn function is called before a SENT got spawned. Either by the duplicator or with the stool.@aVoN
-	protected override void PreEntitySpawn( IGamePlayer p, SentSpawn e, object?[] args )
+	public override void PreEntitySpawn( IGamePlayer p, IGameEntity e, params object?[] args )
 	{
 		var model = (string)args[1]!; // (p,e,toggle,model,size,immunity,strength_multiplier,r,g,b,bubble,containment,passing_draw,Strength,anti_noclip)
 		e.SetModel( model );
 	}
 
 	//################# The PostEntitySpawn function is called after a SENT got spawned. Either by the duplicator or with the stool.@aVoN
-	protected override void PostEntitySpawn( IGamePlayer p, IGameEntity ge, object?[] args )
+	public override void PostEntitySpawn( IGamePlayer p, IGameEntity ge, params object?[] args )
 	{
 		object? toggle = args[0], size = args[2], immunity = args[3], strength_multiplier = args[4], r = args[5], g = args[6], b = args[7];
 		object? bubble = args[8], containment = args[9], passing_draw = args[10], Strength = args[11], anti_noclip = args[12];
@@ -204,7 +204,7 @@ public sealed class StargateShieldTool : StargateBaseTool
 	}
 
 	//################# Controlpanel @aVoN
-	protected override void ControlsPanel( ToolPanel Panel )
+	public override void ControlsPanel( ToolPanel Panel )
 	{
 		Panel.AddControl( "ComboBox", new()
 		{

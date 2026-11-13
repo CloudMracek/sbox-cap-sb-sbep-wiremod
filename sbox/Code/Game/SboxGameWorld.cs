@@ -33,7 +33,7 @@ namespace Wire.Sbox;
 /// - Ammo types: the BaseAmmoResource assets, named by resource name (e.g. "rifle", "shotgun"), not GMod's
 ///   "Pistol" / "SMG1" / ... names.
 /// </summary>
-public sealed class SboxGameWorld : IGameWorld
+public sealed partial class SboxGameWorld : IGameWorld
 {
 	public const int TeamUnassigned = 1001;
 

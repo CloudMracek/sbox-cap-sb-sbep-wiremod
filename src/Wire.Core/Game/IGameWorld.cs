@@ -185,6 +185,13 @@ public interface IGameWorld
 	/// <summary>SoundDuration(path): seconds, null (nil) when unknown.</summary>
 	double? SoundDuration( string path ) => null;
 
+	// ---- hologram.lua (E2) ----
+
+	/// <summary>ents.Create("gmod_wire_hologram") with position, angles, model and owner set and spawned (non-solid); null when it cannot be made.</summary>
+	IGameEntity? CreateHologram( IGamePlayer owner, Vec3 pos, Ang ang, string model ) => null;
+	/// <summary>WireLib.CanModel(ply, model, skin): util.IsValidModel and the PlayerSpawnObject hook.</summary>
+	bool CanModel( IGamePlayer? ply, string model, double skin ) => true;
+
 	// ---- http.lua (E2) ----
 
 	/// <summary>

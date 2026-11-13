@@ -14,7 +14,7 @@ namespace Wire.Sbox;
 /// approximated as noted on the member, and where there is nothing at all it reads GMod's "nothing"
 /// value (0, false, "" or NULL).
 /// </summary>
-class SboxEntity : IGameEntity
+partial class SboxEntity : IGameEntity
 {
 	public readonly GameObject Go;
 	protected readonly SboxGameWorld World;

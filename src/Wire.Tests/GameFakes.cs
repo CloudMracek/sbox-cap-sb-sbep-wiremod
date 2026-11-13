@@ -275,6 +275,49 @@ class FakeEntity : IGameEntity
 	public void EmitSound( string path, double level, double? pitch, double? volume ) => Log.Add( $"emit {path} {level} {pitch?.ToString() ?? "-"} {volume?.ToString() ?? "-"}" );
 	public void StopSound( string name ) => Log.Add( "stopsound " + name );
 
+	// ---- hologram.lua ----
+	static string F( Vec3 v ) => $"{v.X},{v.Y},{v.Z}";
+	public void SetPos( Vec3 pos ) { Pos = pos; Log.Add( "pos " + F( pos ) ); }
+	public void SetLocalPos( Vec3 pos ) { Pos = pos; Log.Add( "localpos " + F( pos ) ); }
+	public void SetLocalAngles( Ang ang ) { Yaw = ang.Y; Log.Add( "localang " + ang.P + "," + ang.Y + "," + ang.R ); }
+	public void SetModel( string model ) { Model = model; Log.Add( "model " + model ); }
+	public void SetParent( IGameEntity? parent ) { Parent = parent; Log.Add( "parent " + (parent?.EntIndex.ToString() ?? "nil") ); }
+	public void FollowBone( IGameEntity? parent, int bone ) { if ( parent == null ) Parent = null; else Parent = parent; Log.Add( "follow " + (parent?.EntIndex.ToString() ?? "nil") + " " + bone ); }
+	public void SetParentAttachment( string attachment ) => Log.Add( "attach " + attachment );
+	public void AddEffects( int flags ) { Effects |= flags; Log.Add( "addfx " + flags ); }
+	public void RemoveEffects( int flags ) { Effects &= ~flags; Log.Add( "rmfx " + flags ); }
+	public void DrawShadow( bool enable ) => Log.Add( "shadow " + enable );
+	public void SetDisableShading( bool disable ) => Log.Add( "noshade " + disable );
+	public void SetInvertModel( bool enable ) => Log.Add( "invert " + enable );
+	public Dictionary<int, (Vec3 Pos, Ang Ang)> BoneMatrices = new();
+	public (Vec3 Pos, Ang Ang)? GetBoneMatrix( int bone ) => BoneMatrices.TryGetValue( bone, out var m ) ? m : null;
+	public void HoloSetScale( Vec3 scale ) => Log.Add( "holoscale " + F( scale ) );
+	public void HoloSetBoneScale( int bone, Vec3 scale ) => Log.Add( $"holobone {bone} {F( scale )}" );
+	public void HoloClip( int index, bool? enabled, Vec3 origin, Vec3 normal, int localEntity )
+		=> Log.Add( enabled != null ? $"holoclip {index} {enabled}" : $"holoclip {index} {F( origin )} {F( normal )} {localEntity}" );
+	public void HoloSetVisible( IGamePlayer ply, bool visible ) => Log.Add( $"holovis {ply.EntIndex} {visible}" );
+	public void HoloSetPlayerColor( Vec3 color ) => Log.Add( "holopcolor " + F( color ) );
+	public List<string> Sequences = new();
+	public object? Sequence;
+	public double Cycle, PlaybackRate;
+	public List<(string Name, double Min, double Max)> PoseParams = new();
+	public Dictionary<string, double> PoseValues = new();
+	public int LookupSequence( string name ) => Sequences.IndexOf( name );
+	public void ResetSequence( object sequence ) { Sequence = sequence; Log.Add( "seq " + sequence ); }
+	public void SetCycle( double cycle ) { Cycle = cycle; Log.Add( "cycle " + cycle ); }
+	public double GetCycle() => Cycle;
+	public void SetPlaybackRate( double rate ) { PlaybackRate = rate; Log.Add( "rate " + rate ); }
+	public IReadOnlyList<string> GetSequenceList() => Sequences;
+	public double SequenceDuration() => 1.5;
+	public double GetSequenceGroundSpeed( object sequence ) => sequence is string n ? Sequences.IndexOf( n ) * 10 : (double)sequence * 10;
+	public void SetPoseParameter( string name, double value ) { PoseValues[name] = value; Log.Add( $"pose {name} {value}" ); }
+	public int LookupPoseParameter( string name ) => PoseParams.FindIndex( p => p.Name == name );
+	public double GetPoseParameter( int index ) => PoseValues.GetValueOrDefault( PoseParams[index].Name );
+	public int GetNumPoseParameters() => PoseParams.Count;
+	public string GetPoseParameterName( int index ) => PoseParams[index].Name;
+	public (double Min, double Max) GetPoseParameterRange( int index ) => (PoseParams[index].Min, PoseParams[index].Max);
+	public void ClearPoseParameters() { PoseValues.Clear(); Log.Add( "clearposes" ); }
+
 	/// <summary>Engine calls the library tests assert on, in order.</summary>
 	public readonly List<string> Log = new();
 	public void TakeDamage( double amount, IGameEntity? attacker, IGameEntity? inflictor )
@@ -282,7 +325,7 @@ class FakeEntity : IGameEntity
 	public void SetLastPosition( Vec3 pos ) => Log.Add( "lastpos " + pos );
 	public void SetSchedule( string schedule ) => Log.Add( "sched " + schedule );
 	public Ang AnglesSet;
-	public void SetAngles( Ang ang ) { AnglesSet = ang; Log.Add( "angles " + ang ); }
+	public void SetAngles( Ang ang ) { AnglesSet = ang; Yaw = ang.Y; Log.Add( "angles " + ang ); }
 	public void NpcGive( string weaponClass ) { Log.Add( "give " + weaponClass ); }
 	public IGameEntity? Enemy;
 	public IGameEntity? GetEnemy() => Enemy;
@@ -544,6 +587,21 @@ class FakeWorld : IGameWorld
 	public void RequestList( IGamePlayer ply, string dir, Action<IReadOnlyList<string>> onList ) => ListRequests.Add( (ply, dir, onList) );
 	public readonly List<FakeSound> Sounds = new();
 	public readonly List<string> SoundPaths = new();
+	public readonly List<FakeEntity> Holograms = new();
+	public readonly List<(string Model, double Skin)> ModelChecks = new();
+	public HashSet<string> BadModels = new();
+	public IGameEntity? CreateHologram( IGamePlayer owner, Vec3 pos, Ang ang, string model )
+	{
+		var e = new FakeEntity( 200 + Holograms.Count, "gmod_wire_hologram" ) { Pos = pos, Yaw = ang.Y, Model = model, Owner = owner, ObbMin = new Vec3( -5, -5, -5 ), ObbMax = new Vec3( 5, 5, 5 ) };
+		e.Bones.AddRange( new[] { "root", "arm" } );
+		e.BoneMatrices[1] = (new Vec3( 7, 8, 9 ), new Ang( 0, 45, 0 ));
+		e.Sequences.AddRange( new[] { "ref", "idle", "walk" } );
+		e.PoseParams.AddRange( new[] { ("move_x", -1.0, 1.0), ("aim", 0.0, 90.0) } );
+		e.BodygroupInfo.Add( ("body", 3) );
+		Holograms.Add( e ); Entities[e.EntIndex] = e;
+		return e;
+	}
+	public bool CanModel( IGamePlayer? ply, string model, double skin ) { ModelChecks.Add( (model, skin) ); return !BadModels.Contains( model ) && !(skin > 3); }
 	public IGameSound? CreateSound( IGameEntity entity, string path ) { var snd = new FakeSound( entity, path ); Sounds.Add( snd ); return snd; }
 	/// <summary>Paths starting with "bad" are refused; "~" is replaced by "!" (the engine rewrites paths).</summary>
 	public string? SoundExists( string path, IGamePlayer? ply ) { SoundPaths.Add( path + (ply == null ? "|noply" : "") ); return path.StartsWith( "bad" ) ? null : path.Replace( '~', '!' ); }

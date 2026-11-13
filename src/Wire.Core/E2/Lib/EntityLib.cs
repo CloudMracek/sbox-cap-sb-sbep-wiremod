@@ -230,6 +230,12 @@ public static class EntityLib
 		fns[name] = fn;
 	}
 
+	/// <summary>ent:RemoveCallOnRemove(name).</summary>
+	public static void RemoveCallOnRemove( WireWorld w, IGameEntity ent, string name )
+	{
+		if ( StoreOf( w ).OnRemove.TryGetValue( ent, out var fns ) ) fns.Remove( name );
+	}
+
 	/// <summary>
 	/// E2Lib.triggerEvent(name, args) for one world: every listening chip of that world, from the last to start
 	/// listening to the first. Entity arguments may be given as <see cref="IGameEntity"/> (made into references here).

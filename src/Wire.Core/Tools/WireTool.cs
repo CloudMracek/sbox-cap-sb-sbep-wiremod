@@ -51,6 +51,10 @@ public interface IToolEnv
 	IGameEntity? MakeWireEnt( string className, Vec3 pos, Ang ang, string model, IReadOnlyDictionary<string, object> settings );
 	/// <summary>ent:Setup(...) of an existing device with the settings.</summary>
 	void Setup( IGameEntity ent, IReadOnlyDictionary<string, object> settings );
+	/// <summary>The wire device (WireNode) behind a game entity, null when it has none (the entity is not a wire device).</summary>
+	Wire.Entities.WireDevice? DeviceOf( IGameEntity ent ) => World.Game?.NodeOf( ent ) as Wire.Entities.WireDevice;
+	/// <summary>ply:AddCleanup(type, constraint) for a constraint that is not an entity of ours.</summary>
+	void AddCleanupConstraint( string type, IGameConstraint constraint ) { }
 	/// <summary>ent:RestoreNetworkVars(tbl).</summary>
 	void RestoreNetworkVars( IGameEntity ent, IReadOnlyDictionary<string, object> vars ) { }
 	/// <summary>WireLib.Weld(ent, target, bone, true, false, weldWorld): the weld constraint, null when none was made.</summary>
@@ -183,7 +187,7 @@ public abstract class WireTool
 	bool HasCreateFlat => ClientConVar.ContainsKey( "createflat" );
 
 	/// <summary>WireToolObj:GetAngle(trace).</summary>
-	public Ang GetAngle( TraceResult trace )
+	public virtual Ang GetAngle( TraceResult trace )
 	{
 		Ang ang;
 		var n = trace.HitNormal;

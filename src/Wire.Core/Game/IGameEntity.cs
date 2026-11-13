@@ -617,6 +617,27 @@ public interface IGamePhysics
 	/// <summary>Principal moments of inertia (local).</summary>
 	Vec3 GetInertia();
 	/// <summary>False when frozen.</summary>
+	/// <summary>PhysObj:IsMotionEnabled().</summary>
+	bool IsMotionEnabled() => IsMoveable();
+	/// <summary>PhysObj:LocalToWorldVector(v): rotates a direction into world space (derived from LocalToWorld, so exact for rigid transforms).</summary>
+	Vec3 LocalToWorldVector( Vec3 v ) => LocalToWorld( v ) - LocalToWorld( Vec3.Zero );
+	/// <summary>PhysObj:WorldToLocalVector(v).</summary>
+	Vec3 WorldToLocalVector( Vec3 v ) => WorldToLocal( v ) - WorldToLocal( Vec3.Zero );
+	/// <summary>
+	/// PhysObj:CalculateVelocityOffset(force, position): the (linear, angular) velocity change the object would get from the force
+	/// applied at the world position. Linear is force / mass; angular is the torque about the mass centre through the inverse inertia, in
+	/// degrees per second (the engine's own routine is not exposed, so this is the textbook rigid-body equivalent).
+	/// </summary>
+	(Vec3 Linear, Vec3 Angular) CalculateVelocityOffset( Vec3 force, Vec3 position )
+	{
+		var mass = GetMass();
+		var linear = mass > 0 ? force / mass : Vec3.Zero;
+		var com = LocalToWorld( GetMassCenter() );
+		var torque = WorldToLocalVector( (position - com).Cross( force ) );
+		var inv = GetInvInertia();
+		var local = new Vec3( torque.X * inv.X, torque.Y * inv.Y, torque.Z * inv.Z ) * (180 / System.Math.PI);
+		return (linear, LocalToWorldVector( local ));
+	}
 	bool IsMoveable();
 	Vec3 LocalToWorld( Vec3 local );
 	Vec3 WorldToLocal( Vec3 world );

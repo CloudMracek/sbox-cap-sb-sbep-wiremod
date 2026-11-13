@@ -321,6 +321,28 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	void SetLocalPos( Vec3 pos ) { }
 	/// <summary>Entity:SetLocalAngles(ang): relative to the parent.</summary>
 	void SetLocalAngles( Ang ang ) { }
+	/// <summary>Entity:Dissolve(type, magnitude).</summary>
+	void Dissolve( int type, double magnitude ) { }
+	/// <summary>Entity:SetSolid(solid): a SOLID_* value.</summary>
+	void SetSolid( int solid ) { }
+	/// <summary>Entity:GetFriction().</summary>
+	double GetFriction() => 1;
+	/// <summary>Entity:SetFriction(friction).</summary>
+	void SetFriction( double friction ) { }
+	/// <summary>Entity:GetElasticity().</summary>
+	double GetElasticity() => 0;
+	/// <summary>Entity:SetElasticity(elasticity).</summary>
+	void SetElasticity( double elasticity ) { }
+	/// <summary>Entity:GetUnFreezable().</summary>
+	bool GetUnFreezable() => false;
+	/// <summary>Entity:SetUnFreezable(unfreezable).</summary>
+	void SetUnFreezable( bool unfreezable ) { }
+	/// <summary>Entity:PhysWake(): wakes every physics object.</summary>
+	void PhysWake() { }
+	/// <summary>Entity:SetPersistent(persistent).</summary>
+	void SetPersistent( bool persistent ) { }
+	/// <summary>ent.PhysgunDisabled = disabled.</summary>
+	void SetPhysgunDisabled( bool disabled ) { }
 	/// <summary>Entity:SetModel(path).</summary>
 	void SetModel( string model ) { }
 	/// <summary>Entity:Use(activator, caller): runs the entity's use handler as if the player pressed it.</summary>
@@ -640,6 +662,20 @@ public interface IGamePhysics
 	void SetVelocity( Vec3 velocity );
 	/// <summary>PhysObj:SetPos(pos).</summary>
 	void SetPos( Vec3 pos ) { }
+	/// <summary>PhysObj:SetAngles(ang).</summary>
+	void SetAngles( Ang ang ) { }
+	/// <summary>PhysObj:Sleep().</summary>
+	void Sleep() { }
+	/// <summary>PhysObj:EnableDrag(enable).</summary>
+	void EnableDrag( bool enable ) { }
+	/// <summary>PhysObj:SetInertia(inertia).</summary>
+	void SetInertia( Vec3 inertia ) { }
+	/// <summary>PhysObj:SetAngleVelocityInstantaneous(v).</summary>
+	void SetAngleVelocityInstantaneous( Vec3 angVel ) => SetAngleVelocity( angVel );
+	/// <summary>PhysObj:GetMaterial().</summary>
+	string GetMaterial() => "";
+	/// <summary>PhysObj:SetMaterial(material).</summary>
+	void SetMaterial( string material ) { }
 	Vec3 GetAngleVelocity();
 	void SetAngleVelocity( Vec3 angVel );
 	void ApplyForceCenter( Vec3 force );

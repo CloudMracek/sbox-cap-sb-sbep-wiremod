@@ -391,6 +391,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.FindLib.Register( r );
 		Lib.RangerLib.Register( r );
 		Lib.BoneLib.Register( r );
+		Lib.PropLib.Register( r );
 		Lib.ConstraintLib.Register( r );
 		Lib.DamageLib.Register( r );
 		Lib.ChatLib.Register( r );

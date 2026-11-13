@@ -66,6 +66,19 @@ class FakePhysics : IGamePhysics
 	public int Index;
 	public IGameEntity? GetEntity() => Entity;
 	public int GetIndex() => Index;
+	public readonly List<string> Log = new();
+	public double FrictionValue = 1;
+	public string MaterialName = "";
+	public void SetAngles( Ang ang ) { Angles = ang; Log.Add( "angles " + ang.P + "," + ang.Y + "," + ang.R ); }
+	public void Sleep() { Asleep = true; Log.Add( "sleep" ); }
+	public void EnableDrag( bool enable ) => Log.Add( "drag " + enable );
+	public void SetInertia( Vec3 inertia ) { Inertia = inertia; Log.Add( "inertia" ); }
+	public void SetVelocityInstantaneous( Vec3 v ) { Velocity = v; Log.Add( "velinst" ); }
+	public void SetAngleVelocityInstantaneous( Vec3 v ) { AngleVelocity = v; Log.Add( "angvelinst" ); }
+	public double Buoyancy = -1;
+	public void SetBuoyancyRatio( double ratio ) => Buoyancy = ratio;
+	public string GetMaterial() => MaterialName;
+	public void SetMaterial( string material ) => MaterialName = material;
 }
 
 /// <summary>
@@ -297,6 +310,21 @@ class FakeEntity : IGameEntity
 	public void SetLocalPos( Vec3 pos ) { Pos = pos; Log.Add( "localpos " + F( pos ) ); }
 	public void SetLocalAngles( Ang ang ) { Yaw = ang.Y; Log.Add( "localang " + ang.P + "," + ang.Y + "," + ang.R ); }
 	public void SetModel( string model ) { Model = model; Log.Add( "model " + model ); }
+	public double FrictionValue = 1, ElasticityValue;
+	public bool Unfreezable;
+	
+	public int PhysWakes;
+	public void Dissolve( int type, double magnitude ) => Log.Add( $"dissolve {type} {magnitude}" );
+	public void SetSolid( int solid ) { Solid = solid; Log.Add( "solid " + solid ); }
+	public double GetFriction() => FrictionValue;
+	public void SetFriction( double f ) => FrictionValue = f;
+	public double GetElasticity() => ElasticityValue;
+	public void SetElasticity( double e ) => ElasticityValue = e;
+	public bool GetUnFreezable() => Unfreezable;
+	public void SetUnFreezable( bool u ) => Unfreezable = u;
+	public void PhysWake() => PhysWakes++;
+	public bool? PersistentSet;
+	public void SetPersistent( bool p ) { PersistentSet = p; Log.Add( "persistent " + p ); }
 	public void Use( IGamePlayer? activator, IGameEntity? caller ) => Log.Add( $"use {activator?.EntIndex} {caller?.EntIndex}" );
 	public void SetParent( IGameEntity? parent ) { Parent = parent; Log.Add( "parent " + (parent?.EntIndex.ToString() ?? "nil") ); }
 	public void FollowBone( IGameEntity? parent, int bone ) { if ( parent == null ) Parent = null; else Parent = parent; Log.Add( "follow " + (parent?.EntIndex.ToString() ?? "nil") + " " + bone ); }

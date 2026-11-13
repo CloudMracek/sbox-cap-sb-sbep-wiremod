@@ -356,13 +356,13 @@ public static class PlayerLib
 		=> r.Def( header, ( s, a, t ) => B( Resolve( a[0] ) is IGamePlayer p && Valid( p ) && p.IsPlayer() && p.KeyDown( key ) ) );
 
 	/// <summary>A team index as GMod's tables see it: only an integral number names a team.</summary>
-	static bool TeamIndex( double n, out int index )
+	internal static bool TeamIndex( double n, out int index )
 	{
 		index = Lua.ToInt( n );
 		return index != int.MinValue && index == n;
 	}
 
-	static List<IGamePlayer> TeamPlayers( E2Context s, double n )
+	internal static List<IGamePlayer> TeamPlayers( E2Context s, double n )
 	{
 		var ret = new List<IGamePlayer>();
 		if ( !TeamIndex( n, out int index ) ) return ret;

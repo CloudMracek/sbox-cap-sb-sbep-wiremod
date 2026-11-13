@@ -2,49 +2,54 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Wire.Entities;
+using Wire.Gmod;
 
 namespace Wire.Cap.Rings;
 
-/// <summary>Runs <see cref="RingNetwork"/> for the ring_base_* and ring_panel_* devices of a world through <see cref="IGameWorld"/>.</summary>
+/// <summary>What using a ring panel did.</summary>
+public enum RingPanelUse { None, Pressed, Menu }
+
+/// <summary>
+/// The engine glue of the rings. The Lua entities (ring_base_*, ring_ring, energy_laser, ring_panel_*; src/Wire.Core/Cap/Rings/*) run on the
+/// GMod shim (<see cref="GmodWorld"/>); this host stands each spawned ring_base_* / ring_panel_* device (<see cref="CapEntityDevice"/>) on one
+/// scripted entity (<see cref="GmodWorld.Attach{T}"/>), feeds the engine into the shim (traces, touch, shields, players) and turns what the
+/// translated code raises (sounds, effects, usermessages, wire outputs, networked strings) into wire outputs and <see cref="CapFxBus"/> effects.
+/// It contains no ring logic.
+/// </summary>
 public sealed class RingsHost
 {
 	const string Key = "cap.rings.host";
-	public readonly RingNetwork Net = new();
 	readonly WireWorld world;
+	readonly GmodWorld gw;
 	readonly List<CapEntityDevice> devices = new();
-	readonly Dictionary<CapEntityDevice, RingNode> nodes = new();
-	readonly Dictionary<RingNode, CapEntityDevice> owners = new();
-	readonly Dictionary<IGameEntity, RingBody> bodies = new();
-	readonly Dictionary<IGameEntity, Vec3> before = new();
-	readonly Dictionary<CapEntityDevice, RingPanel> panels = new();
-	readonly Dictionary<RingPanel, CapEntityDevice> panelOwners = new();
-	/// <summary>The ring_panel_* devices and ring bases are looked up by the engine layer through these.</summary>
-	public CapEntityDevice? OwnerOf( RingNode n ) => owners.TryGetValue( n, out var d ) ? d : null;
+	readonly Dictionary<CapEntityDevice, Entity> scripted = new();
+	readonly Dictionary<Entity, CapEntityDevice> owners = new();
+	readonly Dictionary<Entity, int> teleported = new();
+	readonly HashSet<CapEntityDevice> countedPair = new();
+	double nextLaserPoll;
+	/// <summary>Set while PanelUse runs: what the translated code did.</summary>
+	RingPanelUse useResult = RingPanelUse.None;
+	bool inUse;
 
 	RingsHost( WireWorld w )
 	{
 		world = w;
-		Net.Find = Find;
-		Net.Floor = ( a, b ) => Trace( a, b );
-		Net.Ceiling = CeilingTrace;
-		Net.Fx = ( n, name, a, b, f, id ) => { if ( owners.TryGetValue( n, out var d ) ) CapFxBus.For( w ).Raise( d, name, a, b, f, id ); };
-		Net.PanelFx = ( p, name, f ) => { if ( panelOwners.TryGetValue( p, out var d ) ) CapFxBus.For( w ).Raise( d, name, default, default, f ); };
-		Net.NodeId = b => b.Handle is IGameEntity e ? e.EntIndex : 0;
-		Net.LaserTrace = ( from, to, n ) =>
-		{
-			var filter = new List<IGameEntity>();
-			if ( owners.TryGetValue( n, out var d ) && d.GameEntity is { } ge ) filter.Add( ge );
-			var r = w.GameOrEmpty.TraceLine( new TraceData { Start = from, EndPos = to, Filter = filter } );
-			var end = r.Hit ? r.HitPos : to;
-			return Wire.Cap.Shield.ShieldHost.For( w ).Intercept( from, end, 50, 0, out var at ) ? at : end;
-		};
-		Net.Blast = ( n, at, radius, dmg ) =>
-		{
-			if ( !owners.TryGetValue( n, out var d ) ) return;
-			w.GameOrEmpty.BlastDamage( d.GameEntity, d.Ply, at, radius, dmg );
-		};
-		Net.ConstrainedTo = n => owners.TryGetValue( n, out var d ) && d.GameEntity is { } e && w.GameOrEmpty.GetAllConstrainedEntities( e ) is { } l ? l : Array.Empty<object>();
+		gw = RingClasses.Register( w );
+		gw.OnEmitSound += OnEmitSound;
+		gw.OnEffect += OnEffect;
+		gw.OnUmsg += OnUmsg;
+		gw.OnSetWire += OnSetWire;
+		gw.OnNetworked += OnNetworked;
+		gw.OnSequence += ( e, name ) => Raise( e, "seq:" + name );
+		gw.OnAppearance += OnAppearance;
+		gw.OnSoundPatch += OnSoundPatch;
+		gw.OnBlastDamage += OnBlastDamage;
+		// the engine side of the shim: the model radius touches, the iris of a gate
+		gw.ModelRadius ??= e => e.Backing?.GetModelRadius();
+		gw.IsBlocked ??= e => e.Backing != null && w.Game?.NodeOf( e.Backing ) is CapEntityDevice d && ((ICapDevice)d).IrisClosed ? true : null;
+		gw.IsSinglePlayer ??= () => false;
 		w.AddThinkHook( Key, Tick );
 	}
 
@@ -61,140 +66,236 @@ public sealed class RingsHost
 	public void Untrack( CapEntityDevice d )
 	{
 		devices.Remove( d );
-		if ( nodes.Remove( d, out var n ) ) { owners.Remove( n ); Net.Remove( n ); }
-		if ( panels.Remove( d, out var p ) ) { panelOwners.Remove( p ); Net.Panels.Remove( p ); p.Removed = true; }
+		if ( scripted.Remove( d, out var e ) )
+		{
+			owners.Remove( e );
+			gw.Enter();
+			if ( e.IsValid() ) e.Remove(); // ENT:OnRemove of the scripted entity
+		}
 	}
-	public RingPanel? PanelOf( CapEntityDevice d ) { Sync(); return panels.TryGetValue( d, out var p ) ? p : null; }
-	public RingNode? NodeOf( CapEntityDevice d ) { Sync(); return nodes.TryGetValue( d, out var n ) ? n : null; }
 
+	/// <summary>The scripted entity (ring_base_* or ring_panel_*) standing on the device.</summary>
+	public Entity? EntityOf( CapEntityDevice d ) { Sync(); return scripted.TryGetValue( d, out var e ) ? e : null; }
+	public RingBase? BaseOf( CapEntityDevice d ) => EntityOf( d ) as RingBase;
+	public RingPanel? PanelOf( CapEntityDevice d ) => EntityOf( d ) as RingPanel;
+	public CapEntityDevice? OwnerOf( Entity e ) => owners.TryGetValue( e, out var d ) ? d : null;
+
+	// ---- the calls of the devices and the client ----
+
+	/// <summary>ENT:Dial(address) (the device input and the panel).</summary>
 	public bool Dial( CapEntityDevice d, string address )
 	{
-		var n = NodeOf( d );
-		if ( n == null ) return false;
-		Net.Now = world.CurTime;
-		var ok = n.Dial( address );
+		if ( BaseOf( d ) is not { } rb ) return false;
+		gw.Enter();
+		rb.Dial( address );
 		Publish();
-		return ok;
+		return true;
 	}
 
-	/// <summary>ENT:Use of a ring panel; <paramref name="button"/> is the aimed button (null for none).</summary>
+	/// <summary>ENT:TriggerInput of the base (Dial Closest, Set Range, UnUsable, Dial Address).</summary>
+	public void WireInput( CapEntityDevice d, string name, object? value )
+	{
+		if ( BaseOf( d ) is not { } rb ) return;
+		gw.Enter();
+		rb.TriggerInput( name, value );
+		Publish();
+		if ( name == "UnUsable" ) d.Refresh();
+	}
+
+	/// <summary>ENT:Use of a ring panel with the player aiming at <paramref name="button"/> (null: at nothing).</summary>
+	public RingPanelUse PanelUse( CapEntityDevice panel, IGamePlayer? ply, string? button )
+	{
+		if ( PanelOf( panel ) is not { } p || ply == null ) return RingPanelUse.None;
+		gw.Enter();
+		var pl = gw.Wrap( ply );
+		var pos = button != null && ParseButton( p, button ) is { } key ? p.LocalToWorld( p.ButtonPos[key] ) : p.GetPos() + new Vec3( 0, 0, 100000 );
+		var old = gw.EyeTrace;
+		// Player:GetEyeTrace() of the one using: the engine layer answers with the button the client picked
+		gw.EyeTrace = who => who == pl ? new TraceRes { Hit = true, HitPos = pos, StartPos = pl.GetShootPos(), Entity = p } : null;
+		useResult = RingPanelUse.None; inUse = true;
+		try { p.Use( pl ); }
+		finally { inUse = false; gw.EyeTrace = old; }
+		Publish();
+		return useResult;
+	}
+
+	/// <summary>The panel used by the nearest player.</summary>
 	public RingPanelUse PanelUse( CapEntityDevice panel, string? button )
 	{
-		var p = PanelOf( panel );
-		if ( p == null ) return RingPanelUse.None;
-		Net.Now = world.CurTime;
-		var r = p.Use( button );
-		Publish();
-		return r;
+		var ge = panel.GameEntity;
+		if ( ge == null || !Live ) return RingPanelUse.None;
+		var near = world.GameOrEmpty.GetAllPlayers().OrderBy( p => (p.GetPos() - ge.GetPos()).Length ).FirstOrDefault();
+		return PanelUse( panel, near, button );
 	}
 
-	/// <summary>The dial window of the panel (ring_panel "DoCallback" net message): the address typed in the window.</summary>
-	public bool PanelDial( CapEntityDevice panel, string address )
+	/// <summary>The dial window of the panel: the console command "doringsdial" with the typed address.</summary>
+	public bool PanelDial( CapEntityDevice panel, IGamePlayer? ply, string address )
 	{
-		var p = PanelOf( panel );
-		if ( p == null ) return false;
-		Net.Now = world.CurTime;
-		p.RingBase ??= p.FindRing();
-		var ok = p.DoCallback( address );
-		Net.RaisePanel( p, "panel_snd", 3 );
+		if ( PanelOf( panel ) is not { } p ) return false;
+		ply ??= panel.GameEntity is { } ge ? world.GameOrEmpty.GetAllPlayers().OrderBy( x => (x.GetPos() - ge.GetPos()).Length ).FirstOrDefault() : null;
+		if ( ply == null ) return false;
+		gw.Enter();
+		var pl = gw.Wrap( ply );
+		pl["RingDialEnt"] = p;
+		gw.RunConCommand( pl, "doringsdial", address );
 		Publish();
-		return ok;
+		return true;
 	}
+	public bool PanelDial( CapEntityDevice panel, string address ) => PanelDial( panel, null, address );
+
+	public void Flush() => Publish();
+
+	static object? ParseButton( RingPanel p, string button )
+	{
+		foreach ( var k in p.ButtonPos.Keys ) if ( k.ToString() == button ) return k;
+		return null;
+	}
+
+	// ---- the tick ----
 
 	void Tick()
 	{
 		if ( !Live ) return;
+		gw.Enter();
 		Sync();
-		Net.Update( world.CurTime );
-		Apply();
+		PollLasers();
 		Publish();
 	}
 
 	void Sync()
 	{
 		if ( !Live ) return;
-		Net.Now = world.CurTime;
+		gw.Enter();
 		devices.RemoveAll( d => !d.IsValid );
-		foreach ( var d in new List<CapEntityDevice>( nodes.Keys ) ) if ( !d.IsValid ) Untrack( d );
-		foreach ( var d in new List<CapEntityDevice>( panels.Keys ) ) if ( !d.IsValid ) Untrack( d );
-		foreach ( var d in devices )
+		foreach ( var d in scripted.Keys.Where( d => !d.IsValid ).ToList() ) Untrack( d );
+		foreach ( var d in devices.ToList() )
 		{
-			if ( d.Kind == CapKind.RingPanel && d.GameEntity is { IsValid: true } pe )
+			if ( scripted.ContainsKey( d ) || d.GameEntity is not { IsValid: true } ge ) continue;
+			Entity? e = d.ClassName switch
 			{
-				if ( !panels.TryGetValue( d, out var pn ) ) { pn = new RingPanel( Net, d.ClassName, pe.GetPos() ); panels[d] = pn; panelOwners[pn] = d; Net.Panels.Add( pn ); }
-				pn.Pos = pe.GetPos();
-				continue;
-			}
-			if ( d.Kind != CapKind.Rings || d.GameEntity is not { IsValid: true } e ) continue;
-			if ( !nodes.TryGetValue( d, out var n ))
-			{
-				n = Net.Add( d.ClassName, e.GetPos() );
-				nodes[d] = n; owners[n] = d;
-				if ( d.RingAddr.Length > 0 ) n.SetAddress( d.RingAddr );
-			}
-			if ( n.Phase == RingPhase.Idle ) { n.Pos = e.GetPos(); n.Up = e.GetUp(); }
-			if ( d.RingAddr != (n.Address ?? "") ) { if ( !n.SetAddress( d.RingAddr ) ) d.RingAddr = n.Address ?? ""; }
+				"ring_base_ancient" => gw.Attach<RingBaseAncient>( d.ClassName, ge ),
+				"ring_base_goauld" => gw.Attach<RingBaseGoauld>( d.ClassName, ge ),
+				"ring_base_ori" => gw.Attach<RingBaseOri>( d.ClassName, ge ),
+				"ring_panel_ancient" => gw.Attach<RingPanelAncient>( d.ClassName, ge ),
+				"ring_panel_goauld" or "ring_panel" => gw.Attach<RingPanelGoauld>( d.ClassName, ge ),
+				"ring_panel_ori" => gw.Attach<RingPanelOri>( d.ClassName, ge ),
+				_ => d.Kind == CapKind.Rings ? gw.Attach<RingBaseGoauld>( d.ClassName, ge ) : null,
+			};
+			if ( e == null ) continue;
+			scripted[d] = e; owners[e] = d;
+			e.Spawn();
+			if ( e is RingBase rb && d.RingAddr.Length > 0 ) rb.SetRingAddress( d.RingAddr );
 		}
+		// the address the owner typed on the device goes through ENT:SetRingAddress (it refuses a taken one)
+		foreach ( var (d, e) in scripted )
+			if ( e is RingBase rb && d.RingAddr != (rb.Address ?? "") )
+			{
+				rb.SetRingAddress( d.RingAddr );
+				if ( (rb.Address ?? "") != d.RingAddr ) d.RingAddr = rb.Address ?? "";
+			}
 	}
-
-	public void Flush() => Publish();
 
 	void Publish()
 	{
-		foreach ( var (d, n) in nodes )
+		foreach ( var (d, e) in scripted )
 		{
-			d.Busy = n.Busy; d.ActiveFlag = n.WireActive; d.Dialling = n.Phase == RingPhase.Idle ? "" : d.Dialling;
-			d.Teleports = n.Dialled;
-			if ( d.HasPort( "Usable", true ) ) WireLib.TriggerOutput( d, "Usable", n.WireUsable ? 1.0 : 0.0 );
-			if ( d.HasPort( "Active", true ) ) WireLib.TriggerOutput( d, "Active", n.WireActive ? 1.0 : 0.0 );
+			if ( e is not RingBase rb ) continue;
+			d.Busy = rb.Busy;
+			d.ActiveFlag = rb.GetWire( "Active" ) is true;
+			if ( d.HasPort( "Usable", true ) ) WireLib.TriggerOutput( d, "Usable", rb.GetWire( "Usable" ) is true ? 1.0 : 0.0 );
+			if ( d.HasPort( "Active", true ) ) WireLib.TriggerOutput( d, "Active", rb.GetWire( "Active" ) is true ? 1.0 : 0.0 );
+			if ( !rb.Busy ) d.Dialling = "";
 		}
 	}
 
-	Vec3? Trace( Vec3 a, Vec3 b )
+	/// <summary>The beam of an energy_laser (the easter egg): the client draws it from the ring to its end.</summary>
+	void PollLasers()
 	{
-		var r = world.GameOrEmpty.TraceLine( new TraceData { Start = a, EndPos = b } );
-		return r.Hit ? r.HitPos : null;
+		if ( world.CurTime < nextLaserPoll ) return;
+		nextLaserPoll = world.CurTime + 0.1;
+		foreach ( var l in ents.FindByClass( "energy_laser" ).OfType<EnergyLaser>() )
+			if ( l.OwnerField is { } o && owners.TryGetValue( o, out var d ) ) CapFxBus.For( world ).Raise( d, "ring_laser", l.GetPos(), l.EndPos, 3 );
 	}
 
-	/// <summary>ring_base DoRings trace: from 110 up to the wire range, players ignored; the result says whether the world was hit.</summary>
-	RingHit CeilingTrace( Vec3 a, Vec3 b )
+	// ---- what the translated code raises ----
+
+	void Raise( Entity e, string name, Vec3 a = default, Vec3 b = default, double f = 0 )
 	{
-		var filter = new List<IGameEntity>();
-		foreach ( var p in world.GameOrEmpty.GetAllPlayers() ) filter.Add( p );
-		var r = world.GameOrEmpty.TraceLine( new TraceData { Start = a, EndPos = b, Filter = filter } );
-		return r.Hit ? new RingHit( r.HitPos, r.HitWorld ) : new RingHit( b, false );
+		var d = DeviceOf( e );
+		if ( d != null ) CapFxBus.For( world ).Raise( d, name, a, b, f );
 	}
 
-	IEnumerable<RingBody> Find( Vec3 center, double radius )
+	CapEntityDevice? DeviceOf( Entity e )
 	{
-		var game = world.GameOrEmpty;
-		var list = new List<RingBody>();
-		foreach ( var e in game.FindInSphere( center, radius ) )
+		if ( owners.TryGetValue( e, out var d ) ) return d;
+		if ( e is RingRing rr && rr.Parent != null && owners.TryGetValue( rr.Parent, out d ) ) return d;
+		if ( e is EnergyLaser l && l.OwnerField != null && owners.TryGetValue( l.OwnerField, out d ) ) return d;
+		return null;
+	}
+
+	void OnEmitSound( Entity e, string path, double level, double pitch )
+	{
+		if ( inUse && e is RingPanel ) useResult = RingPanelUse.Pressed;
+		Raise( e, "snd:" + path, f: pitch / 100 );
+	}
+
+	void OnEffect( string name, EffectData fx )
+	{
+		switch ( name )
 		{
-			if ( !e.IsValid || e.IsWorld() || (e.GetPos() - center).Length > radius ) continue;
-			if ( !bodies.TryGetValue( e, out var b ) ) bodies[e] = b = new RingBody( e, e.GetPos() );
-			b.Pos = e.GetPos(); b.Class = e.ClassName; b.IsPlayer = e.IsPlayer();
-			b.HasPhysics = b.IsPlayer || e.GetPhysicsObject() is { IsValid: true };
-			b.Parented = e.GetParent() != null;
-			b.ConstrainedToWorld = game.GetAllConstrainedEntities( e ) is { } c && c.Count > 1 && Contains( c );
-			before[e] = b.Pos;
-			list.Add( b );
+			case "transportcore":
+				// two effects per teleport (both ends): the device that owns the effect origin counts it once
+				var owner = scripted.Where( kv => kv.Value is RingBase rb && (rb.LocalToWorld( rb.EndPos ) - fx.Origin).Length < 1 ).Select( kv => kv.Key ).FirstOrDefault();
+				if ( owner != null ) { if ( countedPair.Add( owner ) ) owner.Teleports++; else countedPair.Remove( owner ); }
+				if ( owner != null ) CapFxBus.For( world ).Raise( owner, "ring_core", fx.Origin, fx.Origin );
+				break;
+			case "ONeillBeam":
+			case "GateWeapon_Out":
+				if ( fx.Entity != null && DeviceOf( fx.Entity ) is { } d ) CapFxBus.For( world ).Raise( d, "fx:" + name, fx.Start, fx.Origin, fx.Magnitude );
+				break;
 		}
-		return list;
 	}
 
-	static bool Contains( IReadOnlyList<IGameEntity> l ) { foreach ( var e in l ) if ( e.IsWorld() ) return true; return false; }
-
-	void Apply()
+	void OnUmsg( string name, Entity? ply, IReadOnlyList<object> args )
 	{
-		foreach ( var (e, old) in before )
+		switch ( name )
 		{
-			if ( !e.IsValid || !bodies.TryGetValue( e, out var b ) || (b.Pos - old).Length < 0.01 ) continue;
-			e.SetPos( b.Pos );
-			if ( e.GetPhysicsObject() is { IsValid: true } ph ) ph.SetPos( b.Pos );
+			case "RingTransporterTele":
+				// usermessage "RingTransporterTele" to the teleported player: the white screen flash (client)
+				if ( ply != null && scripted.Where( kv => kv.Value is RingBase ).OrderBy( kv => (kv.Value.GetPos() - ply.GetPos()).Length ).Select( kv => kv.Key ).FirstOrDefault() is { } near )
+					CapFxBus.For( world ).Raise( near, "ring_flash", ply.GetPos() );
+				break;
+			case "RingTransporterShowWindowCap":
+				if ( inUse ) useResult = RingPanelUse.Menu;
+				break;
 		}
-		before.Clear();
-		Net.Moved.Clear();
-		foreach ( var dead in new List<IGameEntity>( bodies.Keys ) ) if ( !dead.IsValid ) bodies.Remove( dead );
+	}
+
+	void OnSetWire( Entity e, string name, object? value )
+	{
+		if ( !owners.TryGetValue( e, out var d ) || !d.HasPort( name, true ) ) return;
+		WireLib.TriggerOutput( d, name, value is bool b ? ( b ? 1.0 : 0.0 ) : Convert.ToDouble( value ?? 0.0 ) );
+	}
+
+	void OnNetworked( Entity e, string key, object? value )
+	{
+		if ( key == "address" && owners.TryGetValue( e, out var d ) ) d.RingAddr = value as string ?? "";
+	}
+
+	/// <summary>Entity:SetMaterial of a ring_ring (ChangeMaterial): "ringmat:&lt;ring number&gt;:&lt;material&gt;" (an empty material is the model's own).</summary>
+	void OnAppearance( Entity e, string key, object? value )
+	{
+		if ( key != "material" || e is not RingRing rr || rr.Parent == null || DeviceOf( rr ) is not { } d ) return;
+		foreach ( var (i, r) in ((RingBase)rr.Parent).Rings )
+			if ( r == rr ) CapFxBus.For( world ).Raise( d, "ringmat:" + i + ":" + (value as string ?? ""), rr.GetPos() );
+	}
+
+	void OnSoundPatch( CSoundPatch p, string action ) => Raise( p.Ent, "loop:" + action + ":" + p.Path, f: p.Pitch / 100 );
+
+	void OnBlastDamage( Entity? inflictor, Entity? attacker, Vec3 pos, double radius, double damage )
+	{
+		var owner = (attacker ?? (inflictor is EnergyLaser l ? l.OwnerField : null));
+		var d = owner != null ? DeviceOf( owner ) : null;
+		world.GameOrEmpty.BlastDamage( inflictor?.Backing ?? d?.GameEntity, d?.Ply, pos, radius, damage );
 	}
 }

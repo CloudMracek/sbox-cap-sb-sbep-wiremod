@@ -33,6 +33,7 @@ public sealed partial class GmodWorld
 		Wire = wire;
 		current = this;
 		wire.AddThinkHook( HookKey + "." + wire.GetHashCode(), Think );
+		RegisterBuiltins();
 	}
 
 	public GmodWorld Enter() { current = this; return this; }
@@ -136,7 +137,7 @@ public sealed partial class GmodWorld
 		if ( e.Backing != null && wrapped.TryGetValue( e.Backing, out var w ) && w == e ) wrapped.Remove( e.Backing );
 		OnRemoved?.Invoke( e );
 	}
-	internal void Announce( Entity e ) => OnSpawned?.Invoke( e );
+	internal void Announce( Entity e ) { OnSpawned?.Invoke( e ); StarGate.Trace.OnEntityCreated( e ); }
 
 	/// <summary>One tick: the entities think (the timers already ran), motion controllers simulate.</summary>
 	public void Think()

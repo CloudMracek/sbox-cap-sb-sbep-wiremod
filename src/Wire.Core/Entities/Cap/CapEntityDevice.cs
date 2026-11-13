@@ -138,17 +138,11 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 			case "Disable Use": UseDisabled = v > 0; return;
 			case "Disable Sound": SoundDisabled = v > 0; return;
 			case "Dial Closest":
-				if ( Kind == CapKind.Rings && RingsLive && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { } dc ) { dc.WireDialClosest( v > 0 ); Wire.Cap.Rings.RingsHost.For( World ).Flush(); }
-				return;
 			case "Set Range":
-				if ( Kind == CapKind.Rings && RingsLive && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { } rn ) rn.WireSetRange( v );
-				return;
 			case "UnUsable":
-				if ( Kind == CapKind.Rings && RingsLive && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { } ru ) { ru.WireUnusable( v > 0 ); Wire.Cap.Rings.RingsHost.For( World ).Flush(); Refresh(); }
-				return;
 			case "Dial Address" when Kind == CapKind.Rings:
-				if ( RingsLive ) { if ( value is string ra && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { } da ) { da.WireDialAddress( ra ); Wire.Cap.Rings.RingsHost.For( World ).Flush(); } }
-				else if ( value is string rs && rs != "" ) RingDial( rs );
+				if ( Kind == CapKind.Rings && RingsLive ) Wire.Cap.Rings.RingsHost.For( World ).WireInput( this, name, name == "Dial Address" ? value : v );
+				else if ( name == "Dial Address" && value is string rs && rs != "" ) RingDial( rs );
 				return;
 			case "Start String Dial":
 			case "Dial Address":

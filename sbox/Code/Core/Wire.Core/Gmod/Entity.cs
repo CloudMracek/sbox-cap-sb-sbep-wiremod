@@ -32,7 +32,7 @@ public partial class Entity
 	readonly HashSet<Entity> touching = new();
 
 	// ---- fields scripts read off other entities (ent.IsRings, ent.NotTeleportable ...) ----
-	public bool IsRings, NotTeleportable, GateSpawnerProtected;
+	public bool IsRings, NotTeleportable, GateSpawnerProtected, GateSpawnerSpawned;
 	/// <summary>ent.Busy and friends of scripted entities that other entities read; the rest of an ENT table lives in the class.</summary>
 	public bool Untouchable;
 	public virtual bool Busy { get; set; }
@@ -43,6 +43,9 @@ public partial class Entity
 
 	// ---- identity and validity ----
 	public bool IsWorldEntity;
+	/// <summary>IsValid(ent) as scripted entities call it (the global function of GMod; the instance IsValid() hides it inside Entity classes).</summary>
+	public static bool IsValid( Entity? e ) => e != null && e.IsValid();
+	public static bool IsValid( PhysObj? p ) => p != null && p.IsValid();
 	public bool IsValid() => !IsWorldEntity && !removed && (Backing == null || Backing.IsValid);
 	public string GetClass() => Backing != null ? Backing.ClassName : ClassName;
 	public int EntIndex() => Backing != null ? Backing.EntIndex : Index;
@@ -127,6 +130,7 @@ public partial class Entity
 	{
 		var p = param is double d ? Lua.Num( d ) : param?.ToString() ?? "";
 		if ( input.ToLowerInvariant() == "skin" && int.TryParse( p, out var s ) ) skin = s;
+		if ( delay > 0 ) timer.Simple( delay, () => { if ( IsValid() ) AcceptInput( input, p ); } ); else AcceptInput( input, p );
 		World.RaiseFire( this, input, p, delay );
 	}
 
@@ -235,7 +239,7 @@ public partial class Entity
 }
 
 /// <summary>PhysObj: what the scripts call on Entity:GetPhysicsObject(). Scripted entities get a kinematic body, engine entities their own.</summary>
-public sealed class PhysObj
+public sealed partial class PhysObj
 {
 	readonly Entity ent;
 	readonly IGamePhysics? backing;
@@ -249,23 +253,6 @@ public sealed class PhysObj
 	public void SetPos( Vec3 p ) { if ( backing != null ) backing.SetPos( p ); else ent.SetPos( p ); }
 	public Vec3 GetPos() => backing?.GetPos() ?? ent.GetPos();
 	public void ApplyForceCenter( Vec3 f ) => backing?.ApplyForceCenter( f );
-
-	/// <summary>
-	/// PhysObj:ComputeShadowControl(params). GAP: the Source shadow controller is the engine's; this moves the body toward
-	/// <c>pr.pos</c> so that the distance shrinks like exp(-dt / secondstoarrive) (the closing of a critically damped controller
-	/// that arrives after secondstoarrive seconds), and teleports beyond <c>teleportdistance</c>. The angle is taken over at once.
-	/// </summary>
-	public void ComputeShadowControl( ShadowParams pr )
-	{
-		var p = GetPos();
-		var d = pr.Pos - p;
-		var len = d.Length;
-		Vec3 np;
-		if ( len > pr.TeleportDistance || pr.SecondsToArrive <= pr.DeltaTime ) np = pr.Pos;
-		else np = p + d * (1 - Math.Exp( -pr.DeltaTime / pr.SecondsToArrive ));
-		SetPos( np );
-		ent.SetAngles( pr.Angle );
-	}
 }
 
 /// <summary>The table PhysObj:ComputeShadowControl takes (pr.secondstoarrive, pr.pos, pr.maxangular ...).</summary>

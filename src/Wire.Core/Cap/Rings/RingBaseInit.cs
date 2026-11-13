@@ -1,305 +1,853 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using Wire.Gmod;
+using static Wire.Gmod.Gmod;
 
 namespace Wire.Cap.Rings;
 
-/// <summary>A bone of a ragdoll or vehicle (ring_base:GetBones): moved to the landing with the same offset.</summary>
-public sealed class RingBone
+/// <summary>
+/// lua/entities/ring_base/init.lua (ENT of the server). Function names, order, constants and flow are those of the Lua; `self.Entity` is
+/// `this` (a scripted entity has no separate entity object).
+/// </summary>
+public abstract partial class RingBase
 {
-	public Vec3 Pos;
-	public RingBone( Vec3 pos ) { Pos = pos; }
-}
+	// if (StarGate==nil or StarGate.CheckModule==nil or not StarGate.CheckModule("extra")) then return end
+	// (the module check is the host's: the classes are only registered when the "extra" module is on)
+	const double base_size = 100; // the size of the ring tube
 
-/// <summary>Something near a ring transporter: a prop, player or ragdoll (an entity in ring_base:DoTeleport's FindInSphere).</summary>
-public sealed class RingBody
-{
-	public object Handle;
-	public string Class = "prop_physics";
-	public Vec3 Pos, Velocity;
-	public bool IsPlayer, HasPhysics = true, Parented, NotTeleportable, GateSpawnerProtected, ConstrainedToWorld, IsWorld;
-	/// <summary>Vehicles and ragdolls: the physics objects that follow the entity.</summary>
-	public List<RingBone>? Bones;
-	public int Teleports;
-	public RingBody( object handle, Vec3 pos ) { Handle = handle; Pos = pos; }
-}
+	// stuff in here cannnot be teleported
+	static readonly HashSet<string> protected_entities = new()
+	{
+		"ramp",
+		"func_door",
+		"func_door_rotating",
+		"func_movelinear",
+		"func_rot_button",
+		"func_rotating",
+		"func_detail",
+		"func_brush",
+		"prop_door_rotating",
+		// ring_* and stargate_* protected too
+	};
 
-/// <summary>What a ring trace hit: the position (the end of the trace on a miss) and whether it was the world.</summary>
-public readonly record struct RingHit( Vec3 Pos, bool World );
+	/// <summary>local playersonly = CreateConVar( "rings_players_only", "0" )</summary>
+	static ConVar playersonly => CreateConVar( "rings_players_only", "0" );
 
-public enum RingPhase { Idle, Extending, Teleporting, Returning }
+	// AddCSLuaFile( "cl_init.lua" ) / AddCSLuaFile( "shared.lua" ) / include('shared.lua'): shared.lua is RingBaseShared.cs
 
-/// <summary>One of the five ring_ring entities of a ring_base.</summary>
-public sealed class RingPart
-{
-	/// <summary>Where the ring spawns and returns to (StartPos).</summary>
-	public Vec3 Start;
-	/// <summary>Where GotoPos sends it, and the time (since DoRings) it leaves.</summary>
-	public Vec3 Target;
-	public double Leave;
-	/// <summary>Seconds after the start of ReturnRings at which it flies home (ReturnPos).</summary>
-	public double Return;
-}
-
-/// <summary>One ring_base_* entity (lua/entities/ring_base/init.lua).</summary>
-public sealed class RingNode
-{
-	/// <summary>ring_base.ReturnRings: when each of the five rings is called back.</summary>
-	public static readonly double[] ReturnTimes = { 0.2, 0.7, 1.0, 1.2, 1.4 };
-	/// <summary>ring_base.DoRings: when each ring leaves (the rings that reach the ceiling leave the first one 0.1 s earlier).</summary>
-	public static readonly double[] LeaveCeiling = { 3.6, 3.5, 3.0, 2.5, 2.0 };
-	public static readonly double[] LeaveNormal = { 3.7, 3.5, 3.0, 2.5, 2.0 };
-	/// <summary>Spacing of the rings along the axis (num = 20).</summary>
-	public const double RingSpacing = 20;
-	/// <summary>ring_ring.PhysicsSimulate: shadow control arriving in one second; the ring counts as arrived within 10 units (Think).</summary>
-	public const double ArriveSeconds = 1, ArriveDistance = 10;
-
-	public readonly RingNetwork Net;
-	public string Class;
-	public string? Address;
-	public Vec3 Pos, Up = new( 0, 0, 1 );
-	public bool Busy, Master, Laser, Removed;
-	public RingPhase Phase;
-	public double WireRange = 1024;
-	public RingNode? Other;
-	public Vec3 EndPos;               // world position of the teleport sphere (ENT.EndPos in world space)
-	public HashSet<object> Ents = new();
-	public RingPart[] Rings = new RingPart[0];
-	/// <summary>The rings are heading for the ceiling (the trace hit something) instead of rising from the base.</summary>
-	public bool Ceiling;
-	/// <summary>How many of the five rings have reported their position (ENT.Ready).</summary>
+	// ---- self.* members of the ENT table ----
+	public readonly Dictionary<int, RingRing> Rings = new();
+	public Vec3 EndPos;
 	public int Ready;
-	/// <summary>Net time DoRings / ReturnRings started, for the rings' own timelines.</summary>
-	public double ExtendStart, ReturnStart = -1;
-	internal double WaitTime;
-	public bool WireActive => Phase != RingPhase.Idle;
-	public bool WireUsable => !Busy;
-	public int Dialled;
-	/// <summary>The ori ring: OriFix 1 (the rings sit one step higher and the sphere 25 units up), the glowing material flashes on a teleport.</summary>
-	public int OriFix => Class == "ring_base_ori" ? 1 : 0;
-	/// <summary>Where the laser easter egg hit last.</summary>
-	public Vec3 LaserEnd;
+	/// <summary>self.Other: null is the NULL entity.</summary>
+	public RingBase? Other;
+	public bool Master;
+	public bool Effect;
+	public HashSet<Entity> Ents = new();
+	public double WaitTime;
+	public double WireRange;
+	public string? Address;
+	public bool Laser;
+	public bool Anims;
+	public HashSet<string> Disallowed = new();
+	public Entity? LaserBeam;
+	/// <summary>self.Ramp (CartersRampsRing).</summary>
+	public Entity? Ramp;
+	/// <summary>self.Duplicator table of the duplicator modifier.</summary>
+	public Dictionary<string, object?>? Duplicator;
+	/// <summary>self.RingBase.SetRange = range (ring_panel DoCallback).</summary>
+	public object? SetRange;
 
-	public RingNode( RingNetwork net, string cls, Vec3 pos ) { Net = net; Class = cls; Pos = pos; }
+	RingRing? RingAt( int i ) => Rings.TryGetValue( i, out var r ) ? r : null;
 
-	/// <summary>ENT:SetRingAddress: digits only, refused when another ring has the address.</summary>
-	public bool SetAddress( string address )
+	public override void Initialize()
 	{
-		var adr = Digits( address );
-		foreach ( var r in Net.Rings ) if ( r != this && r.Address == adr ) return false;
-		Address = adr; return true;
-	}
+		PhysicsInit( SOLID_VPHYSICS );
+		SetMoveType( MOVETYPE_VPHYSICS );
+		SetSolid( SOLID_VPHYSICS );
 
-	internal static string Digits( string s )
-	{
-		var sb = new System.Text.StringBuilder();
-		foreach ( var c in s ) if ( c >= '0' && c <= '9' ) sb.Append( c );
-		return sb.ToString();
-	}
+		util.PrecacheModel( RingModel ); // prevent gmod freeze on ori ring activation
 
-	/// <summary>ENT:Dial: "" dials the nearest free ring, otherwise the ring with that address. A non-numeric address fails.</summary>
-	public bool Dial( string address )
-	{
-		if ( Busy ) return false;
-		if ( address != "" )
-		{
-			var adr = Digits( address );
-			return Start( adr != "" ? adr : " " );
-		}
-		return Start( "" );
-	}
+		Rings.Clear();
 
-	/// <summary>ENT:StartSequence: find the partner, start polling for the rings, send both ring sets out.</summary>
-	bool Start( string address )
-	{
-		WaitTime = Net.Now + 10;
-		var nearest = Net.FindNearest( this, address );
-		if ( nearest == null || nearest.Busy ) { Net.Failures++; Net.Raise( this, "ring_fail", Pos ); return false; }
-		if ( nearest == this ) return false;
-		Other = nearest; Master = true; nearest.Other = this; nearest.Master = false;
-		ReadyChecks();
-		DoRings(); nearest.DoRings();
-		return true;
-	}
-
-	/// <summary>ENT:DoRings: busy, five rings spawn and leave one after the other; the teleport sphere is 50 units up, or at the ceiling the trace found.</summary>
-	void DoRings()
-	{
-		Busy = true; Phase = RingPhase.Extending;
-		ReturnStart = -1; ExtendStart = Net.Now;
-		bool down = Up.Dot( new Vec3( 0, 0, -1 ) ) > 1 / Math.Sqrt( 2 );
-		var start = down ? Pos - Up * 15 : Pos;
-		Ents = new();
+		EndPos = new Vec3( 0, 0, 0 );
 		Ready = 0;
-		var hit = Net.Ceiling( Pos + Up * 110, Pos + Up * WireRange );
-		var dist = (hit.Pos - Pos).Length;
-		// "traceRes.HitWorld or (dist < 999 and dist > 100) and dir == -1": a world hit sends the rings to the ceiling whichever way the base faces
-		Ceiling = hit.World || (dist < 999 && dist > 100 && down);
-		var leave = Ceiling ? LeaveCeiling : LeaveNormal;
-		Rings = new RingPart[5];
-		for ( int k = 1; k <= 5; k++ )
+		Other = this;
+		Master = false;
+		Busy = false;
+		Ents = new();
+		Effect = false;
+		WaitTime = 0;
+		WireRange = 1024;
+		SetUseType( SIMPLE_USE );
+		Address = null;
+		Laser = false;
+		Anims = false;
+
+		Disallowed = new();
+		foreach ( var v in StarGateCfg.TrimExplode( StarGateCfg.Get( "ring", "classnames", "" ), "," ) )
 		{
-			var target = Ceiling
-				? hit.Pos - Up * 110 + Up * RingSpacing * (k - OriFix)
-				: Pos + Up * RingSpacing * (k + OriFix);
-			var part = Rings[k - 1] = new RingPart { Start = start, Target = target, Leave = leave[k - 1], Return = ReturnTimes[k - 1] };
-			// ring_ring:Think reports once it is within 10 units of the desired position; the shadow controller closes the gap exponentially
-			var d = (target - start).Length;
-			var arrive = d <= ArriveDistance ? 0 : ArriveSeconds * Math.Log( d / ArriveDistance );
-			Net.At( Net.Now + part.Leave + arrive, () => { if ( !Removed ) Ready++; }, this );
+			Disallowed.Add( v.ToLowerInvariant() );
 		}
-		EndPos = Ceiling ? hit.Pos - Up * 50 : Pos + Up * 50 + Up * OriFix * 25;
-		// the ring_transporter2 sound and the start of the five rings: start point, ceiling hit, ceiling flag, ori offset
-		Net.Raise( this, "ring_up", start, hit.Pos, Ceiling ? 1 : 0, OriFix );
+
+		// Wire support to the ring base using stargate lib - @aVoN
+		CreateWireInputs( "Dial Closest", "Dial Address [STRING]", "Set Range", "UnUsable" );
+		CreateWireOutputs( "Usable", "Active" );
 	}
 
-	/// <summary>ENT:ReadyChecks, polled every 0.2 s: both ring sets in place starts the teleport 0.3 s later, a dead partner or the 10 s timeout calls the rings back.</summary>
-	internal void ReadyChecks()
+	public override void KeyValue( string key, string value )
 	{
-		if ( Removed ) return;
-		if ( Other == null || Other.Removed )
+		if ( key == "name" )
 		{
-			if ( Ready == 5 ) { Net.At( Net.Now + 0.3, ReturnRings, this ); return; }
-			Net.At( Net.Now + 0.2, ReadyChecks, this );
-			return;
+			Address = value;
+			SetNetworkedString( "address", value );
 		}
-		if ( Other.Ready == 5 && Ready == 5 )
+	}
+
+	//################# Stops rings if you remove the dialling ring-transporter while it was dialling @aVoN
+	public override void OnRemove()
+	{
+		if ( IsValid( Other ) && Other!.Busy )
 		{
-			var other = Other;
-			Net.At( Net.Now + 0.3, DoTeleport, this );
-			Net.At( Net.Now + 0.3, other.DoTeleport, other );
-			foreach ( var h in Net.ConstrainedTo( this ) ) Ents.Add( h );
-			foreach ( var h in Net.ConstrainedTo( other ) ) other.Ents.Add( h );
-			Net.Raise( this, "ring_core", EndPos, other.EndPos, 1 );
-			if ( other.Class == "ring_base_ori" ) Net.Raise( other, "ring_material", other.Pos );
-			if ( Class == "ring_base_ori" ) Net.Raise( this, "ring_material", Pos );
-			foreach ( var b in Net.Find( EndPos, 80 ) ) if ( b.IsPlayer ) Net.Raise( this, "ring_flash", b.Pos, default, 1, Net.NodeId( b ) );
+			Other.Other = null;
+			if ( IsValid( Other ) )
+			{
+				Other.ReadyChecks();
+			}
+		}
+		if ( Laser )
+		{
+			Laser = false;
+			if ( IsValid( LaserBeam ) )
+			{
+				LaserBeam!.Remove();
+			}
+		}
+	}
+
+	public bool CAP_CanModify( Entity? ply )
+	{
+		if ( !IsValid( ply ) ) return false;
+		var allowed = true;
+		if ( hook.Call( "StarGate.Player.CanModify.Ring", null, ply, this ) is false )
+		{
+			allowed = false;
+		}
+		else if ( GateSpawnerProtected )
+		{
+			var a = hook.Call( "StarGate.Player.CanModifyProtected.Ring", null, ply, this );
+			if ( a == null ) allowed = ply!.IsAdmin() || game.SinglePlayer();
+			else allowed = a is not false;
+		}
+		return allowed;
+	}
+
+	public override void Use( Entity? ply )
+	{
+		//if self.Address then return end -- Allow address changing!
+		if ( !CAP_CanModify( ply ) ) return;
+		umsg.Start( "RingTransporterShowNameWindowCap", ply );
+		umsg.Entity( this );
+		umsg.End();
+		ply!["RingNameEnt"] = this;
+	}
+
+	static string Digits( string s ) => Regex.Replace( s, "[^0-9]", "" );
+
+	/// <summary>function RingsNamingCallback(ply,cmd,args)</summary>
+	public static void RingsNamingCallback( Entity ply, string cmd, string[] args )
+	{
+		if ( ply["RingNameEnt"] is RingBase ringNameEnt && ringNameEnt.IsValid() )
+		{
+			if ( !ringNameEnt.CAP_CanModify( ply ) ) return;
+			if ( args.Length > 0 )
+			{
+				var adr = Digits( args[0] );
+				// No multiple rings please!
+				foreach ( var v in ents.FindByClass( "ring_base_*" ) )
+				{
+					if ( v is RingBase rb && rb.Address == adr && v != ringNameEnt )
+					{
+						ply.SendLua( "GAMEMODE:AddNotify(SGLanguage.GetMessage(\"ring_error\"), NOTIFY_ERROR, 5); surface.PlaySound( \"buttons/button2.wav\" )" );
+						return;
+					}
+				}
+				ringNameEnt.Address = adr;
+				ringNameEnt.SetNetworkedString( "address", adr );
+				ringNameEnt.SetEntityModifier( "Address", adr );
+			}
+			ply["RingNameEnt"] = null;
+		}
+	}
+
+	public void SetRingAddress( string address )
+	{
+		if ( !IsValid( this ) ) return;
+		var adr = Digits( address );
+		// No multiple rings please!
+		foreach ( var v in ents.FindByClass( "ring_base_*" ) )
+		{
+			if ( v is RingBase rb && rb.Address == adr && v != this )
+			{
+				return;
+			}
+		}
+		Address = adr;
+		SetNetworkedString( "address", adr );
+		SetEntityModifier( "Address", adr );
+	}
+
+	public void ReportReachedPos( Entity ent ) // this'll be called when a ring gets to its position
+	{
+		Ready = Ready + 1;
+	}
+
+	/// <summary>ENT:FindNearest(address): the ring base, this one when none is found (address ""), null stands for false.</summary>
+	public RingBase? FindNearest( string? address )
+	{
+		if ( address == "" || address == null )
+		{
+			double dist = -1;
+			var nEnt = this;
+			var rings = ents.FindByClass( "ring_base_*" );
+			foreach ( var ent in rings )
+			{
+				if ( ent != this && ent is RingBase rb && rb.IsRings && !rb.Busy && rb.Laser == false )
+				{
+					var nDist = ( GetPos() - ent.GetPos() ).Length;
+					if ( nDist < dist || dist < 0 )
+					{
+						dist = nDist;
+						nEnt = rb;
+					}
+				}
+			}
+			return nEnt;
 		}
 		else
 		{
-			if ( WaitTime < Net.Now )
+			var rings = ents.FindByClass( "ring_base_*" );
+			foreach ( var ent in rings )
 			{
-				ReturnRings();
-				if ( Other is { Removed: false } o ) o.ReturnRings();
-				return;
+				if ( ent is RingBase rb && rb.IsRings && rb.Address == address && !rb.Busy && rb.Laser == false )
+				{
+					return rb;
+				}
 			}
-			Net.At( Net.Now + 0.2, ReadyChecks, this );
+			return null;
 		}
 	}
 
-	/// <summary>ENT:ReturnRings: the sound, the five rings flying home one after the other, free again after 3 s.</summary>
-	internal void ReturnRings()
+	static void CheckedEntRemove( Entity? ent )
 	{
-		if ( Removed ) return;
-		Net.Raise( this, "ring_down", Pos );
-		if ( Phase != RingPhase.Returning ) { Phase = RingPhase.Returning; ReturnStart = Net.Now; }
-		Net.At( Net.Now + 3, () => { if ( !Removed ) { Busy = false; Phase = RingPhase.Idle; Rings = new RingPart[0]; Net.Raise( this, "ring_up_anim", Pos ); } }, this );
+		if ( IsValid( ent ) )
+		{
+			ent!.Remove();
+		}
+	}
+
+	public void ReturnRings()
+	{
+		EmitSound( "tech/ring_transporter3.wav", 100, 100 );
+		var times = new[] { 0.2, 0.7, 1.0, 1.2, 1.4 };
+		foreach ( var (k, v) in Rings )
+		{
+			timer.Simple( times[k - 1], () => { if ( IsValid( v ) ) v.ReturnPos(); } );
+			timer.Simple( 3, () => CheckedEntRemove( v ) );
+		}
+		timer.Simple( 3, () =>
+		{
+			if ( IsValid( this ) )
+			{
+				Busy = false;
+				SetWire( "Active", false );
+				Anim( true );
+			}
+		} );
 		Ents = new();
 	}
 
-	bool Allowed( RingBody b, RingNode other )
+	//################# Get's an entities bone's for suckup (taken from my teleportation module) @aVoN
+	public List<PhysObj> GetBones( Entity e )
 	{
-		if ( b.IsWorld ) return false;
-		var c = b.Class.ToLowerInvariant();
-		if ( Net.Disallowed.Contains( c ) || c.Contains( "stargate_" ) || c.Contains( "ring_" ) || RingNetwork.Protected.Contains( c ) ) return false;
-		if ( other.Ents.Contains( b.Handle ) || Ents.Contains( b.Handle ) ) return false;
-		if ( b.NotTeleportable || b.Parented || b.GateSpawnerProtected ) return false;
-		if ( Net.PlayersOnly && !b.IsPlayer ) return false;
-		return b.HasPhysics;
-	}
-
-	/// <summary>ENT:DoTeleport: everything within 80 units of the end position goes to the same offset at the other end.</summary>
-	internal void DoTeleport()
-	{
-		if ( Removed ) return;
-		var other = Other;
-		if ( other == null ) { Ready = 0; Net.At( Net.Now + 0.1, ReturnRings, this ); return; }
-		foreach ( var b in Net.Find( EndPos, 80 ) )
+		// And as well, get the bones of an object
+		var bones = new List<PhysObj>();
+		if ( e.IsVehicle() || e.GetClass() == "prop_ragdoll" )
 		{
-			if ( !Allowed( b, other ) ) continue;
-			Ents.Add( b.Handle );
-			if ( !Net.AllowTeleport( b, this ) ) continue;
-			if ( b.ConstrainedToWorld ) continue;
-			var dest = other.EndPos + (b.Pos - EndPos);
-			// stuck in ground fix: a hit within 5 units below lifts the body to the surface
-			var ground = Net.Floor( dest, dest + new Vec3( 0, 0, -5 ) );
-			if ( ground != null ) dest = ground.Value + new Vec3( 0, 0, 4 );
-			if ( b.Bones != null )
-				foreach ( var bone in b.Bones )
+			for ( var i = 0; i <= e.GetPhysicsObjectCount() - 1; i++ )
+			{
+				var bone = e.GetPhysicsObjectNum( i );
+				if ( bone != null && bone.IsValid() )
 				{
-					var bd = other.EndPos + (bone.Pos - EndPos);
-					var g = Net.Floor( bd, bd + new Vec3( 0, 0, -5 ) );
-					if ( g != null ) bd = g.Value + new Vec3( 0, 0, 10 );
-					bone.Pos = bd;
+					bones.Add( bone );
 				}
-			b.Pos = dest; b.Teleports++;
-			Net.Moved.Add( b );
-			if ( b.IsPlayer ) Net.Raise( this, "ring_flash", dest, default, 0, Net.NodeId( b ) );
+			}
 		}
-		Phase = RingPhase.Teleporting;
-		Net.At( Net.Now + 0.1, ReturnRings, this );
-		Ready = 0;
-		Dialled++;
+		return bones;
 	}
 
-	// ---- wire inputs (TriggerInput) ----
-
-	/// <summary>"Dial Closest": a true value dials the closest free ring when not busy.</summary>
-	public void WireDialClosest( bool b ) { if ( b && !Busy ) Dial( "" ); }
-	/// <summary>"Dial Address": a non empty value dials that address when not busy.</summary>
-	public void WireDialAddress( string value ) { if ( !Busy && value != "" ) Dial( value ); }
-	/// <summary>"Set Range": a true value sets the trace range when not busy.</summary>
-	public void WireSetRange( double value ) { if ( value != 0 && !Busy ) WireRange = value; }
-	/// <summary>"UnUsable": the busy flag follows the input.</summary>
-	public void WireUnusable( bool b ) { Busy = b; }
-
-	/// <summary>ENT:DoCallback: the dial menu / the panels call this; "1" range is the 1024 trace range.</summary>
-	public void DoCallback( string address ) { if ( !Busy ) Dial( address ); }
-
-	// ---- easter egg: the O'Neill beam ----
-
-	/// <summary>ENT:StartLaser: busy and beaming straight up for 30 s.</summary>
-	public void StartLaser()
+	/// <summary>The trace filter of DoTeleport / DoRings: {self.Entity, self.Rings[1..5], ...} plus all players.</summary>
+	List<Entity> RingFilter( Entity? extra )
 	{
-		Busy = true; Laser = true;
-		Net.Raise( this, "ring_laser", Pos + Up * 20, Pos + Up * 20, 1 );
-		laserToken = Net.Now;
-		var tok = laserToken;
-		Net.At( Net.Now + 30, () => { if ( laserToken == tok ) StopLaser(); }, this );
-		NextLaser = Net.Now + 0.1;
+		var filter = new List<Entity> { this };
+		for ( var i = 1; i <= 5; i++ ) if ( RingAt( i ) is { } r ) filter.Add( r );
+		if ( extra != null ) filter.Add( extra );
+		filter.AddRange( player.GetAll() );
+		return filter;
 	}
 
-	/// <summary>ENT:StopLaser.</summary>
+	public void DoTeleport()
+	{
+		var entz = ents.FindInSphere( LocalToWorld( EndPos ), 80 );
+		foreach ( var ent in entz )
+		{
+			// stargate_* and ring_* protect by AlexALX
+			// fixed by mad
+			// No, by AlexALX ;) xD
+			var @class = ent.GetClass();
+			if ( !Disallowed.Contains( @class ) && !@class.Contains( "stargate_" ) && !@class.Contains( "ring_" ) && !protected_entities.Contains( @class ) && !ent.IsWorld() && !Other!.Ents.Contains( ent ) && !Ents.Contains( ent ) && !ent.NotTeleportable && !( ent.GetParent()?.IsValid() ?? false ) && !ent.GateSpawnerProtected )
+			{
+				if ( playersonly.GetBool() && !ent.IsPlayer() ) { }
+				else
+				{
+					if ( ent.GetPhysicsObject() is { } entPhys && entPhys.IsValid() )
+					{
+						Ents.Add( ent );
+						var allow = hook.Call( "StarGate.Rings.TeleportEnt", null, ent, this );
+						if ( allow is false ) continue;
+						if ( constraint.HasConstraints( ent ) )
+						{
+							var entities = StarGate.GetConstrainedEnts( ent, 2 );
+							var cont = false;
+							if ( entities != null )
+							{
+								foreach ( var b in entities )
+								{
+									if ( b.IsWorld() )
+									{
+										cont = true;
+										break;
+									}
+								}
+							}
+							if ( cont ) continue;
+						}
+						var offset = ent.GetPos() - LocalToWorld( EndPos );
+						var destination = Other!.LocalToWorld( Other.EndPos ) + offset;
+
+						// Fix for stuck in ground/ramps by AlexALX
+						var trace = new Trace();
+						trace.start = destination;
+						trace.endpos = destination + new Vec3( 0, 0, -5 );
+						trace.filter = RingFilter( ent );
+						var traceRes = util.TraceLine( trace );
+
+						if ( traceRes.Hit )
+						{
+							destination = traceRes.HitPos + new Vec3( 0, 0, 4 );
+						}
+
+						// ragdoll fix by AlexALX
+						var Bones = GetBones( ent );
+						foreach ( var bone in Bones )
+						{
+							if ( bone.IsValid() )
+							{
+								var bone_offset = bone.GetPos() - LocalToWorld( EndPos );
+								var bone_destination = Other!.LocalToWorld( Other.EndPos ) + bone_offset;
+
+								var trace2 = new Trace();
+								trace2.start = bone_destination;
+								trace2.endpos = bone_destination + new Vec3( 0, 0, -5 );
+								trace2.filter = RingFilter( ent );
+								var traceRes2 = util.TraceLine( trace2 );
+
+								if ( traceRes2.Hit )
+								{
+									bone_destination = traceRes2.HitPos + new Vec3( 0, 0, 10 );
+								}
+
+								bone.SetPos( bone_destination );
+								bone.ApplyForceCenter( new Vec3( 0, 0, 0 ) );
+							}
+						}
+						if ( ent.GetClass() == "player" )
+						{
+							ent["__PreviousMoveType"] = ent["__PreviousMoveType"] ?? ent.GetMoveType();
+							ent.SetMoveType( MOVETYPE_NOCLIP ); // Needed, or person dont get teleported correctly
+							timer.Simple( 0,
+								() =>
+								{
+									if ( IsValid( ent ) )
+									{
+										ent.SetMoveType( ent["__PreviousMoveType"] as int? ?? 2 );
+										ent["__PreviousMoveType"] = null;
+									}
+								}
+							);
+						}
+						ent.SetPos( destination );
+						if ( ent.GetClass() == "player" )
+						{
+							umsg.Start( "RingTransporterTele", ent );
+							umsg.Bool( false );
+							umsg.End();
+						}
+					}
+				}
+			}
+		}
+		// let's have a delay before returning the rings
+		timer.Simple( 0.1, () => { if ( IsValid( this ) ) ReturnRings(); } );
+		Ready = 0;
+	}
+
+	public void ReadyChecks()
+	{
+		if ( IsValid( this ) )
+		{
+			// Receiving end is not valid anymore - Retreive the rings!
+			if ( !IsValid( Other ) )
+			{
+				if ( Ready == 5 )
+				{
+					timer.Simple( 0.3, () => { if ( IsValid( this ) ) ReturnRings(); } );
+					return;
+				}
+				timer.Simple( 0.2, () => { if ( IsValid( this ) ) ReadyChecks(); } );
+				return;
+			}
+			if ( Other!.Ready == 5 && Ready == 5 )
+			{
+				timer.Simple( 0.3, () => { if ( IsValid( this ) ) DoTeleport(); } );
+				timer.Simple( 0.3, () => { if ( IsValid( Other ) ) Other!.DoTeleport(); } );
+
+				var entz = constraint.GetAllConstrainedEntities( this );
+				foreach ( var ent in entz )
+				{
+					Ents.Add( ent );
+				}
+
+				var entz2 = constraint.GetAllConstrainedEntities( Other );
+				foreach ( var ent in entz2 )
+				{
+					Other.Ents.Add( ent );
+				}
+				var effectdata = new EffectData();
+				effectdata.Origin = LocalToWorld( EndPos );
+				effectdata.Magnitude = 1;
+				util.Effect( "transportcore", effectdata );
+
+				var effectdata2 = new EffectData();
+				effectdata2.Origin = Other.LocalToWorld( Other.EndPos );
+				effectdata2.Magnitude = 1;
+				util.Effect( "transportcore", effectdata2 );
+
+				if ( Other.GetClass() == "ring_base_ori" )
+				{
+					for ( var i = 1; i <= 5; i++ )
+					{
+						Other.Rings[i].ChangeMaterial();
+					}
+				}
+				if ( GetClass() == "ring_base_ori" )
+				{
+					for ( var i = 1; i <= 5; i++ )
+					{
+						Rings[i].ChangeMaterial();
+					}
+				}
+
+
+				var entz3 = ents.FindInSphere( LocalToWorld( EndPos ), 80 );
+				foreach ( var ent in entz3 )
+				{
+					if ( ent.GetClass() == "player" )
+					{
+						umsg.Start( "RingTransporterTele", ent );
+						umsg.Bool( true );
+						umsg.End();
+					}
+				}
+			}
+			else
+			{
+				if ( WaitTime < CurTime() )
+				{
+					ReturnRings();
+					if ( IsValid( Other ) )
+					{
+						Other!.ReturnRings();
+					}
+					return;
+				}
+				timer.Simple( 0.2, () => { if ( IsValid( this ) ) ReadyChecks(); } ); // and again and again and again and *
+			}
+		}
+	}
+
+	public void DoRings()
+	{
+		Busy = true;
+		EmitSound( "tech/ring_transporter2.wav", 100, 100 );
+		Anim( false );
+
+		var dir = 1;
+		// Addtion by aVoN: Use "FindRange" everytime we are facing down and the angle is below 45° (pi/4)
+		if ( GetUp().Dot( new Vec3( 0, 0, -1 ) ) > 1 / Math.Sqrt( 2 ) )
+		{
+			//self.SetRange = 1024;
+			dir = -1;
+		}
+
+		for ( var i = 1; i <= 5; i++ )
+		{
+			var ring = (RingRing)ents.Create( "ring_ring" );
+			Rings[i] = ring;
+			ring.GateSpawnerSpawned = GateSpawnerSpawned;
+			ring.SetModel( RingModel );
+			if ( dir == -1 )
+			{
+				ring.SetPos( GetPos() - GetUp() * 15 );
+			}
+			else
+			{
+				ring.SetPos( GetPos() );
+			}
+			ring.Dir = dir;
+			ring.SetAngles( GetAngles() );
+			ring.SetParent( this );
+			ring.SetColor( GetColor() );
+			ring.SetMaterial( GetMaterial() );
+			ring.Spawn();
+			ring.Activate();
+			constraint.NoCollide( ring, this, 0, 0 );
+			DeleteOnRemove( ring );
+		}
+
+		foreach ( var (k, v) in Rings )
+		{
+			if ( IsValid( v ) )
+			{
+				foreach ( var (k2, v2) in Rings )
+				{
+					if ( IsValid( v2 ) )
+					{
+						constraint.NoCollide( v, v2, 0, 0 );
+					}
+				}
+				if ( IsValid( Ramp ) )
+				{
+					constraint.NoCollide( v, Ramp!, 0, 0 );
+				}
+				constraint.NoCollide( v, game.GetWorld(), 0, 0 );
+				var entz = constraint.GetAllConstrainedEntities( this );
+				foreach ( var ent in entz )
+				{
+					constraint.NoCollide( v, ent, 0, 0 );
+				}
+			}
+		}
+
+		var num = 20;
+
+		Ready = 0;
+		// find the end position
+		var trace = new Trace();
+		// Instead of using a mask to avoid "stuff in the ring's way", Catdaemon, I start the traceline a bit later
+		trace.start = GetPos() + GetUp() * 110;
+		trace.endpos = GetPos() + GetUp() * WireRange;
+		trace.filter = RingFilter( null ).FindAll( e => e != this || true );
+		//trace.mask=MASK_NPCWORLDSTATIC -- Disabled by avon - it fucking sucks!
+		var traceRes = util.TraceLine( trace );
+		// move the rings and set the teleport position
+		var hitDist = ( traceRes.HitPos - GetPos() ).Length;
+		if ( ( traceRes.HitWorld || hitDist < 999 && hitDist > 100 ) && dir == -1 )
+		{
+			var times = new[] { 3.6, 3.5, 3.0, 2.5, 2.0 };
+			foreach ( var (k, v) in Rings )
+			{
+				var pos = traceRes.HitPos - ( GetUp() * 110 ) + ( GetUp() * num ) * ( k - OriFix );
+				timer.Simple( times[k - 1], () => { if ( IsValid( v ) ) v.GotoPos( WorldToLocal( pos ) ); } );
+			}
+			var pos2 = traceRes.HitPos - ( GetUp() * 50 );
+			EndPos = WorldToLocal( pos2 );
+		}
+		else
+		{
+			var times = new[] { 3.7, 3.5, 3.0, 2.5, 2.0 };
+			foreach ( var (k, v) in Rings )
+			{
+				var pos = GetPos() + ( GetUp() * num ) * ( k + OriFix );
+				timer.Simple( times[k - 1], () => { if ( IsValid( v ) ) v.GotoPos( WorldToLocal( pos ) ); } );
+			}
+			var pos2 = GetPos() + ( GetUp() * 50 ) + ( GetUp() * OriFix * 25 );
+			EndPos = WorldToLocal( pos2 );
+		}
+		SetWire( "Active", true );
+	}
+
+	public void StartSequence( string address )
+	{
+		WaitTime = CurTime() + 10;
+		// find another ring transporter
+		var nearest = FindNearest( address );
+		if ( nearest == null || nearest.Busy )
+		{
+			EmitSound( "common/warning.wav", 100, 70 );
+			return;
+		}
+		if ( nearest == this ) return; // don't want to teleport to ourselves now do we
+		Other = nearest;
+		//self.Other.SetRange=self.SetRange
+		Master = true;
+		nearest.Other = this;
+		nearest.Master = false;
+		ReadyChecks(); // go to the next stage
+
+		// set their rings going
+		DoRings();
+		Other.DoRings();
+	}
+
+	// #############################################################
+	// Wire port, first done by Meeces, implemented by Catdaemon, and now rewritten by aVoN
+	// #############################################################
+
+
+
+	// ################### This uses my Wire class @aVoN
+	public override bool Think()
+	{
+		SetWire( "Usable", !Busy );
+
+		if ( Anims )
+		{
+			NextThink( CurTime() );
+			return true;
+		}
+		return false;
+	}
+
+	// ################### Slightly improved wireinput version @aVoN
+	public override void TriggerInput( string name, object? value )
+	{
+		var b = util.tobool( value );
+		if ( name == "Dial Closest" )
+		{
+			if ( b && !Busy )
+			{
+				Dial( "" );
+			}
+		}
+		else if ( name == "Dial Address" )
+		{
+			if ( !Busy && !( value is string s0 && s0 == "" ) )
+			{
+				Dial( value?.ToString() ?? "" );
+			}
+		}
+		else if ( name == "Set Range" )
+		{
+			if ( b && !Busy )
+			{
+				WireRange = Convert.ToDouble( value );
+			}
+		}
+		else if ( name == "UnUsable" )
+		{
+			Busy = b;
+			SetNWBool( "Busy", b );
+		}
+	}
+
+	//################# Dials @aVoN
+	public void Dial( string address )
+	{
+		if ( Busy ) return;
+		if ( address != "" )
+		{
+			var adr = Digits( address );
+			if ( adr != "" )
+			{
+				StartSequence( adr );
+			}
+			else
+			{
+				StartSequence( " " ); // fail
+			}
+		}
+		else
+		{
+			StartSequence( address );
+		}
+	}
+
+	// Easter Egg ;]
+
 	public void StopLaser()
 	{
-		if ( !Laser && !Busy ) return;
-		Laser = false; Busy = false;
-		Net.Raise( this, "ring_laser", Pos, Pos, 0 );
+		Laser = false;
+		Busy = false;
+		if ( IsValid( LaserBeam ) ) LaserBeam!.Remove();
 	}
-	double laserToken, NextLaser;
 
-	internal void Update( double now )
+	public void StartLaser()
 	{
-		if ( Laser && now >= NextLaser )
+
+		Busy = true;
+		Laser = true;
+
+		var energyBeam = (EnergyLaser)ents.Create( "energy_laser" );
+		energyBeam.OwnerField = this;
+		energyBeam.SetPos( StarGate.GetEntityCentre( this )!.Value );
+		energyBeam.Spawn();
+		energyBeam.Activate();
+		energyBeam.SetOwner( this );
+		energyBeam.Setup( this, "ONeill", true );
+		LaserBeam = energyBeam;
+
+		var ringbaseshutdown = this; // Haha, i have to make some limits ;p
+		timer.Create( EntIndex() + "LaserBeam", 30, 1, () =>
 		{
-			NextLaser = now + 0.1;
-			// energy_laser:Think: trace straight up from 20 units above, blast damage 50 in 250 units at the end; shields take the hit
-			var from = Pos + Up * 20;
-			var hit = Net.LaserTrace( from, from + Up * 1e14, this );
-			LaserEnd = hit;
-			Net.Blast( this, hit, 250, 50 );
-			Net.Raise( this, "ring_laser", from, hit, 2 );
+			if ( IsValid( ringbaseshutdown ) ) ringbaseshutdown.StopLaser();
+		} );
+
+	}
+
+	// ################### This function originally has been added to the ring_panel. But my "ring caller" swep sets Player.RingDialEnt to the actual ring_base rather than the ring_panel entity so we need it here again to avoid lua errors @aVoN
+	public void DoCallback( object? range, string address )
+	{
+		int? ranger = null;
+		if ( range is "1" )
+		{
+			ranger = 1024;
+		}
+		if ( !Busy )
+		{
+			//self.SetRange = tonumber(ranger or 50);
+			Dial( address );
 		}
 	}
 
-	/// <summary>ENT:OnRemove: the partner loses its link and calls its rings back.</summary>
-	internal void OnRemove()
+	//##################################
+	//#### Duplicator Entity Modifiers (for the rings)
+	//##################################
+
+	//################# Sets a new value to one modifier @aVoN
+	public void SetEntityModifier( string k, object? v )
 	{
-		Removed = true;
-		if ( Other is { Removed: false, Busy: true } o )
+		Duplicator ??= new();
+		Duplicator[k] = v;
+		duplicator.StoreEntityModifier( this, "RingBase", Duplicator );
+	}
+
+	// FIXME: Maybe a recode? The PostEntityPaste etc functions are already used by Wire/RD2 so I do not want to override them.
+	public static void DuplicatorEntityModifier( Entity? _, Entity e, object? data )
+	{
+		if ( data is Dictionary<string, object?> d )
 		{
-			o.Other = null;
-			o.ReadyChecks();
+			foreach ( var (k, v) in new List<KeyValuePair<string, object?>>( d ) )
+			{
+				if ( k == "Address" )
+				{
+					var allow = true;
+					foreach ( var ring in ents.FindByClass( "ring_base_*" ) )
+					{
+						if ( ring is RingBase rb && rb.Address == (string?)v ) { allow = false; break; }
+					}
+					if ( allow )
+					{
+						e.SetNetworkedString( "address", (string)v! );
+						( (RingBase)e ).Address = (string?)v;
+					}
+				}
+				( (RingBase)e ).SetEntityModifier( k, v );
+			}
 		}
-		if ( Laser ) { Laser = false; Net.Raise( this, "ring_laser", Pos, Pos, 0 ); }
+	}
+
+	/// <summary>The file level part of init.lua: ConVar, concommand.Add("setringname"), duplicator.RegisterEntityModifier("RingBase"), run once per world.</summary>
+	public static void Load( GmodWorld w )
+	{
+		w.Enter();
+		CreateConVar( "rings_players_only", "0" );
+		concommand.Add( "setringname", RingsNamingCallback );
+		duplicator.RegisterEntityModifier( "RingBase", DuplicatorEntityModifier );
+	}
+
+	public void PostEntityPaste( Entity? ply, Entity Ent, object? CreatedEntities )
+	{
+		if ( StarGate.NotSpawnable( Ent.GetClass(), ply ) ) { Remove(); return; }
+		StarGate.WireRDPostEntityPaste( this, ply, Ent, CreatedEntities );
+	}
+
+	//######################## @AlexALX, aVoN -- snap gates to cap ramps
+	public void CartersRampsRing( TraceRes t )
+	{
+		var e = t.Entity;
+		if ( !IsValid( e ) ) return;
+		var RampOffset = StarGate.RampOffsetRing;
+		var mdl = e!.GetModel().ToLowerInvariant(); // GMod answers model paths in lower case
+		if ( RampOffset.TryGetValue( mdl, out var off ) )
+		{
+			if ( off.Ang is { } a )
+			{
+				SetAngles( e.GetAngles() + a );
+			}
+			else
+			{
+				SetAngles( e.GetAngles() );
+			}
+			SetPos( e.LocalToWorld( off.Pos ) );
+			Ramp = e;
+			constraint.Weld( e, this, 0, 0, 0, true );
+			// Is this needed?
+			//e.CDSIgnore = true; -- Fixes Combat Damage System destroying Ramps - http://mantis.39051.vs.webtropia.com/view.php?id=45
+			//return e;
+		}
+	}
+
+	//######################## Check if gate in ramp (for gatespawner) by AlexALX
+	public void CheckRamp()
+	{
+		foreach ( var e in ents.FindInSphere( GetPos(), 20 ) )
+		{
+			if ( StarGate.RampsRing.Contains( e.GetModel().ToLowerInvariant() ) )
+			{
+				constraint.Weld( this, e, 0, 0, 0, true );
+				break;
+			}
+		}
+	}
+
+	// -----------------------------------ANIM----------------------------------
+
+	public void Anim( bool up )
+	{
+		if ( !Anims )
+		{
+			if ( up )
+			{
+				var seq = LookupSequence( "up" );
+				ResetSequence( seq );
+				Anims = true;
+				timer.Create( "Anim" + EntIndex(), 0.01, 1, () =>
+				{
+					Anims = false;
+				} );
+			}
+			else
+			{
+				var seq = LookupSequence( "down" );
+				ResetSequence( seq );
+				Anims = true;
+				timer.Create( "Anim" + EntIndex(), 0.01, 1, () =>
+				{
+					Anims = false;
+				} );
+			}
+		}
 	}
 }

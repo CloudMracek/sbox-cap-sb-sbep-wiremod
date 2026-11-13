@@ -166,5 +166,6 @@ sealed class SboxToolEnv : IToolEnv
 
 	public Vec3 ObbMins( IGameEntity ent ) => ent.OBBMins();
 	public Vec3 ObbMaxs( IGameEntity ent ) => ent.OBBMaxs();
+	public WireDevice LookupDevice( IGameEntity ent ) => ent == null ? null : sys.Game.NodeOf( ent ) as WireDevice;
 	public void Notify( string text, int type, double duration ) => Owner?.AddNotify( text, type, duration );
 }

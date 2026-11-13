@@ -287,6 +287,71 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	void AddRelationship( string input ) { }
 	/// <summary>NPC:Disposition(target): 0 D_ER, 1 D_HT, 2 D_FR, 3 D_LI, 4 D_NU.</summary>
 	int Disposition( IGameEntity target ) => 0;
+
+	// ---- hologram.lua (E2). Default members: an engine layer without holograms does nothing. ----
+
+	/// <summary>Entity:SetPos(pos).</summary>
+	void SetPos( Vec3 pos ) { }
+	/// <summary>Entity:SetLocalPos(pos): relative to the parent.</summary>
+	void SetLocalPos( Vec3 pos ) { }
+	/// <summary>Entity:SetLocalAngles(ang): relative to the parent.</summary>
+	void SetLocalAngles( Ang ang ) { }
+	/// <summary>Entity:SetModel(path).</summary>
+	void SetModel( string model ) { }
+	/// <summary>Entity:SetParent(parent) (null unparents).</summary>
+	void SetParent( IGameEntity? parent ) { }
+	/// <summary>Entity:FollowBone(parent, bone); (null, 0) stops following.</summary>
+	void FollowBone( IGameEntity? parent, int bone ) { }
+	/// <summary>Entity:Fire("SetParentAttachmentMaintainOffset", attachment, delay).</summary>
+	void SetParentAttachment( string attachment ) { }
+	/// <summary>Entity:AddEffects(flags) (EF_BONEMERGE = 1, EF_BONEMERGE_FASTCULL = 128).</summary>
+	void AddEffects( int flags ) { }
+	/// <summary>Entity:RemoveEffects(flags).</summary>
+	void RemoveEffects( int flags ) { }
+	/// <summary>Entity:DrawShadow(enable).</summary>
+	void DrawShadow( bool enable ) { }
+	/// <summary>hologram:SetDisableShading(disable).</summary>
+	void SetDisableShading( bool disable ) { }
+	/// <summary>hologram:SetInvertModel(enable).</summary>
+	void SetInvertModel( bool enable ) { }
+	/// <summary>Entity:GetBoneMatrix(bone): the bone's world position and angles, null (nil) without one.</summary>
+	(Vec3 Pos, Ang Ang)? GetBoneMatrix( int bone ) => null;
+	/// <summary>Client effect wire_holograms_set_scale: the model scale per axis.</summary>
+	void HoloSetScale( Vec3 scale ) { }
+	/// <summary>Client effect wire_holograms_set_bone_scale: a bone's scale; bone -1 resets every bone.</summary>
+	void HoloSetBoneScale( int bone, Vec3 scale ) { }
+	/// <summary>Client effect wire_holograms_clip: enables (enabled set) or places (enabled null) clip number index.</summary>
+	void HoloClip( int index, bool? enabled, Vec3 origin, Vec3 normal, int localEntity ) { }
+	/// <summary>Client effect wire_holograms_set_visible: whether one player sees the hologram.</summary>
+	void HoloSetVisible( IGamePlayer ply, bool visible ) { }
+	/// <summary>Client effect wire_holograms_set_player_color: the GetPlayerColor() vector (0..1 per channel).</summary>
+	void HoloSetPlayerColor( Vec3 color ) { }
+	/// <summary>Entity:LookupSequence(name): -1 for none.</summary>
+	int LookupSequence( string name ) => -1;
+	/// <summary>Entity:ResetSequence(sequence): a name or a number.</summary>
+	void ResetSequence( object sequence ) { }
+	/// <summary>Entity:SetCycle / GetCycle.</summary>
+	void SetCycle( double cycle ) { }
+	double GetCycle() => 0;
+	/// <summary>Entity:SetPlaybackRate(rate).</summary>
+	void SetPlaybackRate( double rate ) { }
+	/// <summary>Entity:GetSequenceList(): sequence names by index.</summary>
+	IReadOnlyList<string> GetSequenceList() => System.Array.Empty<string>();
+	/// <summary>Entity:SequenceDuration(): the current sequence's length in seconds.</summary>
+	double SequenceDuration() => 0;
+	/// <summary>Entity:GetSequenceGroundSpeed(sequence): a number or a name.</summary>
+	double GetSequenceGroundSpeed( object sequence ) => 0;
+	/// <summary>Entity:SetPoseParameter(name, value).</summary>
+	void SetPoseParameter( string name, double value ) { }
+	/// <summary>Entity:LookupPoseParameter(name): -1 for none.</summary>
+	int LookupPoseParameter( string name ) => -1;
+	double GetPoseParameter( int index ) => 0;
+	int GetNumPoseParameters() => 0;
+	string GetPoseParameterName( int index ) => "";
+	/// <summary>Entity:GetPoseParameterRange(index): (min, max).</summary>
+	(double Min, double Max) GetPoseParameterRange( int index ) => (0, 0);
+	/// <summary>Entity:ClearPoseParameters().</summary>
+	void ClearPoseParameters() { }
 }
 
 /// <summary>The trail tool's data table: { Color, Length, StartSize, EndSize, Material [, AttachmentID, Additive] }.</summary>

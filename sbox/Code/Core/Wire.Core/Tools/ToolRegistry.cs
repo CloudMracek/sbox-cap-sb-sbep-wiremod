@@ -13,7 +13,7 @@ public static class ToolRegistry
 
 	static ToolRegistry()
 	{
-		foreach ( var group in new[] { ToolsGroupA.All, ToolsGroupB.All, ToolsGroupC.All, ToolsGroupD.All, ToolsGroupE.All } )
+		foreach ( var group in new[] { ToolsGroupA.All, ToolsGroupB.All, ToolsGroupC.All, ToolsGroupD.All, ToolsGroupE.All, ToolsGroupSpace.All } )
 			foreach ( var f in group ) factories[f().ToolName] = f;
 	}
 

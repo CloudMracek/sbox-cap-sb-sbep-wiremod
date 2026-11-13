@@ -31,6 +31,8 @@ public sealed class RdNet
 /// </summary>
 public sealed class RdSystem
 {
+	/// <summary>CAF.GetAddon("Resource Distribution").GetStatus(): the stools of the addon refuse while it is off.</summary>
+	public bool Enabled = true;
 	readonly Dictionary<object, RdUnit> units = new();
 	readonly Dictionary<int, RdNet> nets = new();
 	int nextNet = 1;

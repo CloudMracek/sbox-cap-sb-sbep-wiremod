@@ -314,6 +314,8 @@ public class ArtificialEnv : SbEnv
 /// <summary>The spacebuild addon: environment lists, overrides and the periodic check.</summary>
 public sealed class SbSystem
 {
+	/// <summary>CAF.GetAddon("Spacebuild").GetStatus().</summary>
+	public bool Enabled = true;
 	public readonly SpaceEnv Space = new();
 	public readonly List<PlanetEnv> Planets = new();
 	public readonly List<StarEnv> Stars = new();

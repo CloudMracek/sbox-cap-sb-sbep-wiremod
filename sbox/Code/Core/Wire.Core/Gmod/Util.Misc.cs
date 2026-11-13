@@ -17,6 +17,7 @@ public static partial class util
 	}
 
 	/// <summary>util.Effect(name, effectdata, allowOverride, ignorePredictionOrRecipientFilter): the two flags change nothing here.</summary>
+	public static void Effect( string name, EffectData d, bool allowOverride ) => Effect( name, d );
 	public static void Effect( string name, EffectData d, bool allowOverride, bool ignorePrediction ) => Effect( name, d );
 
 	/// <summary>util.tobool(value) of the stargate lib (the same truth table as the Gmod.tobool of the shim).</summary>
@@ -61,6 +62,7 @@ public sealed partial class GmodWorld
 	{
 		Register( "info_target", () => new InfoTarget() );
 		Register( "env_laser", () => new EnvLaser() );
+		Register( "prop_dynamic_override", () => new PropDynamicOverride() );
 		TouchProbe ??= DefaultTouchProbe;
 	}
 

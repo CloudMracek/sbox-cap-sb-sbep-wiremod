@@ -21,6 +21,7 @@ public partial class Entity
 	public void SetKeyValue( string key, object? value )
 	{
 		var v = value is double d ? Lua.Num( d ) : value is int i ? i.ToString() : value?.ToString() ?? "";
+		Backing?.SetKeyValue( key, v );
 		KeyValue( key, v );
 	}
 

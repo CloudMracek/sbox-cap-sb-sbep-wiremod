@@ -54,7 +54,8 @@ public interface IShieldCoreTrueUse
 public static class math
 {
 	public const double pi = Math.PI;
-	public static double Clamp( double v, double min, double max ) => v < min ? min : v > max ? max : v;
+	/// <summary>math.Clamp(v, min, max) of GMod: math.min(math.max(v, min), max), so max wins when min is above it.</summary>
+	public static double Clamp( double v, double min, double max ) => Math.Min( Math.Max( v, min ), max );
 	public static double ceil( double v ) => Math.Ceiling( v );
 	public static double floor( double v ) => Math.Floor( v );
 	public static double exp( double v ) => Math.Exp( v );
@@ -78,6 +79,16 @@ public sealed partial class GmodWorld
 	/// <summary>net.Receive(name, fn(len, ply)) handlers.</summary>
 	internal readonly Dictionary<string, Action<int, Entity?>> NetReceivers = new();
 	internal void RaiseNet( string name, Entity? target, IReadOnlyList<object?> args ) => OnNet?.Invoke( name, target, args );
+	/// <summary>net.Receive(name, fn) of a CLIENT block: the messages the server sends with net.Send / net.Broadcast.</summary>
+	internal readonly Dictionary<string, Action<int>> ClientNetReceivers = new();
+	/// <summary>A net message of the server reaches the client: the values in the order they were written, then the client net.Receive handler runs.</summary>
+	public void ReceiveNetClient( string name, params object?[] args )
+	{
+		Enter();
+		if ( !ClientNetReceivers.TryGetValue( name, out var fn ) ) return;
+		net.BeginRead( args );
+		try { fn( args.Length ); } finally { net.EndRead(); }
+	}
 
 	/// <summary>
 	/// A net message of a client reaches the server (net.SendToServer on the client): the values in the order they were written,
@@ -115,6 +126,8 @@ public static class net
 	static void Out( Entity? ply ) { var n = name; var w = written; name = null; written = null; if ( n != null ) GmodWorld.Current.RaiseNet( n, ply, w ?? new() ); }
 
 	public static void Receive( string n, Action<int, Entity?> fn ) => GmodWorld.Current.NetReceivers[n] = fn;
+	/// <summary>net.Receive(name, fn(len)) in a CLIENT block: the client has its own receivers (one process holds both realms here).</summary>
+	public static void Receive( string n, Action<int> fn ) => GmodWorld.Current.ClientNetReceivers[n] = fn;
 
 	internal static void BeginRead( object?[] values ) { reading = values; pos = 0; }
 	internal static void EndRead() { reading = null; pos = 0; }

@@ -22,7 +22,7 @@ public readonly record struct MeshVertex( Vec3 Pos, double U, double V, Vec3 Nor
 public sealed class CollisionData
 {
 	public Entity HitEntity = null!;
-	public Vec3 TheirOldVelocity, HitNormal, HitPos;
+	public Vec3 TheirOldVelocity, OurOldVelocity, HitNormal, HitPos;
 }
 
 /// <summary>Entities whose Hit(e, pos, dmg, normal) has a return value the Lua reads (tokra_shield returns true).</summary>
@@ -41,12 +41,12 @@ public static partial class Gmod
 	public static bool CPPI = false;
 	/// <summary>
 	/// GetConVar(name). The CAP_*_max limits are made by lua/stargate/server/convars.lua (CreateConVar("CAP_"..val[2].."_max", val[3]));
-	/// "shieldcore" has the limit 1 there, so an unmade one is made with it.
+	/// "shieldcore" has the limit 1 and "iris_comp" the limit 2 there, so an unmade one is made with it.
 	/// </summary>
 	public static ConVar GetConVar( string name )
 	{
 		var w = GmodWorld.Current;
-		if ( !w.ConVars.TryGetValue( name, out var c ) ) w.ConVars[name] = c = new ConVar( name == "CAP_shieldcore_max" ? "1" : "0" );
+		if ( !w.ConVars.TryGetValue( name, out var c ) ) w.ConVars[name] = c = new ConVar( name == "CAP_shieldcore_max" ? "1" : name == "CAP_iris_comp_max" ? "2" : "0" );
 		return c;
 	}
 	/// <summary>tonumber(s).</summary>

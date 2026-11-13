@@ -10,7 +10,7 @@ namespace Wire.Gmod;
 // draws it, and the draw calls reach the DrawCalls log the engine layer replays. Nothing here pretends to draw.
 
 /// <summary>A Derma panel (vgui.Create(...)): the properties the shield core menu sets, as plain state.</summary>
-public sealed class Panel
+public sealed partial class Panel
 {
 	public string Class = "";
 	public Panel? Parent;
@@ -89,9 +89,12 @@ public static class vgui
 }
 
 /// <summary>A Material (Material("pp/blurscreen")) with the parameters the Lua sets.</summary>
-public sealed class MaterialRef
+public sealed partial class MaterialRef
 {
 	public string Name = "";
+	/// <summary>CreateMaterial(name, shader, params).</summary>
+	public string Shader = "";
+	public Dictionary<string, object?> Params = new();
 	public readonly Dictionary<string, double> Floats = new();
 	public void SetFloat( string k, double v ) => Floats[k] = v;
 }
@@ -103,7 +106,7 @@ public static class ClientDraw
 	public static void Log( string call ) { Calls.Add( call ); if ( Calls.Count > 4096 ) Calls.RemoveRange( 0, 2048 ); }
 }
 
-public static class surface
+public static partial class surface
 {
 	public static int GetTextureID( string path ) => path.GetHashCode();
 	public static void SetTexture( int id ) => ClientDraw.Log( $"surface.SetTexture({id})" );
@@ -113,8 +116,8 @@ public static class surface
 	public static void DrawTexturedRect( double x, double y, double w, double h ) => ClientDraw.Log( $"surface.DrawTexturedRect({x},{y},{w},{h})" );
 	public static void DrawRect( double x, double y, double w, double h ) => ClientDraw.Log( $"surface.DrawRect({x},{y},{w},{h})" );
 	public static void DrawOutlinedRect( double x, double y, double w, double h ) => ClientDraw.Log( $"surface.DrawOutlinedRect({x},{y},{w},{h})" );
-	public static void SetFont( string f ) { }
-	public static void SetTextColor( double r, double g, double b, double a ) { }
+	public static void SetFont( string f ) => CurrentFont = f;
+	public static void SetTextColor( double r, double g, double b, double a ) => ClientDraw.Log( $"surface.SetTextColor({r},{g},{b},{a})" );
 	public static void PlaySound( string path ) => GmodWorld.Current.RaiseSoundAt( path, Vec3.Zero, 75, 100 );
 }
 
@@ -125,7 +128,7 @@ public static class draw
 	public static void RoundedBox( double r, double x, double y, double w, double h, WireColor c ) => ClientDraw.Log( $"draw.RoundedBox({r},{x},{y},{w},{h})" );
 }
 
-public static class render
+public static partial class render
 {
 	public static void UpdateScreenEffectTexture() { }
 }

@@ -84,7 +84,7 @@ public sealed partial class GmodWorld
 	internal void RaiseHit( Entity t, Entity? i, Vec3 p, double d, Vec3 n, double f ) => OnHit?.Invoke( t, i, p, d, n, f );
 	internal void RaiseBlast( Entity? i, Entity? a, Vec3 p, double r, double d ) => OnBlastDamage?.Invoke( i, a, p, r, d );
 	internal void RaiseSound( Entity e, string path, double level, double pitch ) => OnEmitSound?.Invoke( e, path, level, pitch );
-	internal void RaiseEffect( string name, EffectData d ) => OnEffect?.Invoke( name, d );
+	internal void RaiseEffect( string name, EffectData d ) { OnEffect?.Invoke( name, d ); StartClientEffect( name, d ); }
 	internal void RaiseUmsg( string name, Entity? ply, IReadOnlyList<object> args ) => OnUmsg?.Invoke( name, ply, args );
 	internal void RaiseWire( Entity e, string name, object? value ) => OnSetWire?.Invoke( e, name, value );
 	internal void RaiseFire( Entity e, string input, string param, double delay ) => OnFire?.Invoke( e, input, param, delay );
@@ -146,6 +146,7 @@ public sealed partial class GmodWorld
 		{
 			if ( !e.IsValid() ) continue;
 			e.SimulateMotion( dt );
+			e.SimulateBody( dt );
 			e.ProbeTouch();
 			if ( !e.WantsThink || CurTime < e.NextThinkTime ) continue;
 			bool custom;

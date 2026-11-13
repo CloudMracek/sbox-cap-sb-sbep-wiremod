@@ -26,7 +26,7 @@ namespace Wire.Cap.Shield;
 */
 
 // lua/entities/shield/init.lua
-public partial class Shield : Entity, IShieldEntity
+public partial class Shield : Entity, IShieldEntity, IHitReturns
 {
 	// ENT.Sounds = {Hit=Sound("shields/shield_hit.mp3")};
 	public readonly ShieldHitSounds Sounds = new();
@@ -635,7 +635,12 @@ public partial class Shield : Entity, IShieldEntity
 	}
 
 	//################# The hit function (for external usage) @aVoN
-	public override void Hit( Entity? e, Vec3 pos, double dmg, Vec3 normal, double fireFrequency )
+	public override void Hit( Entity? e, Vec3 pos, double dmg, Vec3 normal, double fireFrequency ) => HitReturning( e, pos, dmg, normal, fireFrequency );
+
+	/// <summary>ENT:Hit of shield/init.lua with its return value (true when the shield took the hit; nil otherwise).</summary>
+	public object? HitReturning( Entity? e, Vec3 pos, double dmg, Vec3 normal ) => HitReturning( e, pos, dmg, normal, 0 );
+
+	public object? HitReturning( Entity? e, Vec3 pos, double dmg, Vec3 normal, double fireFrequency )
 	{
 		if ( !(Parent!.Depleted ?? false) )
 		{
@@ -644,7 +649,7 @@ public partial class Shield : Entity, IShieldEntity
 				// normal = normal or Vector(0,0,0);  (a Vec3 is never nil)
 				HitEffect( e, pos, dmg );
 				if ( dmg != 0 ) Parent.Hit( dmg, normal, pos, fireFrequency );
-				return;
+				return true;
 			}
 			else
 			{
@@ -657,5 +662,6 @@ public partial class Shield : Entity, IShieldEntity
 				RemoveAthmosphere();
 			}
 		}
+		return null;
 	}
 }

@@ -5,7 +5,7 @@ using System.Linq;
 namespace Wire.Gmod;
 
 /// <summary>Source / GMod enum constants the shield scripts use.</summary>
-public static class GmodConst
+public static partial class GmodConst
 {
 	public const int MOVETYPE_NONE = 0, MOVETYPE_WALK = 2, MOVETYPE_VPHYSICS = 6, MOVETYPE_NOCLIP = 8;
 	public const int SOLID_NONE = 0, SOLID_BBOX = 2, SOLID_VPHYSICS = 6;
@@ -72,12 +72,14 @@ public partial class Entity
 	public bool PhysicsInitSphere( double r ) { SphereRadius = r; phys ??= new PhysObj( this ); return true; }
 	public bool ShadowDrawn = true;
 	public int CollisionGroup;
-	public double Health;
-	public void SetHealth( double h ) { Health = h; Backing?.SetHealth( h ); }
+	double healthValue;
+	/// <summary>Entity:Health(): the engine entity's, else the value SetHealth stored.</summary>
+	public double Health() => Backing != null ? Backing.Health() : healthValue;
+	public void SetHealth( double h ) { healthValue = h; Backing?.SetHealth( h ); }
 	public bool NoDraw;
 	public void SetNoDraw( bool b ) { NoDraw = b; Backing?.SetNoDraw( b ); }
-	public void SetVelocity( Vec3 v ) => Backing?.SetVelocity( v );
-	public void SetLocalVelocity( Vec3 v ) => Backing?.SetVelocity( v );
+	public void SetVelocity( Vec3 v ) { if ( Backing != null ) Backing.SetVelocity( v ); else scriptedVelocity = v; }
+	public void SetLocalVelocity( Vec3 v ) => SetVelocity( v );
 	public bool IsPlayerHolding() => Backing?.IsPlayerHolding() ?? false;
 	public Vec3 GetBoneCentre() => GetPos();
 
@@ -126,7 +128,7 @@ public sealed partial class PhysObj
 	public double GetMass() => backing?.GetMass() ?? mass;
 	public void SetMass( double m ) { mass = m; backing?.SetMass( m ); }
 	public Vec3 GetVelocity() => backing?.GetVelocity() ?? ent.GetVelocity();
-	public void SetVelocity( Vec3 v ) => backing?.SetVelocity( v );
+	public void SetVelocity( Vec3 v ) { if ( backing != null ) backing.SetVelocity( v ); else { ent.SetVelocity( v ); Driven = true; } }
 	public void ApplyForceOffset( Vec3 f, Vec3 pos ) => backing?.ApplyForceOffset( f, pos );
 }
 
@@ -142,6 +144,15 @@ public sealed partial class EffectData
 	public void SetFlags( int f ) => Flags = f;
 	public void SetAngles( Ang a ) => Angles = a;
 	public Ang Angles;
+	public Vec3 GetOrigin() => Origin;
+	public Vec3 GetStart() => Start;
+	public Vec3 GetNormal() => Normal;
+	public double GetMagnitude() => Magnitude;
+	public double GetScale() => Scale;
+	public double GetRadius() => Radius;
+	public Entity? GetEntity() => Entity;
+	public int GetFlags() => Flags;
+	public Ang GetAngles() => Angles;
 }
 
 public sealed partial class TraceRes

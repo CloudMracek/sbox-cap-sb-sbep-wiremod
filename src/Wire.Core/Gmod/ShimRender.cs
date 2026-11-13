@@ -1,0 +1,289 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Wire.Gmod;
+
+// Client rendering API of GMod the CAP effects and weapon cl_init code call: EFFECT tables, render.*, DynamicLight, ParticleEmitter,
+// CreateMaterial / StarGate.MaterialFromVMT, the client convars. GAP: S&box has no immediate mode renderer, no DynamicLight and no
+// ParticleEmitter with this API. Every call keeps its GMod name and arguments and is recorded (RenderCall / DLight / Particle lists of
+// <see cref="GmodWorld"/>); the engine layer draws what was recorded each frame. Nothing here pretends to draw.
+
+/// <summary>One immediate mode call (render.DrawBeam, render.DrawSprite, Entity:DrawModel) the engine layer replays.</summary>
+public sealed record RenderCall( string Name, MaterialRef? Material, MaterialRef? Override, Vec3 A, Vec3 B, double W, double H, double TexStart, double TexEnd, WireColor Color, Entity? Entity );
+
+/// <summary>DynamicLight(index): the light table (dlight.Pos, .r .g .b, .Brightness, .Decay, .Size, .DieTime).</summary>
+public sealed class DLight
+{
+	public int Index;
+	public Vec3 Pos;
+	public double R, G, B, Brightness = 1, Decay, Size, DieTime;
+	/// <summary>dlight.r / .g / .b (the Lua uses both spellings).</summary>
+	public double r { get => R; set => R = value; }
+	public double g { get => G; set => G = value; }
+	public double b { get => B; set => B = value; }
+}
+
+/// <summary>The particle ParticleEmitter:Add returns, with the Set* calls of the Lua.</summary>
+public sealed class Particle
+{
+	public string Material = "";
+	public Vec3 Pos, Velocity;
+	public double DieTime, StartAlpha, EndAlpha, StartSize, EndSize, Roll, RollDelta;
+	public double R, G, B;
+	public void SetVelocity( Vec3 v ) => Velocity = v;
+	public void SetDieTime( double t ) => DieTime = t;
+	public void SetStartAlpha( double a ) => StartAlpha = a;
+	public void SetEndAlpha( double a ) => EndAlpha = a;
+	public void SetStartSize( double s ) => StartSize = s;
+	public void SetEndSize( double s ) => EndSize = s;
+	public void SetRoll( double r ) => Roll = r;
+	public void SetRollDelta( double r ) => RollDelta = r;
+	public void SetColor( double r, double g, double b ) { R = r; G = g; B = b; }
+}
+
+/// <summary>ParticleEmitter(pos).</summary>
+public sealed class ParticleEmitter
+{
+	readonly Vec3 pos;
+	public ParticleEmitter( Vec3 p ) { pos = p; }
+	public Particle Add( string material, Vec3 at )
+	{
+		var p = new Particle { Material = material, Pos = at };
+		GmodWorld.Current.RaiseParticle( p );
+		return p;
+	}
+	/// <summary>ParticleEmitter:Finish().</summary>
+	public void Finish() { }
+}
+
+/// <summary>
+/// The EFFECT table (lua/effects/*.lua): <c>Init(data)</c> once, then every frame <c>Think()</c> (false removes the effect) and <c>Render()</c>.
+/// <c>self.Entity</c> is the effect itself (the CLuaEffect entity of GMod: it has SetParent, SetModel, SetColor, DrawModel ...).
+/// </summary>
+public abstract class EffectBase : Entity
+{
+	/// <summary>self.Entity.</summary>
+	public EffectBase Entity => this;
+	public virtual void Init( EffectData data ) { }
+	
+	public virtual void Render() { }
+	internal bool EffectAlive = true;
+
+	Vec3 renderMins, renderMaxs;
+	/// <summary>Entity:SetRenderBounds(mins, maxs).</summary>
+	public void SetRenderBounds( Vec3 mins, Vec3 maxs ) { renderMins = mins; renderMaxs = maxs; }
+	/// <summary>Entity:SetRenderBoundsWS(mins, maxs).</summary>
+	public void SetRenderBoundsWS( Vec3 mins, Vec3 maxs ) { renderMins = mins - GetPos(); renderMaxs = maxs - GetPos(); }
+	public (Vec3 Mins, Vec3 Maxs) RenderBounds => (renderMins, renderMaxs);
+}
+
+public sealed partial class GmodWorld
+{
+	/// <summary>The engine layer of a client sets this: util.Effect then also runs the EFFECT table of that name (the realm split of GMod).</summary>
+	public bool RunClientEffects { get; private set; }
+	/// <summary>The engine layer of a client calls it once: the client convars exist and util.Effect runs the EFFECT tables.</summary>
+	public void EnableClientEffects() { RunClientEffects = true; Enter(); StarGate.ClientConVars(); }
+	readonly Dictionary<string, Func<EffectBase>> effectClasses = new();
+	readonly List<EffectBase> activeEffects = new();
+	/// <summary>effects.Register(EFFECT, name): the EFFECT tables the client knows.</summary>
+	public void RegisterEffect( string name, Func<EffectBase> factory ) => effectClasses[name] = factory;
+	public IReadOnlyList<EffectBase> ActiveEffects => activeEffects;
+
+	/// <summary>The client side of util.Effect(name, data): EFFECT:Init(data).</summary>
+	internal void StartClientEffect( string name, EffectData d )
+	{
+		if ( !RunClientEffects || !effectClasses.TryGetValue( name, out var make ) ) return;
+		var fx = make();
+		fx.World = this;
+		fx.ClassName = name;
+		fx.Index = -1;
+		fx.SetPos( d.Origin );
+		fx.Init( d );
+		if ( fx.EffectAlive ) activeEffects.Add( fx );
+	}
+
+	/// <summary>FrameTime(): the engine layer sets it each frame; the tick interval until then.</summary>
+	public double FrameTimeValue = 1.0 / 66.6666;
+
+	/// <summary>One client frame: Think of each effect (false removes it), then Render.</summary>
+	public void RunEffects( double frameTime )
+	{
+		Enter();
+		FrameTimeValue = frameTime;
+		foreach ( var fx in activeEffects.ToArray() )
+		{
+			if ( !fx.Think() ) { activeEffects.Remove( fx ); continue; }
+			fx.Render();
+		}
+	}
+
+	public readonly List<RenderCall> RenderCalls = new();
+	public readonly List<DLight> DynamicLights = new();
+	public readonly List<Particle> Particles = new();
+	internal MaterialRef? CurrentMaterial, CurrentOverride;
+	internal void RaiseRender( RenderCall c ) { RenderCalls.Add( c ); if ( RenderCalls.Count > 4096 ) RenderCalls.RemoveRange( 0, 2048 ); }
+	internal void RaiseParticle( Particle p ) { Particles.Add( p ); if ( Particles.Count > 4096 ) Particles.RemoveRange( 0, 2048 ); }
+	internal void RaiseDynamicLight( DLight d ) { DynamicLights.Add( d ); if ( DynamicLights.Count > 1024 ) DynamicLights.RemoveRange( 0, 512 ); }
+
+	/// <summary>Player:GetViewModel(): the engine layer answers for the viewmodel entity of the local player.</summary>
+	public Func<Entity, Entity?>? ViewModelProvider;
+	/// <summary>file.Read(path, "GAME").</summary>
+	public Func<string, string?>? FileRead;
+	/// <summary>CreateClientConVar(name, default): the value a client's GetInfo answers until the player changes it.</summary>
+	public readonly Dictionary<string, string> ClientConVarDefaults = new();
+}
+
+public static partial class render
+{
+	/// <summary>render.SetMaterial(mat).</summary>
+	public static void SetMaterial( MaterialRef m ) => GmodWorld.Current.CurrentMaterial = m;
+	/// <summary>render.MaterialOverride(mat): nil clears it.</summary>
+	public static void MaterialOverride( MaterialRef? m ) => GmodWorld.Current.CurrentOverride = m;
+	/// <summary>render.DrawBeam(start, end, width, textureStart, textureEnd, color).</summary>
+	public static void DrawBeam( Vec3 start, Vec3 end, double width, double texStart, double texEnd, WireColor color )
+	{
+		var w = GmodWorld.Current;
+		w.RaiseRender( new RenderCall( "DrawBeam", w.CurrentMaterial, w.CurrentOverride, start, end, width, 0, texStart, texEnd, color, null ) );
+		ClientDraw.Log( $"render.DrawBeam({w.CurrentMaterial?.Name})" );
+	}
+	/// <summary>render.DrawSprite(pos, width, height, color).</summary>
+	public static void DrawSprite( Vec3 pos, double width, double height, WireColor color )
+	{
+		var w = GmodWorld.Current;
+		w.RaiseRender( new RenderCall( "DrawSprite", w.CurrentMaterial, w.CurrentOverride, pos, Vec3.Zero, width, height, 0, 0, color, null ) );
+		ClientDraw.Log( $"render.DrawSprite({w.CurrentMaterial?.Name})" );
+	}
+}
+
+public partial class Entity
+{
+	/// <summary>Entity:DrawModel(): drawn by the engine layer with the material override of the moment.</summary>
+	public void DrawModel()
+	{
+		var w = World;
+		w.RaiseRender( new RenderCall( "DrawModel", null, w.CurrentOverride, GetPos(), Vec3.Zero, 0, 0, 0, 0, GetColor(), this ) );
+	}
+	/// <summary>Entity:GetAttachment(id): { Pos, Ang }, null when the model has none.</summary>
+	public AttachmentPose? GetAttachment( int id ) => Backing?.GetAttachment( id );
+	/// <summary>Player:GetViewModel().</summary>
+	public Entity? GetViewModel() => World.ViewModelProvider?.Invoke( this );
+}
+
+public static partial class Gmod
+{
+	/// <summary>DynamicLight(index).</summary>
+	public static DLight DynamicLight( int index )
+	{
+		var d = new DLight { Index = index };
+		GmodWorld.Current.RaiseDynamicLight( d );
+		return d;
+	}
+	/// <summary>FrameTime().</summary>
+	public static double FrameTime() => GmodWorld.Current.FrameTimeValue;
+	/// <summary>ParticleEmitter(pos).</summary>
+	public static ParticleEmitter ParticleEmitter( Vec3 pos ) => new( pos );
+	/// <summary>CreateClientConVar(name, default, save, userinfo).</summary>
+	public static void CreateClientConVar( string name, double def, bool save, bool userinfo ) => GmodWorld.Current.ClientConVarDefaults[name] = Lua.Num( def );
+	/// <summary>CreateMaterial(name, shader, params): a material with the parameters of the VMT.</summary>
+	public static MaterialRef CreateMaterial( string name, string shader, Dictionary<string, object?> pars ) => new() { Name = name, Shader = shader, Params = pars };
+}
+
+public static partial class util
+{
+	/// <summary>
+	/// util.KeyValuesToTable(text): the Valve KeyValues text as nested tables (keys lower case as GMod returns them). Sections become
+	/// dictionaries, values strings; a number-looking value stays a string here, the callers compare no types.
+	/// </summary>
+	public static Dictionary<string, object?> KeyValuesToTable( string text )
+	{
+		var pos = 0;
+		var t = ParseKeyValues( text, ref pos, false );
+		// the root section's name is dropped: util.KeyValuesToTable("\"material\"{...}") is the table of its children
+		if ( t.Count == 1 && t.Values.First() is Dictionary<string, object?> root ) return root;
+		return t;
+	}
+
+	static Dictionary<string, object?> ParseKeyValues( string s, ref int i, bool inner )
+	{
+		var t = new Dictionary<string, object?>();
+		while ( true )
+		{
+			var key = KvToken( s, ref i );
+			if ( key == null ) return t;
+			if ( key == "}" ) { if ( inner ) return t; continue; }
+			var val = KvToken( s, ref i );
+			if ( val == null ) return t;
+			if ( val == "{" ) t[key.ToLowerInvariant()] = ParseKeyValues( s, ref i, true );
+			else t[key.ToLowerInvariant()] = val;
+		}
+	}
+
+	static string? KvToken( string s, ref int i )
+	{
+		while ( i < s.Length )
+		{
+			if ( char.IsWhiteSpace( s[i] ) ) { i++; continue; }
+			if ( s[i] == '/' && i + 1 < s.Length && s[i + 1] == '/' ) { while ( i < s.Length && s[i] != '\n' ) i++; continue; }
+			break;
+		}
+		if ( i >= s.Length ) return null;
+		if ( s[i] == '{' || s[i] == '}' ) return s[i++].ToString();
+		if ( s[i] == '"' )
+		{
+			var j = s.IndexOf( '"', i + 1 );
+			if ( j < 0 ) j = s.Length;
+			var tok = s.Substring( i + 1, j - i - 1 );
+			i = Math.Min( j + 1, s.Length );
+			return tok;
+		}
+		var st = i;
+		while ( i < s.Length && !char.IsWhiteSpace( s[i] ) && s[i] != '{' && s[i] != '}' ) i++;
+		return s.Substring( st, i - st );
+	}
+}
+
+public static partial class StarGate
+{
+	/// <summary>StarGate.MaterialFromVMT(name, VMT) (lua/stargate/client/init.lua).</summary>
+	public static MaterialRef MaterialFromVMT( string? name, string? VMT )
+	{
+		if ( VMT == null || name == null ) return Gmod.Material( " " ); // Return a dummy Material
+		var t = util.KeyValuesToTable( "\"material\"{" + VMT + "}" );
+		foreach ( var (shader, pars) in t )
+			return Gmod.CreateMaterial( name, shader, pars as Dictionary<string, object?> ?? new() );
+		return Gmod.Material( " " );
+	}
+
+	/// <summary>StarGate.MaterialCopy(name, filename) (lua/stargate/client/init.lua).</summary>
+	public static MaterialRef MaterialCopy( string? name, string? filename )
+	{
+		if ( filename == null || name == null ) return Gmod.Material( " " ); // Return a dummy Material
+		filename = filename.Trim();
+		if ( filename.EndsWith( ".vmt" ) ) filename = filename.Substring( 0, filename.Length - 4 );
+		filename = "materials/" + filename + ".vmt";
+		return MaterialFromVMT( name, GmodWorld.Current.FileRead?.Invoke( filename ) );
+	}
+
+	/// <summary>StarGate.VisualsWeapons(str) (lua/stargate/client/menu.lua).</summary>
+	public static bool VisualsWeapons( string str )
+	{
+		var lp = Gmod.LocalPlayer();
+		if ( lp != null && util.tobool( lp.GetInfo( "cl_stargate_visualsweapon" ) ) && util.tobool( lp.GetInfo( str ) ) ) return true;
+		return false;
+	}
+}
+
+/// <summary>language.Add(key, text): GAP, the engine layer's localisation table; the calls are kept here.</summary>
+public static class language
+{
+	public static readonly Dictionary<string, string> Strings = new();
+	public static void Add( string key, string text ) => Strings[key] = text;
+}
+
+/// <summary>killicon.Add(class, material, color): GAP, the engine layer draws the kill feed; the calls are kept here.</summary>
+public static class killicon
+{
+	public static readonly Dictionary<string, (string Material, WireColor Color)> Icons = new();
+	public static void Add( string cls, string material, WireColor color ) => Icons[cls] = (material, color);
+}

@@ -183,6 +183,21 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	string? GetVehicleName();
 	void SetVehicleName( string name );
 
+	// ---- weapons and NPCs (weapon_zat, energy_pulse, weapon_staff). Default members: a host without them does nothing. ----
+
+	/// <summary>NPC:GetNPCState(): NPC_STATE_* (0 none, 1 idle, 2 alert, 3 combat, 4 scripted, 5 playdead, 6 dead).</summary>
+	int GetNPCState() => 0;
+	/// <summary>NPC:SetNPCState(NPC_STATE_*).</summary>
+	void SetNPCState( int state ) { }
+	/// <summary>NPC:ExitScriptedSequence().</summary>
+	void ExitScriptedSequence() { }
+	/// <summary>NPC:StopMoving().</summary>
+	void StopMoving() { }
+	/// <summary>Entity:SetShouldServerRagdoll(bool): the entity leaves a server side ragdoll when it dies.</summary>
+	void SetShouldServerRagdoll( bool b ) { }
+	/// <summary>Entity:SetKeyValue(key, value): a Hammer keyvalue on the engine entity ("renderamt", "rendermode").</summary>
+	void SetKeyValue( string key, string value ) { }
+
 	/// <summary>Entity:OBBMins(): the local collision box minimum.</summary>
 	Vec3 OBBMins();
 	Vec3 OBBMaxs();
@@ -684,6 +699,16 @@ public interface IGamePlayer : IGameEntity
 	void RemoveAllAmmo();
 	/// <summary>Player:StripWeapon(classname): removes the carried weapon of that class, if any.</summary>
 	void StripWeapon( string classname );
+
+	// ---- weapon_zat / energy_pulse / weapon_gdo ----
+
+	/// <summary>Player:Freeze(bool): the player cannot move.</summary>
+	void Freeze( bool freeze ) { }
+	/// <summary>Player:SetWalkSpeed(speed) / SetRunSpeed(speed): what GAMEMODE:SetPlayerSpeed calls.</summary>
+	void SetWalkSpeed( double speed ) { }
+	void SetRunSpeed( double speed ) { }
+	/// <summary>Player:GetViewEntity(): the entity the player looks through, null for the player itself.</summary>
+	IGameEntity? GetViewEntity() => null;
 }
 
 /// <summary>GMod's CUserCmd (E2 type usercmd): the player's input for one command. Compares by reference, as the userdata.</summary>

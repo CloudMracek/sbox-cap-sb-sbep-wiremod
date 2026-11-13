@@ -98,7 +98,7 @@ public partial class Entity
 	public Vec3 GetUp() => SourceMath.AngleVectors( GetAngles() ).Up;
 	public Vec3 LocalToWorld( Vec3 v ) => SourceMath.LocalToWorld( v, Ang.Zero, GetPos(), GetAngles() ).Pos;
 	public Vec3 WorldToLocal( Vec3 v ) => SourceMath.WorldToLocal( v, Ang.Zero, GetPos(), GetAngles() ).Pos;
-	public Vec3 GetVelocity() => Backing?.GetVelocity() ?? Vec3.Zero;
+	public Vec3 GetVelocity() => Backing != null ? Backing.GetVelocity() : scriptedVelocity;
 	public Vec3 GetShootPos() => Backing?.GetShootPos() ?? GetPos();
 
 	// ---- parent ----
@@ -273,5 +273,5 @@ public sealed partial class EffectData
 	public Entity? Entity;
 	public int Flags;
 	/// <summary>The effect table is copied when it is handed to util.Effect (the engine reads it later; the Lua reuses one EffectData for two calls).</summary>
-	public EffectData Clone() => new EffectData { Origin = Origin, Start = Start, Normal = Normal, Magnitude = Magnitude, Scale = Scale, Radius = Radius, Entity = Entity, Flags = Flags };
+	public EffectData Clone() => new EffectData { Origin = Origin, Start = Start, Normal = Normal, Magnitude = Magnitude, Scale = Scale, Radius = Radius, Entity = Entity, Flags = Flags, Angles = Angles };
 }

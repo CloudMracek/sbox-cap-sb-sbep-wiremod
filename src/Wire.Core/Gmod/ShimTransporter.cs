@@ -55,6 +55,31 @@ public sealed class MMatrix
 		} );
 	}
 
+	/// <summary>matrix * matrix (MMatrix:Multiply with a matrix).</summary>
+	public static MMatrix operator *( MMatrix a, MMatrix b )
+	{
+		var r = new double[3, 3];
+		for ( var i = 0; i < 3; i++ )
+			for ( var j = 0; j < 3; j++ )
+				for ( var k = 0; k < 3; k++ ) r[i, j] += a.m[i, k] * b.m[k, j];
+		return new MMatrix( r );
+	}
+
+	/// <summary>MMatrix.EulerRotationMatrix(pitch, yaw, roll) (matrix.lua): rotates a vector as setting an Entity's angle would.</summary>
+	public static MMatrix EulerRotationMatrix( double pitch, double yaw, double roll )
+	{
+		//######### Yaw
+		var z = new Vec3( 0, 0, 1 );
+		var M = RotationMatrix( z, yaw );
+		//######### Pitch
+		var y = M * new Vec3( 0, 1, 0 );
+		M = RotationMatrix( y, pitch ) * M;
+		//######### Roll
+		var x = M * new Vec3( 1, 0, 0 );
+		M = RotationMatrix( x, roll ) * M;
+		return M;
+	}
+
 	/// <summary>matrix * vector (MMatrix.Multiply with a Vector): a Vector.</summary>
 	public static Vec3 operator *( MMatrix r, Vec3 v ) => new(
 		r.m[0, 0] * v.X + r.m[0, 1] * v.Y + r.m[0, 2] * v.Z,

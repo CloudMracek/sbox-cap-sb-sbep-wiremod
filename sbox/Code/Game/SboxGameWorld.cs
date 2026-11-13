@@ -326,6 +326,23 @@ public sealed partial class SboxGameWorld : IGameWorld
 	public double GetMaxAngularVelocity() => 3636;
 
 	/// <summary>
+	/// Approximate constraint.Weld: a FixedJoint on the first entity's object bound to the second's. The force limit
+	/// and bones are ignored (one body per entity); the joint breaking is not reported back.
+	/// </summary>
+	public IGameConstraint CreateWeld( IGameEntity e1, IGameEntity e2, int bone1, int bone2, double forceLimit )
+	{
+		var a = Of( e1 );
+		var b = Of( e2 );
+		if ( a == null || b == null || !a.IsValid() || !b.IsValid() || a == b ) return null;
+		var joint = a.Components.Create<FixedJoint>();
+		joint.Body = b;
+		return new SboxJointHandle( joint );
+	}
+
+	/// <summary>constraint.NoCollide has no S&amp;box counterpart here: no constraint is made.</summary>
+	public IGameConstraint CreateNoCollide( IGameEntity e1, IGameEntity e2, int bone1, int bone2 ) => null;
+
+	/// <summary>
 	/// Approximate constraint.GetAllConstrainedEntities: S&amp;box has no constraint table, so every Joint component
 	/// in the scene links the entity of its own object to the entity of its Body; the result is everything reachable
 	/// from <paramref name="ent"/> that way, itself included.
@@ -492,5 +509,21 @@ public sealed partial class SboxGameWorld : IGameWorld
 			found.AddRange( FileSystem.Data.FindDirectory( path, "*" ) );
 		}
 		onList( found );
+	}
+}
+
+/// <summary>An IGameConstraint over a joint component; Remove destroys it and runs the CallOnRemove callbacks.</summary>
+sealed class SboxJointHandle : IGameConstraint
+{
+	readonly Joint joint;
+	readonly List<System.Action> callbacks = new();
+	public SboxJointHandle( Joint joint ) { this.joint = joint; }
+	public bool IsValid => joint.IsValid();
+	public void CallOnRemove( System.Action callback ) => callbacks.Add( callback );
+	public void Remove()
+	{
+		if ( !IsValid ) return;
+		joint.Destroy();
+		foreach ( var c in callbacks.ToArray() ) c();
 	}
 }

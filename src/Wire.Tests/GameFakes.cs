@@ -15,6 +15,8 @@ class FakePhysics : IGamePhysics
 	public readonly List<Vec3> CenterForces = new();
 	public readonly List<(Vec3 Force, Vec3 Position)> OffsetForces = new();
 	public int SetVelocityCalls, SetAngleVelocityCalls;
+	public bool? Collisions;
+	public void EnableCollisions( bool enable ) => Collisions = enable;
 
 	public Vec3 GetPos() => Pos;
 	public Ang GetAngles() => Angles;
@@ -457,8 +459,39 @@ class FakePlayer : FakeEntity, IGamePlayer
 }
 
 /// <summary>A game world whose every wire node is one entity, owned by <see cref="GateOwner"/>.</summary>
+class FakeConstraint : IGameConstraint
+{
+	public string Kind = "";
+	public double ForceLimit;
+	public bool IsValid { get; private set; } = true;
+	readonly List<Action> onRemove = new();
+	public void CallOnRemove( Action callback ) => onRemove.Add( callback );
+	public void Remove()
+	{
+		if ( !IsValid ) return;
+		IsValid = false;
+		foreach ( var c in onRemove.ToArray() ) c();
+	}
+}
+
 class FakeWorld : IGameWorld
 {
+	public readonly List<FakeConstraint> Made = new();
+	public bool RefuseConstraints;
+	public IGameConstraint? CreateWeld( IGameEntity e1, IGameEntity e2, int b1, int b2, double forceLimit )
+	{
+		if ( RefuseConstraints ) return null;
+		var c = new FakeConstraint { Kind = "Weld", ForceLimit = forceLimit };
+		Made.Add( c );
+		return c;
+	}
+	public IGameConstraint? CreateNoCollide( IGameEntity e1, IGameEntity e2, int b1, int b2 )
+	{
+		var c = new FakeConstraint { Kind = "NoCollide" };
+		Made.Add( c );
+		return c;
+	}
+
 	public readonly Dictionary<int, IGameEntity> Entities = new();
 	public readonly List<IGamePlayer> Players = new();
 	public IGamePlayer? GateOwner;

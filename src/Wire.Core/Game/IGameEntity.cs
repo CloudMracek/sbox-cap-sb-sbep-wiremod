@@ -352,6 +352,17 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	void ClearPoseParameters() { }
 }
 
+/// <summary>
+/// A live constraint entity handle (what constraint.Weld / constraint.NoCollide return): Remove() deletes it and
+/// runs the callbacks added with <see cref="CallOnRemove"/> (ENT:CallOnRemove).
+/// </summary>
+public interface IGameConstraint
+{
+	bool IsValid { get; }
+	void Remove();
+	void CallOnRemove( System.Action callback );
+}
+
 /// <summary>The trail tool's data table: { Color, Length, StartSize, EndSize, Material [, AttachmentID, Additive] }.</summary>
 /// <summary>A constraint entity (ent.Constraints[i]): its Type ("Weld", "Rope", ...) and Ent1..Ent6 (null when unset).</summary>
 public sealed class GameConstraint
@@ -583,6 +594,8 @@ public interface IGamePhysics
 	Vec3 GetInvInertia();
 	/// <summary>PhysObj:AddAngleVelocity(v): adds a local angular velocity in degrees per second.</summary>
 	void AddAngleVelocity( Vec3 angVel );
+	/// <summary>PhysObj:EnableCollisions(enable).</summary>
+	void EnableCollisions( bool enable ) { }
 	/// <summary>PhysObj:EnableGravity(enable).</summary>
 	void EnableGravity( bool enable ) { }
 	/// <summary>PhysObj:GetEntity(): the entity the body belongs to; null (NULL) when unknown.</summary>

@@ -12,6 +12,7 @@
   "IsStandaloneOnly": false,
   "Metadata": {
     "ParentPackage": "facepunch.sandbox",
-    "CsProjName": ""
+    "CsProjName": "",
+    "StartupScene": "scenes/main.scene"
   }
 }

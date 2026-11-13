@@ -276,6 +276,36 @@ public interface IGameWorld
 	/// </summary>
 	IGameEntity? CreateCustomProp( IGamePlayer ply, IReadOnlyList<IReadOnlyList<Vec3>> convexes, byte[] meshStream, Vec3 pos, Ang ang ) => null;
 
+	// ---- custom/prop.lua (PropCore): sents and seats ----
+
+	/// <summary>list.Get("wire_spawnable_ents_registry"): the registered sents in pairs order.</summary>
+	IReadOnlyList<GameSentClass> SentRegistry() => System.Array.Empty<GameSentClass>();
+	/// <summary>list.Get("SpawnableEntities")[class] ~= nil: a sent of the entity tab.</summary>
+	bool IsSpawnableEntity( string className ) => false;
+	/// <summary>util.IsValidProp(model).</summary>
+	bool IsValidProp( string model ) => true;
+	/// <summary>duplicator.IsAllowed(class).</summary>
+	bool DuplicatorIsAllowed( string className ) => true;
+	/// <summary>scripted_ents.GetMember(class, "AdminOnly").</summary>
+	bool SentAdminOnly( string className ) => false;
+	/// <summary>hook.Run("Expression2_CanSpawnSent", class, chip) ~= false.</summary>
+	bool CanSpawnSentHook( string className, object? chip ) => true;
+	/// <summary>gamemode.Call("PlayerSpawnSENT", ply, class) ~= false (the LimitHit message is muted).</summary>
+	bool CanSpawnSent( IGamePlayer? ply, string className ) => true;
+	/// <summary>
+	/// The registered sent path of PropCore.CreateSent: _preFactory, duplicator.CreateEntityFromTable with <paramref name="data"/> (every parameter already
+	/// cast to its Lua type), _postFactory, PreEntityCopy / PostEntityCopy / PostEntityPaste; the entity is removed again on failure.
+	/// </summary>
+	GameSentResult SpawnRegisteredSent( IGamePlayer? ply, GameSentClass sent, Vec3 pos, Ang ang, IReadOnlyDictionary<string, object?> data ) => new( null, null, "not supported" );
+	/// <summary>A sent of the entity tab: its SpawnFunction (with the mock trace at pos) or ents.Create + Spawn + Activate, then PlayerSpawnedSENT; null when it did not appear.</summary>
+	IGameEntity? SpawnEntityTabSent( IGamePlayer? ply, string className, Vec3 pos, Ang ang ) => null;
+	/// <summary>gamemode.Call("PlayerSpawnVehicle", ply, model, vehicleType, list.Get("Vehicles")[vehicleType]) ~= false.</summary>
+	bool CanSpawnVehicle( IGamePlayer? ply, string model, string vehicleType ) => true;
+	/// <summary>list.Get("Vehicles")[vehicleType].Class == "prop_vehicle_prisoner_pod".</summary>
+	bool IsSeatVehicleType( string vehicleType ) => false;
+	/// <summary>The seat branch of PropCore.CreateProp: a prop_vehicle_prisoner_pod of that vehicle class (limitview 0), PlayerSpawnedVehicle; null if it did not appear.</summary>
+	IGameEntity? SpawnVehicle( IGamePlayer? owner, Vec3 pos, Ang ang, string model, string vehicleType, bool effect ) => null;
+
 	// ---- hologram.lua (E2) ----
 
 	/// <summary>ents.Create("gmod_wire_hologram") with position, angles, model and owner set and spawned (non-solid); null when it cannot be made.</summary>

@@ -214,6 +214,15 @@ public class E2Chip : WireNode, IWireMemory
 		if ( HasError ) Destruct();
 	}
 
+	/// <summary>Runs <paramref name="body"/> inside the chip as UnsafeExtCall does: a script error stops the chip like any other.</summary>
+	public void RunProtected( Action body )
+	{
+		if ( Context == null || HasError ) return;
+		try { body(); }
+		catch ( Exception ex ) { HandleScriptError( ex ); }
+		if ( HasError ) Destruct();
+	}
+
 	/// <summary>ENT:ExecuteEvent(evt, args)</summary>
 	public void ExecuteEvent( string evt, object?[] args )
 	{

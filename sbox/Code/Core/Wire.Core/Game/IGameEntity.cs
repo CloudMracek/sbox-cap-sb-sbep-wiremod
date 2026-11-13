@@ -401,7 +401,53 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	(double Min, double Max) GetPoseParameterRange( int index ) => (0, 0);
 	/// <summary>Entity:ClearPoseParameters().</summary>
 	void ClearPoseParameters() { }
+
+	// ---- custom/prop.lua (PropCore). Default members: a host without them does nothing. ----
+
+	/// <summary>ent.DoNotDuplicate == true.</summary>
+	bool GetDoNotDuplicate() => false;
+	/// <summary>ent.markedNoDupeBy: the SteamID of the player who changed the dupe flag, null (nil) for none.</summary>
+	string? GetMarkedNoDupeBy() => null;
+	/// <summary>ent.markedNoDupeBy = steamId; ent.DoNotDuplicate = noDupe.</summary>
+	void SetNoDupe( string steamId, bool noDupe ) { }
+	/// <summary>Entity:SetEyeTarget(pos).</summary>
+	void SetEyeTarget( Vec3 pos ) { }
+	/// <summary>Entity:SetFlexWeight(flex, weight).</summary>
+	void SetFlexWeight( int flex, double weight ) { }
+	/// <summary>Entity:SetFlexScale(scale).</summary>
+	void SetFlexScale( double scale ) { }
+	/// <summary>Entity:AddCallback("PhysicsCollide", fn): the callback id (CallOnRemove names use it); the host calls <paramref name="callback"/> with the collision data.</summary>
+	int AddCollisionCallback( System.Action<GameCollision> callback ) => 0;
+	/// <summary>Entity:RemoveCallback("PhysicsCollide", id).</summary>
+	void RemoveCollisionCallback( int id ) { }
 }
+
+/// <summary>The CollisionData table of an Entity PhysicsCollide callback (the keys E2's collision type reads).</summary>
+public sealed class GameCollision
+{
+	public Vec3 HitPos, HitNormal, HitSpeed, OurOldVelocity, TheirOldVelocity, OurNewVelocity, TheirNewVelocity;
+	public Vec3 OurOldAngularVelocity, TheirOldAngularVelocity;
+	public double Speed, DeltaTime, OurSurfaceProps, TheirSurfaceProps;
+	public IGameEntity? HitEntity;
+	public IGamePhysics? PhysObject, HitObject;
+}
+
+/// <summary>A parameter of a sent registered through list "wire_spawnable_ents_registry": { typeId, default, description }.</summary>
+public sealed record GameSentParam( string Name, string TypeId, object? Default = null, string? Description = null );
+
+/// <summary>An entry of the "wire_spawnable_ents_registry" list; the factories are the host's (the E2 side only sees that they exist).</summary>
+public sealed class GameSentClass
+{
+	public string Name { get; init; } = "";
+	public List<GameSentParam> Params { get; init; } = new();
+	public bool HasPreFactory { get; init; }
+	public bool HasPostFactory { get; init; }
+	/// <summary>The "Model" parameter's default, used when a data table gives an empty model.</summary>
+	public string? DefaultModel => Params.Find( p => p.Name == "Model" )?.Default as string;
+}
+
+/// <summary>What PropCore.CreateSent's factory run produced: the entity, or the failure text of a factory / an internal error.</summary>
+public sealed record GameSentResult( IGameEntity? Entity, string? FactoryError = null, string? InternalError = null );
 
 /// <summary>
 /// A live constraint entity handle (what constraint.Weld / constraint.NoCollide return): Remove() deletes it and
@@ -746,6 +792,12 @@ public interface IGamePhysics
 	IGameEntity? GetEntity() => null;
 	/// <summary>PhysObj:GetIndex(): the index in <see cref="IGameEntity.GetPhysicsObjectNum"/>.</summary>
 	int GetIndex() => 0;
+	/// <summary>PhysObj:AlignAngles(from, to): the angles that carry this body's orientation, measured against <paramref name="from"/>, onto <paramref name="to"/>.</summary>
+	Ang AlignAngles( Ang from, Ang to )
+	{
+		var (_, local) = SourceMath.WorldToLocal( Vec3.Zero, GetAngles(), Vec3.Zero, from );
+		return SourceMath.LocalToWorld( Vec3.Zero, local, Vec3.Zero, to ).Ang;
+	}
 }
 
 /// <summary>Helpers implementations share.</summary>

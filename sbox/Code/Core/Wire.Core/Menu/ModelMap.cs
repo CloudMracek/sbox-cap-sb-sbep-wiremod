@@ -27,6 +27,8 @@ public static class ModelMap
 
 	public static SboxModel Resolve( string original )
 	{
+		var converted = AssetManifest.Resolve( original );
+		if ( converted != null ) return new SboxModel( converted, 1f );
 		var n = original.ToLowerInvariant();
 		var file = n.Substring( n.LastIndexOf( '/' ) + 1 );
 		float scale = 0.2f;

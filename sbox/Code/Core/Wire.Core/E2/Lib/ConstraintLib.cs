@@ -179,23 +179,23 @@ public static class ConstraintLib
 			return HasConstraints( e! ) ? 1.0 : 0.0;
 		} );
 
-		void Con( string header, Func<E2Context, IGameEntity, object?[], object?> body )
-			=> r.Def( header, ( s, a, t ) =>
+		E2Fn Con( Func<E2Context, IGameEntity, object?[], object?> body )
+			=> ( s, a, t ) =>
 			{
 				var e = E( a[0] );
 				if ( !Valid( e ) ) return s.Throw<object?>( "Invalid entity!", Ref( s, null ) );
 				if ( !HasConstraints( e! ) ) return Ref( s, null );
 				return body( s, e!, a );
-			} );
+			};
 
-		Con( "entity entity:isWeldedTo()", ( s, e, a ) => Ent1or2( s, e, GetTable( e, WeldFilter ).FirstOrDefault() ) );
-		Con( "entity entity:isWeldedTo(index)", ( s, e, a ) => Nth( s, e, GetTable( e, WeldFilter ), (double)a[1]! ) );
-		Con( "entity entity:isConstrainedTo()", ( s, e, a ) => Nth( s, e, GetTable( e, null ), 1 ) );
-		Con( "entity entity:isConstrainedTo(index)", ( s, e, a ) => Nth( s, e, GetTable( e, null ), (double)a[1]! ) );
-		Con( "entity entity:isConstrainedTo(string constraintType)", ( s, e, a )
-			=> Ent1or2( s, e, GetTable( e, BuildFilter( new object?[] { a[1] } ) ).FirstOrDefault() ) );
-		Con( "entity entity:isConstrainedTo(string constraintType, index)", ( s, e, a )
-			=> Nth( s, e, GetTable( e, BuildFilter( new object?[] { a[1] } ) ), (double)a[2]! ) );
+		r.Def( "entity entity:isWeldedTo()", Con( ( s, e, a ) => Ent1or2( s, e, GetTable( e, WeldFilter ).FirstOrDefault() ) ) );
+		r.Def( "entity entity:isWeldedTo(index)", Con( ( s, e, a ) => Nth( s, e, GetTable( e, WeldFilter ), (double)a[1]! ) ) );
+		r.Def( "entity entity:isConstrainedTo()", Con( ( s, e, a ) => Nth( s, e, GetTable( e, null ), 1 ) ) );
+		r.Def( "entity entity:isConstrainedTo(index)", Con( ( s, e, a ) => Nth( s, e, GetTable( e, null ), (double)a[1]! ) ) );
+		r.Def( "entity entity:isConstrainedTo(string constraintType)", Con( ( s, e, a )
+			=> Ent1or2( s, e, GetTable( e, BuildFilter( new object?[] { a[1] } ) ).FirstOrDefault() ) ) );
+		r.Def( "entity entity:isConstrainedTo(string constraintType, index)", Con( ( s, e, a )
+			=> Nth( s, e, GetTable( e, BuildFilter( new object?[] { a[1] } ) ), (double)a[2]! ) ) );
 
 		r.Def( "entity entity:parent()", ( s, a, t ) =>
 		{

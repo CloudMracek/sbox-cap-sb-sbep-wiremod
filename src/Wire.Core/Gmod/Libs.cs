@@ -42,7 +42,7 @@ public static class timer
 }
 
 /// <summary>ents.* of GMod.</summary>
-public static class ents
+public static partial class ents
 {
 	public static Entity Create( string className ) => GmodWorld.Current.Create( className );
 
@@ -103,7 +103,7 @@ public sealed class TraceRes
 }
 
 /// <summary>util.* of GMod.</summary>
-public static class util
+public static partial class util
 {
 	public static TraceRes TraceLine( Trace t )
 	{
@@ -113,17 +113,14 @@ public static class util
 		var r = w.Game.TraceLine( data );
 		return new TraceRes { Hit = r.Hit, HitWorld = r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction };
 	}
-	public static void Effect( string name, EffectData d ) => GmodWorld.Current.RaiseEffect( name, d );
+	public static void Effect( string name, EffectData d ) => GmodWorld.Current.RaiseEffect( name, d.Clone() );
 	public static void PrecacheModel( string model ) { }
 	public static void BlastDamage( Entity? inflictor, Entity? attacker, Vec3 pos, double radius, double damage ) => GmodWorld.Current.RaiseBlast( inflictor, attacker, pos, radius, damage );
 }
 
 /// <summary>constraint.* of GMod, over the constraints of the engine layer.</summary>
-public static class constraint
+public static partial class constraint
 {
-	/// <summary>constraint.NoCollide: the shim keeps no collision pairs (scripted entities have no collision shapes).</summary>
-	public static void NoCollide( Entity a, Entity b, int bone1, int bone2 ) { }
-	public static void Weld( Entity a, Entity b, int bone1, int bone2, double forcelimit, bool nocollide ) { }
 	public static bool HasConstraints( Entity e ) => e.Backing != null && e.World.Game.GetAllConstrainedEntities( e.Backing ) is { Count: > 1 };
 	public static List<Entity> GetAllConstrainedEntities( Entity e )
 	{
@@ -198,7 +195,7 @@ public static class duplicator
 }
 
 /// <summary>The StarGate.* helpers the Lua calls (lua/stargate/shared and server).</summary>
-public static class StarGate
+public static partial class StarGate
 {
 	/// <summary>StarGate.RampOffset.Ring / RingP (lua/stargate/shared/init.lua): ramp model -> (offset, optional angle).</summary>
 	public static readonly Dictionary<string, (Vec3 Pos, Ang? Ang)> RampOffsetRing = new()

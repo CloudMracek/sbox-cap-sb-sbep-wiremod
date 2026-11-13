@@ -179,7 +179,7 @@ public partial class Entity
 	public object? GetWire( string name ) => wireOut.TryGetValue( name, out var v ) ? v : null;
 
 	// ---- physics ----
-	public void PhysicsInit( int solid ) { phys ??= new PhysObj( this ); }
+	public void PhysicsInit( int solid ) { phys ??= Backing?.GetPhysicsObject() is { } bp ? new PhysObj( this, bp ) : new PhysObj( this ); }
 	public PhysObj? GetPhysicsObject()
 	{
 		if ( phys != null ) return phys;
@@ -229,11 +229,11 @@ public partial class Entity
 
 	// ---- per-entity tables of a Lua ENT that other code pokes ----
 	public readonly Dictionary<string, object?> Tbl = new();
-	public object? this[string key] { get => Tbl.TryGetValue( key, out var v ) ? v : null; set => Tbl[key] = value; }
+	public object? this[string key] { get => Tbl.TryGetValue( key, out var v ) ? v : TblFallback( key ); set => Tbl[key] = value; }
 }
 
 /// <summary>PhysObj: what the scripts call on Entity:GetPhysicsObject(). Scripted entities get a kinematic body, engine entities their own.</summary>
-public sealed class PhysObj
+public sealed partial class PhysObj
 {
 	readonly Entity ent;
 	readonly IGamePhysics? backing;
@@ -281,4 +281,6 @@ public sealed class EffectData
 	public double Magnitude, Scale, Radius;
 	public Entity? Entity;
 	public int Flags;
+	/// <summary>The effect table is copied when it is handed to util.Effect (the engine reads it later; the Lua reuses one EffectData for two calls).</summary>
+	public EffectData Clone() => (EffectData)MemberwiseClone();
 }

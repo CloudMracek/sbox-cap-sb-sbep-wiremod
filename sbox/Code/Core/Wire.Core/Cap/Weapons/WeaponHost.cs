@@ -61,11 +61,12 @@ public sealed class WeaponHost
 	}
 
 	/// <summary>Launch a pulse as PrepareBullet does: Speed 12000 along the direction with a little random scatter.</summary>
-	public Bolt SpawnBolt( Vec3 pos, Vec3 dir, double size, bool stun, IGameEntity? owner, IGameEntity? source, double scatter = 10, double speed = 12000 )
+	public Bolt SpawnBolt( Vec3 pos, Vec3 dir, double size, bool stun, IGameEntity? owner, IGameEntity? source, double scatter = 10, double speed = 12000, object? device = null )
 	{
 		var rv = new Vec3( rng.NextDouble() * 2 - 1, rng.NextDouble() * 2 - 1, rng.NextDouble() * 2 - 1 ) * scatter;
-		var b = new Bolt { Pos = pos, Velocity = dir * speed + rv, Size = size, Stun = stun, Owner = owner, Source = source, Born = world.CurTime };
+		var b = new Bolt { Pos = pos, Velocity = dir * speed + rv, Size = size, Stun = stun, Owner = owner, Source = source, Born = world.CurTime, Device = device, Id = CapFxBus.For( world ).NewId() };
 		Bolts.Add( b );
+		if ( device != null ) CapFxBus.For( world ).Raise( device, "bolt", pos, b.Velocity, size, b.Id );
 		BoltsFired++;
 		return b;
 	}
@@ -89,7 +90,7 @@ public sealed class WeaponHost
 		if ( !t.Ready( world.CurTime ) ) return;
 		var dir = t.Forward();
 		var muzzle = pos + dir * 40;
-		if ( t.P.Shot == TurretShot.Bolt ) SpawnBolt( muzzle, dir, t.P.BoltSize, false, d.Ply as IGameEntity, e );
+		if ( t.P.Shot == TurretShot.Bolt ) SpawnBolt( muzzle, dir, t.P.BoltSize, false, d.Ply as IGameEntity, e, device: d );
 		else Bullet( muzzle, dir, t.P.Damage, d, e );
 		t.Fired( world.CurTime, rng.NextDouble() );
 	}
@@ -101,6 +102,7 @@ public sealed class WeaponHost
 		var tr = world.GameOrEmpty.TraceLine( new TraceData { Start = muzzle, EndPos = muzzle + (dir + spread) * 56756, Filter = new[] { src } } );
 		if ( tr.Hit && tr.Entity is { IsValid: true } hit && !hit.IsWorld() ) hit.TakeDamage( damage, d.Ply as IGameEntity, src );
 		if ( tr.Hit ) world.GameOrEmpty.Effect( "Impact", tr.HitPos );
+		CapFxBus.For( world ).Raise( d, "tracer", muzzle, tr.Hit ? tr.HitPos : muzzle + dir * 20000 );
 	}
 
 	void StepBolts()
@@ -111,7 +113,7 @@ public sealed class WeaponHost
 		{
 			var b = Bolts[i];
 			var from = b.Pos; var to = from + b.Velocity * dt;
-			if ( world.CurTime - b.Born > b.Life ) { Bolts.RemoveAt( i ); continue; }
+			if ( world.CurTime - b.Born > b.Life ) { End( b, b.Pos, false ); Bolts.RemoveAt( i ); continue; }
 			var shield = Wire.Cap.Shield.ShieldHost.For( world ).Intercept( from, to, b.Damage, b.FireFrequency, out var at );
 			var filter = new List<IGameEntity>(); if ( b.Owner != null ) filter.Add( b.Owner ); if ( b.Source != null ) filter.Add( b.Source );
 			var tr = game.TraceLine( new TraceData { Start = from, EndPos = to, Filter = filter } );
@@ -119,16 +121,20 @@ public sealed class WeaponHost
 			{
 				ShieldBlocked++;
 				Blast( b, at );
+				End( b, at, true );
 				Bolts.RemoveAt( i );
 			}
 			else if ( tr.Hit )
 			{
 				Blast( b, tr.HitPos );
+				End( b, tr.HitPos, false );
 				Bolts.RemoveAt( i );
 			}
 			else b.Pos = to;
 		}
 	}
+
+	void End( Bolt b, Vec3 at, bool shield ) { if ( b.Device != null ) CapFxBus.For( world ).Raise( b.Device, shield ? "bolt_shield" : "bolt_end", at, default, b.Size, b.Id ); }
 
 	void Blast( Bolt b, Vec3 pos )
 	{

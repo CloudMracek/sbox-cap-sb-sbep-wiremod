@@ -92,6 +92,7 @@ public sealed class ShieldHost
 	{
 		s.Now = world.CurTime;
 		s.Status( on, on ? Inside( s ) : null );
+		Flush( d, s );
 		Publish();
 	}
 
@@ -112,9 +113,16 @@ public sealed class ShieldHost
 			s.Now = world.CurTime;
 			if ( s.Enabled && !s.Depleted ) Scan( d, s );
 			if ( world.CurTime >= s.NextThink ) { s.NextThink = world.CurTime + 0.5; s.Think( Inside( s ) ); }
-			s.Events.Clear();
+			Flush( d, s );
 		}
 		Publish();
+	}
+
+	/// <summary>Hands the events the sim collected (engage, disengage, fail, depleted) to the fx bus and clears them.</summary>
+	void Flush( CapEntityDevice d, ShieldDevice s )
+	{
+		foreach ( var ev in s.Events ) CapFxBus.For( world ).Raise( d, "shield_" + ev, s.Pos, s.Extent, s.Size );
+		s.Events.Clear();
 	}
 
 	void Scan( CapEntityDevice d, ShieldDevice s )
@@ -135,6 +143,7 @@ public sealed class ShieldHost
 			};
 			if ( s.Touch( b ) is not { } r ) continue;
 			Hits++;
+			if ( r.Drained || r.Strength > 0 ) CapFxBus.For( world ).Raise( d, "shield_hit", b.Pos, s.Pos, r.Strength );
 			if ( r.Zero && ph is { IsValid: true } ) { ph.SetVelocity( r.Velocity ); ph.Wake(); }
 			else if ( b.IsPlayer ) e.SetVelocity( r.Velocity - b.Velocity );
 			else e.SetVelocity( r.Velocity );
@@ -156,7 +165,7 @@ public sealed class ShieldHost
 		at = b;
 		if ( !Live ) return false;
 		Sync();
-		foreach ( var (_, s) in shields )
+		foreach ( var (sd, s) in shields )
 		{
 			if ( !s.Enabled || s.Depleted || s.Inside( a ) ) continue;
 			const int steps = 16;
@@ -168,6 +177,7 @@ public sealed class ShieldHost
 				s.Hit( strength, fireFrequency );
 				Hits++;
 				at = p;
+				CapFxBus.For( world ).Raise( sd, "shield_hit", p, s.Pos, strength );
 				return true;
 			}
 		}

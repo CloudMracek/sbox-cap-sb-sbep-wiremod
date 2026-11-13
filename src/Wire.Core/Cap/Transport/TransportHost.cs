@@ -49,6 +49,7 @@ public sealed class TransportHost
 		if ( n == null ) return false;
 		Net.Now = world.CurTime;
 		var ok = n.Teleport();
+		if ( ok && n.Target != null && owners.TryGetValue( n.Target, out var td ) ) { CapFxBus.For( world ).Raise( d, "atl_start", n.Pos ); CapFxBus.For( world ).Raise( td, "atl_start", n.Target.Pos ); }
 		Publish();
 		return ok;
 	}
@@ -99,6 +100,7 @@ public sealed class TransportHost
 		var a = AsgardOf( d );
 		if ( a == null ) return false;
 		var ok = a.Teleport( from, to, world.CurTime );
+		if ( ok ) CapFxBus.For( world ).Raise( d, "asgard_tp", from, to );
 		Publish();
 		return ok;
 	}

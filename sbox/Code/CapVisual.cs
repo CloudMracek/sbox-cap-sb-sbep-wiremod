@@ -13,7 +13,7 @@ namespace Wire.Sbox;
 /// and light, the iris disc, the DHD button sound. The horizon is a sprite from a generated texture (the originals are zup's
 /// event_horizon model with a refraction material, not available in S&amp;box).
 /// </summary>
-public sealed class CapVisual : Component
+public sealed partial class CapVisual : Component
 {
 	[Sync] public string Kind { get; set; } = "";
 	[Sync] public string Class { get; set; } = "";
@@ -44,6 +44,7 @@ public sealed class CapVisual : Component
 		Chevron = d.Chevron;
 		Dialling = d.Dialling ?? "";
 		Entered = d.DialString ?? "";
+		HostFx( d );
 		if ( d.Kind == CapKind.Gate && Wire.Cap.Stargate.StargateHost.For( d.World ).GateOf( d ) is { } g ) Radius = (float)g.Radius;
 	}
 
@@ -104,6 +105,7 @@ public sealed class CapVisual : Component
 		}
 		if ( Kind == nameof( CapKind.Dhd ) ) DhdPartsTick();
 		ExtraPartsTick();
+		FxTick();
 		if ( Kind != nameof( CapKind.Gate ) ) return;
 		PartsTick();
 		HorizonTick();
@@ -160,12 +162,7 @@ public sealed class CapVisual : Component
 		if ( on != wasIris ) { Snd( on ? "stargate/iris_close.mp3" : "stargate/iris_open.mp3" ); wasIris = on; }
 	}
 
-	void RingsTick()
-	{
-		if ( Busy && !wasBusy ) Snd( "tech/ring_transporter2.wav" );
-		else if ( !Busy && wasBusy ) Snd( "tech/ring_transporter3.wav", 0.6f );
-		wasBusy = Busy;
-	}
+	void RingsTick() => RingsFx();
 
 	// ---- gate parts: the Lua gate is the base plus a rotating ring and nine chevron props (AddRing / AddChevron) ----
 
@@ -345,6 +342,7 @@ public sealed class CapVisual : Component
 
 	protected override void OnDestroy()
 	{
+		FxDestroy();
 		loop?.Stop( 0.1f );
 		if ( horizon.IsValid() ) horizon.Destroy();
 	}

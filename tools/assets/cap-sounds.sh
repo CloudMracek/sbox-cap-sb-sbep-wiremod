@@ -12,7 +12,8 @@ tech/ring_transporter2.wav tech/ring_transporter3.wav tech/ring_transporter.mp3 
 button/ring_button1.mp3 button/ring_button2.mp3
 weapons/drone_shot.mp3 weapons/drone_flyby.mp3 weapons/railgun_shoot.wav weapons/dest_single.wav weapons/dest_main_cannon.wav weapons/tollana_fire.wav
 weapons/hatak_fire.mp3 weapons/tac_shoot.wav weapons/ori_beam.wav weapons/asuran_beam.wav weapons/aschen_fire.wav weapons/hd_shot1.mp3 weapons/hd_shot2.mp3
-weapons/wraith_stunner.wav weapons/minidrone_turnon.wav"
+weapons/wraith_stunner.wav weapons/minidrone_turnon.wav
+shields/shield_hit.mp3 shields/shield_engage.mp3 shields/shield_disengage.mp3"
 for dest in sbox/Assets/capsounds /mnt/f/gmod-sbox/sbox/Assets/capsounds; do
   [ -d "$(dirname "$dest")" ] || continue
   for f in $LIST; do [ -f "$SRC/$f" ] && install -D -m 644 "$SRC/$f" "$dest/$f" || echo "missing $f"; done

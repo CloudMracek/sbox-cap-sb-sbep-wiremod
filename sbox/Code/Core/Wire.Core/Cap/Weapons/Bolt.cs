@@ -14,6 +14,8 @@ public sealed class Bolt
 	public IGameEntity? Source;
 	public double FireFrequency = 325;
 	public int Passes = 1;
+	public int Id;
+	public object? Device;
 	public double Radius => 20 + 30 * Size;
 	public double Damage => 30 + 40 * Size;
 

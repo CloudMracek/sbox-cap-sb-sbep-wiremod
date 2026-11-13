@@ -350,8 +350,8 @@ public static class PlayerLib
 		}, attrs );
 
 	/// <summary>`(IsValid(this) and this:IsPlayer() and this:KeyDown(key)) and 1 or 0`.</summary>
-	static void Key( E2Registry r, string header, int key )
-		=> r.Def( header, ( s, a, t ) => B( Resolve( a[0] ) is IGamePlayer p && Valid( p ) && p.IsPlayer() && p.KeyDown( key ) ) );
+	static E2Fn KeyF( int key )
+		=> ( s, a, t ) => B( Resolve( a[0] ) is IGamePlayer p && Valid( p ) && p.IsPlayer() && p.KeyDown( key ) );
 
 	/// <summary>A team index as GMod's tables see it: only an integral number names a team.</summary>
 	internal static bool TeamIndex( double n, out int index )
@@ -430,8 +430,8 @@ public static class PlayerLib
 		return true;
 	}
 
-	static void Can( E2Registry r, string header, Func<E2Context, IGamePlayer, IGameEntity, object?[], bool> fn )
-		=> r.Def( header, ( s, a, t ) => CanCheck( s, a, out var ply, out var target ) ? B( fn( s, ply, target, a ) ) : 0.0 );
+	static E2Fn CanF( Func<E2Context, IGamePlayer, IGameEntity, object?[], bool> fn )
+		=> ( s, a, t ) => CanCheck( s, a, out var ply, out var target ) ? B( fn( s, ply, target, a ) ) : 0.0;
 
 	static object? UserCmd( object? v, int line ) => v as GameUserCmd ?? throw LuaErr( line, "attempt to index local 'this' (a nil value)" );
 	static GameMoveData MoveData( object? v, int line ) => v as GameMoveData ?? throw LuaErr( line, "attempt to index local 'this' (a nil value)" );
@@ -551,25 +551,25 @@ public static class PlayerLib
 
 		r.SetCost( 2 );
 
-		Key( r, "number entity:keyForward()", IN_FORWARD );
-		Key( r, "number entity:keyLeft()", IN_MOVELEFT );
-		Key( r, "number entity:keyBack()", IN_BACK );
-		Key( r, "number entity:keyRight()", IN_MOVERIGHT );
-		Key( r, "number entity:keyJump()", IN_JUMP );
-		Key( r, "number entity:keyAttack1()", IN_ATTACK );
-		Key( r, "number entity:keyAttack2()", IN_ATTACK2 );
-		Key( r, "number entity:keyUse()", IN_USE );
-		Key( r, "number entity:keyReload()", IN_RELOAD );
-		Key( r, "number entity:keyZoom()", IN_ZOOM );
-		Key( r, "number entity:keyWalk()", IN_WALK );
-		Key( r, "number entity:keySprint()", IN_SPEED );
+		r.Def( "number entity:keyForward()", KeyF( IN_FORWARD ) );
+		r.Def( "number entity:keyLeft()", KeyF( IN_MOVELEFT ) );
+		r.Def( "number entity:keyBack()", KeyF( IN_BACK ) );
+		r.Def( "number entity:keyRight()", KeyF( IN_MOVERIGHT ) );
+		r.Def( "number entity:keyJump()", KeyF( IN_JUMP ) );
+		r.Def( "number entity:keyAttack1()", KeyF( IN_ATTACK ) );
+		r.Def( "number entity:keyAttack2()", KeyF( IN_ATTACK2 ) );
+		r.Def( "number entity:keyUse()", KeyF( IN_USE ) );
+		r.Def( "number entity:keyReload()", KeyF( IN_RELOAD ) );
+		r.Def( "number entity:keyZoom()", KeyF( IN_ZOOM ) );
+		r.Def( "number entity:keyWalk()", KeyF( IN_WALK ) );
+		r.Def( "number entity:keySprint()", KeyF( IN_SPEED ) );
 		r.Def( "number entity:keyDuck()", ( s, a, t ) =>
 		{
 			if ( Resolve( a[0] ) is not IGamePlayer p || !Valid( p ) || !p.IsPlayer() ) return 0.0;
 			return p.KeyDown( IN_DUCK ) ? 1.0 : p.GetInfoNum( "gmod_vehicle_viewmode", 0 );
 		} );
-		Key( r, "number entity:keyLeftTurn()", IN_LEFT );
-		Key( r, "number entity:keyRightTurn()", IN_RIGHT );
+		r.Def( "number entity:keyLeftTurn()", KeyF( IN_LEFT ) );
+		r.Def( "number entity:keyRightTurn()", KeyF( IN_RIGHT ) );
 
 		r.Def( "number entity:keyPressed(string char)", ( s, a, t ) =>
 		{
@@ -694,24 +694,24 @@ public static class PlayerLib
 			r.Def( "number entity:trusts(entity whom)", ( s, a, t ) => B( ReferenceEquals( Resolve( a[1] ), Resolve( a[0] ) ) ) );
 		}
 
-		Can( r, "number entity:canTool(entity target, string toolname)", ( s, p, e, a ) => Game( s ).CanTool( p, e, S( a[2] ) ) );
-		Can( r, "number entity:canPhysgun(entity target)", ( s, p, e, a ) =>
+		r.Def( "number entity:canTool(entity target, string toolname)", CanF( ( s, p, e, a ) => Game( s ).CanTool( p, e, S( a[2] ) ) ) );
+		r.Def( "number entity:canPhysgun(entity target)", CanF( ( s, p, e, a ) =>
 		{
 			// hook.Run("PhysgunPickup") also runs entity.lua's Exp2RunOnPhysgunPickup hook
 			EntityLib.PhysgunPickup( World( s ), p, e );
 			return Game( s ).CanPhysgun( p, e );
-		} );
-		Can( r, "number entity:canPickup(entity target)", ( s, p, e, a ) => Game( s ).CanPickup( p, e ) );
-		Can( r, "number entity:canPunt(entity target)", ( s, p, e, a ) => Game( s ).CanPunt( p, e ) );
-		Can( r, "number entity:canUse(entity target)", ( s, p, e, a ) =>
+		} ) );
+		r.Def( "number entity:canPickup(entity target)", CanF( ( s, p, e, a ) => Game( s ).CanPickup( p, e ) ) );
+		r.Def( "number entity:canPunt(entity target)", CanF( ( s, p, e, a ) => Game( s ).CanPunt( p, e ) ) );
+		r.Def( "number entity:canUse(entity target)", CanF( ( s, p, e, a ) =>
 		{
 			// hook.Run("PlayerUse") also runs this file's Exp2PlayerUse hook
 			PlayerUse( World( s ), p, e );
 			return Game( s ).CanUse( p, e );
-		} );
-		Can( r, "number entity:canDamage(entity target)", ( s, p, e, a ) => Game( s ).CanDamage( p, e ) );
-		Can( r, "number entity:canDrive(entity target)", ( s, p, e, a ) => Game( s ).CanDrive( p, e ) );
-		Can( r, "number entity:canProperty(entity target, string property)", ( s, p, e, a ) => Game( s ).CanProperty( p, e, S( a[2] ) ) );
+		} ) );
+		r.Def( "number entity:canDamage(entity target)", CanF( ( s, p, e, a ) => Game( s ).CanDamage( p, e ) ) );
+		r.Def( "number entity:canDrive(entity target)", CanF( ( s, p, e, a ) => Game( s ).CanDrive( p, e ) ) );
+		r.Def( "number entity:canProperty(entity target, string property)", CanF( ( s, p, e, a ) => Game( s ).CanProperty( p, e, S( a[2] ) ) ) );
 		r.Def( "number entity:canEditVariable(entity target, string key, string val)", ( s, a, t ) =>
 		{
 			if ( !CanCheck( s, a, out var p, out var target ) ) return 0.0;

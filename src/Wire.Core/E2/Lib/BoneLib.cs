@@ -67,18 +67,18 @@ public static class BoneLib
 	const double Rad2Deg = 180 / Math.PI;
 
 	/// <summary>Defines a bone method: bad bone throws "Invalid bone!" with <paramref name="bad"/>.</summary>
-	static void Bone( E2Registry r, string header, object? bad, Func<E2Context, IGamePhysics, object?[], object?> body, string? attr = null )
-		=> r.Def( header, ( s, a, t ) => ValidBone( a[0] ) == null ? s.Throw( "Invalid bone!", bad ) : body( s, (IGamePhysics)a[0]!, a ), attr );
+	static E2Fn BoneF( object? bad, Func<E2Context, IGamePhysics, object?[], object?> body )
+		=> ( s, a, t ) => ValidBone( a[0] ) == null ? s.Throw( "Invalid bone!", bad ) : body( s, (IGamePhysics)a[0]!, a );
 
 	/// <summary>A bone method that also needs the owner of its entity.</summary>
-	static void Owned( E2Registry r, string header, Func<E2Context, IGamePhysics, object?[], object?> body )
-		=> r.Def( header, ( s, a, t ) =>
+	static E2Fn OwnedF( Func<E2Context, IGamePhysics, object?[], object?> body )
+		=> ( s, a, t ) =>
 		{
 			var ent = ValidBone( a[0] );
 			if ( ent == null ) return s.Throw<object?>( "Invalid bone!", null );
 			if ( !IsOwner( s, ent ) ) return s.Throw<object?>( "You do not own this entity!", null );
 			return body( s, (IGamePhysics)a[0]!, a );
-		} );
+		};
 
 	public static void Register( E2Registry r )
 	{
@@ -120,63 +120,63 @@ public static class BoneLib
 		r.Def( "entity bone:entity()", ( s, a, t ) => Ref( s, ValidBone( a[0] ) ) );
 		r.Def( "number bone:index()", ( s, a, t ) => ValidBone( a[0] ) != null ? (double)((IGamePhysics)a[0]!).GetIndex() : -1.0 );
 
-		Bone( r, "vector bone:pos()", Vec3.Zero, ( s, p, a ) => p.GetPos() );
-		Bone( r, "vector bone:forward()", Vec3.Zero, ( s, p, a ) => p.LocalToWorld( new Vec3( 1, 0, 0 ) ) - p.GetPos() );
-		Bone( r, "vector bone:right()", Vec3.Zero, ( s, p, a ) => p.LocalToWorld( new Vec3( 0, -1, 0 ) ) - p.GetPos() );
-		Bone( r, "vector bone:up()", Vec3.Zero, ( s, p, a ) => p.LocalToWorld( new Vec3( 0, 0, 1 ) ) - p.GetPos() );
-		Bone( r, "vector bone:vel()", Vec3.Zero, ( s, p, a ) => p.GetVelocity() );
-		Bone( r, "vector bone:velL()", Vec3.Zero, ( s, p, a ) => p.WorldToLocal( p.GetVelocity() + p.GetPos() ) );
-		Bone( r, "vector bone:toWorld(vector pos)", Vec3.Zero, ( s, p, a ) => p.LocalToWorld( V( a[1] ) ) );
-		Bone( r, "vector bone:toLocal(vector pos)", Vec3.Zero, ( s, p, a ) => p.WorldToLocal( V( a[1] ) ) );
-		Bone( r, "angle bone:angVel()", Ang.Zero, ( s, p, a ) => { var v = p.GetAngleVelocity(); return new Ang( v.Y, v.Z, v.X ); } );
-		Bone( r, "vector bone:angVelVector()", Vec3.Zero, ( s, p, a ) => p.GetAngleVelocity() );
-		Bone( r, "angle bone:angles()", Ang.Zero, ( s, p, a ) => { var g = p.GetAngles(); return new Ang( g.P, g.Y, g.R ); } );
+		r.Def( "vector bone:pos()", BoneF( Vec3.Zero, ( s, p, a ) => p.GetPos() ) );
+		r.Def( "vector bone:forward()", BoneF( Vec3.Zero, ( s, p, a ) => p.LocalToWorld( new Vec3( 1, 0, 0 ) ) - p.GetPos() ) );
+		r.Def( "vector bone:right()", BoneF( Vec3.Zero, ( s, p, a ) => p.LocalToWorld( new Vec3( 0, -1, 0 ) ) - p.GetPos() ) );
+		r.Def( "vector bone:up()", BoneF( Vec3.Zero, ( s, p, a ) => p.LocalToWorld( new Vec3( 0, 0, 1 ) ) - p.GetPos() ) );
+		r.Def( "vector bone:vel()", BoneF( Vec3.Zero, ( s, p, a ) => p.GetVelocity() ) );
+		r.Def( "vector bone:velL()", BoneF( Vec3.Zero, ( s, p, a ) => p.WorldToLocal( p.GetVelocity() + p.GetPos() ) ) );
+		r.Def( "vector bone:toWorld(vector pos)", BoneF( Vec3.Zero, ( s, p, a ) => p.LocalToWorld( V( a[1] ) ) ) );
+		r.Def( "vector bone:toLocal(vector pos)", BoneF( Vec3.Zero, ( s, p, a ) => p.WorldToLocal( V( a[1] ) ) ) );
+		r.Def( "angle bone:angVel()", BoneF( Ang.Zero, ( s, p, a ) => { var v = p.GetAngleVelocity(); return new Ang( v.Y, v.Z, v.X ); } ) );
+		r.Def( "vector bone:angVelVector()", BoneF( Vec3.Zero, ( s, p, a ) => p.GetAngleVelocity() ) );
+		r.Def( "angle bone:angles()", BoneF( Ang.Zero, ( s, p, a ) => { var g = p.GetAngles(); return new Ang( g.P, g.Y, g.R ); } ) );
 
-		Bone( r, "number bone:bearing(vector pos)", 0.0, ( s, p, a ) =>
+		r.Def( "number bone:bearing(vector pos)", BoneF( 0.0, ( s, p, a ) =>
 		{
 			var pos = p.WorldToLocal( V( a[1] ) );
 			return Rad2Deg * -Math.Atan2( pos.Y, pos.X );
-		} );
+		} ) );
 
-		Bone( r, "number bone:elevation(vector pos)", 0.0, ( s, p, a ) =>
+		r.Def( "number bone:elevation(vector pos)", BoneF( 0.0, ( s, p, a ) =>
 		{
 			var pos = p.WorldToLocal( V( a[1] ) );
 			double len = pos.Length;
 			if ( len < 0 ) return 0.0;
 			return Rad2Deg * Math.Asin( pos.Z / len );
-		} );
+		} ) );
 
-		Bone( r, "angle bone:heading(vector pos)", Ang.Zero, ( s, p, a ) =>
+		r.Def( "angle bone:heading(vector pos)", BoneF( Ang.Zero, ( s, p, a ) =>
 		{
 			var pos = p.WorldToLocal( V( a[1] ) );
 			double bearing = Rad2Deg * -Math.Atan2( pos.Y, pos.X );
 			double len = pos.Length;
 			if ( len < 0 ) return new Ang( 0, bearing, 0 );
 			return new Ang( Rad2Deg * Math.Asin( pos.Z / len ), bearing, 0 );
-		} );
+		} ) );
 
-		Bone( r, "number bone:mass()", 0.0, ( s, p, a ) => p.GetMass() );
-		Bone( r, "vector bone:massCenter()", Vec3.Zero, ( s, p, a ) => p.LocalToWorld( p.GetMassCenter() ) );
-		Bone( r, "vector bone:massCenterL()", Vec3.Zero, ( s, p, a ) => p.GetMassCenter() );
-		Owned( r, "void bone:setMass(mass)", ( s, p, a ) => { p.SetMass( G.Clamp( N( a[1] ), 0.001, 50000 ) ); return null; } );
-		Bone( r, "vector bone:inertia()", Vec3.Zero, ( s, p, a ) => p.GetInertia() );
+		r.Def( "number bone:mass()", BoneF( 0.0, ( s, p, a ) => p.GetMass() ) );
+		r.Def( "vector bone:massCenter()", BoneF( Vec3.Zero, ( s, p, a ) => p.LocalToWorld( p.GetMassCenter() ) ) );
+		r.Def( "vector bone:massCenterL()", BoneF( Vec3.Zero, ( s, p, a ) => p.GetMassCenter() ) );
+		r.Def( "void bone:setMass(mass)", OwnedF( ( s, p, a ) => { p.SetMass( G.Clamp( N( a[1] ), 0.001, 50000 ) ); return null; } ) );
+		r.Def( "vector bone:inertia()", BoneF( Vec3.Zero, ( s, p, a ) => p.GetInertia() ) );
 
 		// ---- forces ----
 		r.SetCost( 30 );
-		Owned( r, "void bone:applyForce(vector force)", ( s, p, a ) =>
+		r.Def( "void bone:applyForce(vector force)", OwnedF( ( s, p, a ) =>
 		{
 			p.ApplyForceCenter( ClampForce( Game( s ), V( a[1] ) ) );
 			return null;
-		} );
+		} ) );
 
-		Owned( r, "void bone:applyOffsetForce(vector force, vector pos)", ( s, p, a ) =>
+		r.Def( "void bone:applyOffsetForce(vector force, vector pos)", OwnedF( ( s, p, a ) =>
 		{
 			var g = Game( s );
 			p.ApplyForceOffset( ClampForce( g, V( a[1] ) ), ClampForce( g, V( a[2] ) ) );
 			return null;
-		} );
+		} ) );
 
-		Owned( r, "void bone:applyAngForce(angle angForce)", ( s, p, a ) =>
+		r.Def( "void bone:applyAngForce(angle angForce)", OwnedF( ( s, p, a ) =>
 		{
 			var af = (Ang)a[1]!;
 			if ( af.P == 0 && af.Y == 0 && af.R == 0 ) return null;
@@ -206,9 +206,9 @@ public static class BoneLib
 				p.ApplyForceOffset( up * -1, roll * -1 );
 			}
 			return null;
-		} );
+		} ) );
 
-		Owned( r, "void bone:applyTorque(vector torque)", ( s, p, a ) =>
+		r.Def( "void bone:applyTorque(vector torque)", OwnedF( ( s, p, a ) =>
 		{
 			var torque = V( a[1] );
 			if ( torque.X == 0 && torque.Y == 0 && torque.Z == 0 ) return null;
@@ -231,13 +231,13 @@ public static class BoneLib
 			p.ApplyForceOffset( dir, off );
 			p.ApplyForceOffset( dir * -1, off * -1 );
 			return null;
-		} );
+		} ) );
 
 		r.SetCost( 2 );
-		Bone( r, "number bone:isFrozen()", 0.0, ( s, p, a ) => p.IsMoveable() ? 0.0 : 1.0 );
+		r.Def( "number bone:isFrozen()", BoneF( 0.0, ( s, p, a ) => p.IsMoveable() ? 0.0 : 1.0 ) );
 
 		r.SetCost( 10 );
-		Owned( r, "void bone:boneGravity(gravity)", ( s, p, a ) => { p.EnableGravity( N( a[1] ) != 0 ); return null; } );
+		r.Def( "void bone:boneGravity(gravity)", OwnedF( ( s, p, a ) => { p.EnableGravity( N( a[1] ) != 0 ); return null; } ) );
 
 		r.Def( "string bone:getBoneName()", ( s, a, t ) =>
 		{

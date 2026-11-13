@@ -95,6 +95,103 @@ public class StargateHostTests
 		Assert.False( p.IsAlive );
 	}
 
+	CapEntityDevice AddIris( Rig r, string cls, Vec3 pos )
+	{
+		var d = (CapEntityDevice)EntityRegistry.Create( r.W, cls )!;
+		((FakeEntity)r.Game.EntityOf( d )!).Pos = pos;
+		return d;
+	}
+
+	[Fact]
+	public void IrisEntityIsBusyForTheAnimationAndReportsActivated()
+	{
+		var r = new Rig();
+		var iris = AddIris( r, "stargate_iris", new Vec3( 10, 0, 0 ) );
+		r.Run( 0.2 );
+		iris.TriggerInput( "Activate", 1.0, null );
+		Assert.True( iris.ActiveFlag ); Assert.Equal( 1.0, iris.Outputs!["Activated"].Value );
+		iris.TriggerInput( "Toggle", 1.0, null ); // busy: ignored
+		Assert.True( iris.ActiveFlag );
+		r.Run( 3.5 );
+		iris.TriggerInput( "Toggle", 1.0, null ); // still busy (3.8 s after close)
+		Assert.True( iris.ActiveFlag );
+		r.Run( 0.5 );
+		iris.TriggerInput( "Activate", 0.0, null ); // active and 0 opens
+		Assert.False( iris.ActiveFlag ); Assert.Equal( 0.0, iris.Outputs["Activated"].Value );
+		iris.TriggerInput( "Activate", 0.0, null ); // inactive and 0: nothing
+		r.Run( 3.7 );
+		iris.TriggerInput( "Activate", 1.0, null );
+		Assert.True( iris.ActiveFlag );
+	}
+
+	[Fact]
+	public void ShieldVariantIsBusyOnly07Seconds()
+	{
+		var r = new Rig();
+		var sh = AddIris( r, "goauld_iris", new Vec3( 10, 0, 0 ) );
+		sh.TriggerInput( "Toggle", 1.0, null );
+		Assert.True( sh.ActiveFlag );
+		r.Run( 0.5 ); sh.TriggerInput( "Toggle", 1.0, null ); Assert.True( sh.ActiveFlag );
+		r.Run( 0.3 ); sh.TriggerInput( "Toggle", 1.0, null ); Assert.False( sh.ActiveFlag );
+	}
+
+	[Fact]
+	public void IrisEntityBlocksTheIncomingWormhole()
+	{
+		var r = new Rig();
+		var iris = AddIris( r, "stargate_iris", new Vec3( 5000, 10, 0 ) ); // guards gate B
+		r.Open(); r.Run( 3 );
+		iris.TriggerInput( "Activate", 1.0, null ); r.Run( 0.3 );
+		var p = new FakePlayer( 903, "walker" ) { Pos = new Vec3( 20, 0, 0 ), Velocity = new Vec3( 200, 0, 0 ) };
+		r.Game.Entities[903] = p; r.Game.Found.Add( p );
+		r.Run( 0.2 );
+		Assert.False( p.IsAlive );
+	}
+
+	[Fact]
+	public void UnattendedIrisOpensAfterFifteenSecondsOfIrisProtection()
+	{
+		var r = new Rig();
+		var iris = AddIris( r, "stargate_iris", new Vec3( 10, 0, 0 ) );
+		iris.TriggerInput( "Activate", 1.0, null );
+		r.Run( 14 ); Assert.True( iris.ActiveFlag );
+		r.Run( 2 ); Assert.False( iris.ActiveFlag );
+	}
+
+	[Fact]
+	public void IrisComputerClosesOnIncomingWormholeAndOpensForAKnownCode()
+	{
+		var r = new Rig();
+		var iris = AddIris( r, "stargate_iris", new Vec3( 5000, 10, 0 ) );
+		var pc = (CapIrisComputer)AddIris( r, "iris_computer", new Vec3( 5000, 200, 0 ) );
+		pc.Codes["1234"] = "SG-1";
+		pc.TriggerInput( "Auto-close", 1.0, null );
+		r.A.DialGate( "GHIJKL#", null ); r.Run( 14 );
+		Assert.True( iris.ActiveFlag );
+		Assert.Equal( 1.0, pc.Outputs!["Incoming Wormhole"].Value ); Assert.Equal( 1.0, pc.Outputs["Iris Active"].Value );
+		r.Run( 4 );
+		Assert.Equal( 0, pc.RecieveIrisCode( "9999", StargateHost.For( r.W ) ) );
+		Assert.True( iris.ActiveFlag );
+		r.Run( 4.5 ); // code busy resets
+		Assert.Equal( 1, pc.RecieveIrisCode( "1234", StargateHost.For( r.W ) ) );
+		Assert.False( iris.ActiveFlag );
+		Assert.Equal( 1.0, pc.Outputs["Busy"].Value );
+		Assert.Equal( -1, pc.RecieveIrisCode( "1234", StargateHost.For( r.W ) ) );
+		r.Run( 5 );
+		Assert.Equal( 0.0, pc.Outputs["Busy"].Value );
+	}
+
+	[Fact]
+	public void IrisComputerWireControlsTheIris()
+	{
+		var r = new Rig();
+		var iris = AddIris( r, "stargate_iris", new Vec3( 10, 0, 0 ) );
+		var pc = (CapIrisComputer)AddIris( r, "iris_computer", new Vec3( 10, 300, 0 ) );
+		pc.TriggerInput( "Iris Control", 1.0, null );
+		Assert.True( iris.ActiveFlag );
+		r.Run( 1 ); Assert.Equal( 1.0, pc.Outputs!["Iris Active"].Value );
+	}
+
 	[Fact]
 	public void DhdButtonsBuildTheAddressAndDial()
 	{

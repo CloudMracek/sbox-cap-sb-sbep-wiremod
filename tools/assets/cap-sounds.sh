@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/../.."
 SRC=sources/RafaelDeJongh_cap_resources/sound
 LIST="stargate/chevron.mp3 stargate/chevron2.mp3 stargate/chevron_dhd.mp3 stargate/dial_fail_sg1.mp3 alexalx/stargate/gate_roll_long.wav stargate/chevron_lock.mp3 stargate/chevron_incoming.mp3 stargate/dial_fail.mp3 stargate/gate_open.mp3 stargate/gate_close.mp3
-stargate/gate_roll.mp3 stargate/travel.mp3 stargate/iris_open.mp3 stargate/iris_close.mp3 stargate/iris_hit.mp3 stargate/wormhole_loop.wav
+stargate/gate_roll.mp3 stargate/travel.mp3 stargate/iris_open.mp3 stargate/iris_close.mp3 stargate/iris_hit.mp3 stargate/iris_atlantis_open.mp3 stargate/iris_atlantis_close.mp3 stargate/iris_atlantis_hit.mp3 stargate/iris_atlantis_loop.wav stargate/iris_open_atlantis.mp3 stargate/wormhole_loop.wav
 stargate/teleport.mp3 stargate/teleport_2.mp3 stargate/teleport_3.mp3 stargate/sg1/lock.mp3 stargate/sg1/lock_2.mp3 stargate/sg1/lock_3.mp3 stargate/sgc_chevron.mp3 stargate/sgc_chevron2.mp3 stargate/universe/fail3.wav stargate/sg1/lock_dhd.mp3 stargate/sg1/fail.mp3
 stargate/dhd/sg1/press.mp3 stargate/dhd/sg1/press_2.mp3 stargate/dhd/sg1/press_3.mp3 stargate/stargate/ring_usual_start.wav
 tech/ring_transporter2.wav tech/ring_transporter3.wav tech/ring_transporter.mp3 tech/asgard_teleport.mp3 tech/atlantis_transport.wav

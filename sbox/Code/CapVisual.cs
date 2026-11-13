@@ -129,7 +129,7 @@ public sealed partial class CapVisual : Component
 		{
 			// A device that appears already open (late join, reload): show it without the transition sounds.
 			seeded = true;
-			wasActive = Active; wasOpen = Open; wasIris = IrisOn; wasBusy = Busy; lastChevron = Chevron; lastEntered = Entered;
+			wasActive = Active; wasOpen = Open; wasIris = Kind == nameof( CapKind.Iris ) ? Active : IrisOn; wasBusy = Busy; lastChevron = Chevron; lastEntered = Entered;
 			if ( Open ) sinceOpen = 999;
 		}
 		switch ( Kind )
@@ -174,9 +174,51 @@ public sealed partial class CapVisual : Component
 		wasActive = Active; wasOpen = Open; wasIris = IrisOn;
 	}
 
+	// ---- stargate_iris / goauld_iris: sounds of modules/iris.lua and modules/shield.lua ----
+	SoundHandle irisIdle;
+	TimeSince sinceIrisClose = 999;
+	float irisHideAt = -1;
+	ModelRenderer[] irisMeshes;
+
+	bool IrisShield => Class == "goauld_iris";
+
+	string IrisSnd( string kind ) => IrisShield
+		? kind switch { "open" => "stargate/iris_atlantis_open.mp3", "close" => "stargate/iris_atlantis_close.mp3", "hit" => "stargate/iris_atlantis_hit.mp3", _ => "stargate/iris_open_atlantis.mp3" }
+		: kind switch { "open" => "stargate/iris_open.mp3", "close" => "stargate/iris_close.mp3", _ => "stargate/iris_hit.mp3" };
+
 	void IrisTick( bool on )
 	{
-		if ( on != wasIris ) { Snd( on ? "stargate/iris_close.mp3" : "stargate/iris_open.mp3" ); wasIris = on; }
+		irisMeshes ??= Components.GetAll<ModelRenderer>( FindMode.EverythingInSelfAndDescendants ).ToArray();
+		if ( on != wasIris )
+		{
+			wasIris = on;
+			if ( on )
+			{
+				// ANIM:Close: the model draws again, the close sound pitched 98..103 %
+				CapSound.Play( IrisSnd( "close" ), WorldPosition, 1f, Rand( 0.98f, 1.03f ) );
+				irisHideAt = -1;
+				foreach ( var m in irisMeshes ) if ( m.IsValid() ) m.Enabled = true;
+				sinceIrisClose = 0;
+			}
+			else
+			{
+				// ANIM:Open: the stargate_iris model hides after 3.6 s (animation), the shield at once; the shield idle loop fades out in 0.2 s
+				CapSound.Play( IrisSnd( IrisShield ? "energy" : "open" ), WorldPosition, 1f, Rand( 0.98f, 1.03f ) );
+				irisHideAt = IrisShield ? Time.Now : Time.Now + 3.6f;
+				irisIdle?.Stop( 0.2f ); irisIdle = null;
+			}
+		}
+		if ( irisHideAt >= 0 && Time.Now >= irisHideAt )
+		{
+			irisHideAt = -1;
+			foreach ( var m in irisMeshes ) if ( m.IsValid() ) m.Enabled = false;
+		}
+		// shield: the idle loop starts 1.5 s after closing
+		if ( on && IrisShield && irisIdle == null && sinceIrisClose > 1.5f && sinceIrisClose < 100f )
+		{
+			irisIdle = CapSound.Play( "stargate/iris_atlantis_loop.wav", WorldPosition, 1f, Rand( 0.98f, 1.03f ) );
+		}
+		if ( irisIdle.IsValid() ) irisIdle.Position = WorldPosition;
 	}
 
 	void RingsTick() => RingsFx();
@@ -312,6 +354,7 @@ public sealed partial class CapVisual : Component
 	{
 		FxDestroy();
 		loop?.Stop( 0.1f );
+		irisIdle?.Stop( 0.1f );
 		HorizonDestroy();
 		if ( iris.IsValid() ) iris.Destroy();
 	}

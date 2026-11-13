@@ -30,7 +30,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		var s = Spec;
 		if ( s.Inputs.Length > 0 ) WireLib.CreateInputs( this, s.Inputs );
 		if ( s.Outputs.Length > 0 ) WireLib.CreateOutputs( this, s.Outputs );
-		if ( s.Kind is CapKind.Gate or CapKind.Dhd or CapKind.Iris ) Wire.Cap.Stargate.StargateHost.For( w ).Track( this );
+		if ( s.Kind is CapKind.Gate or CapKind.Dhd or CapKind.Iris || this is CapIrisComputer ) Wire.Cap.Stargate.StargateHost.For( w ).Track( this );
 		if ( s.Kind == CapKind.Rings ) Wire.Cap.Rings.RingsHost.For( w ).Track( this );
 		if ( Wire.Cap.Transport.TransportHost.Handles( this ) ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
 		if ( Wire.Cap.Shield.ShieldHost.Handles( this ) ) Wire.Cap.Shield.ShieldHost.For( w ).Track( this );
@@ -106,6 +106,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		Set( "SGC Type", SgcTypeOn ? 1.0 : 0.0 ); Set( "Earth Point of Origin", EarthOrigin ? 1.0 : 0.0 );
 		Set( "Received", Received );
 		Set( "Iris Active", IrisOn ? 1.0 : 0.0 );
+		if ( Kind == CapKind.Iris ) Set( "Activated", ActiveFlag ? 1.0 : 0.0 );
 		Set( "Energy", Energy );
 	}
 
@@ -123,6 +124,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( World.Game != null && Wire.Cap.Weapons.WeaponHost.Handles( this ) && Wire.Cap.Weapons.WeaponHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) && Wire.Cap.Weapons.DroneHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.RailgunHost.Handles( this ) && Wire.Cap.Weapons.RailgunHost.For( World ).Input( this, name, value ) ) return;
+		if ( this is CapIrisComputer ic && World.Game != null && ic.Input( name, v, Wire.Cap.Stargate.StargateHost.For( World ) ) ) return;
 		switch ( name )
 		{
 			case "Dial String": DialString = value as string ?? ""; return;
@@ -157,6 +159,10 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 			case "Close":
 			case "Abort":
 				if ( v >= 1 ) AbortDialling();
+				return;
+			case "Activate" or "Toggle" when Kind == CapKind.Iris:
+				// stargate_iris TriggerInput: Activate toggles when it would change the state, Toggle always toggles.
+				if ( name == "Toggle" || (!ActiveFlag && v >= 1) || (ActiveFlag && v == 0) ) IrisEntityToggle();
 				return;
 			case "Iris":
 			case "Toggle Iris":
@@ -259,6 +265,28 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	{
 		get => ClassName == "transporter" && TransportLive && Wire.Cap.Transport.TransportHost.For( World ).AsgardOf( this ) is { TeleportEverything: true };
 		set { if ( ClassName == "transporter" && TransportLive && Wire.Cap.Transport.TransportHost.For( World ).AsgardOf( this ) is { } a ) a.TeleportEverything = value; }
+	}
+
+	/// <summary>Goauld irises and the Atlantis shield model are the shield variant: 0.7 s busy and an idle loop instead of the 3.8 / 3.6 s animation.</summary>
+	public bool IrisIsShield => ClassName == "goauld_iris";
+	/// <summary>ENT.NextAction: a player cannot change the iris until then.</summary>
+	public double IrisNextAction;
+	/// <summary>Counts closes and opens, so the visual can tell a fresh transition from a late join.</summary>
+	public int IrisEvents;
+	/// <summary>When the iris last closed (ENT.AllowTouch).</summary>
+	public double IrisClosedAt = -1e9;
+	public bool IrisBusy => World.CurTime < IrisNextAction;
+
+	/// <summary>ENT:Toggle for the iris entity: ignored while busy; closing is busy 3.8 s (shield 0.7), opening 3.6 s (shield 0.7).</summary>
+	public bool IrisEntityToggle()
+	{
+		if ( Kind != CapKind.Iris || IrisBusy ) return false;
+		ActiveFlag = !ActiveFlag;
+		IrisNextAction = World.CurTime + (IrisIsShield ? 0.7 : ActiveFlag ? 3.8 : 3.6);
+		IrisEvents++;
+		if ( ActiveFlag ) IrisClosedAt = World.CurTime;
+		Refresh();
+		return true;
 	}
 
 	bool ICapDevice.IrisActive => IrisOn;

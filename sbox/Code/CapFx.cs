@@ -81,6 +81,7 @@ public sealed partial class CapVisual
 			case "shield_depleted": CapSound.Play( "shields/shield_disengage.mp3", WorldPosition, 1f, 0.7f ); break;
 			case "atl_start": CapSound.Play( "tech/atlantis_transport.wav", WorldPosition ); Flash( WorldPosition + Vector3.Up * 60, 160, new Color( 0.6f, 0.85f, 1f ), 1.4f ); break;
 			case "eh_tp": if ( Scene.Camera is { } cam && (cam.WorldPosition - a).Length < 250 ) CapScreenFx.Teleport(); break;
+			case "iris_hit": CapSound.Play( IrisSnd( "hit" ), WorldPosition, 1f, Rand( 0.98f, 1.03f ) ); break;
 			case "sg_ring": RingSound( f ); break;
 			case "sg_ringstop": RingSoundStop(); break;
 			case "sg_ringpitch": RingSoundPitch( f ); break;

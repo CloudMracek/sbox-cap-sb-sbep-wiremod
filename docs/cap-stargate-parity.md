@@ -35,5 +35,16 @@ Original behaviours read from sources/RafaelDeJongh_cap (stargate_base, stargate
 - [ ] CAP tool panels
 - [ ] Original TTF glyph fonts in the UI
 
+## Iris (stargate_iris/init.lua, modules/iris.lua, modules/shield.lua, iris_computer.lua, dhd_base)
+
+- [x] Activate / Toggle wire inputs with the Lua rules (Activate toggles only when it changes the state, Toggle always), Activated output, busy: close 3.8 s, open 3.6 s, shield variant (goauld_iris) 0.7 s (unit-tested)
+- [x] Closed iris on the target gate kills / blocks whoever comes through, a goauld_iris shield blocks without killing; iris hits raise the hit sound (unit-tested)
+- [x] ENT:Touch kill window: whatever stands in the iris the first 0.1 s after closing is killed (host, FindBodies 60 units)
+- [x] IrisProtection: an activated iris no computer controls opens after 15 s (unit-tested)
+- [x] City DHD IRIS button toggles the iris entity (busy rules), honours "Disable Iris Toggle"
+- [x] iris_computer: gate/iris search within 1000, Auto-close on incoming wormhole, Don't Auto-Open, Close time, Iris Control, codes (RecieveIrisCode results -2..3), GDO Status, outputs, 4.2 s code reset (unit-tested); the physical lock by touching a gate is not modelled
+- [ ] iris_computer code menu (Use) and the GDO weapon that sends codes: with the weapons in the next section
+- [~] Sounds: open / close pitched 98..103 %, atlantis set for the shield, idle loop 1.5 s after closing, OpenEnergy, model hidden 3.6 s after opening (shield at once); the model is a static OBJ in S&box, the iris_close / iris_open animation is not available; not observed in play
+
 ## Verification limits
 Converted models are static (no animations), no refraction shader, many original sounds are not in sbox/Assets/capsounds.

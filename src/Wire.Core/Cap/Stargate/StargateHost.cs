@@ -132,7 +132,18 @@ public sealed class StargateHost
 		if ( !dhds.TryGetValue( dhd, out var h ) ) return DhdResult.None;
 		DhdResult r;
 		if ( h.ButtonsMode ) r = h.ButtonMode( button ) ? DhdResult.Ok : DhdResult.None;
-		else if ( button == "IRIS" ) { r = DhdResult.None; if ( h.Gate != null ) foreach ( var (gd, gg) in gates ) if ( ReferenceEquals( gg, h.Gate ) ) { gd.IrisToggle(); r = DhdResult.Ok; } }
+		else if ( button == "IRIS" )
+		{
+			// dhd_base: only the city DHD, unless "Disable Iris Toggle"; StarGate.FindIris(gate):Toggle() (busy rules apply)
+			r = DhdResult.None;
+			if ( dhd.ClassName == "dhd_city" && In( dhd, "Disable Iris Toggle" ) <= 0 && h.Gate != null )
+				foreach ( var (gd, gg) in gates )
+					if ( ReferenceEquals( gg, h.Gate ) )
+					{
+						if ( irisDev.TryGetValue( gg, out var ie ) ) { if ( ie.IrisEntityToggle() ) r = DhdResult.Ok; }
+						else { gd.IrisToggle(); r = DhdResult.Ok; }
+					}
+		}
 		else r = h.PressButton( button );
 		Publish();
 		return r;
@@ -146,6 +157,7 @@ public sealed class StargateHost
 		Sync();
 		Net.Update( world.CurTime );
 		Net.Kills.Clear();
+		IrisTick();
 		ApplyBodies();
 		Publish();
 	}
@@ -196,21 +208,75 @@ public sealed class StargateHost
 		}
 		foreach ( var g in gates.Values ) g.Concept = false;
 		foreach ( var h in dhds.Values ) if ( h.ClassName == "dhd_concept" && h.Gate != null && (h.Gate.Pos - h.Pos).Length <= Net.Cfg.DhdRange ) h.Gate.Concept = true;
-		// Irises: a stargate_iris / goauld_iris entity guards the nearest gate; a gate's own iris toggle does the same.
+		// Irises: a stargate_iris / goauld_iris entity guards the nearest gate (FindGate, 150 units); a gate's own iris toggle does the same.
 		foreach ( var g in gates.Values ) if ( g.Iris != null ) g.Iris.Activated = false;
+		irisDev.Clear();
 		foreach ( var (d, g) in gates )
 			if ( d.IrisOn ) (g.Iris ??= new SgIris( g.Pos )).Activated = true;
 		foreach ( var d in devices )
 		{
 			if ( d.Kind != CapKind.Iris || d.GameEntity is not { IsValid: true } e ) continue;
-			var near = NearestGate( e.GetPos(), 400 );
+			var near = NearestGate( e.GetPos(), 150 );
 			if ( near == null ) continue;
 			var ir = near.Iris ??= new SgIris( near.Pos );
-			ir.Shield = d.ClassName == "goauld_iris" && false;
-			if ( d.ActiveFlag || d.IrisOn ) ir.Activated = true;
+			ir.Shield = d.IrisIsShield;
+			irisDev[near] = d;
+			if ( d.ActiveFlag ) ir.Activated = true;
 		}
 	}
 
+	readonly Dictionary<SgGate, CapEntityDevice> irisDev = new();
+	readonly Dictionary<SgIris, int> irisHits = new();
+	readonly Dictionary<CapEntityDevice, (double Next, int Events)> irisProt = new();
+
+	/// <summary>The iris entity that guards a gate (stargate_base:GetIris), or null.</summary>
+	public CapEntityDevice? IrisEntityOf( CapEntityDevice gate ) => gates.TryGetValue( gate, out var g ) && irisDev.TryGetValue( g, out var i ) ? i : null;
+
+	/// <summary>iris_computer:FindGate: the nearest gate within 1000 units and the iris that guards it.</summary>
+	public (CapEntityDevice? Gate, CapEntityDevice? Iris) FindGateIris( CapEntityDevice comp )
+	{
+		if ( comp.GameEntity is not { IsValid: true } e ) return (null, null);
+		Sync();
+		CapEntityDevice? best = null; double bd = 1000; SgGate? bg = null;
+		foreach ( var (d, g) in gates )
+		{
+			var dist = (g.Pos - e.GetPos()).Length;
+			if ( dist <= bd ) { bd = dist; best = d; bg = g; }
+		}
+		return (best, bg != null && irisDev.TryGetValue( bg, out var i ) ? i : null);
+	}
+
+	/// <summary>True when an iris_computer governs the iris (ENT:IsComputer): one within 1000 units that is not locked to another iris.</summary>
+	bool IsComputer( CapEntityDevice iris )
+	{
+		if ( iris.GameEntity is not { IsValid: true } e ) return false;
+		foreach ( var c in devices )
+			if ( c is CapIrisComputer comp && comp.GameEntity is { IsValid: true } ce && (ce.GetPos() - e.GetPos()).Length <= 1000 && (comp.LockedIris == null || ReferenceEquals( comp.LockedIris, iris )) ) return true;
+		return false;
+	}
+
+	/// <summary>Per tick: the iris effects (hit sound, IrisProtection every 15 s, the 0.1 s touch kill) and the iris computers.</summary>
+	void IrisTick()
+	{
+		foreach ( var (g, d) in irisDev )
+		{
+			if ( g.Iris is not { } ir ) continue;
+			irisHits.TryGetValue( ir, out var seen );
+			if ( ir.Hits != seen ) { irisHits[ir] = ir.Hits; if ( ir.Activated ) CapFxBus.For( world ).Raise( d, "iris_hit", default ); }
+			// stargate_iris:IrisProtection: every 15 s an activated iris that no computer controls opens by itself
+			if ( !irisProt.TryGetValue( d, out var pr ) ) irisProt[d] = pr = (world.CurTime + 15, d.IrisEvents);
+			if ( world.CurTime >= pr.Next )
+			{
+				irisProt[d] = (world.CurTime + 15, pr.Events);
+				if ( d.ActiveFlag && !IsComputer( d ) ) d.IrisEntityToggle();
+			}
+			// ENT:Touch: for 0.1 s after closing, whatever is stuck in the iris takes damage down to 1 hp, then 10 more
+			if ( d.ActiveFlag && world.CurTime - d.IrisClosedAt <= 0.1 && d.GameEntity is { IsValid: true } ge )
+				foreach ( var b in FindBodies( ge.GetPos(), 60 ) )
+					if ( (b.IsPlayer || b.IsNpc) && b.Alive && !b.GodMode ) { b.Alive = false; b.Health = 0; }
+		}
+		foreach ( var d in devices ) if ( d is CapIrisComputer c ) c.Think( this, world.CurTime );
+	}
 	static double In( CapEntityDevice d, string name ) => d.Inputs != null && d.Inputs.TryGetValue( name, out var i ) && i.Value is double v ? v : 0;
 
 	SgGate? LockedGate( CapEntityDevice dhd )

@@ -2,6 +2,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using Wire.Entities;
 
 namespace Wire.Tools;
 
@@ -12,9 +13,9 @@ namespace Wire.Tools;
 public sealed class ToolConVars
 {
 	readonly Dictionary<string, string> defaults;
-	readonly Dictionary<string, string> values = new();
+	readonly Dictionary<string, string> values = new( StringComparer.OrdinalIgnoreCase ); // convar names are case-insensitive
 
-	public ToolConVars( IReadOnlyDictionary<string, string> defaults ) => this.defaults = new Dictionary<string, string>( defaults );
+	public ToolConVars( IReadOnlyDictionary<string, string> defaults ) => this.defaults = new Dictionary<string, string>( defaults, StringComparer.OrdinalIgnoreCase );
 
 	public void Set( string name, string value ) => values[name] = value;
 
@@ -39,6 +40,8 @@ public interface IToolEnv
 	ToolConVars ConVars { get; }
 	/// <summary>The wire world (device lookup, timers).</summary>
 	WireWorld World { get; }
+	/// <summary>The device behind a game entity (what ENT:LinkEnt etc. are called on); null for plain props.</summary>
+	WireDevice? LookupDevice( IGameEntity ent ) => null;
 
 	/// <summary>SWEP:CheckLimit(name): below the sbox_max&lt;name&gt; limit (the host shows the limit hint otherwise).</summary>
 	bool CheckLimit( string limitName );
@@ -50,6 +53,10 @@ public interface IToolEnv
 	IGameEntity? MakeWireEnt( string className, Vec3 pos, Ang ang, string model, IReadOnlyDictionary<string, object> settings );
 	/// <summary>ent:Setup(...) of an existing device with the settings.</summary>
 	void Setup( IGameEntity ent, IReadOnlyDictionary<string, object> settings );
+	/// <summary>The wire device (WireNode) behind a game entity, null when it has none (the entity is not a wire device).</summary>
+	Wire.Entities.WireDevice? DeviceOf( IGameEntity ent ) => World.Game?.NodeOf( ent ) as Wire.Entities.WireDevice;
+	/// <summary>ply:AddCleanup(type, constraint) for a constraint that is not an entity of ours.</summary>
+	void AddCleanupConstraint( string type, IGameConstraint constraint ) { }
 	/// <summary>ent:RestoreNetworkVars(tbl).</summary>
 	void RestoreNetworkVars( IGameEntity ent, IReadOnlyDictionary<string, object> vars ) { }
 	/// <summary>WireLib.Weld(ent, target, bone, true, false, weldWorld): the weld constraint, null when none was made.</summary>
@@ -182,7 +189,7 @@ public abstract class WireTool
 	bool HasCreateFlat => ClientConVar.ContainsKey( "createflat" );
 
 	/// <summary>WireToolObj:GetAngle(trace).</summary>
-	public Ang GetAngle( TraceResult trace )
+	public virtual Ang GetAngle( TraceResult trace )
 	{
 		Ang ang;
 		var n = trace.HitNormal;

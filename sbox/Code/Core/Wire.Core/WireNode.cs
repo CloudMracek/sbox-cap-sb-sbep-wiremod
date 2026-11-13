@@ -131,6 +131,8 @@ public sealed class WireWorld
 	public Func<double> SysTime { get; set; } = () => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
 	/// <summary>GMod's timer library, run on <see cref="CurTime"/> by <see cref="Tick"/>.</summary>
 	public WireTimers Timers { get; }
+	/// <summary>The numpad impulses wire devices register (numpad.OnDown / OnUp).</summary>
+	public Entities.WireNumpad Numpad { get; } = new();
 
 	public WireWorld()
 	{

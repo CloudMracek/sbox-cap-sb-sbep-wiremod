@@ -56,6 +56,10 @@ public sealed class StargateHost
 	public bool WireInput( CapEntityDevice d, string name, double v, string text = "" )
 		=> gates.TryGetValue( d, out var g ) && g.WireInput( name, v, text );
 
+	/// <summary>The device a simulated gate belongs to.</summary>
+	public CapEntityDevice? DeviceOf( SgGate g ) { foreach ( var (d, sg) in gates ) if ( ReferenceEquals( sg, g ) ) return d; return null; }
+	public IEnumerable<(CapEntityDevice Device, SgGate Gate)> GateDevices { get { foreach ( var (d, g) in gates ) yield return (d, g); } }
+
 	public SgGate? GateOf( CapEntityDevice d ) => gates.TryGetValue( d, out var g ) ? g : null;
 	public SgDhd? DhdOf( CapEntityDevice d ) => dhds.TryGetValue( d, out var h ) ? h : null;
 
@@ -234,26 +238,18 @@ public sealed class StargateHost
 	/// <summary>The iris entity that guards a gate (stargate_base:GetIris), or null.</summary>
 	public CapEntityDevice? IrisEntityOf( CapEntityDevice gate ) => gates.TryGetValue( gate, out var g ) && irisDev.TryGetValue( g, out var i ) ? i : null;
 
-	/// <summary>iris_computer:FindGate: the nearest gate within 1000 units and the iris that guards it.</summary>
-	public (CapEntityDevice? Gate, CapEntityDevice? Iris) FindGateIris( CapEntityDevice comp )
-	{
-		if ( comp.GameEntity is not { IsValid: true } e ) return (null, null);
-		Sync();
-		CapEntityDevice? best = null; double bd = 1000; SgGate? bg = null;
-		foreach ( var (d, g) in gates )
-		{
-			var dist = (g.Pos - e.GetPos()).Length;
-			if ( dist <= bd ) { bd = dist; best = d; bg = g; }
-		}
-		return (best, bg != null && irisDev.TryGetValue( bg, out var i ) ? i : null);
-	}
-
-	/// <summary>True when an iris_computer governs the iris (ENT:IsComputer): one within 1000 units that is not locked to another iris.</summary>
+	/// <summary>True when an iris_computer governs the iris (stargate_iris ENT:IsComputer): one locked to that iris, or an unlocked one (LockedIris == itself) within 1000 units.</summary>
 	bool IsComputer( CapEntityDevice iris )
 	{
 		if ( iris.GameEntity is not { IsValid: true } e ) return false;
-		foreach ( var c in devices )
-			if ( c is CapIrisComputer comp && comp.GameEntity is { IsValid: true } ce && (ce.GetPos() - e.GetPos()).Length <= 1000 && (comp.LockedIris == null || ReferenceEquals( comp.LockedIris, iris )) ) return true;
+		var gw = Wire.Gmod.GmodWorld.For( world );
+		var ie = gw.Wrap( e );
+		foreach ( var v in Wire.Cap.Weapons.SwepHost.For( world ).Computers )
+		{
+			if ( !v.IsValid() ) continue;
+			if ( v.LockedIris == ie ) return true;
+			else if ( v.LockedIris == v && ( e.GetPos() - v.GetPos() ).Length <= 1000 ) return true;
+		}
 		return false;
 	}
 
@@ -277,7 +273,6 @@ public sealed class StargateHost
 				foreach ( var b in FindBodies( ge.GetPos(), 60 ) )
 					if ( (b.IsPlayer || b.IsNpc) && b.Alive && !b.GodMode ) { b.Alive = false; b.Health = 0; }
 		}
-		foreach ( var d in devices ) if ( d is CapIrisComputer c ) c.Think( this, world.CurTime );
 	}
 	static double In( CapEntityDevice d, string name ) => d.Inputs != null && d.Inputs.TryGetValue( name, out var i ) && i.Value is double v ? v : 0;
 

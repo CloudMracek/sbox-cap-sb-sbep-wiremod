@@ -528,8 +528,8 @@ public sealed class CapIcarusRamp : CapEntityDevice
 }
 
 /// <summary>
-/// iris_computer (lua/entities/iris_computer.lua): finds the gate within 1000 units and its iris, closes the iris on an incoming wormhole (Auto-close),
-/// opens it for a known IDC or a GDO status, and reports it on the wire outputs. The physical lock by touching a gate is not modelled: the computer always uses the nearest free gate.
+/// iris_computer spec shell (ports and model). The logic is the translated lua/entities/iris_computer.lua (Cap/Weapons/IrisComputer.cs),
+/// run on the GMod shim by <see cref="Wire.Cap.Weapons.SwepHost"/>.
 /// </summary>
 public sealed class CapIrisComputer : CapEntityDevice
 {
@@ -537,131 +537,6 @@ public sealed class CapIrisComputer : CapEntityDevice
 	protected override CapSpec Spec => S;
 	public override string ClassName => "iris_computer";
 	public CapIrisComputer( WireWorld w ) : base( w ) { }
-
-	public Dictionary<string, string> Codes = new();
-	public bool AutoClose, DoNotAutoOpen, DidClose, CodeBusy, ManualOpen;
-	public double CloseTime, GDOStatus;
-	public string GDOText = "";
-	public int CodeStatus;
-	public double WireCode;
-	public string WireDesc = "";
-	/// <summary>The iris this computer is locked to (null: the iris of the nearest gate).</summary>
-	public CapEntityDevice? LockedIris;
-	double nextThink, codeReset = -1;
-	readonly List<double> autoCloseAt = new();
-
-	/// <summary>The wire inputs of the computer (ENT:TriggerInput); true when handled.</summary>
-	public bool Input( string name, double v, StargateHost host )
-	{
-		var (_, iris) = host.FindGateIris( this );
-		switch ( name )
-		{
-			case "Iris Control":
-				if ( iris != null )
-				{
-					if ( v > 0 && !iris.ActiveFlag || v <= 0 && iris.ActiveFlag ) iris.IrisEntityToggle();
-					if ( v == 0 && CloseTime != 0 ) autoCloseAt.Add( World.CurTime + CloseTime );
-				}
-				return true;
-			case "GDO Status": GDOStatus = v; return true;
-			case "Don't Auto-Open": DoNotAutoOpen = v > 0; return true;
-			case "Auto-close": AutoClose = v > 0; return true;
-			case "Close time": CloseTime = v > 0 ? v : 0; return true;
-		}
-		return false;
-	}
-
-	void Put( string name, object v ) { if ( Outputs != null && Outputs.ContainsKey( name ) ) WireLib.TriggerOutput( this, name, v ); }
-
-	/// <summary>ENT:RecieveIrisCode: -1 busy, -2 no gate or iris, 0 wrong code, 1 accepted / opened, 2 accepted but not opened, 3 GDO stand-by.</summary>
-	public int RecieveIrisCode( string code, StargateHost host )
-	{
-		if ( CodeBusy ) return -1;
-		var (gate, iris) = host.FindGateIris( this );
-		if ( gate == null || iris == null ) return -2;
-		int ret = 0;
-		WireCode = double.TryParse( code, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var cn ) ? cn : 0;
-		Put( "Received Code", WireCode );
-		foreach ( var (k, desc) in Codes )
-		{
-			if ( code != k ) continue;
-			WireDesc = desc;
-			Put( "Code Description", WireDesc );
-			if ( iris.ActiveFlag )
-			{
-				if ( !DoNotAutoOpen && !ManualOpen )
-				{
-					iris.IrisEntityToggle(); ret = 1;
-					if ( CloseTime != 0 ) autoCloseAt.Add( World.CurTime + CloseTime );
-				}
-				else { ret = 2; CodeStatus = 1; }
-			}
-			else { ret = 1; CodeStatus = 1; }
-		}
-		if ( GDOStatus > 0 )
-		{
-			CodeStatus = 1; ret = 1;
-			if ( iris.ActiveFlag )
-			{
-				if ( !DoNotAutoOpen && !ManualOpen )
-				{
-					iris.IrisEntityToggle();
-					if ( CloseTime != 0 ) autoCloseAt.Add( World.CurTime + CloseTime );
-				}
-				else { ret = 2; CodeStatus = 1; }
-			}
-			if ( GDOStatus == 3 ) ret = 3;
-		}
-		if ( CodeStatus == 0 && DoNotAutoOpen ) CodeStatus = 2;
-		CodeBusy = true; Put( "Busy", 1.0 );
-		codeReset = World.CurTime + 4.2;
-		return ret;
-	}
-
-	/// <summary>ENT:Think every 0.5 s, plus the timers (AutoClose after Close time, the 4.2 s code reset).</summary>
-	public void Think( StargateHost host, double now )
-	{
-		for ( int i = autoCloseAt.Count - 1; i >= 0; i-- )
-		{
-			if ( now < autoCloseAt[i] ) continue;
-			autoCloseAt.RemoveAt( i );
-			var (g0, ir0) = host.FindGateIris( this );
-			if ( g0 != null && ir0 != null && g0.OpenFlag && !ir0.ActiveFlag ) { ir0.IrisEntityToggle(); DidClose = true; }
-			WireCode = 0; CodeStatus = 0;
-		}
-		if ( codeReset >= 0 && now >= codeReset )
-		{
-			codeReset += 4.2;
-			WireCode = 0; WireDesc = ""; CodeStatus = 0; CodeBusy = false; Put( "Busy", 0.0 );
-		}
-		if ( now < nextThink ) return;
-		nextThink = now + 0.5;
-		var (gate, iris) = host.FindGateIris( this );
-		bool gateUp = gate != null && (gate.OpenFlag || gate.ActiveFlag && !gate.OpenFlag);
-		if ( gate != null && iris != null )
-		{
-			if ( gateUp && gate.InboundFlag )
-			{
-				if ( AutoClose && !DidClose && !iris.ActiveFlag && !iris.IrisBusy ) { iris.IrisEntityToggle(); DidClose = true; }
-			}
-			else { WireCode = 0; CodeStatus = 0; WireDesc = ""; }
-			if ( !gateUp && DidClose && iris.ActiveFlag && !iris.IrisBusy ) { DidClose = false; iris.IrisEntityToggle(); }
-			if ( DidClose && !gateUp && !iris.IrisBusy ) DidClose = false;
-			Put( "Gate Active", gateUp ? 1.0 : 0.0 );
-			Put( "Incoming Wormhole", gateUp && gate.InboundFlag ? 1.0 : 0.0 );
-			Put( "Iris Active", iris.ActiveFlag ? 1.0 : 0.0 );
-			if ( DoNotAutoOpen && !gate.OpenFlag ) CodeStatus = 0;
-			Put( "Code Status", (double)CodeStatus );
-			Put( "Received Code", WireCode );
-			Put( "Code Description", WireDesc );
-		}
-		else
-		{
-			Put( "Received Code", 0.0 ); Put( "Iris Active", 0.0 ); Put( "Code Description", "" ); Put( "Code Status", 0.0 );
-			Put( "Gate Active", gateUp ? 1.0 : 0.0 );
-			Put( "Incoming Wormhole", gateUp && gate!.InboundFlag ? 1.0 : 0.0 );
-		}
-	}
 }
 
 public sealed class CapJammingDevice : CapEntityDevice

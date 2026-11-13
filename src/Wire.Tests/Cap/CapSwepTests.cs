@@ -1,0 +1,100 @@
+using System.Linq;
+using Wire.Cap.Weapons;
+using Wire.Entities;
+using Wire.Gmod;
+using Xunit;
+
+namespace Wire.Tests.Cap;
+
+/// <summary>The translated staff, zat and GDO weapons (Cap/Weapons) run on the GMod shim against the fake game world.</summary>
+public class CapSwepTests
+{
+	sealed class Rig
+	{
+		public FakeWorld Game = new();
+		public WireWorld W = new();
+		public GmodWorld Gw;
+		public FakePlayer Owner = new( 1, "owner" ) { Pos = new Vec3( 0, 0, 0 ), Eye = new Vec3( 0, 0, 60 ), Aim = new Vec3( 1, 0, 0 ), HealthValue = 100 };
+		public Rig()
+		{
+			W.Game = Game; W.TickInterval = 0.05;
+			Game.Players.Add( Owner ); Game.All.Add( Owner );
+			Owner.Phys = new FakePhysics();
+			Gw = WeaponClasses.Register( W );
+			SwepHost.For( W );
+		}
+		public void Run( double seconds ) { for ( int i = 0; i < seconds / W.TickInterval; i++ ) W.Tick(); }
+		public T Give<T>( string cls ) where T : Swep
+		{
+			Gw.Enter();
+			var s = (T)Gw.Create( cls );
+			s.Owner = Gw.Wrap( Owner );
+			s.Initialize();
+			return s;
+		}
+		public FakeEntity Victim( double health )
+		{
+			var v = new FakePlayer( 2, "victim" ) { Pos = new Vec3( 500, 0, 0 ), HealthValue = health, Phys = new FakePhysics(), Radius = 16 };
+			Game.Players.Add( v ); Game.All.Add( v );
+			return v;
+		}
+		public void AimAt( FakeEntity v )
+			=> Game.TraceFn = ( kind, d ) => new TraceResult { Hit = true, HitNonWorld = true, Entity = v, HitPos = v.Pos, StartPos = d.Start, Normal = new Vec3( 1, 0, 0 ), HitNormal = new Vec3( -1, 0, 0 ), Fraction = 0.5 };
+	}
+
+	[Fact]
+	public void StaffShotSpawnsAnEnergyPulseOwnedByTheShooter()
+	{
+		var r = new Rig();
+		var staff = r.Give<WeaponStaff>( "weapon_staff" );
+		staff.SVPrimaryAttack();
+		var pulses = ents.FindByClass( "energy_pulse" );
+		Assert.Single( pulses );
+		Assert.Equal( r.Gw.Wrap( r.Owner ), pulses[0].Owner );
+	}
+
+	[Fact]
+	public void ZatParalysesThenKills()
+	{
+		var r = new Rig();
+		var zat = r.Give<WeaponZat>( "weapon_zat" );
+		var v = r.Victim( 100 );
+		r.AimAt( v );
+		var ve = r.Gw.Wrap( v );
+		// first hit: paralyse (ZatMode 1), the health drops
+		zat.DoShoot();
+		Assert.Equal( 1, System.Convert.ToInt32( ve["ZatMode"] ) );
+		Assert.True( v.HealthValue < 100 );
+		// second hit inside the 15 s window: kill (health 1 before the damage), no longer paralysed
+		r.Run( 1 );
+		zat.DoShoot();
+		Assert.True( v.HealthValue <= 1 );
+	}
+
+	[Fact]
+	public void GdoSendsItsCodeThroughTheOpenGateToTheIrisComputerAndOpensTheIris()
+	{
+		var r = new Rig();
+		var a = (CapEntityDevice)EntityRegistry.Create( r.W, "stargate_sg1" )!;
+		var b = (CapEntityDevice)EntityRegistry.Create( r.W, "stargate_sg1" )!;
+		var ea = (FakeEntity)r.Game.EntityOf( a )!; var eb = (FakeEntity)r.Game.EntityOf( b )!;
+		ea.Pos = new Vec3( 0, 0, 0 ); eb.Pos = new Vec3( 5000, 0, 0 ); eb.Yaw = 180;
+		a.GateAddr = "ABCDEF"; b.GateAddr = "GHIJKL"; a.GateGrp = b.GateGrp = "g";
+		var iris = (CapEntityDevice)EntityRegistry.Create( r.W, "stargate_iris" )!;
+		var ei = (FakeEntity)r.Game.EntityOf( iris )!; ei.Pos = new Vec3( 5000, 10, 0 );
+		var pc = (CapEntityDevice)EntityRegistry.Create( r.W, "iris_computer" )!;
+		var ep = (FakeEntity)r.Game.EntityOf( pc )!; ep.Pos = new Vec3( 5000, 200, 0 );
+		r.Game.All.Add( ea ); r.Game.All.Add( eb ); r.Game.All.Add( ei ); r.Game.All.Add( ep );
+		var ic = SwepHost.For( r.W ).ComputerOf( pc )!;
+		ic.Codes["1234"] = "SG-1";
+		a.DialGate( "GHIJKL#", null ); r.Run( 14 );
+		iris.TriggerInput( "Activate", 1.0, null ); r.Run( 5 );
+		Assert.True( a.OpenFlag && iris.ActiveFlag );
+		r.Owner.Infos["cl_weapon_gdo_iriscode"] = "1234";
+		r.Owner.Pos = new Vec3( 100, 0, 0 );
+		var gdo = r.Give<WeaponGdo>( "weapon_gdo" );
+		gdo.PrimaryAttack();
+		r.Run( 12 );
+		Assert.False( iris.ActiveFlag ); // iris_computer:RecieveIrisCode accepted the GDO code and toggled the iris
+	}
+}

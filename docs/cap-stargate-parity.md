@@ -44,8 +44,8 @@ Original behaviours read from sources/RafaelDeJongh_cap (stargate_base, stargate
 - [x] ENT:Touch kill window: whatever stands in the iris the first 0.1 s after closing is killed (host, FindBodies 60 units)
 - [x] IrisProtection: an activated iris no computer controls opens after 15 s (unit-tested)
 - [x] City DHD IRIS button toggles the iris entity (busy rules), honours "Disable Iris Toggle"
-- [x] iris_computer: gate/iris search within 1000, Auto-close on incoming wormhole, Don't Auto-Open, Close time, Iris Control, codes (RecieveIrisCode results -2..3), GDO Status, outputs, 4.2 s code reset (unit-tested); the physical lock by touching a gate is not modelled
-- [ ] iris_computer code menu (Use) and the GDO weapon that sends codes: with the weapons in the next section
+- [x] iris_computer is the translated lua/entities/iris_computer.lua (Cap/Weapons/IrisComputer.cs, shared + init + cl_init): FindGate, the touch lock (LockedGate / LockedIrisComp), Auto-close, Don't Auto-Open, Close time, Iris Control, codes (RecieveIrisCode results -2..3), GDO Status / Text, outputs, 4.2 s code reset, dupe info (unit-tested). The old CapIrisComputer is a spec shell; stargate_iris:IsComputer uses the LockedIris rule of the Lua.
+- [~] iris_computer code menu (Use -> gdopc_sendinfo net message, Derma tree): translated; the Derma panels are recorded calls the engine layer must draw (GAP), not observed in play
 - [~] Sounds: open / close pitched 98..103 %, atlantis set for the shield, idle loop 1.5 s after closing, OpenEnergy, model hidden 3.6 s after opening (shield at once); the model is a static OBJ in S&box, the iris_close / iris_open animation is not available; not observed in play
 
 ## Supergate (stargate_supergate/init.lua, modules/dialling.lua)
@@ -64,7 +64,7 @@ Original behaviours read from sources/RafaelDeJongh_cap (stargate_base, stargate
 ## Merge status of the three translated groups (rings, shields, transporters + stools)
 
 State after merging the rings, shields and transporter/stool branches into main. Everything below is unit-tested through the shim
-(`dotnet test`, 5445 tests) and compiles in the S&box whitelist check (`tools/check.sh`); nothing here was run in play mode.
+(`dotnet test`, 5448 tests) and compiles in the S&box whitelist check (`tools/check.sh`); nothing here was run in play mode.
 
 ### Rings
 - [x] ring_base, ring_ring, ring_panel*, energy_laser run as translated entities on the shared shim (unit-tested).
@@ -88,6 +88,18 @@ State after merging the rings, shields and transporter/stool branches into main.
 - [~] Gaps (isolated in the shims, with the Lua call beside them): Derma panels (ToolPanel only records the controls), client sounds (surface.PlaySound), the internet help button.
 - [~] The shield stools now spawn through the shared SpawnerMake (convars as settings, `e:SetModel` in PreEntitySpawn); the duplicator key save (`SetKey`) that the old shield base did after spawn is not part of the shared base. Not covered by a test.
 - [ ] Not observed in play: ghost preview, spawn effects, control panels.
+
+## Weapons (weapon_staff, ori_staff_weapon, weapon_zat, weapon_gdo, energy_pulse, effects, iris_computer)
+
+One C# file per Lua file under Cap/Weapons/ (WeaponStaff, OriStaffWeapon, WeaponZat, WeaponGdo, EnergyPulse, EnergyPulseCl, EnergyMuzzle, ZatTracer, ZatImpact,
+ZatDisintegrate, IrisComputer), run on the shim (`Swep` base in ShimSwep.cs). `WeaponClasses` registers them once per world; `SwepHost` stands the iris_computer
+device on the scripted entity and answers the shim's gate/iris questions from the stargate simulation.
+- [x] Staff primary (energy_pulse with inaccuracy rules), secondary (disengage / engage), muzzle effect, ori staff, pulse entity with its impact and shield / event horizon rules (unit-tested: pulse is spawned and owned by the shooter)
+- [x] Zat: tracer, multiple trace targets, the ZatMode rule (hit 1 paralyse, hit 2 kill, hit 3 dissolve of the ragdoll / prop) and the 15 s LastZat window (unit-tested for paralyse then kill)
+- [x] GDO: FindEnt, SendCode through the gate "Transmit" input, the iris_computer answer (RecieveIrisCode), the iris status display timers (unit-tested: code opens a closed iris)
+- [~] GAP (shim): gates and irises are not scripted entities, their members (IsOpen, Target, GetIris, Toggle, IsBusy ...) are read through `GmodWorld.StargateOf` (SwepHost.GateApi); event_horizon members through `GmodWorld.EventHorizonOf` (no provider in the engine layer yet, so zat / staff shots at a horizon take the "no target" branch); `NoxDialingType` is always false (the simulation has no such type)
+- [~] GAP (shim): client side (viewmodel bones, cam/render targets, Derma, killicons, language, the "CLIENT" blocks) is kept as recorded calls; `CLIENT` is a const false so those blocks run only when the engine layer calls the static LoadClient / menu functions
+- [ ] Not observed in play: giving the SWEPs to players (sbox glue), firing, animations (ACT_VM_*), sounds, the GDO screen render target, the iris_computer menu
 
 ## Verification limits
 Converted models are static (no animations), no refraction shader, many original sounds are not in sbox/Assets/capsounds.

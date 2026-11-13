@@ -28,7 +28,8 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		var s = Spec;
 		if ( s.Inputs.Length > 0 ) WireLib.CreateInputs( this, s.Inputs );
 		if ( s.Outputs.Length > 0 ) WireLib.CreateOutputs( this, s.Outputs );
-		if ( s.Kind is CapKind.Gate or CapKind.Dhd or CapKind.Iris || this is CapIrisComputer ) Wire.Cap.Stargate.StargateHost.For( w ).Track( this );
+		if ( s.Kind is CapKind.Gate or CapKind.Dhd or CapKind.Iris ) Wire.Cap.Stargate.StargateHost.For( w ).Track( this );
+		if ( Wire.Cap.Weapons.SwepHost.Handles( this ) ) Wire.Cap.Weapons.SwepHost.For( w ).Track( this );
 		if ( s.Kind is CapKind.Rings or CapKind.RingPanel ) Wire.Cap.Rings.RingsHost.For( w ).Track( this );
 		if ( Wire.Cap.Transport.TransportHost.Handles( this ) ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
 		if ( Wire.Cap.Shield.ShieldHost.Handles( this ) ) Wire.Cap.Shield.ShieldHost.For( w ).Track( this );
@@ -45,6 +46,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		Wire.Cap.Transport.TransportHost.For( World ).Untrack( this );
 		Wire.Cap.Shield.ShieldHost.For( World ).Untrack( this );
 		Wire.Cap.Weapons.WeaponHost.For( World ).Untrack( this );
+		Wire.Cap.Weapons.SwepHost.For( World ).Untrack( this );
 		Wire.Cap.Weapons.DroneHost.For( World ).Untrack( this );
 		Wire.Cap.Weapons.RailgunHost.For( World ).Untrack( this );
 	}
@@ -123,7 +125,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( World.Game != null && Wire.Cap.Weapons.WeaponHost.Handles( this ) && Wire.Cap.Weapons.WeaponHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) && Wire.Cap.Weapons.DroneHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.RailgunHost.Handles( this ) && Wire.Cap.Weapons.RailgunHost.For( World ).Input( this, name, value ) ) return;
-		if ( this is CapIrisComputer ic && World.Game != null && ic.Input( name, v, Wire.Cap.Stargate.StargateHost.For( World ) ) ) return;
+		if ( World.Game != null && Wire.Cap.Weapons.SwepHost.Handles( this ) && Wire.Cap.Weapons.SwepHost.For( World ).Input( this, name, value ) ) return;
 		switch ( name )
 		{
 			case "Dial String": DialString = value as string ?? ""; return;

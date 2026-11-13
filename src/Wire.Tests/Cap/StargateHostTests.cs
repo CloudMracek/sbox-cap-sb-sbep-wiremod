@@ -19,6 +19,7 @@ public class StargateHostTests
 			A = (CapEntityDevice)EntityRegistry.Create( W, "stargate_sg1" )!;
 			B = (CapEntityDevice)EntityRegistry.Create( W, "stargate_sg1" )!;
 			EA = (FakeEntity)Game.EntityOf( A )!; EB = (FakeEntity)Game.EntityOf( B )!;
+			Game.All.Add( EA ); Game.All.Add( EB ); // ents.FindByClass of the shim
 			EA.Pos = new Vec3( 0, 0, 0 ); EA.Yaw = 0;
 			EB.Pos = new Vec3( 5000, 0, 0 ); EB.Yaw = 180;
 			A.GateAddr = "ABCDEF"; B.GateAddr = "GHIJKL"; A.GateGrp = B.GateGrp = "g";
@@ -112,7 +113,9 @@ public class StargateHostTests
 	CapEntityDevice AddIris( Rig r, string cls, Vec3 pos )
 	{
 		var d = (CapEntityDevice)EntityRegistry.Create( r.W, cls )!;
-		((FakeEntity)r.Game.EntityOf( d )!).Pos = pos;
+		var fe = (FakeEntity)r.Game.EntityOf( d )!;
+		fe.Pos = pos;
+		r.Game.All.Add( fe ); // ents.FindByClass of the shim
 		return d;
 	}
 
@@ -178,19 +181,20 @@ public class StargateHostTests
 		var r = new Rig();
 		var iris = AddIris( r, "stargate_iris", new Vec3( 5000, 10, 0 ) );
 		var pc = (CapIrisComputer)AddIris( r, "iris_computer", new Vec3( 5000, 200, 0 ) );
-		pc.Codes["1234"] = "SG-1";
+		var ic = Wire.Cap.Weapons.SwepHost.For( r.W ).ComputerOf( pc )!;
+		ic.Codes["1234"] = "SG-1";
 		pc.TriggerInput( "Auto-close", 1.0, null );
 		r.A.DialGate( "GHIJKL#", null ); r.Run( 14 );
 		Assert.True( iris.ActiveFlag );
 		Assert.Equal( 1.0, pc.Outputs!["Incoming Wormhole"].Value ); Assert.Equal( 1.0, pc.Outputs["Iris Active"].Value );
 		r.Run( 4 );
-		Assert.Equal( 0, pc.RecieveIrisCode( "9999", StargateHost.For( r.W ) ) );
+		Assert.Equal( 0, ic.RecieveIrisCode( "9999" ) );
 		Assert.True( iris.ActiveFlag );
 		r.Run( 4.5 ); // code busy resets
-		Assert.Equal( 1, pc.RecieveIrisCode( "1234", StargateHost.For( r.W ) ) );
+		Assert.Equal( 1, ic.RecieveIrisCode( "1234" ) );
 		Assert.False( iris.ActiveFlag );
 		Assert.Equal( 1.0, pc.Outputs["Busy"].Value );
-		Assert.Equal( -1, pc.RecieveIrisCode( "1234", StargateHost.For( r.W ) ) );
+		Assert.Equal( -1, ic.RecieveIrisCode( "1234" ) );
 		r.Run( 5 );
 		Assert.Equal( 0.0, pc.Outputs["Busy"].Value );
 	}

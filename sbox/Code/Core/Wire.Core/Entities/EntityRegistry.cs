@@ -57,6 +57,10 @@ public static class EntityRegistry
 		Add( w => new WireRadio( w ) );
 		Add( w => new WireTwoWayRadio( w ) );
 		Add( w => new WireWeight( w ) );
+		Add( w => new WireGps( w ) );
+		Add( w => new WireSpeedometer( w ) );
+		Add( w => new WireGyroscope( w ) );
+		Add( w => new WireSpawner( w ) );
 		Add( w => new WireDetonator( w ) );
 		Add( w => new WireDamageDetector( w ) );
 		Add( w => new WireExitPoint( w ) );

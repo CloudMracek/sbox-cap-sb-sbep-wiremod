@@ -599,6 +599,14 @@ public interface IGamePlayer : IGameEntity
 	/// sets its Linked pod controller and selects it; false when no such weapon exists (hosts without it keep this default).
 	/// </summary>
 	bool LinkRemoteController( IGameEntity podController ) => false;
+	/// <summary>Player:SetMoveType(type): MOVETYPE_NONE 0, MOVETYPE_WALK 2 ...</summary>
+	void SetMoveType( int moveType ) { }
+	/// <summary>Player:DrawViewModel(draw).</summary>
+	void DrawViewModel( bool draw ) { }
+	/// <summary>Player:KeyPressed(key): went down this tick.</summary>
+	bool KeyPressed( int inKey ) => false;
+	/// <summary>Player:EyeAngles().</summary>
+	Ang EyeAngles() => LocalEyeAngles();
 	/// <summary>Player:Kill().</summary>
 	void Kill();
 	/// <summary>Player:ExitVehicle().</summary>

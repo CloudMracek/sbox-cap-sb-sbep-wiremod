@@ -1,6 +1,6 @@
 // Generates the Sandbox spawn menu assets (.sent + .prefab) for every ported entity from the Wire.Core registries.
 // usage: dotnet run --project tools/sentgen -- <out Assets dir> [assets-out Assets dir for collider data]
-// Outputs <out>/ents/<group>/<name>.sent and .prefab. Deterministic (guids from the class name) so reruns do not churn.
+// Outputs <out>/gmod/ents/<group>/<name>.sent and .prefab. Deterministic (guids from the class name) so reruns do not churn.
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -15,7 +15,7 @@ using Wire.Menu;
 var outDir = args.Length > 0 ? args[0] : Path.Combine(AppContext.BaseDirectory, "../../../../../sbox/Assets");
 var converted = args.Length > 1 ? args[1] : "/home/kompatiq/work/assets-out/Assets";
 var repo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.."));
-var root = Path.Combine(outDir, "ents");
+var root = Path.Combine(outDir, "gmod", "ents");
 if (Directory.Exists(root)) Directory.Delete(root, true);
 
 var jopt = new JsonSerializerOptions { WriteIndented = true, IndentSize = 2, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -93,7 +93,7 @@ void Emit(string cls, string title, string desc, string category, string model, 
 	File.WriteAllText(Path.Combine(dir, name + ".prefab"), JsonSerializer.Serialize(prefab, jopt) + "\n");
 	var sent = new Dictionary<string, object?>
 	{
-		["Prefab"] = "ents/" + Dir(category) + "/" + name + ".prefab", ["Title"] = title, ["Description"] = desc, ["Category"] = category,
+		["Prefab"] = "gmod/ents/" + Dir(category) + "/" + name + ".prefab", ["Title"] = title, ["Description"] = desc, ["Category"] = category,
 		["IncludeCode"] = false, ["Developer"] = false, ["__references"] = new object[0], ["__version"] = 0,
 	};
 	File.WriteAllText(Path.Combine(dir, name + ".sent"), JsonSerializer.Serialize(sent, jopt) + "\n");

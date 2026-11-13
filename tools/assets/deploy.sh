@@ -10,4 +10,10 @@ SRC=${ASSETS_OUT:-/home/kompatiq/work/assets-out/Assets}/gmod
 PROJ=/mnt/f/gmod-sbox/sbox/Assets/gmod
 LIVE=/mnt/f/SteamLibrary/steamapps/common/sbox/addons/content/Assets/gmod
 if [ "$1" = --live ]; then A=$LIVE; B=$PROJ; else A=$PROJ; B=$LIVE; fi
-rm -rf "$B"; mkdir -p "$A"; rsync -a --delete "$SRC/" "$A/"; echo "deployed to $A (removed $B)"
+# gmod/ents (the .sent/.prefab spawn menu entities, tools/sentgen) is tracked in the repo project folder: it is never deleted there.
+# The editor only watches folders that existed when it started, so the live copy must sit under the already watched gmod/.
+ENTS=/mnt/f/gmod-sbox/sbox/Assets/gmod/ents
+if [ "$B" = "$PROJ" ]; then find "$B" -mindepth 1 -maxdepth 1 ! -name ents -exec rm -rf {} + 2>/dev/null || true; else rm -rf "$B"; fi
+mkdir -p "$A"; rsync -a --delete --exclude=/ents "$SRC/" "$A/"
+if [ "$A" = "$LIVE" ] && [ -d "$ENTS" ]; then rsync -a --delete "$ENTS/" "$A/ents/"; fi
+echo "deployed to $A (removed $B)"

@@ -424,6 +424,8 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public double Ping() => PingValue;
 	public bool HasGodMode() => God;
 	public IReadOnlyList<IGameEntity>? CPPIGetFriends() => CppiFriends;
+	public List<IGameEntity>? SteamFriends;
+	public IReadOnlyList<IGameEntity>? GetSteamFriends() => SteamFriends;
 
 	/// <summary>Reserve ammo by type name; GiveAmmo caps each type at <see cref="MaxAmmo"/>.</summary>
 	public readonly Dictionary<string, int> Ammo = new();

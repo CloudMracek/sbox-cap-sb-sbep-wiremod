@@ -498,6 +498,8 @@ public interface IGamePlayer : IGameEntity
 	bool HasGodMode();
 	/// <summary>Player:CPPIGetFriends(): the prop protection friends; null when it does not return a table.</summary>
 	IReadOnlyList<IGameEntity>? CPPIGetFriends();
+	/// <summary>E2Lib.getSteamFriends(ply): the connected players who are this player's Steam friends; null when unknown.</summary>
+	IReadOnlyList<IGameEntity>? GetSteamFriends() => null;
 
 	// ---- weapon.lua (E2) ----
 

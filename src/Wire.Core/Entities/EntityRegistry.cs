@@ -27,6 +27,8 @@ public static class EntityRegistry
 		Add( w => new WireKeypad( w ) );
 		Add( w => new WireTextReceiver( w ) );
 		Add( w => new WireTextEntry( w ) );
+		Add( w => new WireFriendsList( w ) );
+		Add( w => new WireTextScreen( w ) );
 	}
 
 	static void Add( Func<WireWorld, WireDevice> f )

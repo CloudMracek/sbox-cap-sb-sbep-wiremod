@@ -624,6 +624,10 @@ class FakeWorld : IGameWorld
 	public void RegisterConstraint( IGamePlayer ply, string type, IGameConstraint c, IGameEntity? rope, bool isRope, bool undo ) => Registered.Add( $"{type} rope={isRope} undo={undo}" );
 	public void RemoveAllConstraints( IGameEntity ent ) => Removals.Add( "all " + ent.EntIndex );
 	public void RemoveConstraintsOfType( IGameEntity ent, string type ) => Removals.Add( type + " " + ent.EntIndex );
+	public readonly List<(string Name, GameEffect Data)> PlayedEffects = new();
+	public HashSet<string> BlockedEffects = new();
+	public bool CanEffect( string name, bool isPlay ) => !BlockedEffects.Contains( name );
+	public void PlayEffect( string name, GameEffect data ) => PlayedEffects.Add( (name, data) );
 	public readonly List<string> Uploads = new();
 	public void RemoteUploadRequest( IGamePlayer? player, IGameEntity chip, string filepath ) => Uploads.Add( chip.EntIndex + ":" + filepath );
 	public bool RefuseConstraints;

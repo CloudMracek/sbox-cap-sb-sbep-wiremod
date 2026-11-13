@@ -366,6 +366,13 @@ public interface IGameWorld
 
 	/// <summary>umsg "e2_remoteupload_request" to the player: the client opens <paramref name="filepath"/> and uploads it to <paramref name="chip"/>.</summary>
 	void RemoteUploadRequest( IGamePlayer? player, IGameEntity chip, string filepath ) { }
+
+	// ---- custom/effects.lua ----
+
+	/// <summary>hook.Run("Expression2_CanEffect", name, chip, isPlay) ~= false.</summary>
+	bool CanEffect( string name, bool isPlay ) => true;
+	/// <summary>util.Effect(name, data, true, true): plays the effect for everyone.</summary>
+	void PlayEffect( string name, GameEffect data ) { }
 }
 
 /// <summary>ents.FindByClass's wildcard match (a "*" matches any run of characters), case-insensitive as the engine's.</summary>

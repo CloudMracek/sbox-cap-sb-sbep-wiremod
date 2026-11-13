@@ -396,6 +396,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.ConstraintCoreLib.Register( r );
 		Lib.WiringLib.Register( r );
 		Lib.RemoteUploadLib.Register( r );
+		Lib.EffectsLib.Register( r );
 		Lib.ConstraintLib.Register( r );
 		Lib.DamageLib.Register( r );
 		Lib.ChatLib.Register( r );

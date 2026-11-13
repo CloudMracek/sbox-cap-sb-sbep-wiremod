@@ -48,11 +48,31 @@ def _ledge(b, led):
         tris.append(tuple(ids))
     return verts, tris
 
-def write_obj(path, pieces):
+def _ext(pts):
+    lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]
+    return lo, hi
+
+# yaw turns (and a mirror) tried to bring the physics into the render mesh's frame
+_ROTS = [lambda v: (v[0], v[1], v[2]), lambda v: (-v[1], v[0], v[2]), lambda v: (-v[0], -v[1], v[2]), lambda v: (v[1], -v[0], v[2])]
+
+def align(pieces, render_pts):
+    """The .phy frame of some models differs from the render mesh frame by a yaw; pick the turn whose bounds fit the render bounds best.
+    The collider is written in S&box axes directly (the physics OBJ import does not rotate, unlike the render OBJ)."""
+    rlo, rhi = _ext(render_pts)
+    allv = [v for vs, _ in pieces for v in vs]
+    best = None
+    for r in _ROTS:
+        lo, hi = _ext([r(v) for v in allv])
+        err = sum(abs(lo[i] - rlo[i]) + abs(hi[i] - rhi[i]) for i in range(3))
+        if best is None or err < best[0] - 1e-6: best = (err, r)
+    return best[1]
+
+def write_obj(path, pieces, rot=None):
+    rot = rot or _ROTS[0]
     lines = []; base = 1
     for i, (verts, tris) in enumerate(pieces):
         lines.append("o piece_%d" % i)
-        lines += ["v %.5f %.5f %.5f" % (v[1], v[2], v[0]) for v in verts]
+        lines += ["v %.5f %.5f %.5f" % rot(v) for v in verts]
         for a, b, c in tris:
             lines.append("f %d %d %d" % (a + base, b + base, c + base))
         base += len(verts)

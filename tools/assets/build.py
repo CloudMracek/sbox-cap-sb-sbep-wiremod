@@ -235,7 +235,8 @@ def convert_model(roots, out, root_dir, mdl, force):
         try:
             pieces, surf = srcphy.read_phy(phy)
             if pieces:
-                srcphy.write_obj(os.path.join(out, PFX, base + ".phys.obj"), pieces)
+                rpts = [vvd[i][0] for tris in groups.values() for t in tris for i in t]
+                srcphy.write_obj(os.path.join(out, PFX, base + ".phys.obj"), pieces, srcphy.align(pieces, rpts))
                 phys = PHYS_FILE % (surf, ref(base + ".phys.obj"))
         except Exception as e:
             pieces = None

@@ -1,0 +1,358 @@
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using Sandbox;
+@using Sandbox.UI;
+@using Wire.Editor;
+@inherits Panel
+@namespace Wire.Sbox
+
+<root class="e2w">
+
+    <div class="tb">
+        <div class="tbtn" @onclick=@( () => E2EditorSession.New() )><label class="ic">+</label><label>New</label></div>
+        <div class="tbtn" @onclick=@( () => treeOpen = !treeOpen )><label class="ic">▤</label><label>Open</label></div>
+        <div class="tbtn" @onclick=@( () => E2EditorSession.Save() )><label class="ic">▼</label><label>Save</label></div>
+        <div class="tbtn" @onclick=@( () => E2EditorSession.SaveAsDialog() )><label class="ic">▼</label><label>Save As</label></div>
+        <div class="tsep"></div>
+        <div class="tbtn" @onclick=@( () => E2EditorSession.Validate() )><label class="ic">✔</label><label>Validate</label></div>
+        <div class="tbtn" @onclick=@( () => E2EditorSession.Upload() )><label class="ic">▲</label><label>Upload</label></div>
+        <div class="tsep"></div>
+        <div class="tbtn" @onclick=@( () => OpenFind( false ) )><label class="ic">⌕</label><label>Find</label></div>
+        <div class="tbtn @( E2EditorSession.Helper.Open ? "on" : "" )" @onclick=@ToggleHelper><label class="ic">ƒ</label><label>E2 Helper</label></div>
+        <div class="grow"></div>
+        <div class="tbtn" @onclick=@( () => { E2EditorSession.ShowOptions = !E2EditorSession.ShowOptions; E2EditorSession.ShowHelp = false; } )><label class="ic">⚙</label><label>Options</label></div>
+        <div class="tbtn" @onclick=@( () => { E2EditorSession.ShowHelp = !E2EditorSession.ShowHelp; E2EditorSession.ShowOptions = false; } )><label class="ic">?</label><label>Help</label></div>
+    </div>
+
+    <div class="main">
+
+        @if ( treeOpen )
+        {
+            <div class="tree">
+                <div class="tree-head">
+                    <label>Saved scripts</label>
+                    <div class="tiny" @onclick=@( () => E2EditorSession.Touch() )>⟳</div>
+                </div>
+                <TextEntry class="tree-filter" Placeholder="Filter" Value=@E2EditorSession.TreeFilter OnTextEdited=@( (string s) => { E2EditorSession.TreeFilter = s ?? ""; E2EditorSession.Touch(); } ) />
+                <div class="tree-list">
+                    @foreach ( var r in Rows() )
+                    {
+                        var row = r;
+                        var cur = !row.IsFolder && E2EditorSession.Doc?.Path == row.Path;
+                        <div class="trow @( row.IsFolder ? "folder" : "file" ) @( cur ? "active" : "" ) @( row.IsFolder && row.Path == E2EditorSession.SelectedFolder ? "sel" : "" )" style="padding-left: @( 6 + row.Depth * 12 )px" @onclick=@( () => ClickRow( row ) )>
+                            <label class="arrow">@( row.IsFolder ? ( E2EditorSession.OpenFolders.Contains( row.Path ) || E2EditorSession.TreeFilter.Length > 0 ? "▾" : "▸" ) : "▪" )</label>
+                            <label class="tname">@row.Name</label>
+                            @if ( !row.IsFolder )
+                            {
+                                <div class="tdel" @onclick=@( () => DeleteRow( row ) )>x</div>
+                            }
+                        </div>
+                    }
+                    @if ( Rows().Count == 0 )
+                    {
+                        <div class="tempty">No saved scripts yet. Save one with Save As.</div>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="center">
+            <div class="tabs">
+                @for ( int i = 0; i < E2EditorSession.Docs.Count; i++ )
+                {
+                    int idx = i;
+                    var d = E2EditorSession.Docs[i];
+                    <div class="tab @( idx == E2EditorSession.Active ? "active" : "" )" @onclick=@( () => E2EditorSession.Select( idx ) )>
+                        <label class="ttitle">@d.Title@( d.Dirty ? " *" : "" )</label>
+                        <div class="tclose" @onclick=@( () => CloseTab( idx ) )>x</div>
+                    </div>
+                }
+                <div class="tab add" @onclick=@( () => E2EditorSession.New() )>+</div>
+            </div>
+
+            <div class="codewrap">
+                <CodeView @ref="view" class="code" />
+                @if ( E2EditorSession.ShowFind )
+                {
+                    <div class="findbar">
+                        <div class="frow">
+                            <label class="flabel">Find</label>
+                            <TextEntry @ref="findEntry" class="fentry" Value=@E2EditorSession.FindText OnTextEdited=@( (string s) => { E2EditorSession.FindText = s ?? ""; } ) onsubmit=@( () => FindNext( true ) ) />
+                            <div class="fbtn" @onclick=@( () => FindNext( false ) )>Previous</div>
+                            <div class="fbtn" @onclick=@( () => FindNext( true ) )>Next</div>
+                            <div class="fx" @onclick=@( () => E2EditorSession.ShowFind = false )>x</div>
+                        </div>
+                        <div class="frow">
+                            <label class="flabel">Replace</label>
+                            <TextEntry class="fentry" Value=@E2EditorSession.ReplaceText OnTextEdited=@( (string s) => { E2EditorSession.ReplaceText = s ?? ""; } ) onsubmit=@DoReplace />
+                            <div class="fbtn" @onclick=@DoReplace>Replace</div>
+                            <div class="fbtn" @onclick=@DoReplaceAll>Replace All</div>
+                        </div>
+                        <div class="frow opts">
+                            <div class="chk @( E2EditorSession.Find.IgnoreCase ? "on" : "" )" @onclick=@( () => E2EditorSession.Find.IgnoreCase = !E2EditorSession.Find.IgnoreCase )><div class="box"></div><label>Ignore case</label></div>
+                            <div class="chk @( E2EditorSession.Find.WholeWord ? "on" : "" )" @onclick=@( () => E2EditorSession.Find.WholeWord = !E2EditorSession.Find.WholeWord )><div class="box"></div><label>Match whole word</label></div>
+                            <div class="chk @( E2EditorSession.Find.UsePatterns ? "on" : "" )" @onclick=@( () => E2EditorSession.Find.UsePatterns = !E2EditorSession.Find.UsePatterns )><div class="box"></div><label>Use patterns</label></div>
+                            <div class="chk @( E2EditorSession.Find.WrapAround ? "on" : "" )" @onclick=@( () => E2EditorSession.Find.WrapAround = !E2EditorSession.Find.WrapAround )><div class="box"></div><label>Wrap around</label></div>
+                            <label class="fresult">@findResult</label>
+                        </div>
+                    </div>
+                }
+                @if ( E2EditorSession.ShowGoto )
+                {
+                    <div class="gotobar">
+                        <label>Go to line</label>
+                        <TextEntry @ref="gotoEntry" class="fentry short" Value=@E2EditorSession.GotoText OnTextEdited=@( (string s) => { E2EditorSession.GotoText = s ?? ""; } ) onsubmit=@DoGoto />
+                        <div class="fbtn" @onclick=@DoGoto>Go</div>
+                        <div class="fx" @onclick=@( () => E2EditorSession.ShowGoto = false )>x</div>
+                    </div>
+                }
+            </div>
+
+            <div class="validator @( E2EditorSession.StatusText.Length == 0 ? "idle" : E2EditorSession.StatusError ? "error" : "ok" )" @onclick=@GotoError>
+                <label>@( E2EditorSession.StatusText.Length == 0 ? "Not validated yet" : E2EditorSession.StatusText )</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="statusline">
+        <label>Length: @Length()</label>
+        <label>Lines: @( E2EditorSession.Doc?.Buf.LineCount ?? 0 )</label>
+        <label>Ln: @( ( E2EditorSession.Doc?.Buf.Caret.Row ?? 0 ) + 1 )  Col: @( ( E2EditorSession.Doc?.Buf.Caret.Col ?? 0 ) + 1 )</label>
+        @if ( E2EditorSession.Doc?.Buf.HasSelection == true )
+        {
+            <label>Sel: @E2EditorSession.Doc.Buf.SelectedText.Length</label>
+        }
+        <div class="grow"></div>
+        <label class="hint">Ctrl+Space: upload   F5: validate   Ctrl+S: save   Ctrl+F: find   Ctrl+K: comment</label>
+    </div>
+
+    @if ( E2EditorSession.Dialog == "saveas" )
+    {
+        <div class="shade">
+            <div class="dialog">
+                <div class="dtitle">Save As</div>
+                <label class="dtext">File name (folders with /), saved in expression2/</label>
+                <TextEntry @ref="dialogEntry" class="dentry" Value=@E2EditorSession.DialogText OnTextEdited=@( (string s) => { E2EditorSession.DialogText = s ?? ""; } ) onsubmit=@( () => E2EditorSession.SaveAs( E2EditorSession.DialogText ) ) />
+                <div class="dbtns">
+                    <div class="fbtn" @onclick=@( () => E2EditorSession.SaveAs( E2EditorSession.DialogText ) )>Save</div>
+                    <div class="fbtn" @onclick=@( () => { E2EditorSession.Dialog = ""; E2EditorSession.Touch(); } )>Cancel</div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if ( E2EditorSession.ShowOptions )
+    {
+        <div class="shade" @onclick=@( () => { E2EditorSession.ShowOptions = false; E2EditorSession.Touch(); } )>
+            <div class="dialog" @onclick=@( (PanelEvent e) => e.StopPropagation() )>
+                <div class="dtitle">Options</div>
+                <div class="chk wide @( E2EditorSession.AutoIndent ? "on" : "" )" @onclick=@( () => { E2EditorSession.AutoIndent = !E2EditorSession.AutoIndent; E2EditorSession.SaveOptions(); } )><div class="box"></div><label>Auto indent</label></div>
+                <div class="chk wide @( E2EditorSession.BracketMatch ? "on" : "" )" @onclick=@( () => { E2EditorSession.BracketMatch = !E2EditorSession.BracketMatch; E2EditorSession.SaveOptions(); } )><div class="box"></div><label>Highlight matching brackets</label></div>
+                <div class="chk wide @( E2EditorSession.HighlightCopies ? "on" : "" )" @onclick=@( () => { E2EditorSession.HighlightCopies = !E2EditorSession.HighlightCopies; E2EditorSession.SaveOptions(); } )><div class="box"></div><label>Highlight copies of selected word</label></div>
+                <div class="frow">
+                    <label class="flabel wide">Font size</label>
+                    <div class="fbtn" @onclick=@( () => { E2EditorSession.FontSize = Math.Max( 9, E2EditorSession.FontSize - 1 ); E2EditorSession.SaveOptions(); } )>-</div>
+                    <label class="fsize">@E2EditorSession.FontSize</label>
+                    <div class="fbtn" @onclick=@( () => { E2EditorSession.FontSize = Math.Min( 24, E2EditorSession.FontSize + 1 ); E2EditorSession.SaveOptions(); } )>+</div>
+                </div>
+                <div class="dbtns">
+                    <div class="fbtn" @onclick=@( () => { E2EditorSession.ShowOptions = false; E2EditorSession.Touch(); } )>Close</div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if ( E2EditorSession.ShowHelp )
+    {
+        <div class="shade" @onclick=@( () => { E2EditorSession.ShowHelp = false; E2EditorSession.Touch(); } )>
+            <div class="dialog help" @onclick=@( (PanelEvent e) => e.StopPropagation() )>
+                <div class="dtitle">Expression 2 editor help</div>
+                @foreach ( var line in HelpLines )
+                {
+                    <div class="hl"><label class="hk">@line.Item1</label><label class="hv">@line.Item2</label></div>
+                }
+                <div class="dbtns">
+                    <div class="fbtn" @onclick=@( () => { E2EditorSession.ShowHelp = false; E2EditorSession.Touch(); } )>Close</div>
+                </div>
+            </div>
+        </div>
+    }
+
+</root>
+
+@code
+{
+    CodeView view;
+    TextEntry findEntry, gotoEntry, dialogEntry;
+    bool treeOpen = true;
+    string findResult = "";
+    E2Doc shown;
+    int rowsVersion = -1;
+    List<ScriptEntry> rows = new();
+    string lastDialog = "";
+    bool wantFindFocus, wantGotoFocus;
+
+    static readonly (string, string)[] HelpLines =
+    {
+        ("Ctrl+Space", "Upload the script to the Expression 2 tool"),
+        ("F5", "Validate the script"),
+        ("Ctrl+S", "Save (Save As for a new script)"),
+        ("Ctrl+N / Ctrl+W", "New tab / close the tab"),
+        ("Ctrl+Tab", "Next tab (Ctrl+Shift+Tab: previous)"),
+        ("Ctrl+F / Ctrl+H", "Find / replace"),
+        ("Ctrl+G", "Go to line"),
+        ("Ctrl+Z / Ctrl+Y", "Undo / redo"),
+        ("Ctrl+D", "Duplicate the line or selection"),
+        ("Ctrl+L", "Delete the line (Ctrl+Shift+L: without copying)"),
+        ("Ctrl+K", "Comment the selection (Ctrl+Shift+K: uncomment)"),
+        ("Tab / Shift+Tab", "Indent / outdent the selected lines"),
+        ("Ctrl+Left/Right", "Move by words"),
+        ("Double / triple click", "Select the word / line"),
+    };
+
+    protected override int BuildHash() => HashCode.Combine( E2EditorSession.Version, E2EditorSession.Doc?.Buf.StateVersion, E2EditorSession.Docs.Count, treeOpen, findResult, E2EditorSession.Active, E2EditorSession.Doc?.Dirty );
+
+    List<ScriptEntry> Rows()
+    {
+        if ( rowsVersion != E2EditorSession.Version || rows is null )
+        {
+            rowsVersion = E2EditorSession.Version;
+            rows = E2EditorSession.Scripts.List( E2EditorSession.OpenFolders, E2EditorSession.TreeFilter ?? "" );
+        }
+        return rows;
+    }
+
+    int Length() => E2EditorSession.Doc?.Buf.Length ?? 0;
+
+    void ToggleHelper()
+    {
+        E2EditorSession.Helper.Open = !E2EditorSession.Helper.Open;
+        E2EditorSession.Touch();
+    }
+
+    void ClickRow( ScriptEntry r )
+    {
+        if ( r.IsFolder )
+        {
+            E2EditorSession.SelectedFolder = r.Path;
+            if ( !E2EditorSession.OpenFolders.Remove( r.Path ) ) E2EditorSession.OpenFolders.Add( r.Path );
+            E2EditorSession.Touch();
+            return;
+        }
+        E2EditorSession.OpenFile( r.Path );
+        view?.Focus();
+    }
+
+    void DeleteRow( ScriptEntry r ) { E2EditorSession.DeleteFile( r.Path ); }
+
+    void CloseTab( int idx ) { E2EditorSession.CloseDoc( idx ); }
+
+    void OpenFind( bool replace )
+    {
+        E2EditorSession.ShowFind = true;
+        E2EditorSession.ShowGoto = false;
+        var d = E2EditorSession.Doc;
+        if ( d is not null && d.Buf.HasSelection && d.Buf.Selection.Start.Row == d.Buf.Selection.End.Row ) E2EditorSession.FindText = d.Buf.SelectedText;
+        wantFindFocus = true;
+        E2EditorSession.Touch();
+    }
+
+    void FindNext( bool down )
+    {
+        var d = E2EditorSession.Doc;
+        if ( d is null ) return;
+        E2EditorSession.Find.Down = down;
+        if ( d.Buf.Find( E2EditorSession.FindText, E2EditorSession.Find ) ) { findResult = ""; view?.ScrollToCaret(); }
+        else findResult = "Not found";
+        E2EditorSession.Touch();
+    }
+
+    void DoReplace()
+    {
+        var d = E2EditorSession.Doc;
+        if ( d is null ) return;
+        E2EditorSession.Find.Down = true;
+        if ( d.Buf.Replace( E2EditorSession.FindText, E2EditorSession.ReplaceText, E2EditorSession.Find ) ) { findResult = ""; view?.ScrollToCaret(); }
+        else findResult = "Not found";
+        E2EditorSession.Touch();
+    }
+
+    void DoReplaceAll()
+    {
+        var d = E2EditorSession.Doc;
+        if ( d is null ) return;
+        int n = d.Buf.ReplaceAll( E2EditorSession.FindText, E2EditorSession.ReplaceText, E2EditorSession.Find );
+        findResult = n == 0 ? "Not found" : "Replaced " + n;
+        E2EditorSession.Touch();
+    }
+
+    void DoGoto()
+    {
+        var d = E2EditorSession.Doc;
+        if ( d is null ) return;
+        if ( int.TryParse( E2EditorSession.GotoText, out var line ) ) { d.Buf.GotoLine( Math.Clamp( line, 1, d.Buf.LineCount ) ); view?.ScrollToCaret(); view?.Focus(); }
+        E2EditorSession.ShowGoto = false;
+        E2EditorSession.Touch();
+    }
+
+    void GotoError()
+    {
+        var d = E2EditorSession.Doc;
+        if ( d is null || E2EditorSession.StatusLine < 1 ) return;
+        d.Buf.GotoLine( Math.Min( E2EditorSession.StatusLine, d.Buf.LineCount ), Math.Max( 1, E2EditorSession.StatusCol ) );
+        view?.ScrollToCaret();
+        view?.Focus();
+    }
+
+    bool Shortcut( ButtonEvent e )
+    {
+        var b = e.Button;
+        if ( b == "f5" ) { E2EditorSession.Validate(); return true; }
+        if ( b == "escape" ) { if ( E2EditorSession.ShowFind ) { E2EditorSession.ShowFind = false; E2EditorSession.Touch(); return true; } return false; }
+        if ( !e.HasCtrl ) return false;
+        switch ( b )
+        {
+            case "space": E2EditorSession.Upload(); return true;
+            case "s": if ( e.HasShift ) E2EditorSession.SaveAsDialog(); else E2EditorSession.Save(); return true;
+            case "n": E2EditorSession.New(); return true;
+            case "w": E2EditorSession.CloseDoc( E2EditorSession.Active ); return true;
+            case "tab": E2EditorSession.NextTab( e.HasShift ? -1 : 1 ); return true;
+            case "f": OpenFind( false ); return true;
+            case "h": OpenFind( true ); return true;
+            case "g": E2EditorSession.ShowGoto = true; E2EditorSession.ShowFind = false; wantGotoFocus = true; E2EditorSession.Touch(); return true;
+            case "o": treeOpen = !treeOpen; return true;
+        }
+        return false;
+    }
+
+    public override void Tick()
+    {
+        base.Tick();
+        if ( !view.IsValid() ) return;
+        var d = E2EditorSession.Doc;
+        if ( shown != d )
+        {
+            if ( shown is not null ) { shown.ScrollY = view.ScrollY; shown.ScrollX = view.ScrollX; }
+            shown = d;
+            view.Buffer = d?.Buf;
+            if ( d is not null ) { view.ScrollY = d.ScrollY; view.ScrollX = d.ScrollX; view.ScrollToCaret(); }
+        }
+        view.Shortcut = Shortcut;
+        view.Edited = () => { };
+        view.FontSize = E2EditorSession.FontSize;
+        view.LineHeight = E2EditorSession.FontSize + 4;
+        view.BracketMatch = E2EditorSession.BracketMatch;
+        view.HighlightCopies = E2EditorSession.HighlightCopies;
+        var err = E2EditorSession.StatusError && E2EditorSession.StatusLine > 0 ? E2EditorSession.StatusLine - 1 : -1;
+        view.ErrorRow = err;
+
+        if ( wantFindFocus && findEntry.IsValid() ) { findEntry.Focus(); wantFindFocus = false; }
+        if ( wantGotoFocus && gotoEntry.IsValid() ) { gotoEntry.Focus(); wantGotoFocus = false; }
+        if ( E2EditorSession.Dialog != lastDialog )
+        {
+            lastDialog = E2EditorSession.Dialog;
+            if ( lastDialog.Length > 0 ) dialogEntry?.Focus();
+        }
+    }
+}

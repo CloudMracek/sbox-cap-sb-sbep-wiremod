@@ -1,0 +1,62 @@
+@using System
+@using Sandbox;
+@using Sandbox.UI;
+@using Wire.Editor;
+@inherits PanelComponent
+@namespace Wire.Sbox
+
+<root class="e2host">
+    <div class="e2-layer" @onmouseup=@EndDrag>
+        @if ( E2EditorSession.Editor.Open )
+        {
+            <WindowFrame class="e2-win" State=@E2EditorSession.Editor Title=@EditorTitle() Icon="E2" OnClose=@CloseEditor>
+                <Body><E2EditorWindow /></Body>
+            </WindowFrame>
+        }
+        @if ( E2EditorSession.Editor.Open && E2EditorSession.Helper.Open )
+        {
+            <WindowFrame class="e2-win helper" State=@E2EditorSession.Helper Title="E2 Helper" Icon="fn" OnClose=@CloseHelper>
+                <Body><E2HelperWindow /></Body>
+            </WindowFrame>
+        }
+    </div>
+</root>
+
+@code
+{
+    void EndDrag()
+    {
+        var up = onUp;
+        onMove = null; onUp = null;
+        up?.Invoke();
+    }
+
+    protected override void OnStart()
+    {
+        base.OnStart();
+        instance = this;
+    }
+
+    protected override void OnDestroy() { if ( instance == this ) instance = null; }
+
+    protected override void OnUpdate()
+    {
+        if ( onMove is not null ) onMove();
+        if ( E2EditorSession.Editor.Open && InputFocus.Current is CodeView or TextEntry ) Input.ClearActions();
+    }
+
+    string EditorTitle()
+    {
+        var d = E2EditorSession.Doc;
+        return "Expression 2 Editor" + ( d is null ? "" : "  -  " + ( d.Path.Length > 0 ? d.Path : "[unsaved]" ) + ( d.Dirty ? " *" : "" ) );
+    }
+
+    void CloseEditor() { E2EditorSession.Editor.Open = false; E2EditorSession.Touch(); }
+    void CloseHelper() { E2EditorSession.Helper.Open = false; E2EditorSession.Touch(); }
+
+    protected override int BuildHash()
+    {
+        var e = E2EditorSession.Editor; var h = E2EditorSession.Helper;
+        return HashCode.Combine( e.Open, h.Open, e.X, e.Y, e.W, e.H, e.Minimized, HashCode.Combine( e.Maximized, h.X, h.Y, h.W, h.H, h.Minimized, E2EditorSession.Version ) );
+    }
+}

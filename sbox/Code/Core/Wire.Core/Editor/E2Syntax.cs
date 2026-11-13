@@ -8,7 +8,7 @@ using Wire.E2;
 
 namespace Wire.Editor;
 
-public enum HlClass { Plain, Comment, String, Number, Keyword, Directive, Type, Function, Variable, Constant, Operator }
+public enum HlClass { Plain, Comment, String, Number, Keyword, Directive, Type, Function, Variable, Constant, Operator, PpCommand, NotFound, UserFunction, EventName }
 
 /// <summary>A highlighted range of the script text.</summary>
 public readonly record struct HlSpan( int Start, int Length, HlClass Class );
@@ -65,7 +65,7 @@ public static class E2Syntax
 				while ( w < code.Length && char.IsLetter( code[w] ) ) w++;
 				if ( atStart && ppCommands.Contains( code.Substring( i + 1, w - i - 1 ).ToLowerInvariant() ) )
 				{
-					Mask( i, w, HlClass.Directive );
+					Mask( i, w, HlClass.PpCommand );
 					i = w;
 					continue;
 				}
@@ -96,6 +96,7 @@ public static class E2Syntax
 		}
 
 		var tokens = Tokenizer.Execute( masked.ToString() ).Tokens;
+		var userFunctions = UserFunctionNames( tokens );
 		var lineOffsets = LineOffsets( code );
 		for ( int t = 0; t < tokens.Count; t++ )
 		{
@@ -112,13 +113,50 @@ public static class E2Syntax
 				TokenVariant.Grammar or TokenVariant.Operator => HlClass.Operator,
 				TokenVariant.Constant => HlClass.Constant,
 				TokenVariant.Ident or TokenVariant.Discard => HlClass.Variable,
-				TokenVariant.LowerIdent => IsType( tok.Str ) && !( t + 1 < tokens.Count && tokens[t + 1].Value is Grammar.LParen ) ? HlClass.Type : HlClass.Function,
+				TokenVariant.LowerIdent => ClassifyLower( tokens, t, userFunctions ),
 				_ => HlClass.Plain,
 			};
 			spans.Add( new HlSpan( start, end - start, cls ) );
 		}
 		spans.Sort( ( a, b ) => a.Start.CompareTo( b.Start ) );
 		return spans;
+	}
+
+	static HashSet<string>? knownFunctions;
+
+	/// <summary>Every function and method name of the registry (what the editor paints as a known function).</summary>
+	static HashSet<string> KnownFunctions => knownFunctions ??= new HashSet<string>( E2Registry.Standard.Funcs.Values.Where( f => !f.Signature.StartsWith( "op:" ) ).Select( f => f.Name ) );
+
+	static HashSet<string> UserFunctionNames( List<Token> tokens )
+	{
+		var names = new HashSet<string>();
+		for ( int t = 0; t < tokens.Count; t++ )
+			if ( tokens[t].Variant == TokenVariant.LowerIdent && t + 1 < tokens.Count && tokens[t + 1].Value is Grammar.LParen && AfterFunctionKeyword( tokens, t ) && tokens[t].Str is { } n ) names.Add( n );
+		return names;
+	}
+
+	/// <summary>True when the identifier at <paramref name="t"/> is the name in "function [ret] [type:] name(" (only identifiers and ':' between).</summary>
+	static bool AfterFunctionKeyword( List<Token> tokens, int t )
+	{
+		for ( int k = t - 1; k >= 0 && k >= t - 4; k-- )
+		{
+			var p = tokens[k];
+			if ( p.Variant == TokenVariant.Keyword && p.Value is Keyword.Function ) return true;
+			if ( p.Variant is TokenVariant.LowerIdent or TokenVariant.Ident || p.Variant == TokenVariant.Operator ) continue;
+			return false;
+		}
+		return false;
+	}
+
+	static HlClass ClassifyLower( List<Token> tokens, int t, HashSet<string> userFunctions )
+	{
+		var name = tokens[t].Str;
+		bool call = t + 1 < tokens.Count && tokens[t + 1].Value is Grammar.LParen;
+		if ( !call ) return IsType( name ) ? HlClass.Type : HlClass.Variable;
+		if ( t > 0 && tokens[t - 1].Variant == TokenVariant.Keyword && tokens[t - 1].Value is Keyword.Event ) return HlClass.EventName;
+		if ( name is not null && userFunctions.Contains( name ) ) return HlClass.UserFunction;
+		if ( name is not null && ( KnownFunctions.Contains( name ) || E2Registry.Standard.Events.ContainsKey( name ) ) ) return HlClass.Function;
+		return IsType( name ) ? HlClass.Type : HlClass.NotFound;
 	}
 
 	static bool IsType( string? name ) => name is not null && E2Registry.Standard.TypeId( name.ToUpperInvariant() ) is not null;

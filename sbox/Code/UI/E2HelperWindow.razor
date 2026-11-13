@@ -1,0 +1,87 @@
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using Sandbox;
+@using Sandbox.UI;
+@using Wire.Editor;
+@inherits Panel
+@namespace Wire.Sbox
+
+<root class="e2h">
+    <div class="hbar">
+        <label>Search</label>
+        <TextEntry class="hsearch" Placeholder="function name or description" Value=@E2EditorSession.HelperSearch OnTextEdited=@( (string s) => { E2EditorSession.HelperSearch = s ?? ""; cacheKey = null; E2EditorSession.Touch(); } ) />
+        <div class="hext" @onclick=@NextExtension>@( E2EditorSession.HelperExtension.Length == 0 ? "All extensions" : E2EditorSession.HelperExtension )</div>
+    </div>
+    <div class="hhead">
+        <label class="c-ret">Returns</label>
+        <label class="c-sig">Function</label>
+        <label class="c-from">From</label>
+    </div>
+    <div class="hlist">
+        @foreach ( var r in Matches().Take( 250 ) )
+        {
+            var row = r;
+            <div class="hrow @( row == E2EditorSession.HelperSelected ? "sel" : "" )" @onclick=@( () => E2EditorSession.HelperSelected = row ) @ondoubleclick=@( () => InsertRow( row ) )>
+                <label class="c-ret">@( row.Ret.Length == 0 ? "void" : row.Ret )</label>
+                <label class="c-sig">@row.Signature</label>
+                <label class="c-from">@row.Extension</label>
+            </div>
+        }
+        @if ( Matches().Count > 250 )
+        {
+            <div class="hmore">@( Matches().Count - 250 ) more, refine the search</div>
+        }
+        @if ( Matches().Count == 0 )
+        {
+            <div class="hmore">No function matches</div>
+        }
+    </div>
+    <div class="hinfo">
+        @if ( E2EditorSession.HelperSelected is { } s )
+        {
+            <label class="isig">@( ( s.Ret.Length > 0 ? s.Ret + " = " : "" ) + s.Signature )</label>
+            <label class="idesc">@( s.Description.Length > 0 ? s.Description : "No description." )</label>
+            <label class="imeta">Extension: @s.Extension     Cost: @s.Cost</label>
+            <div class="fbtn" @onclick=@( () => InsertRow( s ) )>Insert into editor</div>
+        }
+        else
+        {
+            <label class="idesc">Click a function to see its description, double click to insert it.</label>
+        }
+    </div>
+    <div class="hcount"><label>@Matches().Count of @E2Helper.Rows.Count functions</label></div>
+</root>
+
+@code
+{
+    string cacheKey;
+    List<E2HelperRow> cache = new();
+
+    protected override int BuildHash() => HashCode.Combine( E2EditorSession.HelperSearch, E2EditorSession.HelperExtension, E2EditorSession.HelperSelected );
+
+    List<E2HelperRow> Matches()
+    {
+        var key = E2EditorSession.HelperSearch + "|" + E2EditorSession.HelperExtension;
+        if ( cacheKey != key ) { cacheKey = key; cache = E2Helper.Search( E2Helper.Rows, E2EditorSession.HelperSearch, E2EditorSession.HelperExtension ); }
+        return cache;
+    }
+
+    void NextExtension()
+    {
+        var all = E2Helper.Extensions();
+        var i = all.FindIndex( x => x.Equals( E2EditorSession.HelperExtension, StringComparison.OrdinalIgnoreCase ) );
+        E2EditorSession.HelperExtension = i + 1 >= all.Count ? "" : all[i + 1];
+        cacheKey = null;
+        E2EditorSession.Touch();
+    }
+
+    void InsertRow( E2HelperRow r )
+    {
+        var d = E2EditorSession.Doc;
+        if ( d is null ) return;
+        d.Buf.Insert( r.Name + "()" );
+        d.Buf.SetCaret( new TextPos( d.Buf.Caret.Row, d.Buf.Caret.Col - 1 ) );
+        E2EditorSession.Touch();
+    }
+}

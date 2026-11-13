@@ -18,7 +18,7 @@
     <div class="wm-side">
         <TextEntry class="wm-filter" Placeholder="Filter" Value=@filter OnTextEdited=@OnFilter HasClearButton=@false />
 
-        <div class="wm-editor-entry @( editorOpen ? "active" : "" )" @onclick=@OpenEditor>
+        <div class="wm-editor-entry @( E2EditorSession.Editor.Open ? "active" : "" )" @onclick=@OpenEditor>
             <span class="wm-icon">📝</span>
             <label>Expression 2 Editor</label>
         </div>
@@ -31,12 +31,6 @@
         </div>
     </div>
 
-    @if ( editorOpen )
-    {
-        <E2EditorPanel class="wm-e2" @ref="editor" OnClose=@CloseEditor />
-    }
-    else
-    {
     <UISettingsPane Title=@PaneTitle() Revision=@version>
         <Body>
         @if ( Selected != null )
@@ -61,7 +55,6 @@
         }
         </Body>
     </UISettingsPane>
-    }
 
 </root>
 
@@ -76,10 +69,6 @@
     HashSet<string> favourites;
     string presetName = "";
     bool naming;
-    bool editorOpen;
-    E2EditorPanel editor;
-    string pendingCode;
-    string pendingPath;
     string modelTab = "";
     string gateFilter = "";
     readonly HashSet<string> gateOpen = new( StringComparer.OrdinalIgnoreCase );
@@ -87,21 +76,10 @@
     string hoverDesc = "";
     Dictionary<string, ModelPreview> previews = new();
 
-    protected override int BuildHash() => HashCode.Combine( Selected?.Mode, filter, version, expanded.Count, favourites?.Count, Game.Language.SelectedCode, editorOpen );
+    protected override int BuildHash() => HashCode.Combine( Selected?.Mode, filter, version, expanded.Count, favourites?.Count, Game.Language.SelectedCode, E2EditorSession.Editor.Open );
 
-    // ---- the Expression 2 editor (shown in place of the control panel) --------------------------------------------
-    void OpenEditor() { OpenEditor( null, null ); }
-
-    void OpenEditor( string code, string path )
-    {
-        editorOpen = true;
-        pendingCode = code;
-        pendingPath = path;
-        if ( editor.IsValid() && code is not null ) editor.SetCode( code, path ?? "" );
-        Bump();
-    }
-
-    void CloseEditor() { editorOpen = false; Bump(); }
+    // ---- the Expression 2 editor (its own window) ---------------------------------------------------------------
+    void OpenEditor() { E2EditorHub.Open(); }
 
     void Bump() { version++; StateHasChanged(); }
 
@@ -234,16 +212,6 @@
     public override void Tick()
     {
         base.Tick();
-        if ( E2EditorHub.OpenRequested )
-        {
-            E2EditorHub.OpenRequested = false;
-            OpenEditor( E2EditorHub.RequestedCode, E2EditorHub.RequestedPath );
-        }
-        if ( editorOpen && pendingCode is not null && editor.IsValid() )
-        {
-            editor.SetCode( pendingCode, pendingPath ?? "" );
-            pendingCode = null;
-        }
         if ( IsVisible ) Push();
     }
 
@@ -433,7 +401,7 @@
     void ClickButton( ToolMenuEntry e, ToolControl c )
     {
         if ( e.Short != "expression2" ) return;
-        if ( c.Label == "New Expression" ) OpenEditor( E2Scripts.NewScript, "" );
+        if ( c.Label == "New Expression" ) { E2EditorHub.Open( E2Scripts.NewScript, "" ); }
         else OpenEditor();
     }
 

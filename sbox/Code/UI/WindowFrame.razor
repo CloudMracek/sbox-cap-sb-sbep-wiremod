@@ -1,0 +1,102 @@
+@using System
+@using Sandbox;
+@using Sandbox.UI;
+@inherits Panel
+@namespace Wire.Sbox
+
+<root class="win @( State.Maximized ? "max" : "" ) @( State.Minimized ? "mini" : "" )" style="left: @( Left() )px; top: @( Top() )px; width: @( Width() )px; height: @( Height() )px;">
+    <div class="win-title" @onmousedown=@TitleDown @ondoubleclick=@ToggleMax>
+        <label class="win-icon">@Icon</label>
+        <label class="win-name">@Title</label>
+        <div class="win-btns">
+            <div class="wb" @onmousedown=@Stop @onclick=@ToggleMin>_</div>
+            <div class="wb" @onmousedown=@Stop @onclick=@ToggleMax>@( State.Maximized ? "❐" : "☐" )</div>
+            <div class="wb close" @onmousedown=@Stop @onclick=@( () => OnClose?.Invoke() )>x</div>
+        </div>
+    </div>
+    @if ( !State.Minimized )
+    {
+        <div class="win-body">
+            @Body
+        </div>
+        @if ( !State.Maximized )
+        {
+            <div class="rz rz-l" @onmousedown=@( () => Resize( 1 ) )></div>
+            <div class="rz rz-r" @onmousedown=@( () => Resize( 2 ) )></div>
+            <div class="rz rz-t" @onmousedown=@( () => Resize( 4 ) )></div>
+            <div class="rz rz-b" @onmousedown=@( () => Resize( 8 ) )></div>
+            <div class="rz rz-tl" @onmousedown=@( () => Resize( 5 ) )></div>
+            <div class="rz rz-tr" @onmousedown=@( () => Resize( 6 ) )></div>
+            <div class="rz rz-bl" @onmousedown=@( () => Resize( 9 ) )></div>
+            <div class="rz rz-br" @onmousedown=@( () => Resize( 10 ) )></div>
+        }
+    }
+</root>
+
+@code
+{
+    public WinState State { get; set; }
+    public string Title { get; set; } = "";
+    public string Icon { get; set; } = "";
+    public Action OnClose { get; set; }
+    [Parameter] public RenderFragment Body { get; set; }
+
+    Vector2 ScreenSize()
+    {
+        var p = Parent;
+        if ( p is null ) return new Vector2( 1920, 1080 );
+        return new Vector2( p.Box.Rect.Width * p.ScaleFromScreen, p.Box.Rect.Height * p.ScaleFromScreen );
+    }
+
+    float Left() => State.Maximized ? 0 : State.X;
+    float Top() => State.Maximized ? 0 : State.Y;
+    float Width() => State.Maximized ? ScreenSize().x : State.W;
+    float Height() => State.Minimized ? 30 : State.Maximized ? ScreenSize().y : State.H;
+
+    protected override int BuildHash() => HashCode.Combine( State.X, State.Y, State.W, State.H, State.Minimized, State.Maximized, Title );
+
+    Vector2 Mouse()
+    {
+        var m = Parent.MousePosition;
+        return new Vector2( m.x * ScaleFromScreen, m.y * ScaleFromScreen );
+    }
+
+    void Stop( PanelEvent e ) { e.StopPropagation(); }
+
+    void ToggleMin() { State.Minimized = !State.Minimized; E2EditorSession.Touch(); }
+
+    void ToggleMax()
+    {
+        State.Maximized = !State.Maximized;
+        State.Minimized = false;
+        E2EditorSession.Touch();
+    }
+
+    void TitleDown( PanelEvent e )
+    {
+        if ( State.Maximized ) return;
+        var m0 = Mouse(); var x0 = State.X; var y0 = State.Y;
+        E2EditorHost.BeginDrag( () =>
+        {
+            var m = Mouse();
+            var s = ScreenSize();
+            State.X = Math.Clamp( x0 + m.x - m0.x, -State.W + 120, Math.Max( 0, s.x - 60 ) );
+            State.Y = Math.Clamp( y0 + m.y - m0.y, 0, Math.Max( 0, s.y - 30 ) );
+        }, null );
+        e.StopPropagation();
+    }
+
+    void Resize( int edges )
+    {
+        var m0 = Mouse(); var x0 = State.X; var y0 = State.Y; var w0 = State.W; var h0 = State.H;
+        E2EditorHost.BeginDrag( () =>
+        {
+            var m = Mouse();
+            float dx = m.x - m0.x, dy = m.y - m0.y;
+            if ( ( edges & 2 ) != 0 ) State.W = Math.Max( State.MinW, w0 + dx );
+            if ( ( edges & 8 ) != 0 ) State.H = Math.Max( State.MinH, h0 + dy );
+            if ( ( edges & 1 ) != 0 ) { var nw = Math.Max( State.MinW, w0 - dx ); State.X = x0 + ( w0 - nw ); State.W = nw; }
+            if ( ( edges & 4 ) != 0 ) { var nh = Math.Max( State.MinH, h0 - dy ); State.Y = y0 + ( h0 - nh ); State.H = nh; }
+        }, null );
+    }
+}

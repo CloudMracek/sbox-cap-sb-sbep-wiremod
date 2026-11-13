@@ -1,0 +1,63 @@
+E2HelperWindow
+{
+	flex-grow: 1;
+	min-height: 0px;
+	flex-direction: column;
+	background-color: #202020;
+	font-family: "Inter";
+	font-size: 12px;
+	color: #d4d4d4;
+
+	.hbar
+	{
+		flex-shrink: 0;
+		flex-direction: row;
+		align-items: center;
+		gap: 6px;
+		padding: 6px;
+		background-color: #2a2a2a;
+		.hsearch { flex-grow: 1; height: 22px; padding: 0 6px; background-color: #181818; border: 1px solid #444444; color: #eeeeee; }
+		.hext { padding: 3px 8px; background-color: #3a3d42; border: 1px solid #1a1a1a; cursor: pointer; &:hover { background-color: #4c5058; } }
+	}
+	.hhead
+	{
+		flex-shrink: 0;
+		flex-direction: row;
+		padding: 3px 8px;
+		background-color: #303030;
+		color: #9a9a9a;
+		gap: 8px;
+	}
+	.c-ret { width: 90px; flex-shrink: 0; color: #f0a060; }
+	.c-sig { flex-grow: 1; color: #a0a0f0; }
+	.c-from { width: 90px; flex-shrink: 0; color: #888888; }
+	.hhead label { color: #9a9a9a; }
+	.hlist { flex-grow: 1; min-height: 0px; flex-direction: column; overflow-y: scroll; }
+	.hrow
+	{
+		flex-shrink: 0;
+		flex-direction: row;
+		align-items: center;
+		gap: 8px;
+		padding: 2px 8px;
+		cursor: pointer;
+		&:hover { background-color: #30343a; }
+		&.sel { background-color: #2f4a69; }
+	}
+	.hmore { padding: 6px 8px; color: #777777; }
+	.hinfo
+	{
+		flex-shrink: 0;
+		flex-direction: column;
+		gap: 4px;
+		padding: 8px;
+		min-height: 100px;
+		background-color: #262626;
+		border-top: 1px solid #000000;
+		.isig { color: #a0a0f0; font-size: 13px; }
+		.idesc { color: #d0d0d0; white-space: normal; }
+		.imeta { color: #808080; }
+		.fbtn { align-self: flex-start; padding: 4px 12px; background-color: #3a3d42; border: 1px solid #1a1a1a; cursor: pointer; &:hover { background-color: #4c5058; } }
+	}
+	.hcount { flex-shrink: 0; padding: 2px 8px; background-color: #2a2a2a; color: #888888; }
+}

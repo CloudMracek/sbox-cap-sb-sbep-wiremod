@@ -33,6 +33,8 @@ public sealed class E2Function
 	public string[]? ArgNames { get; init; }
 	/// <summary>The e2function header this was declared with (extpp), whitespace collapsed; null for plain registrations.</summary>
 	public string? Header { get; init; }
+	/// <summary>The extension that was being registered when this was declared (E2Lib.currentextension), what the E2Helper's From column shows.</summary>
+	public string Extension { get; init; } = "";
 }
 
 /// <summary>An entry of wire_expression_types: name (upper), id, default and the optional hooks.</summary>
@@ -121,7 +123,7 @@ public sealed class E2Registry : IE2Registry
 		attrs ??= E2Attrs.LegacyAttrs();
 		if ( name == "is" && rets != "n" ) throw new ArgumentException( "Registering invalid operator '" + name + "' (must return type n)" );
 		var sig = "op:" + name + "(" + pars + ")";
-		var f = new E2Function { Signature = sig, Name = name, Params = pars, Ret = rets, Op = fn, Lazy = lazy, Cost = cost ?? tempcost, Attrs = attrs, Header = header };
+		var f = new E2Function { Signature = sig, Name = name, Params = pars, Ret = rets, Op = fn, Lazy = lazy, Cost = cost ?? tempcost, Attrs = attrs, Header = header, Extension = CurrentExtension };
 		Funcs[sig] = f;
 		return f;
 	}
@@ -134,7 +136,7 @@ public sealed class E2Registry : IE2Registry
 		var f = new E2Function
 		{
 			Signature = sig, Name = name, Params = pars, Ret = rets, Op = fn, Lazy = lazy,
-			Cost = (cost ?? tempcost ?? 15) + (attrs.Legacy ? 10 : 0), Attrs = attrs, ArgNames = argNames, Header = header,
+			Cost = (cost ?? tempcost ?? 15) + (attrs.Legacy ? 10 : 0), Attrs = attrs, ArgNames = argNames, Header = header, Extension = CurrentExtension,
 		};
 		Funcs[sig] = f;
 		return f;
@@ -175,7 +177,11 @@ public sealed class E2Registry : IE2Registry
 		name = Lua.Lower( E2Debug.Trim( name ) );
 		if ( !ExtensionStatus.ContainsKey( name ) ) ExtensionStatus[name] = enabledByDefault;
 		Extensions.Add( name );
+		CurrentExtension = name;
 	}
+
+	/// <summary>The extension registered last: functions declared after it belong to it.</summary>
+	public string CurrentExtension { get; private set; } = "core";
 
 	/// <summary>E2Lib.GetExtensionStatus(name): null (nil) for an unknown extension.</summary>
 	public bool? GetExtensionStatus( string name )

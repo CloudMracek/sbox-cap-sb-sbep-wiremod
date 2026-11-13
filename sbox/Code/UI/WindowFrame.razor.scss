@@ -1,0 +1,62 @@
+WindowFrame
+{
+	position: absolute;
+	flex-direction: column;
+	background-color: #202020;
+	border: 1px solid #000000;
+	box-shadow: 0px 6px 24px rgba( 0, 0, 0, 0.7 );
+	pointer-events: all;
+	overflow: hidden;
+
+	.win-title
+	{
+		flex-shrink: 0;
+		height: 30px;
+		flex-direction: row;
+		align-items: center;
+		background-color: #2b2d31;
+		border-bottom: 1px solid #000000;
+		padding-left: 8px;
+		gap: 8px;
+		cursor: move;
+
+		.win-icon { color: #6fa8dc; font-weight: 700; font-size: 12px; }
+		.win-name { flex-grow: 1; color: #e6e6e6; font-size: 13px; }
+	}
+
+	.win-btns
+	{
+		flex-direction: row;
+		height: 100%;
+
+		.wb
+		{
+			width: 40px;
+			height: 100%;
+			align-items: center;
+			justify-content: center;
+			color: #cfcfcf;
+			font-size: 14px;
+			cursor: pointer;
+			&:hover { background-color: #3d4047; }
+			&.close:hover { background-color: #c0392b; color: white; }
+		}
+	}
+
+	.win-body
+	{
+		flex-grow: 1;
+		min-height: 0px;
+		flex-direction: column;
+	}
+
+	.rz { position: absolute; }
+	.rz-l { left: 0; top: 6px; bottom: 6px; width: 5px; cursor: ew-resize; }
+	.rz-r { right: 0; top: 6px; bottom: 6px; width: 5px; cursor: ew-resize; }
+	.rz-t { top: 0; left: 6px; right: 6px; height: 4px; cursor: ns-resize; }
+	.rz-b { bottom: 0; left: 6px; right: 6px; height: 5px; cursor: ns-resize; }
+	.rz-tl { left: 0; top: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+	.rz-tr { right: 0; top: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+	.rz-bl { left: 0; bottom: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+	.rz-br { right: 0; bottom: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+}

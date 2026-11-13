@@ -289,7 +289,7 @@ public sealed class CodeView : Panel
 
 	Label Line( List<Label> pool, Panel parent, int i, string cls )
 	{
-		while ( pool.Count <= i ) pool.Add( parent.AddChild<Label>( cls ) );
+		while ( pool.Count <= i ) { var l = parent.AddChild<Label>( cls ); l.Tokenize = false; pool.Add( l ); }
 		return pool[i];
 	}
 

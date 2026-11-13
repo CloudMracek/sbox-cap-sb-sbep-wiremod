@@ -450,4 +450,47 @@ public sealed class SboxGameWorld : IGameWorld
 		if ( error != null ) onError( error );
 		else onSuccess( body ?? "", (body ?? "").Length );
 	}
+
+	// ---- files.lua ----
+
+	/// <summary>
+	/// Approximate: S&amp;box has no client-to-server file transfer, so the "player's data directory" is the server's data
+	/// directory under e2files/. Paths with ".." or a leading slash are refused (reported as a missing file).
+	/// </summary>
+	static string FilePath( string name )
+	{
+		name = name.Replace( '\\', '/' );
+		if ( name.StartsWith( "/" ) || name.Contains( ".." ) ) return null;
+		return "e2files/" + name;
+	}
+
+	public void RequestFile( IGamePlayer ply, string filename, Action<string> onData )
+	{
+		var path = FilePath( filename );
+		onData( path != null && FileSystem.Data.FileExists( path ) ? FileSystem.Data.ReadAllText( path ) : null );
+	}
+
+	public void SendFile( IGamePlayer ply, string name, string data, bool append, Action onFinished )
+	{
+		var path = FilePath( name );
+		if ( path != null )
+		{
+			var dir = System.IO.Path.GetDirectoryName( path )?.Replace( '\\', '/' );
+			if ( !string.IsNullOrEmpty( dir ) ) FileSystem.Data.CreateDirectory( dir );
+			FileSystem.Data.WriteAllText( path, append && FileSystem.Data.FileExists( path ) ? FileSystem.Data.ReadAllText( path ) + data : data );
+		}
+		onFinished();
+	}
+
+	public void RequestList( IGamePlayer ply, string dir, Action<IReadOnlyList<string>> onList )
+	{
+		var path = FilePath( dir == "" ? "." : dir );
+		var found = new List<string>();
+		if ( path != null && FileSystem.Data.DirectoryExists( path ) )
+		{
+			found.AddRange( FileSystem.Data.FindFile( path, "*" ) );
+			found.AddRange( FileSystem.Data.FindDirectory( path, "*" ) );
+		}
+		onList( found );
+	}
 }

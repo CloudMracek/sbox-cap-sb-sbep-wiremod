@@ -534,6 +534,14 @@ class FakeWorld : IGameWorld
 	public double GetMaxAngularVelocity() => 3700;
 	public readonly List<(string Url, Action<string, double> Ok, Action<string> Fail)> Http = new();
 	public void HttpFetch( string url, Action<string, double> onSuccess, Action<string> onError ) => Http.Add( (url, onSuccess, onError) );
+	public readonly List<(IGamePlayer Ply, string Name, Action<string?> Reply)> FileRequests = new();
+	public readonly List<(IGamePlayer Ply, string Name, string Data, bool Append, Action Done)> FileSends = new();
+	public readonly List<(IGamePlayer Ply, string Dir, Action<IReadOnlyList<string>> Reply)> ListRequests = new();
+	/// <summary>When set, SendFile finishes at once.</summary>
+	public bool AutoFinishSends;
+	public void RequestFile( IGamePlayer ply, string filename, Action<string?> onData ) => FileRequests.Add( (ply, filename, onData) );
+	public void SendFile( IGamePlayer ply, string name, string data, bool append, Action onFinished ) { FileSends.Add( (ply, name, data, append, onFinished) ); if ( AutoFinishSends ) onFinished(); }
+	public void RequestList( IGamePlayer ply, string dir, Action<IReadOnlyList<string>> onList ) => ListRequests.Add( (ply, dir, onList) );
 	public readonly List<FakeSound> Sounds = new();
 	public readonly List<string> SoundPaths = new();
 	public IGameSound? CreateSound( IGameEntity entity, string path ) { var snd = new FakeSound( entity, path ); Sounds.Add( snd ); return snd; }

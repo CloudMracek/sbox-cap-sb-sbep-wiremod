@@ -192,6 +192,21 @@ public interface IGameWorld
 	/// thread. The default never answers (a request stays in progress until the timeout).
 	/// </summary>
 	void HttpFetch( string url, System.Action<string, double> onSuccess, System.Action<string> onError ) { }
+
+	// ---- files.lua (E2): transfers to and from the player's own data directory. No IO happens in wire. ----
+
+	/// <summary>
+	/// net "wire_expression2_request_file": asks the player's client for a file. <paramref name="onData"/> is called later
+	/// with the contents, or null when the client has no such file.
+	/// </summary>
+	void RequestFile( IGamePlayer ply, string filename, System.Action<string?> onData ) { }
+	/// <summary>
+	/// net "wire_expression2_file_download": writes (or appends) <paramref name="data"/> to the player's file. The default
+	/// never finishes; an implementation calls <paramref name="onFinished"/> once the player has the data.
+	/// </summary>
+	void SendFile( IGamePlayer ply, string name, string data, bool append, System.Action onFinished ) { }
+	/// <summary>net "wire_expression2_request_list": asks the player's client for the entries of a directory; <paramref name="onList"/> is called later.</summary>
+	void RequestList( IGamePlayer ply, string dir, System.Action<IReadOnlyList<string>> onList ) { }
 }
 
 /// <summary>ents.FindByClass's wildcard match (a "*" matches any run of characters), case-insensitive as the engine's.</summary>

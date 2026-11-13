@@ -124,8 +124,8 @@ public class SelfAwareLibTests
 		{ "number entity:canSetName()", "S = \"\" + P:canSetName() + O:canSetName() + N:canSetName() P:setName(\"a\") S = S + P:canSetName() + R:canSetName()", "10001 | P:name(a)" },
 		{ "number canSetName(string name)", "S = \"\" + canSetName(\"x\")", "0" },
 		{ "number entity:canSetName(string name)", "S = \"\" + P:canSetName(\"" + X511 + "\") setName(\"a\") S = S + P:canSetName(\"" + X511 + "\") + P:canSetName(\"abc\") + O:canSetName(\"abc\")", "1010 | chip:a/a/E2 - a" },
-		{ "array getExtensions()", "S = getExtensions():concat(\",\")", "console,damage,datasignal,find,gtable,http,npc,ranger,serialization,sound" },
-		{ "table getExtensionStatus()", "local T = getExtensionStatus() S = T[\"gtable\", number] + \"/\" + T[\"datasignal\", number] + \"/\" + T:count()", "1/1/10" },
+		{ "array getExtensions()", "S = getExtensions():concat(\",\")", "console,damage,datasignal,file,find,gtable,http,npc,ranger,serialization,sound" },
+		{ "table getExtensionStatus()", "local T = getExtensionStatus() S = T[\"gtable\", number] + \"/\" + T[\"datasignal\", number] + \"/\" + T:count()", "1/1/11" },
 		{ "number getExtensionStatus(string extension)", "S = \"\" + getExtensionStatus(\" GTable \") + getExtensionStatus(\"holo\")", "10" },
 
 		// one state per call site

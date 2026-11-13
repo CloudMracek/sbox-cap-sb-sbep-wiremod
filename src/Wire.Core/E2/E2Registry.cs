@@ -396,6 +396,7 @@ public sealed class E2Registry : IE2Registry
 		Lib.SoundLib.Register( r );
 		Lib.RemoteLib.Register( r );
 		Lib.HttpLib.Register( r );
+		Lib.FilesLib.Register( r );
 		// "postinit" callbacks: loops over every registered type
 		Lib.ArrayLib.PostInit( r );
 		Lib.TableLib.PostInit( r );

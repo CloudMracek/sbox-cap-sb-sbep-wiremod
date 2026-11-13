@@ -75,6 +75,8 @@ public interface IToolEnv
 	void AddCleanup( string type, IGameEntity ent );
 	/// <summary>duplicator.ApplyEntityModifiers(ply, ent).</summary>
 	void ApplyEntityModifiers( IGameEntity ent ) { }
+	/// <summary>duplicator.StoreEntityModifier(ent, name, data).</summary>
+	void StoreEntityModifier( IGameEntity ent, string name, IReadOnlyDictionary<string, object> data ) { }
 	/// <summary>WireLib.SetConvar(ply, name, value).</summary>
 	void SetConVar( string name, string value );
 	/// <summary>ent:OBBMins() / ent:OBBMaxs() of the ghost / placed model.</summary>
@@ -234,7 +236,7 @@ public abstract class WireTool
 	bool IsNoGhost( IGameEntity? e ) => e != null && NoGhostOn.Contains( e.ClassName );
 
 	// ---- clicks ----
-	protected bool CheckHitOwnClass( TraceResult trace ) => trace.Entity is { IsValid: true } e && WireClass != null && e.ClassName == WireClass;
+	protected virtual bool CheckHitOwnClass( TraceResult trace ) => trace.Entity is { IsValid: true } e && WireClass != null && e.ClassName == WireClass;
 	protected bool CheckMaxLimit() => Env.CheckLimit( MaxLimitName );
 
 	/// <summary>WireToolObj:LeftClick (server side).</summary>

@@ -31,9 +31,16 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( s.Inputs.Length > 0 ) WireLib.CreateInputs( this, s.Inputs );
 		if ( s.Outputs.Length > 0 ) WireLib.CreateOutputs( this, s.Outputs );
 		if ( s.Kind is CapKind.Gate or CapKind.Dhd or CapKind.Iris ) Wire.Cap.Stargate.StargateHost.For( w ).Track( this );
+		if ( s.Kind == CapKind.Rings ) Wire.Cap.Rings.RingsHost.For( w ).Track( this );
 	}
 
-	protected override void OnRemove() => Wire.Cap.Stargate.StargateHost.For( World ).Untrack( this );
+	protected override void OnRemove()
+	{
+		Wire.Cap.Stargate.StargateHost.For( World ).Untrack( this );
+		Wire.Cap.Rings.RingsHost.For( World ).Untrack( this );
+	}
+
+	bool RingsLive => World.Game != null;
 
 	/// <summary>True when the stargate simulation (a game world is attached) runs this device.</summary>
 	bool Simulated => Kind is CapKind.Gate or CapKind.Dhd && Wire.Cap.Stargate.StargateHost.For( World ).Live;
@@ -94,6 +101,19 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 				return;
 			case "Disable Use": UseDisabled = v > 0; return;
 			case "Disable Sound": SoundDisabled = v > 0; return;
+			case "Dial Closest":
+				if ( v >= 1 && Kind == CapKind.Rings && RingsLive ) Wire.Cap.Rings.RingsHost.For( World ).Dial( this, "" );
+				return;
+			case "Set Range":
+				if ( v >= 1 && Kind == CapKind.Rings && RingsLive && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { Busy: false } rn ) rn.WireRange = v;
+				return;
+			case "UnUsable":
+				if ( Kind == CapKind.Rings && RingsLive && Wire.Cap.Rings.RingsHost.For( World ).NodeOf( this ) is { } ru ) { ru.Unusable = v != 0; ru.Busy = v != 0 || ru.Phase != Wire.Cap.Rings.RingPhase.Idle; Refresh(); }
+				return;
+			case "Dial Address" when Kind == CapKind.Rings:
+				if ( RingsLive ) { if ( value is string ra && ra != "" ) Wire.Cap.Rings.RingsHost.For( World ).Dial( this, ra ); }
+				else if ( value is string rs && rs != "" ) RingDial( rs );
+				return;
 			case "Start String Dial":
 			case "Dial Address":
 				if ( v >= 1 && !ActiveFlag && Kind is CapKind.Gate or CapKind.Dhd ) DialGate( DialString, DialMode == 1 ? true : null );
@@ -115,6 +135,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public override void Use( IGamePlayer? activator, IGameEntity? caller )
 	{
 		if ( UseDisabled ) return;
+		if ( Kind == CapKind.RingPanel && RingsLive ) { Wire.Cap.Rings.RingsHost.For( World ).PanelDial( this, "" ); return; }
 		if ( Kind == CapKind.Dhd && Simulated ) { Wire.Cap.Stargate.StargateHost.For( World ).Press( this, 13 ); return; }
 		if ( Kind is CapKind.Gate or CapKind.Dhd or CapKind.Rings ) return;
 		SetActive( !ActiveFlag );
@@ -177,7 +198,10 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 
 	string? ICapDevice.RingAddress { get => Kind == CapKind.Rings ? RingAddr : null; set => RingAddr = value ?? ""; }
 	bool ICapDevice.RingBusy => Busy;
-	public void RingDial( string address ) { if ( Busy || address.Length == 0 ) return; Busy = true; Dialling = address; Refresh(); }
+	public void RingDial( string address )
+	{
+		if ( RingsLive && Kind == CapKind.Rings ) { Wire.Cap.Rings.RingsHost.For( World ).Dial( this, address ); return; }
+		if ( Busy || address.Length == 0 ) return; Busy = true; Dialling = address; Refresh(); }
 	void ICapDevice.RingDial( string address ) => RingDial( address );
 
 	string? ICapDevice.AtlName { get => Kind == CapKind.AtlTransporter ? AtlNameValue : null; set => AtlNameValue = value ?? ""; }

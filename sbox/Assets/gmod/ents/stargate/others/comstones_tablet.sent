@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/comstones_tablet.prefab",
+  "Title": "Stone Tablet",
+  "Description": "Stone Tablet (comstones_tablet)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

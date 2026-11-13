@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/memory/gate_ram64x64.prefab",
+  "Title": "RAM(64x64 store)",
+  "Description": "Wire gate RAM(64x64 store) Inputs: Clk, AddrReadX, AddrReadY, AddrWriteX, AddrWriteY, Data, Reset.",
+  "Category": "Wire/Gates/Memory",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

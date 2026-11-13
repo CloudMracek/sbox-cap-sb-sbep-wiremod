@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/selection/gate_max.prefab",
+  "Title": "Maximum (Largest)",
+  "Description": "Outputs the greatest of 8 values. Inputs: A, B, C, D, E, F, G, H.",
+  "Category": "Wire/Gates/Selection",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

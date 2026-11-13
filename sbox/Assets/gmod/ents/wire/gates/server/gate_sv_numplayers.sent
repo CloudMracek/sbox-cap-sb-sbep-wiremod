@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/server/gate_sv_numplayers.prefab",
+  "Title": "Num Players",
+  "Description": "Returns the current number of players on the server.",
+  "Category": "Wire/Gates/Server",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

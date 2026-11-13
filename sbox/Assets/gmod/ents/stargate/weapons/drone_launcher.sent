@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/weapons/drone_launcher.prefab",
+  "Title": "Drone Launcher",
+  "Description": "Drone Launcher (drone_launcher)",
+  "Category": "Stargate/Weapons",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

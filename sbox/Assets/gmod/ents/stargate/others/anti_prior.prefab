@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "b70f33e0-7fb3-6dd2-841c-3b7e915665db",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "anti_prior",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "5ac0f51c-c6f5-d5fe-59ff-5c0d0f7aafb4",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "44696bec-df2a-f55f-34f3-800c7b7ce837",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/anti_priest/anti_priest.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "f8b12d0a-ee67-bf24-f749-6837575cf3ec",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/anti_priest/anti_priest.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "16fffc18-e2fb-50ad-c115-fb135f6495ec",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "f9d51ae9-daa3-ce8e-35e6-e5a3c757ec27",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "anti_prior"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "ad4eb192-69cd-a4b2-1b9e-b09bb1021bd6",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

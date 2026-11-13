@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "ebedcf88-27d6-f5a2-1412-ff9163dd5359",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "destiny_console",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "58191023-2df5-11fd-3164-9fa03c8b1647",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "7abcb79d-9eaf-569d-de3d-5115ea181443",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/destiny_dhd/body.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "e1e72cc3-7496-5a64-55bc-637dd65a51f5",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/destiny_dhd/body.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "4018626a-fd0c-e8ef-4535-d02a2c41dc5f",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "b0d0b3e0-b514-22c6-3493-1366de4fed00",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "destiny_console"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "c690bec9-ca60-87f9-2a19-de42e520198c",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

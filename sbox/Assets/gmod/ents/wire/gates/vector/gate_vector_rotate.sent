@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/vector/gate_vector_rotate.prefab",
+  "Title": "Rotate",
+  "Description": "Rotates a vector by the given angle. Inputs: A, B.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "e9599bf2-faf3-6d73-c917-da8b552dba2d",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_cd_ray",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "5d3ad893-d0af-6a16-3457-9e95f9aa95bb",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "c6c0f3ae-4a25-040e-7583-c8d0359b1d4b",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_beamcaster.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "aa7e33c0-7f06-56ba-21d5-0ef1430c1840",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_beamcaster.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "4f54e01a-d25f-a657-3e1a-b6471eec9b57",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "c0b68a21-5760-dec7-44c7-76c88460c21d",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_cd_ray"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

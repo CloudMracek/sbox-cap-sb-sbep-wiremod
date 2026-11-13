@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/dakara_wave.prefab",
+  "Title": "Dakara Energy Wave",
+  "Description": "Dakara Energy Wave (dakara_wave)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

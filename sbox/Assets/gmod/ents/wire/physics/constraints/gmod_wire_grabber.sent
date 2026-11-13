@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/physics/constraints/gmod_wire_grabber.prefab",
+  "Title": "Wire Grabber",
+  "Description": "Spawns a constant grabber prop for use with the wire system.",
+  "Category": "Wire/Physics/Constraints",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

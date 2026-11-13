@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "d59ed1fb-06ba-f2cf-bd82-7f7ef8acdb41",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_watersensor",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "1c53b8ff-d9e6-8cb1-f04b-aa85d3ec8ca5",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "2a5d9c3f-b65d-7d7f-1ed8-3bbcb79237c3",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/beer/wiremod/watersensor.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "b5ab8b99-4665-3507-9d20-cd8a4143a426",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/beer/wiremod/watersensor.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "f0a0c9bb-29cb-e894-9fcb-0619e966fefc",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "0b3cc2e1-fb1e-af84-caf7-2ae49448679e",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_watersensor"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

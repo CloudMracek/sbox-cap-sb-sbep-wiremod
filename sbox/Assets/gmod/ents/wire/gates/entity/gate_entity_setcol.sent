@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/entity/gate_entity_setcol.prefab",
+  "Title": "Set Color",
+  "Description": "Wire gate Set Color Inputs: Ent, Col.",
+  "Category": "Wire/Gates/Entity",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

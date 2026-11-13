@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/advanced/gmod_wire_dataplug.prefab",
+  "Title": "Wire Plug",
+  "Description": "Spawns plugs and sockets for use with the hi-speed wire system.",
+  "Category": "Wire/Advanced",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/vehicle_control/gmod_wire_eyepod.prefab",
+  "Title": "Wire Eye Pod",
+  "Description": "Spawns an Eye Pod Mouse Controller.",
+  "Category": "Wire/Vehicle Control",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

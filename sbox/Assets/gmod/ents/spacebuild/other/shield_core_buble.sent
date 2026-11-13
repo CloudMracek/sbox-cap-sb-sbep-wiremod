@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/shield_core_buble.prefab",
+  "Title": "Shield Core Buble",
+  "Description": "Shield Core Buble (shield_core_buble)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

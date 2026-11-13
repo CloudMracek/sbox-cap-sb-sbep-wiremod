@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/stargate/gate_getdistancefromaddress.prefab",
+  "Title": "Get distance from address",
+  "Description": "Wire gate Get distance from address Inputs: Ent, Address, Refresh.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "01462267-d2a0-2a1f-98f6-a62d4b8fc4f3",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_soundemitter",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "34fba127-714f-98ed-5d8a-b0632ad42d4c",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "77c6938a-2f11-a1df-12b6-7e4994159f08",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/cheeze/wires/speaker.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "596e6838-b24d-67f2-42d9-14ef85612743",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/cheeze/wires/speaker.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "71d93248-db7d-6ceb-7bd6-85179996f671",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "feec9ce3-3de8-0fb6-17c7-fc47d13a1dce",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_soundemitter"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

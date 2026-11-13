@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "971ca9b6-c90b-68c1-6f45-75071eb6b3ec",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "302missile",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "a2e5ada3-0141-acfe-5230-028c32ebafa7",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "fe9e7276-3c79-a442-d5ca-49231888c842",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/f302/missile.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "408a958e-d849-b68d-4ae2-04e98895c588",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/f302/missile.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "5144d533-1f31-ee44-96d6-185e5a4c703f",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "0762476d-627f-914e-7cde-e0d808032c04",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "302missile"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

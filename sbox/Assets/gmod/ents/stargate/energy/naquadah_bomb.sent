@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/energy/naquadah_bomb.prefab",
+  "Title": "Naquadah Bomb",
+  "Description": "Naquadah Bomb (naquadah_bomb)",
+  "Category": "Stargate/Energy",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

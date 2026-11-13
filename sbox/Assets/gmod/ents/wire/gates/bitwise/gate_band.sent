@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/bitwise/gate_band.prefab",
+  "Title": "And",
+  "Description": "Wire gate And Inputs: A, B.",
+  "Category": "Wire/Gates/Bitwise",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "389d2ec0-df19-0e4d-2e27-64182b14de7c",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dhd_infinity",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "a7dd0502-ea28-9daf-e960-f1cbc085e9a1",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "55d48e53-05c4-2eb4-028b-f0e83bb2889d",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/markjaw/dhd_new/dhd_base.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "b1ea062b-4235-a195-e309-10a9dccdd8e5",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/markjaw/dhd_new/dhd_base.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "af70d657-f556-022f-684d-d18c36999f1d",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "42ab6309-4693-1d65-a8ae-bfac22ba42e1",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "dhd_infinity"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "82541754-e88a-d680-a053-0f6f28911859",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/visuals/holographic/gmod_wire_holoemitter.prefab",
+  "Title": "Wire Holographic Emitter",
+  "Description": "The emitter required for holographic projections",
+  "Category": "Wire/Visuals/Holographic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

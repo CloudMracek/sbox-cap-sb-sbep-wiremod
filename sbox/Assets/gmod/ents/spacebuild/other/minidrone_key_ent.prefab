@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "9fa2ed05-aa27-39b4-9279-8d4784360d20",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "minidrone_key_ent",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "d337f835-1241-b4be-4c56-3018c3ba0322",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "644de85a-e549-52e5-1e9c-fd305e9f01d5",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/minidrone_platform/key_w.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "b256e19d-f439-ceb3-9376-bfaccf9c3d1b",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/minidrone_platform/key_w.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "ed31f936-5afa-7f09-4537-95b74eb4f349",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "437ec415-7d00-a621-53c7-ca2560d3dd4a",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "minidrone_key_ent"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

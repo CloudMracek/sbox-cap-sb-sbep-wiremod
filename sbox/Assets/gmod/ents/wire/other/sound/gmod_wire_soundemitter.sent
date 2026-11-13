@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/other/sound/gmod_wire_soundemitter.prefab",
+  "Title": "Wire Sound Emitter",
+  "Description": "Spawns a sound emitter for use with the wire system.",
+  "Category": "Wire/Other/Sound",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

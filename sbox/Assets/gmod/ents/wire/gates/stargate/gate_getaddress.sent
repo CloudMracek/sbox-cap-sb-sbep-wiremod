@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/stargate/gate_getaddress.prefab",
+  "Title": "Get stargate address",
+  "Description": "Wire gate Get stargate address Inputs: Ent.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/physics/gmod_wire_gimbal.prefab",
+  "Title": "Wire Gimbal",
+  "Description": "Spawns a Gimbal (Facer)",
+  "Category": "Wire/Physics",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

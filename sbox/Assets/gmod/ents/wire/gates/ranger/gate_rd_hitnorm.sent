@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/ranger/gate_rd_hitnorm.prefab",
+  "Title": "Hit Normal",
+  "Description": "Outputs the direction of the hit surface. Inputs: A.",
+  "Category": "Wire/Gates/Ranger",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

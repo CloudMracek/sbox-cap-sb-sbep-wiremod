@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/physics/force/gmod_wire_wheel.prefab",
+  "Title": "Wire Wheel",
+  "Description": "Attaches a wheel to something.",
+  "Category": "Wire/Physics/Force",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

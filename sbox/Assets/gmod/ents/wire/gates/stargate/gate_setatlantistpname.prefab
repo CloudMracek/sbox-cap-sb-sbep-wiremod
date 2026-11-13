@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "88b43eeb-986a-7fa1-df76-bfdb202dd0c8",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gate_SetAtlantisTPName",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "b4c09f79-1d7e-716f-e0b3-ad11b8e7d9dd",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "4fd327ce-deb9-cc3d-be29-6b7933dc17de",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_gate.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "0bada529-66b1-01a4-eacf-dd2f727bb017",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_gate.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "d4c81450-2676-1fa4-3a90-cc192b4669c3",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.GateEntity",
+        "__guid": "1e16a4b6-9154-749a-a822-e80ed0618616",
+        "__enabled": true,
+        "Flags": 0,
+        "Action": "SetAtlantisTPName"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

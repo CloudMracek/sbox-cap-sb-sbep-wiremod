@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/selection/gate_if.prefab",
+  "Title": "If Then Else",
+  "Description": "Wire gate If Then Else Inputs: A, B, C.",
+  "Category": "Wire/Gates/Selection",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

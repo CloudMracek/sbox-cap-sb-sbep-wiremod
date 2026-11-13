@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/input_output/data_transfer/gmod_wire_plug.prefab",
+  "Title": "Wire Plug",
+  "Description": "Spawns plugs and sockets for use with the wire system.",
+  "Category": "Wire/Input, Output/Data Transfer",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

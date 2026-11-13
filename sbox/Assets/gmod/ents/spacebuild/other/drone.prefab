@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "3acf7f23-9e75-df7f-52fc-75d9117440e3",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "drone",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "3325e3c5-d941-cb6f-b73d-a4105538dd52",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "02f93558-d4e7-e4d5-4e7d-ad2611149f55",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/zup/drone/drone.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "ae9da5d8-0e26-5c92-13e7-b768049737b2",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/zup/drone/drone.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "3ae06f93-cd11-7510-f0d4-0fe96821b4a6",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "fdc53f35-dd10-d1d7-24f4-3f0fd4aa0a43",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "drone"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

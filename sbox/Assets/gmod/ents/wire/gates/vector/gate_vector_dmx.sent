@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/vector/gate_vector_dmx.prefab",
+  "Title": "Demultiplexer",
+  "Description": "Outputs a vector to one of 8 outputs based on a number. Inputs: Sel, In.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

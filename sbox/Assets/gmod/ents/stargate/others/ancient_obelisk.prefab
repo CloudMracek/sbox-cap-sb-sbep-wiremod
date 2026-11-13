@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "38286127-4270-b876-cd3c-32a7947c43ef",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ancient_obelisk",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "a4e4cad7-c1d1-dc53-4abd-cd313cc0c1d7",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "3520f5dc-6a50-62d2-0d5d-ececa7edc517",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/zsdaniel/ancient-obelisk/obelisk.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "b14b00c6-78d8-dba0-9b5e-f9020914ddb6",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/zsdaniel/ancient-obelisk/obelisk.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "a95d82c9-6cfe-8746-b6a7-bca563c7ef85",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "4f0a828c-cd6f-bb0a-568b-dfe1549710c2",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "ancient_obelisk"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "cf2501f5-ba50-952a-0722-6b73efdb748b",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

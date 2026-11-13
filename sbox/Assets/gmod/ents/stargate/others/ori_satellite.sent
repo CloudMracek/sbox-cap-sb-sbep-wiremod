@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/ori_satellite.prefab",
+  "Title": "Ori Satellite",
+  "Description": "Ori Satellite (ori_satellite)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

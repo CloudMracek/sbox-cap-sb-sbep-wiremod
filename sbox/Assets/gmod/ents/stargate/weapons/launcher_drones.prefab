@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "c7c2ef1e-945e-f4fc-8c9b-3da6571869ef",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "launcher_drones",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "c0a24899-533c-4654-68fe-2da077e2d545",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "e10db0f6-9285-4817-918a-1b0fcb579499",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/drone_launcher/drone_launcher.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "37725f96-60e3-2cb2-e2c4-3b61f3218aaf",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/drone_launcher/drone_launcher.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "eb6f6edf-ce06-5305-0aab-980408bbaa16",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "558455db-c7b4-6a10-1d0b-433ca3ee81f6",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "launcher_drones"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "5b3e2030-ab2b-cdf6-7c60-5ff2b824388a",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

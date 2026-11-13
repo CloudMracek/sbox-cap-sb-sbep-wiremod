@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/visuals/indicators/gmod_wire_hudindicator.prefab",
+  "Title": "Wire HUD Indicator",
+  "Description": "Spawns a Hud Indicator for use with the wire system.",
+  "Category": "Wire/Visuals/Indicators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

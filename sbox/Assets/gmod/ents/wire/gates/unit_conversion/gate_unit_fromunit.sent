@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/unit_conversion/gate_unit_fromunit.prefab",
+  "Title": "From Unit",
+  "Description": "Converts a value from the specified unit back to Source units (inches). Supports speed, length and weight. Inputs: Value, Unit.",
+  "Category": "Wire/Gates/Unit Conversion",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

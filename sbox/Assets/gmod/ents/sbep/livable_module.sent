@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/sbep/livable_module.prefab",
+  "Title": "SBEP Habitable module",
+  "Description": "SBEP Habitable module (livable_module)",
+  "Category": "SBEP",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

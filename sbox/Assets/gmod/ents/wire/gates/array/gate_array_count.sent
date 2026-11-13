@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/array/gate_array_count.prefab",
+  "Title": "Array Count",
+  "Description": "Wire gate Array Count Inputs: R.",
+  "Category": "Wire/Gates/Array",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/physics/force/gmod_wire_buoyancy.prefab",
+  "Title": "Wire Buoyancy",
+  "Description": "Spawns a Buoyancy Controller for use with the wire system.",
+  "Category": "Wire/Physics/Force",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

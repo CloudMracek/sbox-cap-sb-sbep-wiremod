@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "14018480-4df8-eb8e-1e65-d1cecf329507",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "teltak_button",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "75ae3aea-8afd-32c8-9be5-70323ded26b0",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "67eb96f8-c1b7-c5ce-ebd6-72936f515b93",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/jaanus/thruster_flat.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "95078809-2dcd-8126-881e-4c668c792d93",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/jaanus/thruster_flat.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "f5ca5e6a-d2a4-96c6-659b-2100573d3335",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "1a234a2e-fae0-9c1a-c05f-b2346f8b3ec5",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "teltak_button"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "deada224-ca4e-1da7-be33-660a9f78f6a6",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

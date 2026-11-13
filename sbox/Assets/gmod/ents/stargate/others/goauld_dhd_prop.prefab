@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "08a1ba38-3930-ba43-995c-dc1829130a53",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "goauld_dhd_prop",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "2b3a8130-72d7-5083-8b5a-2f6a4ddf1d4a",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "d5a2c008-2991-9a52-3257-a6e4116edf5b",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/boba_fett/portable_dhd/portable_dhd.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "b6fa16be-861e-d171-67bf-0ecc94ebc382",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/boba_fett/portable_dhd/portable_dhd.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "453fbdb2-2371-61fc-8b41-b8e07168d8b0",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "5f47ba80-35e9-11a0-98b4-05110e948471",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "goauld_dhd_prop"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "144974dc-4239-e507-2604-0e287ad3959f",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

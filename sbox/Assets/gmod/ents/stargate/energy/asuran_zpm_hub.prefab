@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "729ea49f-2717-d1dc-3087-0fd23b1b2bc2",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "asuran_zpm_hub",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "b622834d-41dd-30fc-f406-d8c246d9d3e9",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "0c288cd0-6272-3eb4-ed9c-0872a0107979",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/pg_props/pg_stargate/pg_asuran_hub.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "2dce9717-4863-def9-b04d-465d15c9abba",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/pg_props/pg_stargate/pg_asuran_hub.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "8cd612c8-a8f1-8f86-c304-0eaa061f3a0a",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "bae391db-6d5c-2208-d1c3-6372af7cec7b",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "asuran_zpm_hub"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "894ca825-5158-159e-7509-07691eaa04da",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

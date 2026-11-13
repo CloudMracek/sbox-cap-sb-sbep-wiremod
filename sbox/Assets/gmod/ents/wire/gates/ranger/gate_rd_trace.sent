@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/ranger/gate_rd_trace.prefab",
+  "Title": "Trace",
+  "Description": "Traces a line between two positions and outputs a ranger data. Inputs: Startpos, Endpos.",
+  "Category": "Wire/Gates/Ranger",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/sbep/sbep_base_docking_clamp.prefab",
+  "Title": "Base Docking Clamp",
+  "Description": "Base Docking Clamp (sbep_base_docking_clamp)",
+  "Category": "SBEP",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/input_output/gmod_wire_keypad.prefab",
+  "Title": "Wire Keypad",
+  "Description": "Wire Keypad",
+  "Category": "Wire/Input, Output",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

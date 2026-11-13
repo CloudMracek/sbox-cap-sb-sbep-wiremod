@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/stargate/gate_getlocale.prefab",
+  "Title": "Get stargate local",
+  "Description": "Wire gate Get stargate local Inputs: Ent.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

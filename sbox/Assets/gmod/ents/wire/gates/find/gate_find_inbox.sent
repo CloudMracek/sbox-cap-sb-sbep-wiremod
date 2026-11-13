@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/find/gate_find_inbox.prefab",
+  "Title": "Find In Box",
+  "Description": "Finds all entities within an axis-aligned box. Returns an array of entities. Filter accepts a Lua pattern for class name. Ignore is an array of entities to exclude. Updates at most once per second. Inputs: Clk, Min, Max, Filter, Ignore.",
+  "Category": "Wire/Gates/Find",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

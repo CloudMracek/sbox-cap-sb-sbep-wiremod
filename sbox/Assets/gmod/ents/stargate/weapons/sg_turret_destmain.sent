@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/weapons/sg_turret_destmain.prefab",
+  "Title": "Main Weapon",
+  "Description": "Main Weapon (sg_turret_destmain)",
+  "Category": "Stargate/Weapons",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

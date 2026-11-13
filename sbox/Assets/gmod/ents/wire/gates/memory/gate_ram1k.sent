@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/memory/gate_ram1k.prefab",
+  "Title": "RAM(1kb)",
+  "Description": "Wire gate RAM(1kb) Inputs: Clk, AddrRead, AddrWrite, Data, Reset.",
+  "Category": "Wire/Gates/Memory",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

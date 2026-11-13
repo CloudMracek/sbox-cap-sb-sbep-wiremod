@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/trig/gate_cos_d.prefab",
+  "Title": "Cos(Deg)",
+  "Description": "Wire gate Cos(Deg) Inputs: A.",
+  "Category": "Wire/Gates/Trig",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

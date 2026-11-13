@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/logic/gate_xor.prefab",
+  "Title": "Exclusive Or (Odd)",
+  "Description": "Outputs 1 if there is an odd amount of nonzero inputs. Inputs: A, B, C, D, E, F, G, H.",
+  "Category": "Wire/Gates/Logic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

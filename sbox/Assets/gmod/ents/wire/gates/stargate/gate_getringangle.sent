@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/stargate/gate_getringangle.prefab",
+  "Title": "Get stargate ring angle",
+  "Description": "Wire gate Get stargate ring angle Inputs: Ent.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

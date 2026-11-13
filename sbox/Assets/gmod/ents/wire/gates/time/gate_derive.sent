@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/time/gate_derive.prefab",
+  "Title": "Derivative",
+  "Description": "Outputs the rate of change (derivative) of the number. Inputs: A.",
+  "Category": "Wire/Gates/Time",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

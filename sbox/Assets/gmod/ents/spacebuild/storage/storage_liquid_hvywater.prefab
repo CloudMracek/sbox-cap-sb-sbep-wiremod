@@ -1,0 +1,64 @@
+{
+  "RootObject": {
+    "__guid": "8e3c39f7-7b90-cc52-bb3d-dd7b5c0edbf2",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "storage_liquid_hvywater",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.2,0.2,0.2",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "a917264c-50cc-e61d-d813-8e0d719bc513",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 0.2,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "fd3475b8-074f-14b9-9076-5ca884a82200",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "models/dev/box.vmdl"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "f4d29edd-dbd4-cf8f-5749-6cf943ce9fff",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "IsTrigger": false,
+        "Scale": "50,50,50"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "27d84a30-626a-4113-f003-e4798638021a",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "f094fcac-175d-7863-1c58-c48a640783b8",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "storage_liquid_hvywater"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

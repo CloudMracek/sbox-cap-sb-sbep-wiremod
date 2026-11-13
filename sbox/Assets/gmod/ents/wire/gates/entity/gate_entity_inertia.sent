@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/entity/gate_entity_inertia.prefab",
+  "Title": "Inertia",
+  "Description": "Wire gate Inertia Inputs: Ent.",
+  "Category": "Wire/Gates/Entity",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

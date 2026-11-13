@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "25b66b17-33bd-6921-3eb2-42e9c764cc39",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "jumper_button",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "96d536a9-b921-bfb4-c8ac-b82e2aa6fe8d",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "6eab94a3-c15a-d2aa-f442-0165182be365",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/jaanus/thruster_flat.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "3258ab7d-830c-045c-f5b1-9f3cb247adb2",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/jaanus/thruster_flat.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "0488caee-af3e-d3a7-36d6-0ae94ede3209",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "3e27460d-47d8-d613-7bfd-586cc51034a6",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "jumper_button"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "6d8290e9-87a9-751c-6a32-7537394edb95",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/mobile_dhd.prefab",
+  "Title": "DHD (Mobile)",
+  "Description": "DHD (Mobile) (mobile_dhd)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

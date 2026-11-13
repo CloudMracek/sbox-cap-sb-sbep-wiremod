@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/telchak.prefab",
+  "Title": "Telchak healing device",
+  "Description": "Telchak healing device (telchak)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

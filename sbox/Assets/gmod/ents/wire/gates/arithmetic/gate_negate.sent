@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/arithmetic/gate_negate.prefab",
+  "Title": "Negate",
+  "Description": "Wire gate Negate Inputs: A.",
+  "Category": "Wire/Gates/Arithmetic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

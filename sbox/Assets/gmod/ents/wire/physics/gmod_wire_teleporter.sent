@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/physics/gmod_wire_teleporter.prefab",
+  "Title": "Wire Teleporter",
+  "Description": "Spawns a Wire Teleporter",
+  "Category": "Wire/Physics",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

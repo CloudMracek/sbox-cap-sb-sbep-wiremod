@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/detection/beacon/gmod_wire_sensor.prefab",
+  "Title": "Wire Beacon Sensor",
+  "Description": "Returns distance and/or bearing to a beacon",
+  "Category": "Wire/Detection/Beacon",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

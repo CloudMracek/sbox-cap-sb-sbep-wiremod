@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "6fdb2bc9-9c65-7195-4182-bac963e5ca1e",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ring_panel_ori",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "0adf7d4b-af0c-3e7d-7d57-01e648c37a29",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "70cf078a-cbc6-8d5a-1635-60feddf573a1",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/zsdaniel/ori-ringpanel/panel.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "f71eceb5-106b-a929-2b5e-067f919e355f",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/zsdaniel/ori-ringpanel/panel.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "0c2a5d84-cfb6-a4ef-3b87-2d6f557f6e72",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "64197ac4-7177-2540-4f96-cb637dc9d1d9",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "ring_panel_ori"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "f2852603-d07b-030c-6fbc-3bd17c21eeed",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

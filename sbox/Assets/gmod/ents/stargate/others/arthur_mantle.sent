@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/arthur_mantle.prefab",
+  "Title": "Arthurs Mantle",
+  "Description": "Arthurs Mantle (arthur_mantle)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

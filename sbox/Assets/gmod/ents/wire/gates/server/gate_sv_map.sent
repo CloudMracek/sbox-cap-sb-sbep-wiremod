@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/server/gate_sv_map.prefab",
+  "Title": "Map",
+  "Description": "Returns the current map name.",
+  "Category": "Wire/Gates/Server",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

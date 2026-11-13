@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/ag_3.prefab",
+  "Title": "AG-3 Satelitte",
+  "Description": "AG-3 Satelitte (ag_3)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

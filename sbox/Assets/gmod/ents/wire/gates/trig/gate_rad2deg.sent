@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/trig/gate_rad2deg.prefab",
+  "Title": "Radians to Degrees",
+  "Description": "Wire gate Radians to Degrees Inputs: A.",
+  "Category": "Wire/Gates/Trig",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

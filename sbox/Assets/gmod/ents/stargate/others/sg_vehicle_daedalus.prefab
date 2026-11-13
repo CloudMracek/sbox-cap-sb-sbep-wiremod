@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "19138bc8-60d0-33e1-29f9-81b31f457c45",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sg_vehicle_daedalus",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "33983049-2049-22ef-b4e8-99beaf482051",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "0d0ab5c4-1588-2cd1-fb8a-d5ca9e0f11e6",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/daedalus/daedalus.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "e201bb15-41b9-255a-50c0-c0de98ad1dfb",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/daedalus/daedalus.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "02cc2b52-b388-047d-d090-4a40a0a38f6d",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "00b11d4d-2579-b02a-cdf9-b9883f9da616",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "sg_vehicle_daedalus"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "a42ca206-b3b6-4498-0aea-f613203872fc",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

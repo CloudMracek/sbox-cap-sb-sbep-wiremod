@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/event_horizon.prefab",
+  "Title": "Eventhorizon",
+  "Description": "Eventhorizon (event_horizon)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

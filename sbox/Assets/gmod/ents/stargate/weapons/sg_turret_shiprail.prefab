@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "1aa76401-b19b-ea43-ccf6-efa432bc0118",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sg_turret_shiprail",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "149f939f-a4d5-f1b2-2568-da5d896c540d",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "82a645ce-db6c-cbdc-ba6b-4be9c536983a",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/ship_rail/ship_stand.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "e5470592-f4cc-a057-c566-9bc3a0cd0bb4",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/ship_rail/ship_stand.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "02a686a2-3765-7e1c-4f62-e901103d2634",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "208272e3-2874-aeb9-a95e-a371c6964e5a",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "sg_turret_shiprail"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "72e76632-fa5a-c0aa-adf0-f3953309872c",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

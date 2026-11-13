@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "19662011-0afe-605d-0868-136bbf2de4c6",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_asuran",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "d79d0a5b-0945-cc9c-ab85-66c903062472",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "22197816-cbb1-c2d1-f400-d546c2f5676f",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/asuransat/asuran_sat.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "1cf0f929-29d5-a64d-2022-42b1fb568783",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/asuransat/asuran_sat.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "ca5cf047-c03e-9c48-6911-4ff5962d08ab",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "08310608-2ccc-f3cb-e5a2-a026db07774a",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "stargate_asuran"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "d769be90-2379-1d60-fcb1-95cee9cb4b66",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

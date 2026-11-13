@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/floorchevron.prefab",
+  "Title": "Gate bearing",
+  "Description": "Gate bearing (floorchevron)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

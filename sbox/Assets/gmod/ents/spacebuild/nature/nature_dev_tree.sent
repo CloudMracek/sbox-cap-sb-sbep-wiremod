@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/nature/nature_dev_tree.prefab",
+  "Title": "Tree",
+  "Description": "Spacebuild Dev Tree",
+  "Category": "Spacebuild/Nature",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

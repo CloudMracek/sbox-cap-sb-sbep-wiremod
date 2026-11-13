@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/generators/generator_liquid_water.prefab",
+  "Title": "Water Pump",
+  "Description": "Water Pump (generator_liquid_water)",
+  "Category": "Spacebuild/Generators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

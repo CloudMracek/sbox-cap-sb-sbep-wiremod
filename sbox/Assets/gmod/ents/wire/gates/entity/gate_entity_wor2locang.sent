@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/entity/gate_entity_wor2locang.prefab",
+  "Title": "World To Local (Angle)",
+  "Description": "Wire gate World To Local (Angle) Inputs: Ent, Ang.",
+  "Category": "Wire/Gates/Entity",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

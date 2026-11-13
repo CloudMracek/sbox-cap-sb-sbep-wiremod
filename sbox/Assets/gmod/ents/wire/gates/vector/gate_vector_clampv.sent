@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/vector/gate_vector_clampv.prefab",
+  "Title": "Clamp (vectors)",
+  "Description": "Clamps the vector between vectors Min and Max. Inputs: A, Min, Max.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

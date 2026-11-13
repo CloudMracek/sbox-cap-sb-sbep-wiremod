@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/angle/gate_angle_norm.prefab",
+  "Title": "Normalize",
+  "Description": "Makes the angle fit within +/-180 degrees. Inputs: A.",
+  "Category": "Wire/Gates/Angle",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

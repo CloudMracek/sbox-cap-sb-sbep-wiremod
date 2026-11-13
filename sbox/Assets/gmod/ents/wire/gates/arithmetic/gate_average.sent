@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/arithmetic/gate_average.prefab",
+  "Title": "Average",
+  "Description": "Wire gate Average Inputs: A, B, C, D, E, F, G, H.",
+  "Category": "Wire/Gates/Arithmetic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

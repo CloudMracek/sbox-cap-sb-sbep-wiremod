@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/memory/gate_dlatch.prefab",
+  "Title": "D-Latch",
+  "Description": "Updates its value to Data when Clk is greater than 0. Inputs: Data, Clk.",
+  "Category": "Wire/Gates/Memory",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "31cd61f9-b48f-4cc0-1d0a-6bcf9b6a3cdd",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ring_base_ori",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "e142bade-996c-f093-1547-80412eafc8f6",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "ae853b31-783e-012c-c1d4-965a91a1bae2",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/boba_fett/rings/ori_ring.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "9c40e04e-cf7f-612b-5b1c-975dda0c4511",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/boba_fett/rings/ori_ring.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "23b81191-2d30-1d6c-82b3-fc262d0d2a14",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "e01fea83-c93a-1079-3fd2-981c9b748483",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "ring_base_ori"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "9894bfe7-2c80-741f-a42c-89dd923b3333",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

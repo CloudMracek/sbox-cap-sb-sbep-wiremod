@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "a4f89c74-8d6b-5006-9c96-162e64198095",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "naquadah_bomb",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "8aa7f8bb-5169-f411-9fe0-4fae1e3392fb",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "0a94627e-80b1-8b04-f019-2556ec609d43",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/markjaw/gate_buster_cart.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "bec43ed5-fdbf-b166-3ef1-1637eae374f3",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/markjaw/gate_buster_cart.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "e0de6960-5bc1-28c0-6845-3da8f4277d11",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "e0136463-d7f9-1df3-c866-6976398154c6",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "naquadah_bomb"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "90689b2f-e47a-eaf5-7549-946f0a1ccf9d",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/comparison/gate_-3c-3d.prefab",
+  "Title": "Less or Equal",
+  "Description": "Wire gate Less or Equal Inputs: A, B.",
+  "Category": "Wire/Gates/Comparison",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

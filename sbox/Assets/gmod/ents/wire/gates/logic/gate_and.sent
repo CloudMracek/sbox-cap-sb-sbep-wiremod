@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/logic/gate_and.prefab",
+  "Title": "And (All)",
+  "Description": "Outputs 1 if all inputs are greater than 0. Inputs: A, B, C, D, E, F, G, H.",
+  "Category": "Wire/Gates/Logic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

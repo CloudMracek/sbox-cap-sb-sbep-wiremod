@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/tokra_emmiter.prefab",
+  "Title": "Tokra Shield Emmiter",
+  "Description": "Tokra Shield Emmiter (tokra_emmiter)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

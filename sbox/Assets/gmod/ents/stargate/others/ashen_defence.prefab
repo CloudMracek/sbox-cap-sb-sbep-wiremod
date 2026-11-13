@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "55eee651-2dab-f6c0-0468-1e105e1b7816",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ashen_defence",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "3e4351c1-0162-74eb-5983-3f3ceb4e1350",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "cac4679e-ab07-afd1-6e14-d1e98697e002",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/ashen_defence/ashen_defence.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "7766fe03-b5d1-0c5c-b9e7-f3f87b9df3de",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/ashen_defence/ashen_defence.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "ce21fc6d-fdd8-e9bc-7e01-4bf5ac2d6911",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "878f07d0-c8a6-7564-3547-dbc75b75a07c",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "ashen_defence"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "0b512b4a-8601-9f81-8123-0d63ab22ed0c",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

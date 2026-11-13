@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/vector/gate_vector_select.prefab",
+  "Title": "Select",
+  "Description": "Wire gate Select Inputs: Choice, A, B, C, D, E, F, G, H.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "c984a0f9-6e5f-2562-449a-97882d345303",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "comstones_stone",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "a7e50e95-0fc0-548a-ac96-6d4f4eaaf8e9",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "42864411-b46b-4473-b52f-29ea16e6cc34",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/com_device/stone.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "cf1b5acd-ea60-ad56-fcab-59784cdd9c74",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/com_device/stone.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "92432270-456d-fe56-6a15-91a706affaaa",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "df295a33-b95a-a734-6a6f-6f91335a4324",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "comstones_stone"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "5b17dbfc-2b80-8108-7bea-82b4aa5d3be1",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

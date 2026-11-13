@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/shields/shield.prefab",
+  "Title": "Shield",
+  "Description": "Shield (shield)",
+  "Category": "Stargate/Shields",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

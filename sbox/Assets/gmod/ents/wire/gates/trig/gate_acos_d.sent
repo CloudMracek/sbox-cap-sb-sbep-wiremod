@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/trig/gate_acos_d.prefab",
+  "Title": "Acos(Deg)",
+  "Description": "Wire gate Acos(Deg) Inputs: A.",
+  "Category": "Wire/Gates/Trig",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

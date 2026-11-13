@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/jumper_button.prefab",
+  "Title": "Jumper Button",
+  "Description": "Jumper Button (jumper_button)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

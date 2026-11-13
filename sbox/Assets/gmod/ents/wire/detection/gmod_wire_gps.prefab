@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "916d23ef-b674-5e46-6b1d-bcc0b95228de",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_gps",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "7fe1d6ad-2f71-1f77-c710-70be1d766048",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "d2b910f1-cf6f-b011-f03e-a994dbed2446",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/beer/wiremod/gps.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "4830669c-f899-b439-5b28-b46128deceb5",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/beer/wiremod/gps.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "038635f0-91b0-eda4-4518-0baf9bff0b4f",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "b7ab7320-40c1-afdc-4539-841dc62ea179",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_gps"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/detection/beacon/gmod_wire_target_finder.prefab",
+  "Title": "Wire Target Finder",
+  "Description": "Spawns a target finder beacon for use with the wire system.",
+  "Category": "Wire/Detection/Beacon",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

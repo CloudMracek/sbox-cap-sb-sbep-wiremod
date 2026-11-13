@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/trig/gate_sin.prefab",
+  "Title": "Sin(Rad)",
+  "Description": "Wire gate Sin(Rad) Inputs: A.",
+  "Category": "Wire/Gates/Trig",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

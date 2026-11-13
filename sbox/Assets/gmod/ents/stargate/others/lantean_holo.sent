@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/lantean_holo.prefab",
+  "Title": "Lantean Holo",
+  "Description": "Lantean Holo (lantean_holo)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

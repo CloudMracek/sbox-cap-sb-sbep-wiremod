@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/vector/gate_vector_compineq.prefab",
+  "Title": "Not Equal",
+  "Description": "Wire gate Not Equal Inputs: A, B.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

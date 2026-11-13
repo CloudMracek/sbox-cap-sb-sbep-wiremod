@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/string/gate_string_find.prefab",
+  "Title": "Find",
+  "Description": "Finds a substring within the string and outputs the position it begins. Inputs: A, B, StartIndex.",
+  "Category": "Wire/Gates/String",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

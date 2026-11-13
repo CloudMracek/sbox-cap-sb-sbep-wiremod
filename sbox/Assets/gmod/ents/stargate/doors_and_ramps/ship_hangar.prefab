@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "683723aa-ea7d-51c5-388a-6b90e18e4135",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ship_hangar",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "a93c6022-c345-80a5-8e78-e60f6a16bb21",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "e1839e06-7a06-88b3-5fba-33edcaab2910",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/capbuild/hangar.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "7e8689a4-4615-4011-9b61-f07bbc4e2984",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/capbuild/hangar.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "a15bf90d-aca3-5b34-c56f-7584557a4440",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "4d53d53a-91f8-7b01-9ecd-1fd5cc8a5b8b",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "ship_hangar"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "132169ce-260a-33b1-6e7c-bf73357acf22",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

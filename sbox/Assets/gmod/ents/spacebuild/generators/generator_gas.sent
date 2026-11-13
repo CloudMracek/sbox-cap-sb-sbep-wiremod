@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/generators/generator_gas.prefab",
+  "Title": "Gas Compressor",
+  "Description": "Gas Compressor (generator_gas)",
+  "Category": "Spacebuild/Generators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

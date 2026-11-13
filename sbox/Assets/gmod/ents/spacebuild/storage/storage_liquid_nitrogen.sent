@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/storage/storage_liquid_nitrogen.prefab",
+  "Title": "Liquid Nitrogen Tank",
+  "Description": "Liquid Nitrogen Tank (storage_liquid_nitrogen)",
+  "Category": "Spacebuild/Storage",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

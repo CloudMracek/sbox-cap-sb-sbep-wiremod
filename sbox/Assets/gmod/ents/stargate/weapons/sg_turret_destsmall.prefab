@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "0c4d7b1b-5989-0e33-5a8a-863fe928a9db",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sg_turret_destsmall",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "206ce2de-9786-d941-88a6-9499d8f74441",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "a71afae1-7390-bac1-c993-1f0f15ca9322",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/small_cannon/small_stand.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "14bd6799-28a6-e182-9668-8cfddf3cc681",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/small_cannon/small_stand.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "ab692f3e-4d17-5fbc-d389-81c3aa8c8b65",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "cbb89b5e-baa6-56e0-d94a-e57757e4f50a",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "sg_turret_destsmall"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "ec84f858-389d-d6f4-2e31-9bf5749362ca",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

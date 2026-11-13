@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/entity/gate_entity_radius.prefab",
+  "Title": "Radius",
+  "Description": "Gets the widest radius of the entity's bounding box. Inputs: Ent.",
+  "Category": "Wire/Gates/Entity",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

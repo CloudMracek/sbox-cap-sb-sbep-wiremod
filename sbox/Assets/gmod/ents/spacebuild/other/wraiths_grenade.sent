@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/wraiths_grenade.prefab",
+  "Title": "Wraith Grenade",
+  "Description": "Wraith Grenade (wraiths_grenade)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

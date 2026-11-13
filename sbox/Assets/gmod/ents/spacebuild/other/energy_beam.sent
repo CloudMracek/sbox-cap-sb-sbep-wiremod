@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/energy_beam.prefab",
+  "Title": "Energy Beam",
+  "Description": "Energy Beam (energy_beam)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

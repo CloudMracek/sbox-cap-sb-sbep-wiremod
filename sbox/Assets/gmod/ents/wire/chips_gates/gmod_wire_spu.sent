@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/chips_gates/gmod_wire_spu.prefab",
+  "Title": "Wire ZSPU",
+  "Description": "Spawns a sound processing unit",
+  "Category": "Wire/Chips, Gates",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

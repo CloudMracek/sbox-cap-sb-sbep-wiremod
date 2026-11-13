@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/vector/gate_vector_dlatch.prefab",
+  "Title": "D-Latch",
+  "Description": "Stores a vector when Clk changes and is nonzero. Inputs: In, Clk.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

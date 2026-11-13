@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/detection/gmod_wire_gyroscope.prefab",
+  "Title": "Wire Gyroscope",
+  "Description": "Spawns a gyroscope for use with the wire system.",
+  "Category": "Wire/Detection",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/horizon_missile.prefab",
+  "Title": "Missile",
+  "Description": "Missile (horizon_missile)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/other/gmod_wire_turret.prefab",
+  "Title": "Wire Turret",
+  "Description": "Spawns a turret for use with the wire system.",
+  "Category": "Wire/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

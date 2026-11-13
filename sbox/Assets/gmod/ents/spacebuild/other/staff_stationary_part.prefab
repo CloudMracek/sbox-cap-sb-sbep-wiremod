@@ -1,0 +1,64 @@
+{
+  "RootObject": {
+    "__guid": "c00475cb-3bc3-c509-6e16-57272c2ee8c2",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "staff_stationary_part",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.2,0.2,0.2",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "ca3bab1d-5549-4a4e-9e1f-a372ebffa3b4",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 0.2,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "d609e8c1-8d6b-4cc8-5c96-38a56ca63ee7",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "models/dev/box.vmdl"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "355188df-51a8-51dd-1b4e-3ca689ef01c8",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "IsTrigger": false,
+        "Scale": "50,50,50"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "9da1e6b9-3693-eb7f-c89f-839728f3f4d9",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "50d83dd3-fb3e-dca8-2275-1a14b6ec1489",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "staff_stationary_part"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

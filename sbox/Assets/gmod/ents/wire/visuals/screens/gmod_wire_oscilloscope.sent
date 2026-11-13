@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/visuals/screens/gmod_wire_oscilloscope.prefab",
+  "Title": "Wire Oscilloscope",
+  "Description": "Spawns an oscilloscope that displays line graphs.",
+  "Category": "Wire/Visuals/Screens",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

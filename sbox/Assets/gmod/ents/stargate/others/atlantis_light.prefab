@@ -1,0 +1,70 @@
+{
+  "RootObject": {
+    "__guid": "98f560be-8f01-f608-8a71-9b41399692e0",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "atlantis_light",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.3,0.3,0.3",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "5ebb49c1-2103-7d44-2e3d-a3cf0f08eb5a",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 0.3,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "c3f62dbe-4a9d-bd91-8bec-a14ebc3df216",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "models/dev/box.vmdl"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "8b5b07fb-c1bb-e2b8-dcec-3afc9800dfc8",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "IsTrigger": false,
+        "Scale": "50,50,50"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "afed641e-b4dd-eb7d-7f94-db1f53e89b9f",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "8a916b6a-98cd-da55-4024-3e802271dfd3",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "atlantis_light"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "6055523b-9d5a-7b91-5c70-99737ea3bf3b",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

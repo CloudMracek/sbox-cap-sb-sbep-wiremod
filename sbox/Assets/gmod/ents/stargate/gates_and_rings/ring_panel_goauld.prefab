@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "050d2279-fe94-ec68-39d0-a76940b1a293",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ring_panel_goauld",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "0f88ca58-5217-3e1e-ef25-40e4bde56bae",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "007d55ca-1267-5f93-f368-20e6e90ba748",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/madman07/ring_panel/goauld_panel.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "bfb2fd42-d3ef-5f98-471b-9d6ac81a430f",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/madman07/ring_panel/goauld_panel.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "ea358c84-27d8-b270-002f-e49e4875be7a",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "6a154be0-fd9e-ca04-f495-29bbcf9508e5",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "ring_panel_goauld"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "29659548-0260-82da-1d4b-6164a27c5a81",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

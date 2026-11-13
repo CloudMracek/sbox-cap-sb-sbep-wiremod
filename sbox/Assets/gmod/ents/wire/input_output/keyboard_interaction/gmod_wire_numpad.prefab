@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "fbc3034c-8503-9b22-2f09-0b89eb8950af",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_numpad",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "d9dfb3f5-dc62-7dff-40c7-7937e99d0f9e",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "54b15916-fb13-c1a3-dd8c-750f4bb62259",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/beer/wiremod/numpad.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "371d524a-619b-12ae-185a-9dc2dc415960",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/beer/wiremod/numpad.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "44865685-8274-d8c1-69e7-cfcd09303f0c",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "33ea0d8e-d26e-1bea-d31c-dda61b5a6bca",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_numpad"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

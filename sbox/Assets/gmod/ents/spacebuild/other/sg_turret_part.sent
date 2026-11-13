@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/sg_turret_part.prefab",
+  "Title": "Stargate Turret Part",
+  "Description": "Stargate Turret Part (sg_turret_part)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

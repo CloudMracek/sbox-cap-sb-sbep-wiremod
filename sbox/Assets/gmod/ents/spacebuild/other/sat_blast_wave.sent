@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/sat_blast_wave.prefab",
+  "Title": "sat_blast_wave",
+  "Description": "sat_blast_wave (sat_blast_wave)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,64 @@
+{
+  "RootObject": {
+    "__guid": "127dd750-ef78-89bf-3380-6248e7ec83b6",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "generator_liquid_water",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.2,0.2,0.2",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "ece276f5-3805-afe3-ad2b-5521e14ba6a1",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 0.2,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "c475a6a3-8c87-c86c-ef23-4faa4c67ae2a",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "models/dev/box.vmdl"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "a9c2b661-7d14-8df8-b1f4-221493e5b452",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "IsTrigger": false,
+        "Scale": "50,50,50"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "b6ec4b4b-75b2-7ae0-9ddc-3afd63475982",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "72fc1de5-bf00-19c8-1b6d-177c9a296cae",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "generator_liquid_water"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

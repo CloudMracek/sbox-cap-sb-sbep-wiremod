@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/memory/gate_srlatch.prefab",
+  "Title": "SR-Latch",
+  "Description": "Outputs 1 when set (S) until it gets reset (R). Inputs: S, R.",
+  "Category": "Wire/Gates/Memory",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

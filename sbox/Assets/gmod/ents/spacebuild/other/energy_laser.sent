@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/energy_laser.prefab",
+  "Title": "energy_laser",
+  "Description": "energy_laser (energy_laser)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

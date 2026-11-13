@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/visuals/gmod_wire_trail.prefab",
+  "Title": "Wire Trail",
+  "Description": "Spawns a wired trail.",
+  "Category": "Wire/Visuals",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

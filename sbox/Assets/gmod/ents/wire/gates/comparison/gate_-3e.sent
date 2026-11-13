@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/comparison/gate_-3e.prefab",
+  "Title": "Greater Than",
+  "Description": "Wire gate Greater Than Inputs: A, B.",
+  "Category": "Wire/Gates/Comparison",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

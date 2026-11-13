@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/energy_pulse.prefab",
+  "Title": "energy_pulse",
+  "Description": "energy_pulse (energy_pulse)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/vehicle_control/gmod_wire_vehicle.prefab",
+  "Title": "Wire Vehicle Controller",
+  "Description": "Spawn/link a Wire Vehicle controller.",
+  "Category": "Wire/Vehicle Control",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

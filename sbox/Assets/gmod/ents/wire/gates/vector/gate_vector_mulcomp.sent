@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/vector/gate_vector_mulcomp.prefab",
+  "Title": "Multiplication (component)",
+  "Description": "Multiplies a vector by a number. Inputs: A, B.",
+  "Category": "Wire/Gates/Vector",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

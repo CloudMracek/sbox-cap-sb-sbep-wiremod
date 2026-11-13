@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/generators/generator_gas_steam.prefab",
+  "Title": "Water Heater",
+  "Description": "Water Heater (generator_gas_steam)",
+  "Category": "Spacebuild/Generators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

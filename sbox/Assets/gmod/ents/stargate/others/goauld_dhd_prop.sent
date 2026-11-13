@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/goauld_dhd_prop.prefab",
+  "Title": "Goa'uld DHD",
+  "Description": "Goa'uld DHD (goauld_dhd_prop)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

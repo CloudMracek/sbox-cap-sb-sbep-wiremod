@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "506407d6-f399-445c-4ce4-ba650b4e9597",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_graphics_tablet",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "fe010f75-acbb-5f90-5570-82cb6f94a850",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "3f93fa53-1a13-02fb-fdbc-83c435566f71",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/kobilica/wiremonitorbig.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "92239937-41f7-2813-9ea9-cfdbc45e85cf",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/kobilica/wiremonitorbig.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "1a885456-d615-f136-6bfd-ed62c90fb2af",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "ba522e7b-921d-aa77-2d8a-b19078ff9cc3",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_graphics_tablet"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

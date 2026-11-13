@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/arithmetic/gate_ceil.prefab",
+  "Title": "Ceiling (Round up)",
+  "Description": "Wire gate Ceiling (Round up) Inputs: A.",
+  "Category": "Wire/Gates/Arithmetic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

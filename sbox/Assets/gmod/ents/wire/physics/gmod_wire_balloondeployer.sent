@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/physics/gmod_wire_balloondeployer.prefab",
+  "Title": "Wire Balloon Deployer",
+  "Description": "Spawns a balloon deployer for use with the wire system.",
+  "Category": "Wire/Physics",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

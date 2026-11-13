@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/stargate/gate_getblocked.prefab",
+  "Title": "Get stargate blocked",
+  "Description": "Wire gate Get stargate blocked Inputs: Ent.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

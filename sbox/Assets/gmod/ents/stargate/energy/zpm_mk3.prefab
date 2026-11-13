@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "fb5e347e-1000-7382-f2ac-4f5a719a1635",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "zpm_mk3",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "3b1ef8fd-f517-2f56-6d76-03ebb59fb46b",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "d7aea776-4f37-8bc2-e2c1-3a43ebdfe266",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/pg_props/pg_zpm/pg_zpm.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "1c815e40-3d0b-d5c5-11a9-c57e3e6cf47d",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/pg_props/pg_zpm/pg_zpm.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "a407d872-80de-2355-c728-3bd394aa47be",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "239539d5-081b-f1b6-cda1-100e29a1c46d",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "zpm_mk3"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "57ee721e-aadf-09dc-26f1-4bf74af641ab",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

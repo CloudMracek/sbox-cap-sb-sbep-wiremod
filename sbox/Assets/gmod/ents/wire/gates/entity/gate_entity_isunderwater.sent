@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/entity/gate_entity_isunderwater.prefab",
+  "Title": "Is Under Water",
+  "Description": "Wire gate Is Under Water Inputs: Ent.",
+  "Category": "Wire/Gates/Entity",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

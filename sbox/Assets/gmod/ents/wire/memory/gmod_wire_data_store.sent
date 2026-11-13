@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/memory/gmod_wire_data_store.prefab",
+  "Title": "Wire Data Storer",
+  "Description": "Spawns a data store.",
+  "Category": "Wire/Memory",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

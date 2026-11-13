@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/sg_vehicle_base.prefab",
+  "Title": "Stargate Vehicle Base",
+  "Description": "Stargate Vehicle Base (sg_vehicle_base)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

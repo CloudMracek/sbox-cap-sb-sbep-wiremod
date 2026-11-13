@@ -1,0 +1,70 @@
+{
+  "RootObject": {
+    "__guid": "8fd1881f-a608-77e4-f90c-71dc8b06f3f4",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gravitycontroller",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.3,0.3,0.3",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "39f7830c-af57-527d-f438-c7d624e2f9db",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 0.3,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "720d79cd-fbd4-775b-32da-6c725b62780a",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "models/dev/box.vmdl"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "acf95a50-bad6-cc3b-b670-232d691393a4",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "IsTrigger": false,
+        "Scale": "50,50,50"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "8c670903-0869-e8ab-70f0-6c3e2a300be3",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "48225a22-ff3c-640d-9212-f3b85af2c41c",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gravitycontroller"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "295c5501-6c6e-d8c4-fd54-cfaa96eb22af",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

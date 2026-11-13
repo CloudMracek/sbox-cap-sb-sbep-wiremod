@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/asgard_beam.prefab",
+  "Title": "Asgard Beam Weapon",
+  "Description": "Asgard Beam Weapon (asgard_beam)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/generators/generator_liquid_hvywater.prefab",
+  "Title": "Heavy Water Electrolyzer",
+  "Description": "Heavy Water Electrolyzer (generator_liquid_hvywater)",
+  "Category": "Spacebuild/Generators",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

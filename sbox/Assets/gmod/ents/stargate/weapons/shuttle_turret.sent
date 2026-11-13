@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/weapons/shuttle_turret.prefab",
+  "Title": "302 Turret",
+  "Description": "302 Turret (shuttle_turret)",
+  "Category": "Stargate/Weapons",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

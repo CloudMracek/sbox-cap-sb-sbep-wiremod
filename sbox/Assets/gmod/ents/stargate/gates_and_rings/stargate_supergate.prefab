@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "76ed21f3-aa9a-c451-594b-bfb11a2684fa",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_supergate",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "4bdd6921-340d-3bd0-ea66-a54a3a8e0919",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "620f1911-8133-e90f-ee4a-d01e47538843",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/supergate/circle.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "96d8ceb6-0b90-cd16-1723-6be74e3448b4",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/supergate/circle.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "6cee6cc7-c35e-2f4e-3465-2510d0dd6b41",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "6a47393f-2307-ec11-64a9-42b8048b82fe",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "stargate_supergate"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "bec95b6c-e227-c6a2-4124-e800b73bc963",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

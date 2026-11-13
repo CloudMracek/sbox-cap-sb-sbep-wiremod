@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/sbep/sbep_base_sprite.prefab",
+  "Title": "SBEP Sprite",
+  "Description": "SBEP Sprite (sbep_base_sprite)",
+  "Category": "SBEP",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

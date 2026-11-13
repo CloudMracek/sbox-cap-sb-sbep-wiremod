@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/trig/gate_quadratic.prefab",
+  "Title": "Quadratic Formula",
+  "Description": "Solves for X in the quadratic equation. Inputs: A, B, C.",
+  "Category": "Wire/Gates/Trig",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

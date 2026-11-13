@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/sg_turret_base.prefab",
+  "Title": "Stargate Turret Base",
+  "Description": "Stargate Turret Base (sg_turret_base)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

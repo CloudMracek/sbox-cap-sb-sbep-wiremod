@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/angle/gate_angle_derive.prefab",
+  "Title": "Delta",
+  "Description": "Outputs the rate of change of the angle. Inputs: A.",
+  "Category": "Wire/Gates/Angle",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

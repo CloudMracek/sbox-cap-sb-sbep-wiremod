@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/time/gate_osdate.prefab",
+  "Title": "OS Date",
+  "Description": "Outputs the date on the server in days.",
+  "Category": "Wire/Gates/Time",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

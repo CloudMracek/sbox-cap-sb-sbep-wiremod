@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/input_output/keyboard_interaction/gmod_wire_textreceiver.prefab",
+  "Title": "Wire Text Receiver",
+  "Description": "Spawns a text receiver for use with the wire system.",
+  "Category": "Wire/Input, Output/Keyboard Interaction",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

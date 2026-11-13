@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/others/call_forwarding_device.prefab",
+  "Title": "CFD",
+  "Description": "CFD (call_forwarding_device)",
+  "Category": "Stargate/Others",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

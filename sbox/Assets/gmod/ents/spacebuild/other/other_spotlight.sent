@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/other_spotlight.prefab",
+  "Title": "Spotlight",
+  "Description": "Spotlight (other_spotlight)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

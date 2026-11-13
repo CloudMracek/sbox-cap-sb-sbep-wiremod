@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/logic/gate_or.prefab",
+  "Title": "Or (Any)",
+  "Description": "Wire gate Or (Any) Inputs: A, B, C, D, E, F, G, H.",
+  "Category": "Wire/Gates/Logic",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

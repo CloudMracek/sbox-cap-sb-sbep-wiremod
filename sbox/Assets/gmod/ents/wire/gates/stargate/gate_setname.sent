@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/stargate/gate_setname.prefab",
+  "Title": "Set stargate name",
+  "Description": "Wire gate Set stargate name Inputs: Ent, Name, Set.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

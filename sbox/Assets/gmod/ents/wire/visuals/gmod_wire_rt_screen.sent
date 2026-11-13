@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/visuals/gmod_wire_rt_screen.prefab",
+  "Title": "Improved RT Screen",
+  "Description": "Places Render Target screens",
+  "Category": "Wire/Visuals",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

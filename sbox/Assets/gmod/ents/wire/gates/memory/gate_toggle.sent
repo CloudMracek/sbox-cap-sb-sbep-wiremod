@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/memory/gate_toggle.prefab",
+  "Title": "Toggle (Edge triggered)",
+  "Description": "Toggles its output between two values when Clk changes. Inputs: Clk, OnValue, OffValue.",
+  "Category": "Wire/Gates/Memory",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

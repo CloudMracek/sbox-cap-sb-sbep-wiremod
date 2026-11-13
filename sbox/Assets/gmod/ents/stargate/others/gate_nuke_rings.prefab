@@ -1,0 +1,70 @@
+{
+  "RootObject": {
+    "__guid": "230cd58e-6aef-ba20-d66e-1a54f1953bbf",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gate_nuke_rings",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.3,0.3,0.3",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "c6b2e70d-649a-58b8-3791-7610c1907206",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 0.3,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "59b2b308-6242-1643-0a3b-6f010cb3c525",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "models/dev/box.vmdl"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "3e08833d-cdb2-b8a4-6201-0af44a3caf92",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "IsTrigger": false,
+        "Scale": "50,50,50"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "7a436a4b-93fc-de5e-b73e-20b83d304b53",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "3f5a42ae-b504-f3e8-b52c-81e84a32772c",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gate_nuke_rings"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "44c0cf5c-25b2-f845-af6d-11fc18df09ec",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

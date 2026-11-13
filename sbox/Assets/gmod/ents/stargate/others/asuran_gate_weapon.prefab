@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "2239afba-9007-7a06-d8ae-98345ac6b8fd",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "asuran_gate_weapon",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "1f2352a1-a85c-7134-c2d0-8bbeaba7b3b7",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "758bef74-0242-f402-5403-03d338a69a7f",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/gateweapon/gateweapon.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "fff57620-b656-8417-7d23-86e180d09d3b",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/gateweapon/gateweapon.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "7307e40d-a3c7-201f-94d6-df2758219cbd",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "a2b75847-2b66-5822-1d6c-15231449ada5",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "asuran_gate_weapon"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "14ab20d9-25ba-233c-afd7-7d0795040993",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

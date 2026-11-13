@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/sbep/sbep_base_door_controller.prefab",
+  "Title": "Door Controller",
+  "Description": "To open and close.",
+  "Category": "SBEP",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

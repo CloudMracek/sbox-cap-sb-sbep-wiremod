@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/stargate/gate_getatlantistpgroup.prefab",
+  "Title": "Get atlantis transporter group",
+  "Description": "Wire gate Get atlantis transporter group Inputs: Ent.",
+  "Category": "Wire/Gates/StarGate",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

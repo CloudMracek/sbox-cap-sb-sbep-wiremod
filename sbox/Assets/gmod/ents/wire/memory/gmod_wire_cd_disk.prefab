@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "20a46803-05fe-884e-e1db-b849a282bc82",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_cd_disk",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "f4169a58-b405-c5bc-c513-3d1d2cf5c3aa",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "a556eb60-9fc7-cce8-ba4d-f05a91739799",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/venompapa/wirecd_medium.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "bd4077f1-a6ac-3674-447e-17f107622908",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/venompapa/wirecd_medium.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "42b24f4c-fbc9-d18a-5f1a-21d651dd8163",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "1a8bc7ab-74c5-6ba5-628c-96013e86dacc",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_cd_disk"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

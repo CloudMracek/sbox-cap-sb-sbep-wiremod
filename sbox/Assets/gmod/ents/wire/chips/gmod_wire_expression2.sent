@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/chips/gmod_wire_expression2.prefab",
+  "Title": "Expression 2",
+  "Description": "A chip that runs an Expression 2 script. Upload code from the Expression 2 editor.",
+  "Category": "Wire/Chips",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

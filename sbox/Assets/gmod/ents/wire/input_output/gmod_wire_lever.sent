@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/input_output/gmod_wire_lever.prefab",
+  "Title": "Wire Analog Lever",
+  "Description": "Spawns a Lever for use with the wire system.",
+  "Category": "Wire/Input, Output",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

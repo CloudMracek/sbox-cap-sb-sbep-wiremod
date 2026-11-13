@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/weapons/directional_nuke.prefab",
+  "Title": "Shaped Charge",
+  "Description": "Shaped Charge (directional_nuke)",
+  "Category": "Stargate/Weapons",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

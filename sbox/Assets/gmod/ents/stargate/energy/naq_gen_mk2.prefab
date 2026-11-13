@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "c73ebd4d-c103-b090-6843-723cf0cdf4e4",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "naq_gen_mk2",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "02243104-a807-f847-9f4b-4449dc24f0dd",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "0f6b3d53-55eb-507d-8b03-f69ffbbe8744",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/markjaw/naquadah_generator.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "8938355b-7904-69fb-bac5-26e640105a62",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/markjaw/naquadah_generator.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "467aa7e4-1fba-0fdd-c9f6-e922c0f27578",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "166ab04e-20e6-bae1-082c-ae2ac7bef781",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "naq_gen_mk2"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "7e1d2fc5-3a6b-8ec7-4431-c7119a95d100",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

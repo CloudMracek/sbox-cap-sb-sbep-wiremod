@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/visuals/lights/gmod_wire_light.prefab",
+  "Title": "Wire Light",
+  "Description": "Spawns a Light for use with the wire system.",
+  "Category": "Wire/Visuals/Lights",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

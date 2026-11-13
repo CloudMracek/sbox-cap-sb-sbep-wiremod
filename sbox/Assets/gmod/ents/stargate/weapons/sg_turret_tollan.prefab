@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "72632c5a-7a89-d6cf-635e-ee2ca5ff3943",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sg_turret_tollan",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "2e8fa451-0253-dde1-fd38-e51ec0ca7b41",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "2862aed9-ba31-f56f-0709-a8da4beeb51a",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/ioncannon/ioncannon_stand.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "50b2beb4-624a-cd1a-f711-ade68079d99e",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/ioncannon/ioncannon_stand.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "c2fa79ff-7486-35a7-0d33-481e20d40b67",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "46c2cdb6-33e1-e068-c873-dbd9e2318cf3",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "sg_turret_tollan"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "cd9fb763-b0f9-9838-242b-7e27457e7fe3",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

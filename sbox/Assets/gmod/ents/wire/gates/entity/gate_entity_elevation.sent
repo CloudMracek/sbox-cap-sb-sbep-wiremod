@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/entity/gate_entity_elevation.prefab",
+  "Title": "Elevation",
+  "Description": "Gets the difference in elevation from the entity to the position. Inputs: Entity, Position.",
+  "Category": "Wire/Gates/Entity",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

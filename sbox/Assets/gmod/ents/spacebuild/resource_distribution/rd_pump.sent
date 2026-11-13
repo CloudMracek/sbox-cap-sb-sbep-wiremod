@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/resource_distribution/rd_pump.prefab",
+  "Title": "RD Pump",
+  "Description": "Base RD Pump",
+  "Category": "Spacebuild/Resource Distribution",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

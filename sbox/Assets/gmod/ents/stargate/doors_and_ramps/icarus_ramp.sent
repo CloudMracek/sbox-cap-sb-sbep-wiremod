@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/doors_and_ramps/icarus_ramp.prefab",
+  "Title": "Icarus Ramp",
+  "Description": "Icarus Ramp (icarus_ramp)",
+  "Category": "Stargate/Doors and Ramps",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

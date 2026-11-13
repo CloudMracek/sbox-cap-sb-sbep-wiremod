@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "9e2784bc-832a-d60a-686a-0a3fdeb48c68",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_relay",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "27cdee03-d8ca-9e5b-5005-66fa3a3ae5ca",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "304a425f-4e4c-447b-9882-406d839e873f",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/kobilica/relay.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "22fce6db-2053-122f-004a-eb61cbe37aae",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/kobilica/relay.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "99f1fd6e-9f20-ff61-e023-50d38a41c3a9",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "33c95c34-2c03-4c76-7a49-bc4bdf9bdcbe",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_relay"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/stargate/ships/sg_vehicle_glider.prefab",
+  "Title": "Death Glider",
+  "Description": "Death Glider (sg_vehicle_glider)",
+  "Category": "Stargate/Ships",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

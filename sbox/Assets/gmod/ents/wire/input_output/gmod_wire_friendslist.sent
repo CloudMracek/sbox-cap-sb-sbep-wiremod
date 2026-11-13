@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/input_output/gmod_wire_friendslist.prefab",
+  "Title": "Wire Friends List",
+  "Description": "Spawns a friends list entity for use with the wire system.",
+  "Category": "Wire/Input, Output",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

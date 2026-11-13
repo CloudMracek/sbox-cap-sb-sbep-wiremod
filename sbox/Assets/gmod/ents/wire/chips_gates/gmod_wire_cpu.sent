@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/chips_gates/gmod_wire_cpu.prefab",
+  "Title": "Wire ZCPU",
+  "Description": "Spawns a central processing unit",
+  "Category": "Wire/Chips, Gates",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

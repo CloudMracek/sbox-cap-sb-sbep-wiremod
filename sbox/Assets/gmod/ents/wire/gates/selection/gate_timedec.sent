@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/wire/gates/selection/gate_timedec.prefab",
+  "Title": "Time/Date decoder",
+  "Description": "Converts a Time in seconds and a Date in years a human-readable format. Inputs: Time, Date.",
+  "Category": "Wire/Gates/Selection",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

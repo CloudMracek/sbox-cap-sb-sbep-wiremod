@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "cfb35630-07e1-093f-3c5d-8243353666ab",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "arthur_mantle",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "fb5134e0-f343-ef88-2df6-41fcb1dae8d0",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "eacb7cac-f0c6-0fbb-d430-0e7b63c8aa35",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/markjaw/merlin_device.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "08372f23-9df4-afcc-8996-eeabac2fc579",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/markjaw/merlin_device.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "ce3c9dfa-7853-c5bc-02c8-f69e39506acf",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "ec94ffdc-3d1d-50bf-e321-63bf5e82be2d",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "arthur_mantle"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "2e8b7c18-8f28-b20b-c2a0-5909864ed3c2",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

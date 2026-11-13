@@ -1,0 +1,63 @@
+{
+  "RootObject": {
+    "__guid": "8fe29f28-bdd3-9552-ca83-e3fac4283196",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gmod_wire_exit_point",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "674ebd60-d20e-7966-77f1-62bf210496b4",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": true
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "39445490-cd37-1ba5-a70b-0e0a19b74aab",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_range.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "10618f56-94b8-cfad-b145-dfe4ee09b9d1",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/jaanus/wiretool/wiretool_range.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "b80e3749-5d83-b7cf-f5b0-907cd3bf670b",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "9f1a3662-ff6c-7160-1a6f-12aa0dd91811",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "gmod_wire_exit_point"
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

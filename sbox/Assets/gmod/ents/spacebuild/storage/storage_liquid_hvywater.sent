@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/storage/storage_liquid_hvywater.prefab",
+  "Title": "Heavy Water Tank",
+  "Description": "Heavy Water Tank (storage_liquid_hvywater)",
+  "Category": "Spacebuild/Storage",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

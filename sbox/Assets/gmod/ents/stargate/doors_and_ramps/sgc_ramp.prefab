@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "6a38920b-59df-d44c-82ad-7edc4fb0d8e2",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sgc_ramp",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "2d7dafaf-f0c2-29d3-742f-735f2e00a342",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "8edb742a-16e4-b58d-0979-6f7026295b49",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/zup/ramps/sgc_ramp.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "49bfc791-8235-8956-3586-0e9f214bebe7",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/zup/ramps/sgc_ramp.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "b194f152-c8a9-dc6a-f26b-24ae67f58bdb",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "803d6da4-d185-a50f-74c3-7278b06c8286",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "sgc_ramp"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "af5ac232-6885-957c-59dd-230d46d2e4ae",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

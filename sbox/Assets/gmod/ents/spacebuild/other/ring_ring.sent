@@ -1,0 +1,10 @@
+{
+  "Prefab": "gmod/ents/spacebuild/other/ring_ring.prefab",
+  "Title": "ring_ring",
+  "Description": "ring_ring (ring_ring)",
+  "Category": "Spacebuild/Other",
+  "IncludeCode": false,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

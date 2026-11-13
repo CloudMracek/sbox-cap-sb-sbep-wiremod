@@ -1,0 +1,69 @@
+{
+  "RootObject": {
+    "__guid": "b58863fe-7ac2-ff00-b27f-ec3085f94ddd",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sg_vehicle_gate_glider",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "removable",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Wire.Sbox.SentScale",
+        "__guid": "10954aba-8298-b871-cf30-bc6aa856b975",
+        "__enabled": true,
+        "Flags": 0,
+        "Scale": 1,
+        "Face": false
+      },
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "66702860-392e-cea9-4f9d-579517936c37",
+        "__enabled": true,
+        "Flags": 0,
+        "Model": "gmod/models/iziraider/gateglider/gateglider.vmdl"
+      },
+      {
+        "__type": "Sandbox.ModelCollider",
+        "__guid": "1077a6a0-38c5-495c-e2c8-e6403b8523df",
+        "__enabled": true,
+        "Flags": 0,
+        "IsTrigger": false,
+        "Model": "gmod/models/iziraider/gateglider/gateglider.vmdl"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "a964ff2f-5393-11cd-794b-e953cf9d25f1",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Wire.Sbox.DeviceEntity",
+        "__guid": "158e9778-033a-8f60-f915-ed493ad43155",
+        "__enabled": true,
+        "Flags": 0,
+        "ClassKey": "sg_vehicle_gate_glider"
+      },
+      {
+        "__type": "Wire.Sbox.CapVisual",
+        "__guid": "7f36e4f3-695e-3abb-9aed-816f595348da",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ]
+  },
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

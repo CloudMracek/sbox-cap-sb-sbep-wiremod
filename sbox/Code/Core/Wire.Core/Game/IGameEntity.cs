@@ -480,6 +480,8 @@ public interface IGamePlayer : IGameEntity
 	bool IsSuperAdmin();
 	/// <summary>Player:LocalEyeAngles(): the view angles relative to the vehicle the player sits in (EyeAngles outside one), degrees.</summary>
 	Ang LocalEyeAngles();
+	/// <summary>Player:SetEyeAngles(ang): turns the view to the angle.</summary>
+	void SetEyeAngles( Ang angles ) { }
 	/// <summary>Player:SteamID64(): the 64-bit Steam id as a decimal string.</summary>
 	string SteamID64();
 	/// <summary>Player:AccountID(): the 32-bit Steam account id (-1 for bots).</summary>
@@ -595,6 +597,8 @@ public interface IGamePhysics
 	double GetStress();
 	/// <summary>PhysObj:GetFrictionSnapshot(): the current contacts.</summary>
 	IReadOnlyList<FrictionContact> GetFrictionSnapshot();
+	/// <summary>PhysObj:Wake(): wakes the body from sleep.</summary>
+	void Wake() { }
 	bool IsAsleep();
 	bool IsGravityEnabled();
 	bool IsPenetrating();

@@ -17,6 +17,19 @@ public sealed class WireHooks
 	readonly List<(object Key, Action<IGamePlayer, bool> Fn)> presence = new();
 	readonly List<(object Key, Action<IGamePlayer, IGameEntity> Fn)> enter = new();
 
+	readonly List<(object Key, Action<IGameEntity> Fn)> removed = new();
+	readonly List<(object Key, Action<IGameEntity, GameDamage> Fn)> damaged = new();
+
+	public void OnEntityRemoved( object key, Action<IGameEntity> fn ) { RemoveEntityRemoved( key ); removed.Add( (key, fn) ); }
+	public void RemoveEntityRemoved( object key ) => removed.RemoveAll( s => ReferenceEquals( s.Key, key ) );
+	/// <summary>hook.Run("EntityRemoved", ent) for the wire devices.</summary>
+	public void EntityRemoved( IGameEntity ent ) { foreach ( var s in removed.ToArray() ) s.Fn( ent ); }
+
+	public void OnEntityDamaged( object key, Action<IGameEntity, GameDamage> fn ) { RemoveEntityDamaged( key ); damaged.Add( (key, fn) ); }
+	public void RemoveEntityDamaged( object key ) => damaged.RemoveAll( s => ReferenceEquals( s.Key, key ) );
+	/// <summary>hook.Run("PostEntityTakeDamage", ent, dmg) for the wire devices.</summary>
+	public void PostEntityTakeDamage( IGameEntity ent, GameDamage dmg ) { foreach ( var s in damaged.ToArray() ) s.Fn( ent, dmg ); }
+
 	public void OnEnterVehicle( object key, Action<IGamePlayer, IGameEntity> fn ) { RemoveEnter( key ); enter.Add( (key, fn) ); }
 	public void RemoveEnter( object key ) => enter.RemoveAll( s => ReferenceEquals( s.Key, key ) );
 	/// <summary>hook.Run("PlayerEnteredVehicle", ply, vehicle) for the wire devices.</summary>

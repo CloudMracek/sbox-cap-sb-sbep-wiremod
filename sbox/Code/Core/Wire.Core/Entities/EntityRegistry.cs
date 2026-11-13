@@ -48,6 +48,9 @@ public static class EntityRegistry
 		Add( w => new WirePixel( w ) );
 		Add( w => new WireScreen( w ) );
 		Add( w => new WireOscilloscope( w ) );
+		Add( w => new WireGraphicsTablet( w ) );
+		Add( w => new WireUser( w ) );
+		Add( w => new WireTrigger( w ) );
 		Add( w => new WireInteractiveProp( w ) );
 		Add( w => new WireDigitalScreen( w ) );
 		Add( w => new WireConsoleScreen( w ) );

@@ -298,6 +298,8 @@ public interface IGameEntity : IWireEntity, ILuaTypeName
 	void SetLocalAngles( Ang ang ) { }
 	/// <summary>Entity:SetModel(path).</summary>
 	void SetModel( string model ) { }
+	/// <summary>Entity:Use(activator, caller): runs the entity's use handler as if the player pressed it.</summary>
+	void Use( IGamePlayer? activator, IGameEntity? caller ) { }
 	/// <summary>Entity:SetParent(parent) (null unparents).</summary>
 	void SetParent( IGameEntity? parent ) { }
 	/// <summary>Entity:FollowBone(parent, bone); (null, 0) stops following.</summary>

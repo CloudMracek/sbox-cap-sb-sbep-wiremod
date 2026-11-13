@@ -363,6 +363,8 @@ class FakePlayer : FakeEntity, IGamePlayer
 	public double Deaths() => DeathCount;
 	public int Team() => TeamIndex;
 	public double TimeConnected() => Connected;
+	public readonly List<(Ang Eye, bool Enabled, bool Rot, bool FP, bool FY)> EyePodStates = new();
+	public void UpdateEyePodState( Ang eyeAng, bool enabled, bool rotate90, bool freezePitch, bool freezeYaw ) => EyePodStates.Add( (eyeAng, enabled, rotate90, freezePitch, freezeYaw) );
 	public bool InVehicle() => InVeh;
 	public IGameEntity? GetVehicle() => Vehicle_;
 	public IReadOnlyList<IGameEntity> GetWeapons() => Weapons;

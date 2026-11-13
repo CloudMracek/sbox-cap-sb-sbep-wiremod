@@ -63,6 +63,10 @@ public static class EntityRegistry
 		Add( w => new WireCdDisk( w ) );
 		Add( w => new WireCdLock( w ) );
 		Add( w => new WireCdRay( w ) );
+		Add( w => new WireTargetFinder( w ) );
+		Add( w => new WireWaterSensor( w ) );
+		Add( w => new WireVehicle( w ) );
+		Add( w => new WireEyePod( w ) );
 		Add( w => new WireLasReceiver( w ) );
 		Add( w => new WireDetonator( w ) );
 		Add( w => new WireDamageDetector( w ) );

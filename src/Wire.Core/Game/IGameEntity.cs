@@ -419,6 +419,8 @@ public interface IGamePlayer : IGameEntity
 	/// <summary>Seconds since the player connected.</summary>
 	double TimeConnected();
 	bool InVehicle();
+	/// <summary>The eye pod's "UpdateEyePodState" usermessage to this player: the client then locks the view (angle, enabled, rotate90, freezePitch, freezeYaw).</summary>
+	void UpdateEyePodState( Ang eyeAng, bool enabled, bool rotate90, bool freezePitch, bool freezeYaw ) { }
 	/// <summary>The seat the player sits in, null if none.</summary>
 	IGameEntity? GetVehicle();
 	IReadOnlyList<IGameEntity> GetWeapons();
@@ -543,8 +545,8 @@ public interface IGamePlayer : IGameEntity
 public sealed class GameUserCmd
 {
 	/// <summary>CUserCmd:GetMouseX() / GetMouseY(): the mouse movement this command, in raw counts.</summary>
-	public double MouseX { get; init; }
-	public double MouseY { get; init; }
+	public double MouseX { get; set; }
+	public double MouseY { get; set; }
 	/// <summary>CUserCmd:GetForwardMove() / GetSideMove() / GetUpMove(): the wished speeds in inches per second (side positive to the right).</summary>
 	public double ForwardMove { get; init; }
 	public double SideMove { get; init; }

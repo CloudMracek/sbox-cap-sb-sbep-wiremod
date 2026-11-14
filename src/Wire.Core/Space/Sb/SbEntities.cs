@@ -118,6 +118,7 @@ public static class SbEntities
 		Ent.OtherProbe.LoadClient();
 		Ent.OtherScreen.LoadClient();
 		Ent.RdPump.LoadClient();
+		Ent.ResourceNode.LoadClient();
 		Ent.OtherScreen.Load();
 		Ent.RdPump.Load();
 	}

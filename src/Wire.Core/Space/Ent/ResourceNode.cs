@@ -13,9 +13,9 @@ namespace Wire.Space.Ent;
 
 /// <summary>
 /// lua/entities/resource_node/shared.lua and init.lua: the Resource Node (ENT.Base = "base_gmodentity").
-/// cl_init.lua is the client side (not translated here).
+/// cl_init.lua is the client side (ResourceNodeClInit.cs).
 /// </summary>
-public class ResourceNode : Entity
+public partial class ResourceNode : Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

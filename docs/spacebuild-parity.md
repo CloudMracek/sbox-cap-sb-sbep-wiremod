@@ -29,7 +29,7 @@ Plan (dependency order):
 | autorun/client/cl_caf_autostart.lua | 820 | - | client / vgui / effect | missing |
 | autorun/inputs.lua | 183 | - | CAF framework / API | missing |
 | autorun/resources_api.lua | 210 | - | CAF framework / API | missing |
-| autorun/server/sv_caf_autostart.lua | 572 | - | CAF framework / API | missing |
+| autorun/server/sv_caf_autostart.lua | 572 | Space/Caf/SvCafAutostart.cs | CAF2 partial class; file.Find/include loops are the `CAF2.Includes` registry | translated 1:1 |
 | caf/addons/client/lifesupport.lua | 502 | - | client / vgui / effect | missing |
 | caf/addons/client/lifesupport1.lua | 90 | - | client / vgui / effect | missing |
 | caf/addons/client/lifesupport2.lua | 90 | - | client / vgui / effect | missing |
@@ -40,7 +40,7 @@ Plan (dependency order):
 | caf/addons/client/spacebuild.lua | 345 | - | client / vgui / effect | missing |
 | caf/addons/server/lifesupport.lua | 692 | Space/LifeSupport.cs |  | written-by-reading |
 | caf/addons/server/lsents.lua | 59 | Entities/SpaceLife.cs (overlay list) |  | written-by-reading |
-| caf/addons/server/resourcedistribution.lua | 1542 | Space/RdSystem.cs (+ Entities/RdDevice.cs wrappers) |  | written-by-reading |
+| caf/addons/server/resourcedistribution.lua | 1542 | Space/Rd/ResourceDistributionServer.cs (RD) | RdSystem.cs deleted; entities/tools/tests use the Lua names | translated 1:1 |
 | caf/addons/server/spacebuild.lua | 1297 | Space/SbSystem.cs (SbEnv, SpaceEnv, PlanetEnv ...) |  | written-by-reading |
 | caf/addons/shared/resourcedistribution.lua | 54 | - | comment block only | n/a |
 | caf/core/client/cl_tab.lua | 25 | - | client / vgui / effect | missing |
@@ -48,7 +48,7 @@ Plan (dependency order):
 | caf/core/server/module_loader.lua | 175 | - | CAF framework / API | missing |
 | caf/core/server/tool_ents.lua | 172 | - | CAF framework / API | missing |
 | caf/core/shared/caf_tools.lua | 295 | - | CAF framework / API | missing |
-| caf/core/shared/sh_general_caf.lua | 273 | - | CAF framework / API | missing |
+| caf/core/shared/sh_general_caf.lua | 273 | Space/Caf/ShGeneralCaf.cs | CAF2 partial class | translated 1:1 |
 | caf/core/shared/tool_helpers.lua | 521 | - | CAF framework / API | missing |
 | caf/core/shared/tool_manifest.lua | 41 | - | CAF framework / API | missing |
 | caf/languagevars/defaults.lua | 410 | - | CAF framework / API | missing |
@@ -225,7 +225,7 @@ Plan (dependency order):
 | entities/storage_liquid_water/init.lua | 98 | StorageLiquidWater (Entities/SpaceStorage.cs) |  | written-by-reading |
 | entities/storage_liquid_water/shared.lua | 5 | StorageLiquidWater (Entities/SpaceStorage.cs) | folded into the class (fields only) | written-by-reading |
 | includes/modules/arraylist.lua | 379 | - | Lua helper module | missing |
-| includes/modules/cache.lua | 116 | - | Lua helper module | missing |
+| includes/modules/cache.lua | 116 | Space/Caf/Cache.cs | | translated 1:1 |
 | includes/modules/caf_util.lua | 22 | - | Lua helper module | missing |
 | includes/modules/customarmor.lua | 67 | - | Lua helper module | missing |
 | includes/modules/customattack.lua | 89 | - | Lua helper module | missing |
@@ -253,3 +253,7 @@ Plan (dependency order):
 ## Done log
 
 - step 1 inventory written.
+- CAF core: cache.lua, sh_general_caf.lua, sv_caf_autostart.lua translated (Space/Caf), shim gained sql, file, saverestore, RunConsoleCommand, ents.Create hook, Entity.Call.
+- RD core: resourcedistribution.lua translated as `RD` (Space/Rd/ResourceDistributionServer.cs); RdSystem.cs removed; RdDevice, ResourceNode, valves, link tools, CafTool and tests moved to it. `CAF2.Of(world)` includes the addons and fires InitPostEntity (CAF.Start).
+  - Interim in the entity layer (to be replaced when the entity files are translated): RdDevice constructor calls RegisterNonStorageDevice (base_rd3_entity does in Initialize); the one-way valve edits `GetNetTable(..).cons` as rd_one_way_valve does.
+  - Gaps: ClearEntities only removes shim entities (ents.GetByIndex); RD.Beam_* / BuildDupeInfo / ApplyDupeInfo work on shim `Entity` only (the WireNode devices have no EntityMods/NW vars yet); saverestore is an in-memory buffer; the umsg/ClearNets and UpdateNetworksAndEntities are as in the Lua (commented out / nil).

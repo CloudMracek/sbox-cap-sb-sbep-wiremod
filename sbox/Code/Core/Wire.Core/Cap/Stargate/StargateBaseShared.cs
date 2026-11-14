@@ -22,12 +22,10 @@ public abstract partial class StargateBase
 	public string PrintName = "stargate_base_entity";
 	public string Category = "Stargate Carter Addon Pack: Gates and Rings";
 	public string WireDebugName = "Stargate";
-	public bool IsStargate = true;
 	public bool IsGroupStargate = true;
 
 	// flags the properties and other code read off the gate (set by the gate classes)
 	public bool IsStargateOrlin, IsSupergate, StargateNoEHSelect, StargateHasSGCType, StargateTwoPoO, StargateHas9ChevSpecial;
-	public bool IsDHD => false;
 	public bool IsNewSlowDial;
 	public bool IsUniverseGate;
 	public bool StargateRingRotate;

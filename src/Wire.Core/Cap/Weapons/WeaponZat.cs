@@ -266,7 +266,7 @@ public class WeaponZat : Swep
 			else if ( cls == "event_horizon" )
 			{
 				// Event horizon! Make the shot go through! (This will make the zat only go through ONE (1!) time. So for any idiot, trying to shout the shot through 1000 gates: Be disappointed. It's not my intention to add idiotic-special cases!)
-				// GAP: event_horizon is not a scripted entity of the shim; Target, TeleportVectorWithEffect, EnterEffect and Sounds.Teleport come through Entity.EventHorizon (IEventHorizon).
+				// GAP (native stargate simulation only, until the cutover): its event_horizon is not a scripted entity of the shim; Target, TeleportVectorWithEffect, EnterEffect and Sounds.Teleport come through Entity.EventHorizon (IEventHorizon).
 				var eh = trace.Entity.EventHorizon;
 				if ( eh != null && IsValid( eh.Target ) && trace.Entity.GetForward().Dot( trace.Normal ) < 0 )
 				{

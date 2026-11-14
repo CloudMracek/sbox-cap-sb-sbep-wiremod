@@ -342,8 +342,9 @@ public sealed class PropDynamicOverride : Entity
 
 /// <summary>
 /// The event_horizon entity as the zat sees it (ENT.Target, ENT:TeleportVectorWithEffect, ENT:EnterEffect, ENT.Sounds.Teleport of
-/// lua/entities/event_horizon). GAP: the event horizon is not a scripted entity of the shim yet (the stargate simulation owns it), so the engine
-/// layer answers through <see cref="GmodWorld.EventHorizonOf"/>.
+/// lua/entities/event_horizon). The scripted <c>EventHorizonEntity</c> (Cap/EventHorizon) implements it. GAP until the cutover of the gate
+/// classes: the horizon of the native stargate simulation is not a scripted entity, the engine layer answers for it through
+/// <see cref="GmodWorld.EventHorizonOf"/>.
 /// </summary>
 public interface IEventHorizon
 {
@@ -366,12 +367,15 @@ public sealed partial class GmodWorld
 public partial class Entity
 {
 	/// <summary>The event_horizon members of this entity (null when it is none or the engine layer does not answer).</summary>
-	public IEventHorizon? EventHorizon => GetClass() == "event_horizon" ? World.EventHorizonOf?.Invoke( this ) : null;
+	public IEventHorizon? EventHorizon => GetClass() == "event_horizon" ? ( this as IEventHorizon ?? World.EventHorizonOf?.Invoke( this ) ) : null;
 }
 
 /// <summary>GAMEMODE of the base gamemode.</summary>
 public sealed class GamemodeTable
 {
 	/// <summary>GAMEMODE:SetPlayerSpeed(ply, walk, run).</summary>
+	/// <summary>GAMEMODE:AddDeathNotice(attacker, team1, inflictor, victim, team2): GAP, the engine layer draws the kill feed.</summary>
+	public void AddDeathNotice( string attacker, int team1, string inflictor, string victim, int team2 )
+		=> ClientDraw.Log( $"GAMEMODE:AddDeathNotice({attacker},{team1},{inflictor},{victim},{team2})" );
 	public void SetPlayerSpeed( Entity ply, double walk, double run ) { ply.AsPlayer?.SetWalkSpeed( walk ); ply.AsPlayer?.SetRunSpeed( run ); }
 }

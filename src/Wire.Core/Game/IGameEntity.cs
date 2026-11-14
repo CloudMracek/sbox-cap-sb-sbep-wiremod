@@ -627,6 +627,12 @@ public interface IGamePlayer : IGameEntity
 	void Spectate( int mode ) { }
 	/// <summary>Player:UnSpectate().</summary>
 	void UnSpectate() { }
+	/// <summary>Player:SpectateEntity(ent).</summary>
+	void SpectateEntity( IGameEntity? ent ) { }
+	/// <summary>Player:GodEnable().</summary>
+	void GodEnable() { }
+	/// <summary>Player:KillSilent(): GAP, a host without it falls back to Kill() (the death notice and the ragdoll are the host's).</summary>
+	void KillSilent() => Kill();
 	/// <summary>Player:Spawn(): the player respawns (stationary_railgun:Exit).</summary>
 	void Respawn() { }
 	/// <summary>Player:SetViewEntity(ent): the view is taken from the entity, null (NULL / the player) gives it back.</summary>

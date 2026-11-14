@@ -32,6 +32,8 @@ public sealed class DamageInfo
 {
 	public double Damage;
 	public Entity? Attacker, Inflictor;
+	/// <summary>CTakeDamageInfo:SetDamageForce(vec).</summary>
+	public Vec3 Force;
 	public int DamageType;
 	public int GetDamageType() => DamageType;
 	public Vec3 Position;

@@ -19,6 +19,8 @@ public sealed class CalcViewTable
 {
 	public Vec3 origin;
 	public Ang angles;
+	/// <summary>view.fov (event_horizon cl_init.lua).</summary>
+	public double? fov;
 }
 
 /// <summary>

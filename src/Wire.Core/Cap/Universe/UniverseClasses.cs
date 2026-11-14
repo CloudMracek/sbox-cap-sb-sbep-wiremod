@@ -21,6 +21,7 @@ public static class UniverseClasses
 		Wire.Cap.Stargate.StargateBase.RegisterEventHorizon();
 		Wire.Cap.Stargate.StargateBase.RegisterLib();
 		Wire.Cap.Stargate.StargateBaseCl.RegisterCl();
+		Wire.Cap.Horizon.EventHorizonEntity.Register( w );
 		StargateUniverse.RegisterEventHorizon();
 		list.Set( "CAP.Entity", new StargateUniverse().PrintName, "stargate_universe" );
 		list.Set( "CAP.Entity", new DhdUniverse().PrintName, "dhd_universe" );

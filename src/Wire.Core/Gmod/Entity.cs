@@ -111,7 +111,12 @@ public partial class Entity
 	public Entity? GetParent() => Backing != null ? World.WrapOrNull( Backing.GetParent() ) : parent;
 
 	// ---- appearance ----
-	public void SetModel( string m ) { model = m; }
+	public void SetModel( string m )
+	{
+		model = m;
+		// GAP: Source takes the bounds from the model collision data; the mdl hull (ModelBounds, tools/cap/mdl-bounds.py) stands in for scripted entities.
+		if ( Backing == null && ModelBounds.Table.TryGetValue( m, out var b ) ) { ObbMins = b.Mins; ObbMaxs = b.Maxs; }
+	}
 	public string GetModel() => Backing != null ? Backing.GetModel() : model;
 	/// <summary>Entity:__SetColor: the engine's SetColor (lua/stargate/server/entity.lua keeps it under this name).</summary>
 	public void __SetColor( WireColor c ) { color = c; Backing?.SetColor( c ); }
@@ -126,7 +131,7 @@ public partial class Entity
 	int renderMode;
 	public void SetUseType( int t ) { }
 	public void SetTrigger( bool b ) { trigger = b; }
-	public void SetSolid( int s ) { }
+	public void SetSolid( int s ) { solid = s; }
 	/// <summary>Entity:SetMoveType(MOVETYPE_*): only a player of the engine has one the shim can change.</summary>
 	public void SetMoveType( int m ) { if ( Backing is IGamePlayer p ) p.SetMoveType( m ); else moveType = m; }
 	int moveType;
@@ -212,8 +217,16 @@ public partial class Entity
 	/// <summary>Entity:SetMoveType(MOVETYPE_NOCLIP) stand-in for the players of the engine: only the engine knows it.</summary>
 	public bool IsOnGround() => Backing?.IsOnGround() ?? true;
 
+	/// <summary>
+	/// The callbacks (Touch, StartTouch, EndTouch, PhysicsCollide, PhysicsSimulate) the event horizon replaced by a dummy function for a moment
+	/// (<c>e[v] = function() end</c> of ENT:TeleportEntity). GAP: a C# virtual cannot be replaced per instance; the shim dispatch and the engine
+	/// layer skip the callbacks named here.
+	/// </summary>
+	public HashSet<string>? DummyCallbacks;
+
 	internal void SimulateMotion( double dt )
 	{
+		if ( DummyCallbacks?.Contains( "PhysicsSimulate" ) == true ) return;
 		if ( !motionController || phys == null || PhysicsSimulateNoop ) return;
 		PhysicsSimulate( phys, dt );
 	}
@@ -222,10 +235,11 @@ public partial class Entity
 	{
 		if ( !(trigger || WantsTouch) || World.TouchProbe == null ) return;
 		var now = new HashSet<Entity>( World.TouchProbe( this ) );
-		foreach ( var e in now ) if ( touching.Add( e ) ) StartTouch( e );
-		foreach ( var e in touching.Where( x => !now.Contains( x ) ).ToArray() ) EndTouch( e );
+		var dummy = DummyCallbacks;
+		foreach ( var e in now ) if ( touching.Add( e ) && dummy?.Contains( "StartTouch" ) != true ) StartTouch( e );
+		foreach ( var e in touching.Where( x => !now.Contains( x ) ).ToArray() ) if ( dummy?.Contains( "EndTouch" ) != true ) EndTouch( e );
 		touching.IntersectWith( now );
-		foreach ( var e in now ) Touch( e );
+		if ( dummy?.Contains( "Touch" ) != true ) foreach ( var e in now ) Touch( e );
 	}
 
 	/// <summary>Player:GetEyeTrace(): the engine's, unless the engine layer injected the aim (<see cref="GmodWorld.EyeTrace"/>).</summary>

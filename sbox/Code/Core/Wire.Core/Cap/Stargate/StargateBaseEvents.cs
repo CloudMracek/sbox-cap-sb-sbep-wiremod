@@ -163,6 +163,8 @@ public sealed class EventHorizonData
 	public EventHorizonData? BaseClass;
 	public string Type = "";
 	public string? Kawoosh;
+	/// <summary>EventHorizonData.Model (event_horizon init.lua EHType).</summary>
+	public string? Model;
 }
 
 /// <summary>self.DialType of the gate.</summary>

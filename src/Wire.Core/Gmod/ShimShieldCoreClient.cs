@@ -185,6 +185,8 @@ public sealed class UserMessage
 	public bool ReadBool() => Next() is true;
 	public double ReadFloat() => Next() is double d ? d : 0;
 	public int ReadLong() => Next() is int i ? i : 0;
+	/// <summary>bf_read:ReadShort().</summary>
+	public int ReadShort() => Next() is int i ? i : 0;
 	public string ReadString() => Next() as string ?? "";
 }
 

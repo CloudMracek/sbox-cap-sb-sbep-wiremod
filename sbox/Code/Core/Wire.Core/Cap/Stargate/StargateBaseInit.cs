@@ -34,7 +34,7 @@ public abstract partial class StargateBase : Entity
 
 	// Defines
 	// ENT.CDSIgnore = true; -- CDS Immunity
-	protected StargateBase() { CDSIgnore = true; }
+	protected StargateBase() { CDSIgnore = true; IsStargate = true; /* ENT.IsStargate = true (shared.lua), the field of Entity */ }
 	// function ENT:gcbt_breakactions() end; ENT.hasdamagecase = true; -- GCombat invulnarability!
 	public void gcbt_breakactions() { }
 	public bool hasdamagecase = true;
@@ -351,6 +351,9 @@ public abstract partial class StargateBase : Entity
 	}
 
 	//################# Server convars to client by AlexALX
+	/// <summary>ENT:OnEventHorizonType(eh, reset, type, Data): called by event_horizon EHType when the gate class defines it.</summary>
+	public virtual void OnEventHorizonType( IGateEventHorizon eh, bool reset, string type, EventHorizonType? Data ) { }
+
 	public virtual void ConvarsThink( bool send = false )
 	{
 		if ( !IsValid( this ) ) return;

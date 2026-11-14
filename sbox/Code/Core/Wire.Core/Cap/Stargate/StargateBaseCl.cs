@@ -28,7 +28,8 @@ public abstract class StargateBaseCl : Entity
 	public string PrintName = "stargate_base_entity";
 	public string Category = "Stargate Carter Addon Pack: Gates and Rings";
 	public string WireDebugName = "Stargate";
-	public bool IsStargate = true;
+	// ENT.IsStargate = true: the field of Entity, set by the constructor
+	protected StargateBaseCl() { IsStargate = true; }
 	public bool IsGroupStargate = true;
 
 	/// <summary>self.IsOpen / self.Dialling: server side fields, never sent to the client (nil there).</summary>

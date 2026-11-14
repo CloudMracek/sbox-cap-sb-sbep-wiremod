@@ -39,7 +39,7 @@ public static partial class StarGate
 		}
 
 		//################# Add a class to check to the tracesline calculation @aVoN
-		public static void Add( string c, Func<Entity, object?[], TraceRes, bool, bool>? condition )
+		public static void Add( string c, Func<Entity, object?[], TraceRes, bool, bool>? condition = null )
 		{
 			EnsureHooks();
 			Classes[c] = new ClassData { Condition = condition };

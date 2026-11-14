@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using Wire.Entities;
 using Wire.Gmod;
+using System.Linq;
 using static Wire.Gmod.Gmod;
 
 namespace Wire.Tools;

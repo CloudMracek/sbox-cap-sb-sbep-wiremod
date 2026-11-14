@@ -6,6 +6,7 @@ using Wire.Entities;
 using Wire.Gmod;
 using Wire.Space;
 using Wire.Space.Ent;
+using System.Linq;
 using static Wire.Gmod.Gmod;
 
 namespace Wire.Tools;

@@ -72,6 +72,14 @@ public static class SbEntities
 	/// <summary>The entity folders of the addon, registered with the world (ents.Create(class)).</summary>
 	public static void Register( GmodWorld w )
 	{
+		// The file level of the Lua files fills tables that are locals of the file (static here, one per process like the one Lua state): worlds that
+		// start at the same time (parallel tests) must not run them at once, Dictionary and HashSet are corrupted by two writers.
+		lock ( FileLevel ) Register_( w );
+	}
+	static readonly object FileLevel = new();
+
+	static void Register_( GmodWorld w )
+	{
 		w.Register( "base_sb_environment", () => new BaseSbEnvironment() );
 		w.Register( "base_sb_planet1", () => new BaseSbPlanet1() );
 		w.Register( "base_sb_planet2", () => new BaseSbPlanet2() );

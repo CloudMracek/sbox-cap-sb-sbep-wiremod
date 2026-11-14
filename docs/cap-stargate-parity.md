@@ -127,13 +127,11 @@ Gaps:
 
 ## Universe gate (stargate_universe, dhd_universe)
 
-Translated 1:1 in `src/Wire.Core/Cap/Universe/`: `StargateUniverseShared.cs` (shared.lua), `StargateUniverseInit.cs` (init.lua incl. `UniverseSequence.DialFail`), `UniverseDialling.cs` (modules/dialling.lua: Dial, InstantOpen, OnButtonDialFail, OnButtonChevron), `UniverseWireDial.cs` (modules/wire_dial.lua), `StargateUniverseCl.cs` (cl_init.lua, class `stargate_universe#cl`), `DhdUniverse.cs` (dhd_universe.lua server and client). `UniverseClasses` is the file level registration (event horizon type "universe", `list.Set("CAP.Entity")`, `scripted_ents.Register`); `UniverseHost` only creates the scripted gate on demand. The entity Lua code runs on `Cap/Stargate/StargateBase.cs`, which holds what the Universe code reaches of `stargate_base`: the action machinery (`Act`, `ActionList`, `StargateSequence`, RunActions/StopActions/PauseActions/StartSequence), SetStatus, SetDialMode, the DHD/chevron/wire helpers, EncodeChevron, Chevron7Lock (failing branch), TriggerInputDefault ("Disable Autoclose", "Disable Menu").
+Translated 1:1 in `src/Wire.Core/Cap/Universe/`: `StargateUniverseShared.cs` (shared.lua), `StargateUniverseInit.cs` (init.lua incl. `UniverseSequence.DialFail`), `UniverseDialling.cs` (modules/dialling.lua: Dial, InstantOpen, OnButtonDialFail, OnButtonChevron), `UniverseWireDial.cs` (modules/wire_dial.lua), `StargateUniverseCl.cs` (cl_init.lua, class `stargate_universe#cl`), `DhdUniverse.cs` (dhd_universe.lua server and client). `UniverseClasses` is the file level registration (event horizon type "universe", `list.Set("CAP.Entity")`, `scripted_ents.Register`); `UniverseHost` only creates the scripted gate on demand. The entity Lua code runs on the translated `stargate_base` (next section); the Universe gate derives from `StargateBase` (`StargateUniverseCl` from `StargateBaseCl`) as the `ENT.Base` chain says.
 Shim additions: derive system (`SetDerive`, `DeriveOnSetColor`, `ShimDerive.cs`), `CSoundPatch:PlayEx/SetSoundLevel`, the `Tick` hook, number/bool `SetNetworkedEntity`/`GetNetworkedEntity`, `timer.Pause/UnPause`, `engine.TickInterval`.
 
-Gaps (stargate_base is 4512 lines and is NOT translated; `StargateBase` is a documented subset):
-- The sequence entry points that the base drives (`ENT:ActivateStargate`, `DeactivateStargate`, `EmergencyShutdown`, `FindGate`, the dial menus, the rest of `Chevron7Lock` after the failing branch) are stubs: `UniverseSequence.Dial/InstantOpen` are translated but nothing in the port calls them yet.
-- The scripted Universe gate is not attached to the gates the player spawns: its colour has alpha 1 (invisible) and the ring, chevrons and 45 symbols are `prop_dynamic_override` children that the engine layer does not draw. The native `StargateSim` keeps driving live gates.
-- RD energy (`HasRD`, `CheckEnergy` always true), DHD finding (`FindDHD` empty), the event horizon (`IGateEventHorizon`), address and group lists (`CheckAddress`, `CheckGroup`, `RefreshGateList`, `RemoveGateFromList`), `Spark`, `UpdateGateTemperatures`, `CartersRamps`, `LowPriorityThink`/`ConvarsThink`, the remaining `TriggerInputDefault` branches and `GateWireInputs` of the base are stubs. `StarGate.ReloadSystem` and `StopUpdateGateTemperatures` are stubs in `ShimUniverse.cs`.
+Gaps:
+- The scripted Universe gate is not attached to the gates the player spawns: its colour has alpha 1 (invisible) and the ring, chevrons and 45 symbols are `prop_dynamic_override` children that the engine layer does not draw. The native `StargateSim`/`StargateHost` and `CapEntities` ("stargate_universe") still drive live gates; they are NOT replaced yet (see "Remaining" below).
 - `dhd_base` is not translated (`DhdBase` holds the members dhd_universe.lua sets); `CartersRampsDHD` is a stub.
 - `floorchevron:FloorChev` is a stub (`ShimUniverse.cs`).
 - `PlaySpVal` does not exist on the Universe gate, so the Lua entries with that `f` are dropped by RunActions (omitted).
@@ -141,6 +139,26 @@ Gaps (stargate_base is 4512 lines and is NOT translated; `StargateBase` is a doc
 - `duplicator.RegisterEntityClass` and `properties.Add` (the `Properties` class has the Filter/Receive functions) are the engine layer's.
 - Client: `stargate_universe#cl` is registered but the engine layer does not instantiate client classes yet; `self.Gate` stays nil on the client as in the Lua, so `Draw` draws no sprites (as in the original).
 - Not observed in play: ring rotation, symbol lighting, steam, chevron dynamic lights.
+
+## stargate_base (shared, init, cl_init, modules lib / events / wire_lib)
+
+Translated 1:1 in `src/Wire.Core/Cap/Stargate/`: `StargateBaseShared.cs` (shared.lua), `StargateBaseInit.cs` (init.lua), `StargateBaseLib.cs` (modules/lib.lua), `StargateBaseEvents.cs` (modules/events.lua: `Act`, `ActionList`, `StargateSequence`, the sequence/dial entry points), `StargateBaseWireLib.cs` (modules/wire_lib.lua), `StargateBaseCl.cs` (cl_init.lua, abstract `stargate_base#cl`). The old subset `StargateBase.cs` is gone. File level calls are made once per world: `StargateBase.RegisterEventHorizon` / `RegisterLib` and `StargateBaseCl.RegisterCl` from `UniverseClasses.Register`.
+Shim additions: `ShimStargateBase.cs` (convars of `StarGate.CreateSGConvars`, key table, RD capacity stubs), `ShimTemperature.cs` (cap.lua heat code: `UpdateGateTemperatures`, `CoolGate`, `TintGate`, `DrawGateHeatEffects`, `MakeGateFlicker`, `HeatEntity`, `CoolEntity`, `CauseHeatDamage`, `GetRemoteStargate`), `Entity.IsIris/IsActivated/Toggle/HitIris/Ignite`, `DamageInfo.GetDamageType`, `net.WriteVector/ReadVector`, `gui.MousePos`, `draw.WordBox`.
+Kept Lua quirks (reproduced on purpose): `table.HasValue(list, {fresh table})` never matches (`WireGetAddresses` never de-duplicates); `SeqFirstActivation(n, true)` passes an undefined global; `WireActivateStargate` calls `DialFail(nil, true)` (a nil call, thrown as `InvalidOperationException`); `WireDialGate` with no target gate calls `target:EmergencyShutdown` on a string (Lua error); `ResetVars` calls `Close(ignore)` with an undefined global; `IsBlocked` compares with an undefined `v` (always true); `WireGetEnergy` has `if (issgu)` always true.
+Gaps:
+- RD is absent (`HasRD` false): the non-RD branches run (CheckEnergy always true, resources 0).
+- The members the gate Lua reads off the other entities go through interfaces until those entities are translated: `IGateEventHorizon` (event_horizon), `IGateDhd` (dhd_base), the iris (engine entity via `Entity.Stargate`; `HitIris` of the native iris is a GAP no-op).
+- `SaveVar` (PreEntityCopy/PostEntityPaste of RingInbound, ChevLight, Classic, AtlType, Chev9Special) used reflection in the first draft; it is now the virtual `TryGetSaveVar/TrySetSaveVar`, which the gate classes that have those fields must override (none translated yet).
+- Client: `StargateBaseCl.GetAllGates` and the HUD read both the client table (`StargateBaseCl`) and the server entity (`StargateBase`) because one process holds both realms; `IsGroupDHD` of a DHD is read from the entity table until `dhd_base#cl` exists.
+- The `Properties` DisableMenu filters use `ent_ is not StargateBase`, so DHD entities fail them until dhd_base exists.
+- `StargateUniverse` overrides `HasShutdown`/`ShutdownGate` (the Lua tests `self.Shutdown`).
+- Properties menu labels/icons, `duplicator.RegisterEntityClass` and the context menu belong to the engine layer.
+
+### Remaining (in this order; nothing of it is started)
+1. `event_horizon` (shared 71, init 1697, cl_init 278, modules/teleport 463, bullets 136, collision 113 lines): class implementing `IGateEventHorizon`; `StargateBase.Open` already creates "event_horizon" and casts to the interface.
+2. `dhd_base` (shared 420, init 1097, cl_init 241) and dhd_sg1/atlantis/city/concept/infinity, implementing `IGateDhd`.
+3. Gate entities: stargate_sg1 (853), atlantis (450+207), infinity (845+43), movie (1077+160), orlin (489+148), supergate (342+39), tollan (260+43); stargate_iris and stargate_asuran derive from `base_anim`, not `stargate_base`. Each must override `TryGetSaveVar/TrySetSaveVar` for its own fields.
+4. Cutover: replace `StargateSim`/`StargateHost`/`CapEntities` per gate class by the scripted entities (engine layer: `GmodWorld.StargateOf`, drawing of the child props, event horizon rendering, client classes). Never keep both paths once a class is switched; this cannot be verified without play mode.
 
 ## Verification limits
 Converted models are static (no animations), no refraction shader, many original sounds are not in sbox/Assets/capsounds.

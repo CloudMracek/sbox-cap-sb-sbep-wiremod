@@ -89,6 +89,7 @@ public partial class Entity
 		World.Enter();
 		removing = true; // GMod flags the entity at once: ENT:OnRemove calling self:Remove() again does not come back here
 		try { OnRemove(); } finally { removed = true; }
+		hook.Call( "EntityRemoved", this ); // gamemode hook EntityRemoved(ent), after ENT:OnRemove
 		foreach ( var e in deleteOnRemove.ToArray() ) if ( e.IsValid() ) e.Remove();
 		World.Forget( this );
 	}

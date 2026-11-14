@@ -22,20 +22,22 @@ The E2 compiler, parser, tokenizer, preprocessor and the E2 extension libraries 
 2. entities/base_wire_entity.lua (shared, init, cl_init halves) as the base of shim entities.
 3. entities, stools, gates in order of use (the ones CAP/Spacebuild/SBEP already call first), then the client files.
 
+Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wire_Link, TriggerOutput) cannot be replaced alone. The 115 entities, the gates, E2 and the engine layer (sbox/Code) all sit on the typed WireNode/WireInput/WireOutput layer, and the shim entities are bridged onto it by SpaceHost. It is replaced together with entities/base_wire_entity.lua and those users, one family at a time, never keeping both paths for a family. Done so far (this commit): wire_paths, wirenet, cl_wirelib and the player-table / transform-cache / notify part of wireshared, with tests in Wire.Tests/Wiremod.
+
 ## Per file (ordered: wirelib core, entities, gates and stools, ZVM, client, rest)
 
 | Lua file | lines | C# today | status |
 |---|---:|---|---|
-| autorun/wire_load.lua | 150 | - | missing |
+| autorun/wire_load.lua | 150 | Wiremod/WireLoad.cs | partial (the includes translated so far, in Lua order; grows with each file) |
 | entities/base_wire_entity.lua | 533 | Entities/WireDevice.cs | by-reading |
-| wire/client/cl_wirelib.lua | 295 | - | missing |
+| wire/client/cl_wirelib.lua | 295 | Wiremod/ClWirelib.cs | translated whole (Wire_Render and Wire_UpdateRenderBounds now set; gaps in Gmod/ShimWirelib.cs: PrintName provider, ITracerBeam for the entsTbl getters) |
 | wire/server/sents_registry.lua | 1328 | Entities/EntityRegistry.cs | by-reading |
 | wire/server/wirelib.lua | 1757 | WireLib.cs, WireNode.cs, Entities/WireDevice.cs | by-reading |
 | wire/tool_loader.lua | 753 | Tools/WireTool.cs, Tools/ToolRegistry.cs | by-reading |
-| wire/wire_paths.lua | 111 | - | missing |
+| wire/wire_paths.lua | 111 | Wiremod/WirePaths.cs | translated whole |
 | wire/wiregates.lua | 57 | Gates/GateAction.cs, Gates/WireGate.cs | by-reading |
-| wire/wirenet.lua | 215 | - | missing |
-| wire/wireshared.lua | 1626 | WireLib.cs, WireTypes.cs | by-reading |
+| wire/wirenet.lua | 215 | Wiremod/WireNet.cs | translated whole (server and client Lua states are WireLib.Net and WireLib.NetClient; util.Compress / net streams are identity gaps in the shim) |
+| wire/wireshared.lua | 1626 | Wiremod/WireShared.cs (lines 1313-1396: RegisterPlayerTable, PlayerDisconnected cleanup, GetComputeIfEntityTransformDirty, NotifyBuilder), WireLib.cs, WireTypes.cs | partial, the rest by-reading |
 | entities/gmod_wire_addressbus.lua | 103 | Entities/DataDevices.cs | by-reading |
 | entities/gmod_wire_adv_emarker.lua | 161 | Entities/Markers.cs | by-reading |
 | entities/gmod_wire_adv_input.lua | 105 | Entities/NumpadDevices.cs | by-reading |

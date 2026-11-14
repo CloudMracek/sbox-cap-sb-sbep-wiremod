@@ -71,12 +71,6 @@ public abstract class EffectBase : Entity
 	public virtual void Render() { }
 	internal bool EffectAlive = true;
 
-	Vec3 renderMins, renderMaxs;
-	/// <summary>Entity:SetRenderBounds(mins, maxs).</summary>
-	public void SetRenderBounds( Vec3 mins, Vec3 maxs ) { renderMins = mins; renderMaxs = maxs; }
-	/// <summary>Entity:SetRenderBoundsWS(mins, maxs).</summary>
-	public void SetRenderBoundsWS( Vec3 mins, Vec3 maxs ) { renderMins = mins - GetPos(); renderMaxs = maxs - GetPos(); }
-	public (Vec3 Mins, Vec3 Maxs) RenderBounds => (renderMins, renderMaxs);
 }
 
 public sealed partial class GmodWorld
@@ -161,6 +155,13 @@ public static partial class render
 
 public partial class Entity
 {
+	Vec3 renderMins, renderMaxs;
+	/// <summary>Entity:SetRenderBounds(mins, maxs).</summary>
+	public void SetRenderBounds( Vec3 mins, Vec3 maxs ) { renderMins = mins; renderMaxs = maxs; }
+	/// <summary>Entity:SetRenderBoundsWS(mins, maxs).</summary>
+	public void SetRenderBoundsWS( Vec3 mins, Vec3 maxs ) { renderMins = mins - GetPos(); renderMaxs = maxs - GetPos(); }
+	public (Vec3 Mins, Vec3 Maxs) RenderBounds => (renderMins, renderMaxs);
+
 	/// <summary>ENT:Draw(): every client frame for a visible entity; the base_anim default draws the model.</summary>
 	public virtual void Draw() => DrawModel();
 	/// <summary>Entity:DrawModel(): drawn by the engine layer with the material override of the moment.</summary>

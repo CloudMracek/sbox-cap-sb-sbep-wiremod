@@ -29,7 +29,9 @@ public sealed class ConVar
 	public int GetInt() => int.TryParse( value, out var i ) ? i : 0;
 	public double GetFloat() => double.TryParse( value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d ) ? d : 0;
 	public string GetString() => value;
-	public void SetString( string v ) => value = v;
+	public void SetString( string v ) { var old = value; value = v; foreach ( var cb in ChangeCallbacks.ToArray() ) cb( this, old, v ); }
+	/// <summary>cvars.AddChangeCallback(name, fn): fn(convar, oldValue, newValue) when the value is set.</summary>
+	public readonly List<Action<ConVar, string, string>> ChangeCallbacks = new();
 }
 
 /// <summary>timer.* of GMod (names, creation order and semantics of <see cref="WireTimers"/>).</summary>
@@ -79,7 +81,7 @@ public static partial class ents
 }
 
 /// <summary>player.GetAll().</summary>
-public static class player
+public static partial class player
 {
 	public static List<Entity> GetAll() { var w = GmodWorld.Current; return w.Game.GetAllPlayers().Select( p => w.Wrap( p ) ).ToList(); }
 }

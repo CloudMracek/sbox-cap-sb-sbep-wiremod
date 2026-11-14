@@ -1,0 +1,195 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Wire.Gmod;
+
+// Shim calls of the wiremod core files (lua/wire/wire_paths.lua, wirenet.lua, wireshared.lua, client/cl_wirelib.lua) that the earlier shims did
+// not have: cvars.AddChangeCallback, player.Iterator, net.WriteColor / ReadColor / WriteData / ReadData /
+// WriteStream / ReadStream / BytesLeft, util.Compress / Decompress, scripted_ents.GetList, chat, notification, MsgC, Derma_StringRequest / Derma_Query,
+// hook.GetTable, gameevent.Listen.
+// GAP: S&box has no beam renderer, no chat box and no Derma; the call keeps its Lua name and arguments and is recorded for the engine layer.
+
+/// <summary>The state wirelib keeps per world (the Lua file locals and the WireLib table fields that are not functions).</summary>
+public sealed partial class GmodWorld
+{
+	/// <summary>WireLib.PlayerTables (wireshared.lua): the tables keyed by player the PlayerDisconnected hook cleans (a weak table in Lua).</summary>
+	internal readonly List<System.Collections.IDictionary> WireLibPlayerTables = new();
+	/// <summary>The file locals wirenet.lua keeps.</summary>
+	internal WireNetState? WireNetState, WireNetClientState;
+	/// <summary>WireLib.Paths.Add (wire_paths.lua, server).</summary>
+	internal Action<Dictionary<string, object?>, Entity?>? WirePathsAdd;
+	/// <summary>ENT.PrintName of a class (scripted_ents.GetList); set by the engine layer.</summary>
+	public Func<string, string?>? PrintNameProvider;
+	/// <summary>The class names scripted_ents.Register knows.</summary>
+	public IEnumerable<string> RegisteredClasses => classes.Keys;
+	/// <summary>A new instance of a registered class that is not an entity of the world (scripted_ents.GetList reads its fields).</summary>
+	internal Entity? Instantiate( string className ) => classes.TryGetValue( className, out var make ) ? make() : null;
+	/// <summary>The messages MsgC / chat.AddText were given (the newest last; the engine layer drains them).</summary>
+	public readonly List<object?[]> ColoredMessages = new();
+}
+
+/// <summary>cvars.* of GMod.</summary>
+public static class cvars
+{
+	/// <summary>cvars.AddChangeCallback(name, callback): callback(convarName, oldValue, newValue) when the convar changes.</summary>
+	public static void AddChangeCallback( string name, Action<string, string, string> callback, string identifier = "" )
+	{
+		var w = GmodWorld.Current;
+		if ( !w.ConVars.TryGetValue( name, out var c ) ) return;
+		c.ChangeCallbacks.Add( ( cv, o, n ) => callback( name, o, n ) );
+	}
+}
+
+public static partial class player
+{
+	/// <summary>player.Iterator(): the players in pairs() order (a table of the shim, the Lua iterator function is the foreach over it).</summary>
+	public static List<Entity> Iterator() => GetAll();
+}
+
+public static partial class net
+{
+	/// <summary>net.WriteColor(color, writeAlpha).</summary>
+	public static void WriteColor( WireColor c, bool writeAlpha = true ) => written?.Add( c );
+	/// <summary>net.ReadColor(readAlpha).</summary>
+	public static WireColor ReadColor( bool readAlpha = true ) => Next() is WireColor c ? c : new WireColor( 0, 0, 0, 255 );
+	/// <summary>net.WriteData(data, length): the string is kept as it is.</summary>
+	public static void WriteData( string data, double? length = null ) => written?.Add( data );
+	/// <summary>net.ReadData(length).</summary>
+	public static string ReadData( double length ) => Next() as string ?? "";
+	/// <summary>net.WriteStream(data, callback, compression, targets): GAP, the shim sends a message whole; the stream is one value and the receiver gets it at once.</summary>
+	public static void WriteStream( string data, object? callback = null, bool compression = false, IEnumerable<Entity>? targets = null ) => written?.Add( data );
+	/// <summary>net.ReadStream(ply, callback): GAP, see <see cref="WriteStream"/>; the callback gets the data of the message at once.</summary>
+	public static void ReadStream( Entity? ply, Action<string> callback ) => callback( Next() as string ?? "" );
+	/// <summary>net.BytesLeft(): the values of the message not read yet.</summary>
+	public static double BytesLeft() => reading == null ? 0 : reading.Length - pos;
+	/// <summary>net.Send(players): the message goes to each of them.</summary>
+	public static void Send( IEnumerable<Entity> players )
+	{
+		var n = name; var w = written; name = null; written = null;
+		if ( n == null ) return;
+		foreach ( var p in players ) GmodWorld.Current.RaiseNet( n, p, new List<object?>( w ?? new() ) );
+	}
+}
+
+public static partial class util
+{
+	/// <summary>util.Compress(data): GAP, the shim has no LZMA encoder; the data is returned as it is and util.Decompress hands it back.</summary>
+	public static string? Compress( string data ) => data;
+	/// <summary>util.Decompress(data): GAP, see <see cref="Compress"/>.</summary>
+	public static string? Decompress( string data ) => data;
+}
+
+public sealed class ScriptedEntClass
+{
+	/// <summary>The ENT table of the class (the fields the files read: PrintName).</summary>
+	public readonly Dictionary<string, object?> t = new();
+}
+
+/// <summary>scripted_ents.* of GMod.</summary>
+public static class scripted_ents
+{
+	/// <summary>scripted_ents.GetList(): the registered classes with their ENT.PrintName (the field or property of the entity class, when it has one).</summary>
+	public static Dictionary<string, ScriptedEntClass> GetList()
+	{
+		var w = GmodWorld.Current;
+		var ret = new Dictionary<string, ScriptedEntClass>();
+		foreach ( var cls in w.RegisteredClasses )
+		{
+			var tbl = new ScriptedEntClass();
+			// GAP: ENT.PrintName is a field of each C# class; the addon may not use reflection, so the name comes from the table of an instance,
+			// then from the provider the engine layer sets.
+			var name = w.Instantiate( cls )?["PrintName"] ?? w.PrintNameProvider?.Invoke( cls );
+			if ( name != null ) tbl.t["PrintName"] = name;
+			ret[cls] = tbl;
+		}
+		return ret;
+	}
+}
+
+/// <summary>The error a Lua error(msg) raises.</summary>
+public sealed class LuaError : Exception
+{
+	public LuaError( string message ) : base( message ) { }
+}
+
+public static partial class Gmod
+{
+	/// <summary>error(msg).</summary>
+	public static void error( string msg ) => throw new LuaError( msg );
+	/// <summary>Player(userid): the player with that user id (the shim has no separate user ids, the entity index stands for it).</summary>
+	public static Entity? Player( int userid ) => player.GetAll().FirstOrDefault( p => p.UserID() == userid );
+	/// <summary>MsgC(color, text, ...): GAP, the console of the engine layer prints it coloured; the shim keeps the arguments.</summary>
+	public static void MsgC( params object?[] args )
+	{
+		GmodWorld.Current.ColoredMessages.Add( args );
+		Msg( string.Concat( args.Where( a => a is string ).Select( a => (string)a! ) ) );
+	}
+
+	/// <summary>WIRE_CLIENT_INSTALLED (global set by cl_wirelib.lua).</summary>
+	public static double WIRE_CLIENT_INSTALLED;
+	/// <summary>MASK_ALL.</summary>
+	public const int MASK_ALL = -1;
+	/// <summary>color_white.</summary>
+	public static readonly WireColor color_white = new( 255, 255, 255, 255 );
+}
+
+/// <summary>chat.* of GMod.</summary>
+public static class chat
+{
+	/// <summary>chat.AddText(...): GAP, the chat box of the engine layer shows the coloured pieces; the shim keeps them.</summary>
+	public static void AddText( params object?[] args ) => GmodWorld.Current.ColoredMessages.Add( args );
+	/// <summary>chat.PlaySound(): GAP, the engine layer plays the chat sound.</summary>
+	public static void PlaySound() => ClientDraw.Log( "chat.PlaySound()" );
+}
+
+/// <summary>notification.* of GMod.</summary>
+public static class notification
+{
+	/// <summary>The legacy notifications asked for (text, type, length), the newest last.</summary>
+	public static readonly List<(string Text, int Type, double Length)> Legacy = new();
+	/// <summary>notification.AddLegacy(text, type, length): GAP, the engine layer shows the notice.</summary>
+	public static void AddLegacy( string text, int type, double length ) => Legacy.Add( (text, type, length) );
+}
+
+public static partial class Gmod
+{
+	/// <summary>Derma_StringRequest(title, text, default, confirm, cancel): GAP, no Derma; the panel is the frame the engine layer fills.</summary>
+	public static Panel Derma_StringRequest( params object?[] args ) => new Panel { Class = "DFrame" };
+	/// <summary>Derma_Query(text, title, ...): GAP, see Derma_StringRequest.</summary>
+	public static Panel Derma_Query( params object?[] args ) => new Panel { Class = "DFrame" };
+}
+
+public static partial class hook
+{
+	/// <summary>hook.GetTable(): the hook names with their identifiers and functions.</summary>
+	public static Dictionary<string, Dictionary<string, Func<object?[], object?>>> GetTable()
+	{
+		var ret = new Dictionary<string, Dictionary<string, Func<object?[], object?>>>();
+		foreach ( var kv in GmodWorld.Current.Hooks )
+		{
+			var d = new Dictionary<string, Func<object?[], object?>>();
+			foreach ( var h in kv.Value ) d[h.Id] = h.Fn;
+			ret[kv.Key] = d;
+		}
+		return ret;
+	}
+	/// <summary>hook.Run(name, ...): hook.Call, and the result of the gamemode hook when none answers is nil.</summary>
+	public static object? Run( string name, params object?[] args ) => Call( name, args );
+}
+
+public static class gameevent
+{
+	/// <summary>gameevent.Listen(name): GAP, the engine layer raises the game event as a hook.</summary>
+	public static void Listen( string name ) { }
+}
+
+public static class ShimWirelibExt
+{
+	/// <summary>Player:SteamID().</summary>
+	public static string SteamID( this Entity ply ) => (ply.Backing as Wire.IGamePlayer)?.SteamID() ?? "NULL";
+	/// <summary>Player:UserID(): GAP, the shim has no user ids apart from the entity index.</summary>
+	public static int UserID( this Entity ply ) => ply.EntIndex();
+	/// <summary>Panel:SetBackgroundBlur(blur): GAP, no Derma.</summary>
+	public static void SetBackgroundBlur( this Panel p, bool blur ) => ClientDraw.Log( $"Panel:SetBackgroundBlur({blur})" );
+}

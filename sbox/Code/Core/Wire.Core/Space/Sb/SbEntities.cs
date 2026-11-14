@@ -80,6 +80,7 @@ public static class SbEntities
 
 	static void Register_( GmodWorld w )
 	{
+		WireLoad.Load(); // autorun/wire_load.lua of the wiremod addon (the files translated so far)
 		w.Register( "base_sb_environment", () => new BaseSbEnvironment() );
 		w.Register( "base_sb_planet1", () => new BaseSbPlanet1() );
 		w.Register( "base_sb_planet2", () => new BaseSbPlanet2() );

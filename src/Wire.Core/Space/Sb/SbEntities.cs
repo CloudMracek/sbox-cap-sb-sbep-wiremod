@@ -114,6 +114,7 @@ public static class SbEntities
 		Ent.BaseTerraformer.Load();
 		Ent.BaseTerraformer.LoadClient();
 		Ent.BaseRd3Entity.LoadClientRd3();
+		Ent.NaturePlant.LoadClient();
 		Ent.OtherScreen.Load();
 		Ent.RdPump.Load();
 	}

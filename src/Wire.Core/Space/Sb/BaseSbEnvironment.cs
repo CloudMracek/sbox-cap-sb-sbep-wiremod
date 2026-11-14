@@ -15,9 +15,9 @@ namespace Wire.Space;
 /// lua/entities/base_sb_environment/shared.lua and init.lua (SnakeSVx): the base of every Spacebuild environment entity (planet, star, cube).
 /// The methods of the ENT table are virtual C# methods; Lua calls them by name (SB.Call, Entity.Call), which <see cref="Call"/> / <see cref="HasMethod"/> answer.
 /// The Lua values of the arguments are kept as object? (the Lua checks their type itself); self.sbenvironment is a table kept in the entity's fields.
-/// cl_init.lua is the client side (not translated here).
+/// cl_init.lua is the client side (BaseSbEnvironmentClInit.cs).
 /// </summary>
-public class BaseSbEnvironment : Entity
+public partial class BaseSbEnvironment : Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

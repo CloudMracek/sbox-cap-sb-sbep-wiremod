@@ -11,7 +11,7 @@ namespace Wire.Space.Ent;
 /// <summary>
 /// lua/entities/nature_plant/shared.lua and init.lua: the Air Hydroponics plant. cl_init.lua is the client side (language entry, DoNormalDraw; not translated here).
 /// </summary>
-public class NaturePlant : BaseRd3Entity
+public partial class NaturePlant : BaseRd3Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

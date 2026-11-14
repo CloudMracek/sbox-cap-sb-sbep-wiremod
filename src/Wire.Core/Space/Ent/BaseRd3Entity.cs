@@ -156,7 +156,7 @@ public class BaseRd3Entity : Entity
 	/// <summary>The engine's Use of an anim entity runs its AcceptInput("Use", activator, caller).</summary>
 	public override void Use( Entity? ply ) => AcceptInput( "Use", ply, ply );
 
-	public override void OnTakeDamage( DamageInfo DmgInfo ) //should make the damage go to the shield if the shield is installed(CDS)
+	public override void OnTakeDamage( Wire.Gmod.DamageInfo DmgInfo ) //should make the damage go to the shield if the shield is installed(CDS)
 	{
 		if ( Shield != null )
 		{
@@ -381,7 +381,7 @@ public class BaseRd3Entity : Entity
 			case "GetMultiplier": return GetMultiplier();
 			case "Repair": Repair(); return null;
 			case "AcceptInput": AcceptInput( (string)a( 0 )!, a( 1 ) as Entity, a( 2 ) as Entity ); return null;
-			case "OnTakeDamage": OnTakeDamage( (DamageInfo)a( 0 )! ); return null;
+			case "OnTakeDamage": OnTakeDamage( (Wire.Gmod.DamageInfo)a( 0 )! ); return null;
 			case "OnRemove": OnRemove(); return null;
 			case "RegisterNonStorageDevice": RegisterNonStorageDevice(); return null;
 			case "AddResource": return AddResource( a( 0 ) as string, D( a( 1 ) ), D( a( 2 ) ) );

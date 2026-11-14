@@ -84,20 +84,20 @@ Plan (dependency order):
 | caf/stools/valves.lua | 100 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
 | effects/warpcore_breach/init.lua | 173 | - | client / vgui / effect | missing |
 | entities/base_air_exchanger/cl_init.lua | 1 | - | empty / include only | n/a |
-| entities/base_air_exchanger/init.lua | 213 | AirExchanger/ExchangerBase (Entities/SpaceLife.cs) |  | written-by-reading |
-| entities/base_air_exchanger/shared.lua | 5 | AirExchanger/ExchangerBase (Entities/SpaceLife.cs) | folded into the class (fields only) | written-by-reading |
+| entities/base_air_exchanger/init.lua | 213 | Space/Ent/BaseAirExchanger.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/base_air_exchanger/shared.lua | 5 | Space/Ent/BaseAirExchanger.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/base_climate_control/cl_init.lua | 1 | - | empty / include only | n/a |
-| entities/base_climate_control/init.lua | 430 | ClimateControl/ClimateEnv (Entities/SpaceEnvironment.cs) |  | written-by-reading |
-| entities/base_climate_control/shared.lua | 5 | ClimateControl/ClimateEnv (Entities/SpaceEnvironment.cs) | folded into the class (fields only) | written-by-reading |
+| entities/base_climate_control/init.lua | 430 | Space/Ent/BaseClimateControl.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/base_climate_control/shared.lua | 5 | Space/Ent/BaseClimateControl.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/base_cube_environment/cl_init.lua | 1 | - | empty / include only | n/a |
 | entities/base_cube_environment/init.lua | 370 | Space/Sb/BaseCubeEnvironment.cs | Lua quirks (nil globals) reproduced as thrown errors | translated 1:1 |
 | entities/base_cube_environment/shared.lua | 3 | Space/Sb/BaseCubeEnvironment.cs | shared.lua folded into the same class; old SbPlanet/SbStar/SbEnv by-reading classes still serve old consumers until step 7 | translated 1:1 |
 | entities/base_gravity_control/cl_init.lua | 1 | - | empty / include only | n/a |
-| entities/base_gravity_control/init.lua | 257 | GravityControl/GravityEnv (Entities/SpaceEnvironment.cs) |  | written-by-reading |
-| entities/base_gravity_control/shared.lua | 5 | GravityControl/GravityEnv (Entities/SpaceEnvironment.cs) | folded into the class (fields only) | written-by-reading |
+| entities/base_gravity_control/init.lua | 257 | Space/Ent/BaseGravityControl.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/base_gravity_control/shared.lua | 5 | Space/Ent/BaseGravityControl.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/base_rd3_entity/cl_init.lua | 290 | client part of RdDevice | overlay/draw not translated | missing |
-| entities/base_rd3_entity/init.lua | 217 | RdDevice (Entities/RdDevice.cs), Rd3Entity |  | written-by-reading |
-| entities/base_rd3_entity/shared.lua | 13 | RdDevice (Entities/RdDevice.cs), Rd3Entity | folded into the class (fields only) | written-by-reading |
+| entities/base_rd3_entity/init.lua | 217 | Space/Ent/BaseRd3Entity.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/base_rd3_entity/shared.lua | 13 | Space/Ent/BaseRd3Entity.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/base_sb_environment/cl_init.lua | 229 | client part of SbEnvironmentEntity/EnvDevice, | overlay/draw not translated | missing |
 | entities/base_sb_environment/init.lua | 989 | Space/Sb/BaseSbEnvironment.cs | Lua quirks (nil globals) reproduced as thrown errors | translated 1:1 |
 | entities/base_sb_environment/shared.lua | 13 | Space/Sb/BaseSbEnvironment.cs | shared.lua folded into the same class; old SbPlanet/SbStar/SbEnv by-reading classes still serve old consumers until step 7 | translated 1:1 |
@@ -114,116 +114,116 @@ Plan (dependency order):
 | entities/base_sb_star2/init.lua | 131 | Space/Sb/BaseSbStar2.cs | Lua quirks (nil globals) reproduced as thrown errors | translated 1:1 |
 | entities/base_sb_star2/shared.lua | 3 | Space/Sb/BaseSbStar2.cs | shared.lua folded into the same class; old SbPlanet/SbStar/SbEnv by-reading classes still serve old consumers until step 7 | translated 1:1 |
 | entities/base_temperature_exchanger/cl_init.lua | 1 | - | empty / include only | n/a |
-| entities/base_temperature_exchanger/init.lua | 233 | TemperatureExchanger (Entities/SpaceLife.cs) |  | written-by-reading |
-| entities/base_temperature_exchanger/shared.lua | 5 | TemperatureExchanger (Entities/SpaceLife.cs) | folded into the class (fields only) | written-by-reading |
+| entities/base_temperature_exchanger/init.lua | 233 | Space/Ent/BaseTemperatureExchanger.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/base_temperature_exchanger/shared.lua | 5 | Space/Ent/BaseTemperatureExchanger.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/base_terraformer/cl_init.lua | 60 | client part of BaseTerraformer | overlay/draw not translated | missing |
-| entities/base_terraformer/init.lua | 168 | BaseTerraformer (Entities/SpaceEnergy.cs) |  | written-by-reading |
-| entities/base_terraformer/shared.lua | 9 | BaseTerraformer (Entities/SpaceEnergy.cs) | folded into the class (fields only) | written-by-reading |
+| entities/base_terraformer/init.lua | 168 | Space/Ent/BaseTerraformer.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/base_terraformer/shared.lua | 9 | Space/Ent/BaseTerraformer.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/generator_energy_fusion/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_energy_fusion/init.lua | 348 | GeneratorEnergyFusion |  | written-by-reading |
-| entities/generator_energy_fusion/shared.lua | 5 | GeneratorEnergyFusion | folded into the class (fields only) | written-by-reading |
+| entities/generator_energy_fusion/init.lua | 348 | Space/Ent/GeneratorEnergyFusion.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/generator_energy_fusion/shared.lua | 5 | Space/Ent/GeneratorEnergyFusion.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/generator_energy_hydro/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_energy_hydro/init.lua | 105 | GeneratorEnergyHydro |  | written-by-reading |
-| entities/generator_energy_hydro/shared.lua | 5 | GeneratorEnergyHydro | folded into the class (fields only) | written-by-reading |
+| entities/generator_energy_hydro/init.lua | 105 | Space/Ent/GeneratorEnergyHydro.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/generator_energy_hydro/shared.lua | 5 | Space/Ent/GeneratorEnergyHydro.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/generator_energy_solar/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_energy_solar/init.lua | 181 | GeneratorEnergySolar |  | written-by-reading |
-| entities/generator_energy_solar/shared.lua | 5 | GeneratorEnergySolar | folded into the class (fields only) | written-by-reading |
+| entities/generator_energy_solar/init.lua | 181 | Space/Ent/GeneratorEnergySolar.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/generator_energy_solar/shared.lua | 5 | Space/Ent/GeneratorEnergySolar.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/generator_energy_steam_turbine/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_energy_steam_turbine/init.lua | 186 | GeneratorEnergySteamTurbine |  | written-by-reading |
-| entities/generator_energy_steam_turbine/shared.lua | 5 | GeneratorEnergySteamTurbine | folded into the class (fields only) | written-by-reading |
+| entities/generator_energy_steam_turbine/init.lua | 186 | Space/Ent/GeneratorEnergySteamTurbine.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/generator_energy_steam_turbine/shared.lua | 5 | Space/Ent/GeneratorEnergySteamTurbine.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/generator_energy_wind/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_energy_wind/init.lua | 134 | GeneratorEnergyWind |  | written-by-reading |
-| entities/generator_energy_wind/shared.lua | 6 | GeneratorEnergyWind | folded into the class (fields only) | written-by-reading |
+| entities/generator_energy_wind/init.lua | 134 | Space/Ent/GeneratorEnergyWind.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/generator_energy_wind/shared.lua | 6 | Space/Ent/GeneratorEnergyWind.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/generator_gas/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_gas/init.lua | 239 | GeneratorGas |  | written-by-reading |
-| entities/generator_gas/shared.lua | 5 | GeneratorGas | folded into the class (fields only) | written-by-reading |
+| entities/generator_gas/init.lua | 239 | Space/Ent/GeneratorGas.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
+| entities/generator_gas/shared.lua | 5 | Space/Ent/GeneratorGas.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
 | entities/generator_gas_o2h_water/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_gas_o2h_water/init.lua | 207 | GeneratorGasO2hWater |  | written-by-reading |
-| entities/generator_gas_o2h_water/shared.lua | 5 | GeneratorGasO2hWater | folded into the class (fields only) | written-by-reading |
+| entities/generator_gas_o2h_water/init.lua | 207 | Space/Ent/GeneratorGasO2hWater.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
+| entities/generator_gas_o2h_water/shared.lua | 5 | Space/Ent/GeneratorGasO2hWater.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
 | entities/generator_gas_steam/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_gas_steam/init.lua | 218 | GeneratorGasSteam |  | written-by-reading |
-| entities/generator_gas_steam/shared.lua | 5 | GeneratorGasSteam | folded into the class (fields only) | written-by-reading |
+| entities/generator_gas_steam/init.lua | 218 | Space/Ent/GeneratorGasSteam.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
+| entities/generator_gas_steam/shared.lua | 5 | Space/Ent/GeneratorGasSteam.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
 | entities/generator_liquid_hvywater/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_liquid_hvywater/init.lua | 196 | GeneratorLiquidHvywater |  | written-by-reading |
-| entities/generator_liquid_hvywater/shared.lua | 5 | GeneratorLiquidHvywater | folded into the class (fields only) | written-by-reading |
+| entities/generator_liquid_hvywater/init.lua | 196 | Space/Ent/GeneratorLiquidHvywater.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
+| entities/generator_liquid_hvywater/shared.lua | 5 | Space/Ent/GeneratorLiquidHvywater.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
 | entities/generator_liquid_nitrogen/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_liquid_nitrogen/init.lua | 193 | GeneratorLiquidNitrogen |  | written-by-reading |
-| entities/generator_liquid_nitrogen/shared.lua | 6 | GeneratorLiquidNitrogen | folded into the class (fields only) | written-by-reading |
+| entities/generator_liquid_nitrogen/init.lua | 193 | Space/Ent/GeneratorLiquidNitrogen.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
+| entities/generator_liquid_nitrogen/shared.lua | 6 | Space/Ent/GeneratorLiquidNitrogen.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
 | entities/generator_liquid_water/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_liquid_water/init.lua | 224 | GeneratorLiquidWater |  | written-by-reading |
-| entities/generator_liquid_water/shared.lua | 6 | GeneratorLiquidWater | folded into the class (fields only) | written-by-reading |
+| entities/generator_liquid_water/init.lua | 224 | Space/Ent/GeneratorLiquidWater.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
+| entities/generator_liquid_water/shared.lua | 6 | Space/Ent/GeneratorLiquidWater.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
 | entities/generator_liquid_water2/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_liquid_water2/init.lua | 205 | GeneratorLiquidWater2 |  | written-by-reading |
-| entities/generator_liquid_water2/shared.lua | 5 | GeneratorLiquidWater2 | folded into the class (fields only) | written-by-reading |
+| entities/generator_liquid_water2/init.lua | 205 | Space/Ent/GeneratorLiquidWater2.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
+| entities/generator_liquid_water2/shared.lua | 5 | Space/Ent/GeneratorLiquidWater2.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
 | entities/generator_ramscoop/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_ramscoop/init.lua | 133 | GeneratorRamscoop (Entities/SpaceEnergy.cs) |  | written-by-reading |
-| entities/generator_ramscoop/shared.lua | 5 | GeneratorRamscoop (Entities/SpaceEnergy.cs) | folded into the class (fields only) | written-by-reading |
+| entities/generator_ramscoop/init.lua | 133 | Space/Ent/GeneratorRamscoop.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/generator_ramscoop/shared.lua | 5 | Space/Ent/GeneratorRamscoop.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/generator_recycler_liq_nitrogen/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_recycler_liq_nitrogen/init.lua | 195 | GeneratorRecyclerLiqNitrogen |  | written-by-reading |
-| entities/generator_recycler_liq_nitrogen/shared.lua | 6 | GeneratorRecyclerLiqNitrogen | folded into the class (fields only) | written-by-reading |
+| entities/generator_recycler_liq_nitrogen/init.lua | 195 | Space/Ent/GeneratorRecyclerLiqNitrogen.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
+| entities/generator_recycler_liq_nitrogen/shared.lua | 6 | Space/Ent/GeneratorRecyclerLiqNitrogen.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
 | entities/generator_recycler_nitrogen/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/generator_recycler_nitrogen/init.lua | 193 | GeneratorRecyclerNitrogen (Entities/SpaceGenerators.cs, base OdGenerator) |  | written-by-reading |
-| entities/generator_recycler_nitrogen/shared.lua | 6 | GeneratorRecyclerNitrogen (Entities/SpaceGenerators.cs, base OdGenerator) | folded into the class (fields only) | written-by-reading |
+| entities/generator_recycler_nitrogen/init.lua | 193 | Space/Ent/GeneratorRecyclerNitrogen.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
+| entities/generator_recycler_nitrogen/shared.lua | 6 | Space/Ent/GeneratorRecyclerNitrogen.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated, re-read against the Lua pending |
 | entities/nature_dev_tree/cl_init.lua | 17 | client part of NatureDevTree | overlay/draw not translated | missing |
-| entities/nature_dev_tree/init.lua | 58 | NatureDevTree |  | written-by-reading |
-| entities/nature_dev_tree/shared.lua | 13 | NatureDevTree | folded into the class (fields only) | written-by-reading |
+| entities/nature_dev_tree/init.lua | 58 | Space/Ent/NatureDevTree.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/nature_dev_tree/shared.lua | 13 | Space/Ent/NatureDevTree.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/nature_plant/cl_init.lua | 108 | client part of NaturePlant | overlay/draw not translated | missing |
-| entities/nature_plant/init.lua | 119 | NaturePlant |  | written-by-reading |
-| entities/nature_plant/shared.lua | 3 | NaturePlant | folded into the class (fields only) | written-by-reading |
+| entities/nature_plant/init.lua | 119 | Space/Ent/NaturePlant.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/nature_plant/shared.lua | 3 | Space/Ent/NaturePlant.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_dispenser/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/other_dispenser/init.lua | 88 | OtherDispenser |  | written-by-reading |
-| entities/other_dispenser/shared.lua | 5 | OtherDispenser | folded into the class (fields only) | written-by-reading |
+| entities/other_dispenser/init.lua | 88 | Space/Ent/OtherDispenser.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/other_dispenser/shared.lua | 5 | Space/Ent/OtherDispenser.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_lamp/cl_init.lua | 2 | - | empty / include only | n/a |
-| entities/other_lamp/init.lua | 111 | OtherLamp |  | written-by-reading |
-| entities/other_lamp/shared.lua | 5 | OtherLamp | folded into the class (fields only) | written-by-reading |
+| entities/other_lamp/init.lua | 111 | Space/Ent/OtherLamp.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/other_lamp/shared.lua | 5 | Space/Ent/OtherLamp.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_probe/cl_init.lua | 186 | client part of OtherProbe | overlay/draw not translated | missing |
-| entities/other_probe/init.lua | 125 | OtherProbe |  | written-by-reading |
-| entities/other_probe/shared.lua | 5 | OtherProbe | folded into the class (fields only) | written-by-reading |
+| entities/other_probe/init.lua | 125 | Space/Ent/OtherProbe.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/other_probe/shared.lua | 5 | Space/Ent/OtherProbe.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_screen/cl_init.lua | 276 | client part of OtherScreen | overlay/draw not translated | missing |
-| entities/other_screen/init.lua | 233 | OtherScreen (Entities/SpaceLife.cs) |  | written-by-reading |
-| entities/other_screen/shared.lua | 4 | OtherScreen (Entities/SpaceLife.cs) | folded into the class (fields only) | written-by-reading |
+| entities/other_screen/init.lua | 233 | Space/Ent/OtherScreen.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/other_screen/shared.lua | 4 | Space/Ent/OtherScreen.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_spotlight/cl_init.lua | 2 | - | empty / include only | n/a |
-| entities/other_spotlight/init.lua | 111 | OtherSpotlight |  | written-by-reading |
-| entities/other_spotlight/shared.lua | 5 | OtherSpotlight | folded into the class (fields only) | written-by-reading |
+| entities/other_spotlight/init.lua | 111 | Space/Ent/OtherSpotlight.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/other_spotlight/shared.lua | 5 | Space/Ent/OtherSpotlight.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/rd_ent_valve/cl_init.lua | 164 | client part of RdEntValve | overlay/draw not translated | missing |
-| entities/rd_ent_valve/init.lua | 193 | RdEntValve |  | written-by-reading |
-| entities/rd_ent_valve/shared.lua | 14 | RdEntValve | folded into the class (fields only) | written-by-reading |
+| entities/rd_ent_valve/init.lua | 193 | Space/Ent/RdEntValve.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/rd_ent_valve/shared.lua | 14 | Space/Ent/RdEntValve.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/rd_node_valve/cl_init.lua | 164 | client part of RdNodeValve | overlay/draw not translated | missing |
-| entities/rd_node_valve/init.lua | 202 | RdNodeValve |  | written-by-reading |
-| entities/rd_node_valve/shared.lua | 14 | RdNodeValve | folded into the class (fields only) | written-by-reading |
+| entities/rd_node_valve/init.lua | 202 | Space/Ent/RdNodeValve.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/rd_node_valve/shared.lua | 14 | Space/Ent/RdNodeValve.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/rd_one_way_valve/cl_init.lua | 164 | client part of RdOneWayValve | overlay/draw not translated | missing |
-| entities/rd_one_way_valve/init.lua | 224 | RdOneWayValve |  | written-by-reading |
-| entities/rd_one_way_valve/shared.lua | 14 | RdOneWayValve | folded into the class (fields only) | written-by-reading |
+| entities/rd_one_way_valve/init.lua | 224 | Space/Ent/RdOneWayValve.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/rd_one_way_valve/shared.lua | 14 | Space/Ent/RdOneWayValve.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/rd_pump/cl_init.lua | 399 | client part of RdPump | overlay/draw not translated | missing |
-| entities/rd_pump/init.lua | 374 | RdPump |  | written-by-reading |
-| entities/rd_pump/shared.lua | 16 | RdPump | folded into the class (fields only) | written-by-reading |
+| entities/rd_pump/init.lua | 374 | Space/Ent/RdPump.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/rd_pump/shared.lua | 16 | Space/Ent/RdPump.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/resource_node/cl_init.lua | 239 | client part of ResourceNode | overlay/draw not translated | missing |
-| entities/resource_node/init.lua | 123 | ResourceNode (Entities/SpaceNetwork.cs) |  | written-by-reading |
-| entities/resource_node/shared.lua | 13 | ResourceNode (Entities/SpaceNetwork.cs) | folded into the class (fields only) | written-by-reading |
+| entities/resource_node/init.lua | 123 | Space/Ent/ResourceNode.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/resource_node/shared.lua | 13 | Space/Ent/ResourceNode.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/storage_cache/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/storage_cache/init.lua | 340 | StorageCache |  | written-by-reading |
-| entities/storage_cache/shared.lua | 5 | StorageCache | folded into the class (fields only) | written-by-reading |
+| entities/storage_cache/init.lua | 340 | Space/Ent/StorageCache.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/storage_cache/shared.lua | 5 | Space/Ent/StorageCache.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/storage_energy/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/storage_energy/init.lua | 103 | StorageEnergy |  | written-by-reading |
-| entities/storage_energy/shared.lua | 5 | StorageEnergy | folded into the class (fields only) | written-by-reading |
+| entities/storage_energy/init.lua | 103 | Space/Ent/StorageEnergy.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/storage_energy/shared.lua | 5 | Space/Ent/StorageEnergy.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/storage_gas/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/storage_gas/init.lua | 142 | StorageGas |  | written-by-reading |
-| entities/storage_gas/shared.lua | 5 | StorageGas | folded into the class (fields only) | written-by-reading |
+| entities/storage_gas/init.lua | 142 | Space/Ent/StorageGas.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/storage_gas/shared.lua | 5 | Space/Ent/StorageGas.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/storage_gas_steam/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/storage_gas_steam/init.lua | 136 | StorageGasSteam |  | written-by-reading |
-| entities/storage_gas_steam/shared.lua | 5 | StorageGasSteam | folded into the class (fields only) | written-by-reading |
+| entities/storage_gas_steam/init.lua | 136 | Space/Ent/StorageGasSteam.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/storage_gas_steam/shared.lua | 5 | Space/Ent/StorageGasSteam.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/storage_hot_liquid_nitrogen/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/storage_hot_liquid_nitrogen/init.lua | 96 | StorageHotLiquidNitrogen |  | written-by-reading |
-| entities/storage_hot_liquid_nitrogen/shared.lua | 5 | StorageHotLiquidNitrogen | folded into the class (fields only) | written-by-reading |
+| entities/storage_hot_liquid_nitrogen/init.lua | 96 | Space/Ent/StorageHotLiquidNitrogen.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/storage_hot_liquid_nitrogen/shared.lua | 5 | Space/Ent/StorageHotLiquidNitrogen.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/storage_liquid_hvywater/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/storage_liquid_hvywater/init.lua | 97 | StorageLiquidHvywater |  | written-by-reading |
-| entities/storage_liquid_hvywater/shared.lua | 5 | StorageLiquidHvywater | folded into the class (fields only) | written-by-reading |
+| entities/storage_liquid_hvywater/init.lua | 97 | Space/Ent/StorageLiquidHvywater.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/storage_liquid_hvywater/shared.lua | 5 | Space/Ent/StorageLiquidHvywater.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/storage_liquid_nitrogen/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/storage_liquid_nitrogen/init.lua | 97 | StorageLiquidNitrogen |  | written-by-reading |
-| entities/storage_liquid_nitrogen/shared.lua | 5 | StorageLiquidNitrogen | folded into the class (fields only) | written-by-reading |
+| entities/storage_liquid_nitrogen/init.lua | 97 | Space/Ent/StorageLiquidNitrogen.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/storage_liquid_nitrogen/shared.lua | 5 | Space/Ent/StorageLiquidNitrogen.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/storage_liquid_water/cl_init.lua | 3 | - | empty / include only | n/a |
-| entities/storage_liquid_water/init.lua | 98 | StorageLiquidWater (Entities/SpaceStorage.cs) |  | written-by-reading |
-| entities/storage_liquid_water/shared.lua | 5 | StorageLiquidWater (Entities/SpaceStorage.cs) | folded into the class (fields only) | written-by-reading |
+| entities/storage_liquid_water/init.lua | 98 | Space/Ent/StorageLiquidWater.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
+| entities/storage_liquid_water/shared.lua | 5 | Space/Ent/StorageLiquidWater.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | includes/modules/arraylist.lua | 379 | Space/Caf/ArrayList.cs | Lua helper module | translated 1:1 |
 | includes/modules/cache.lua | 116 | Space/Caf/Cache.cs | | translated 1:1 |
 | includes/modules/caf_util.lua | 22 | Space/Caf/CafUtil.cs | Lua helper module | translated 1:1 |
@@ -266,3 +266,8 @@ Plan (dependency order):
 - lifesupport.lua and lsents.lua translated (Space/Ls/LifeSupport.cs: `LS : CafAddon` plus the Player metatable methods Ls_Init/LsResetSuit/LsCheck/UpdateLSClient as extensions on Entity in `LsPly`; Space/Ls/LsEnts.cs), registered in CAF2.Includes. Players keep `suit` and `caf.custom.ls` as Lua tables in Entity fields. Environments and exchangers are called by name (SB.Call, Entity.Call). Shim gained Entity.GetMaxHealth/SetMaxHealth, SafeRemoveEntity, constraint.RemoveAll (GAP: only shim relations).
   - Quirks kept: AddAirRegulator/AddTemperatureRegulator insert but always return false (table.insert returns nothing); `RD.ConsumeResource(pod, "nitorgen", ...)` typo; globals `dam`, `zap`, LS_Core_Override_Heat; TakeDamage's second argument 0 is a comment (the shim has no such parameter).
   - Interim: Space/LifeSupport.cs (by-reading) still serves SpaceLife.cs and its tests; LS now starts with CAF in the test worlds and adds one SB player override.
+
+- Entities translated 1:1 into Space/Ent (registered in SbEntities.Register with the Load() of BaseTerraformer, OtherScreen and RdPump): the storage_*, generator_energy_*, generator_ramscoop, base_air_exchanger, base_temperature_exchanger, base_gravity_control, base_climate_control, base_terraformer, nature_dev_tree, nature_plant, other_dispenser/lamp/spotlight/probe/screen, rd_ent_valve, rd_node_valve, rd_one_way_valve, rd_pump and resource_node. Tests: Wire.Tests/Space/SbEntitiesTests.cs.
+  - The nine generators of the base_rd3_entity commit (generator_gas, _gas_o2h_water, _gas_steam, _liquid_hvywater, _liquid_nitrogen, _liquid_water, _liquid_water2, _recycler_liq_nitrogen, _recycler_nitrogen) were written by a script and are not yet re-read against their Lua.
+  - Gaps: WireLib.BuildDupeInfo/ApplyDupeInfo (no wire ports on shim entities), env_projectedtexture of lamp/spotlight (the host realises it), numeric networked keys ("1", "2" strings). Quirks kept: LS_Destruct is a nil global, rd_node_valve SetNode2 tests the nil global node1, other_screen clears the entity modifier of the nil global ent, other_probe BeepCount is shared by all probes.
+  - Cutover (Spacebuild host, EntityRegistry, deleting the old by-reading classes, CafTool/RdLinkTools) is still to do.

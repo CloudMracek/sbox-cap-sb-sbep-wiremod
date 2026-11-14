@@ -79,6 +79,8 @@ public partial class Entity
 
 public sealed partial class PhysObj
 {
+	/// <summary>PhysObj:GetAngleVelocity(): the angular velocity (the engine body's; a scripted entity has none).</summary>
+	public Vec3 GetAngleVelocity() => backing?.GetAngleVelocity() ?? Vec3.Zero;
 	internal bool DragEnabled = true;
 	/// <summary>PhysObj:EnableDrag(b). GAP: the engine layer has no drag switch; the value is kept.</summary>
 	public void EnableDrag( bool b ) { DragEnabled = b; }
@@ -137,6 +139,8 @@ public static partial class math
 {
 	/// <summary>math.random(): a float in [0, 1).</summary>
 	public static double random() => Random.Shared.NextDouble();
+	/// <summary>math.abs(x)</summary>
+	public static double abs( double x ) => Math.Abs( x );
 }
 
 public static partial class Gmod
@@ -161,4 +165,30 @@ public partial class Entity
 {
 	/// <summary>Entity:SetSequence(seq): the sequence the model plays. GAP: the shim keeps the id; the engine layer plays it through ResetSequence.</summary>
 	public void SetSequence( int seq ) { AnimSeq = seq; }
+}
+
+public static partial class Gmod
+{
+	/// <summary>GetConVarNumber(name): the value of the convar as a number (0 for one that does not exist).</summary>
+	public static double GetConVarNumber( string name ) => GmodWorld.Current.ConVars.TryGetValue( name, out var c ) ? c.GetFloat() : 0;
+}
+
+public partial class Entity
+{
+	/// <summary>ENT:SetPlayer(ply) of base_gmodentity: the founder of the entity (`self:SetVar("Founder", ply)`).</summary>
+	public void SetPlayer( Entity? ply ) { if ( ply != null && ply.IsValid() ) SetVar( "Founder", ply ); }
+	/// <summary>ENT:GetPlayer() of base_gmodentity: `self:GetVar("Founder", NULL)`.</summary>
+	public Entity? GetPlayer() => GetVar( "Founder", null ) as Entity;
+
+	/// <summary>Entity:SetLocalPos(pos): the position relative to the parent.</summary>
+	public void SetLocalPos( Vec3 p ) { if ( Backing != null ) Backing.SetLocalPos( p ); else localPos = p; }
+	/// <summary>Entity:SetLocalAngles(ang): the angles relative to the parent.</summary>
+	public void SetLocalAngles( Ang a ) { if ( Backing != null ) Backing.SetLocalAngles( a ); else localAng = a; }
+	/// <summary>Entity:Input(name, activator, caller, value): runs the input on the entity (ENT:AcceptInput) and hands it to the engine layer like Fire does.</summary>
+	public void Input( string name, Entity? activator, Entity? caller, object? value = null )
+	{
+		var p = value is double d ? Lua.Num( d ) : value?.ToString() ?? "";
+		AcceptInput( name, p );
+		World.RaiseFire( this, name, p, 0 );
+	}
 }

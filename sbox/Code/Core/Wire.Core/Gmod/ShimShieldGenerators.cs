@@ -116,6 +116,8 @@ public static class net
 	[ThreadStatic] static int pos;
 
 	public static void Start( string n ) { name = n; written = new(); }
+	/// <summary>net.Start(name, unreliable): the second argument is the unreliable flag, the shim sends every message alike.</summary>
+	public static void Start( string n, object? unreliable ) => Start( n );
 	public static void WriteEntity( Entity? e ) => written?.Add( e );
 	public static void WriteUInt( double v, int bits ) => written?.Add( (int)v );
 	public static void WriteInt( int v, int bits ) => written?.Add( v );

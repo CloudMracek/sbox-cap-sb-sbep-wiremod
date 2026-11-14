@@ -46,42 +46,42 @@ Plan (dependency order):
 | caf/core/client/cl_tab.lua | 25 | - | client / vgui / effect | missing |
 | caf/core/client/module_loader.lua | 6 | - | client / vgui / effect | missing |
 | caf/core/server/module_loader.lua | 175 | Space/Caf/ModuleLoader.cs | CAF framework / API | translated 1:1 |
-| caf/core/server/tool_ents.lua | 172 | - | CAF framework / API | missing |
+| caf/core/server/tool_ents.lua | 172 | Space/Caf/ToolEnts.cs (CAFEnts) | CAFEnts.MakeEnt and the sizing helpers; cleanup/undo through Gmod/ShimToolgun.cs | translated 1:1 |
 | caf/core/shared/caf_tools.lua | 295 | Space/Caf/CafTools.cs (CafTools, CafLegacyTool) | legacy CAF_* helpers; gaps in the shim: Gmod/ShimToolgun.cs (CheckLimit, AddFrozenPhysicsObject, AddCleanup, undo, cleanup, PrintMessage), ghost entity host, CAF_BuildCPanel (cl_tab.lua, client) | translated 1:1 |
 | caf/core/shared/sh_general_caf.lua | 273 | Space/Caf/ShGeneralCaf.cs | CAF2 partial class | translated 1:1 |
-| caf/core/shared/tool_helpers.lua | 521 | - | CAF framework / API | missing |
-| caf/core/shared/tool_manifest.lua | 41 | - | CAF framework / API | missing |
+| caf/core/shared/tool_helpers.lua | 521 | Space/Caf/ToolHelpers.cs (CAFToolSetup, CAFTool) | TOOL is CafToolObj (Tools/CafToolObj.cs); ghost entity, CreateConVars, cleanup.Register, DTree/panels are host gaps | translated 1:1 |
+| caf/core/shared/tool_manifest.lua | 41 | Space/Caf/ToolManifest.cs | the setup calls of the stool files, run through ToolsGroupSpace | translated 1:1 |
 | caf/languagevars/defaults.lua | 410 | Space/Caf/LanguageVarsDefaults.cs | CAF.LANGUAGE en/nl/de/pt-BR | translated 1:1 |
-| caf/stools/ls3_energysystems.lua | 491 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_energysystems/extra_co2_gens.lua | 25 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_energysystems/extra_fusion_gens.lua | 41 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_energysystems/extra_h_gens.lua | 25 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_energysystems/extra_ln_gens.lua | 30 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_energysystems/extra_n_gens.lua | 25 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_energysystems/extra_o2_gens.lua | 25 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_energysystems/extra_solar_panels.lua | 55 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_energysystems/extra_water_air_extractors.lua | 15 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_energysystems/extra_water_heaters.lua | 15 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_energysystems/extra_water_pumps.lua | 19 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_environmental_control.lua | 224 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_other.lua | 91 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_other/extra_ls_screens.lua | 46 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_other_lights.lua | 90 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_receptacles.lua | 689 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_receptacles/extra_co2_storage.lua | 37 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_receptacles/extra_energy_storage.lua | 40 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_receptacles/extra_h_storage.lua | 37 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_receptacles/extra_heavy_water_storage.lua | 30 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_receptacles/extra_ln_storage.lua | 25 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_receptacles/extra_n_storage.lua | 37 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_receptacles/extra_o2_storage.lua | 37 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_receptacles/extra_steam_storage.lua | 37 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/ls3_receptacles/extra_water_storage.lua | 30 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/pumps.lua | 68 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/resourcenodes.lua | 201 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/sb_dev_plants.lua | 78 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/sb_terraformer.lua | 70 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
-| caf/stools/valves.lua | 100 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
+| caf/stools/ls3_energysystems.lua | 491 | Space/Caf/Stools/Ls3Energysystems.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_energysystems/extra_co2_gens.lua | 25 | Space/Caf/Stools/Ls3EnergysystemsExtraCo2Gens.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_energysystems/extra_fusion_gens.lua | 41 | Space/Caf/Stools/Ls3EnergysystemsExtraFusionGens.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_energysystems/extra_h_gens.lua | 25 | Space/Caf/Stools/Ls3EnergysystemsExtraHGens.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_energysystems/extra_ln_gens.lua | 30 | Space/Caf/Stools/Ls3EnergysystemsExtraLnGens.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_energysystems/extra_n_gens.lua | 25 | Space/Caf/Stools/Ls3EnergysystemsExtraNGens.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_energysystems/extra_o2_gens.lua | 25 | Space/Caf/Stools/Ls3EnergysystemsExtraO2Gens.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_energysystems/extra_solar_panels.lua | 55 | Space/Caf/Stools/Ls3EnergysystemsExtraSolarPanels.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_energysystems/extra_water_air_extractors.lua | 15 | Space/Caf/Stools/Ls3EnergysystemsExtraWaterAirExtractors.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_energysystems/extra_water_heaters.lua | 15 | Space/Caf/Stools/Ls3EnergysystemsExtraWaterHeaters.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_energysystems/extra_water_pumps.lua | 19 | Space/Caf/Stools/Ls3EnergysystemsExtraWaterPumps.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_environmental_control.lua | 224 | Space/Caf/Stools/Ls3EnvironmentalControl.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_other.lua | 91 | Space/Caf/Stools/Ls3Other.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_other/extra_ls_screens.lua | 46 | Space/Caf/Stools/Ls3OtherExtraLsScreens.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_other_lights.lua | 90 | Space/Caf/Stools/Ls3OtherLights.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_receptacles.lua | 689 | Space/Caf/Stools/Ls3Receptacles.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_receptacles/extra_co2_storage.lua | 37 | Space/Caf/Stools/Ls3ReceptaclesExtraCo2Storage.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_receptacles/extra_energy_storage.lua | 40 | Space/Caf/Stools/Ls3ReceptaclesExtraEnergyStorage.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_receptacles/extra_h_storage.lua | 37 | Space/Caf/Stools/Ls3ReceptaclesExtraHStorage.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_receptacles/extra_heavy_water_storage.lua | 30 | Space/Caf/Stools/Ls3ReceptaclesExtraHeavyWaterStorage.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_receptacles/extra_ln_storage.lua | 25 | Space/Caf/Stools/Ls3ReceptaclesExtraLnStorage.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_receptacles/extra_n_storage.lua | 37 | Space/Caf/Stools/Ls3ReceptaclesExtraNStorage.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_receptacles/extra_o2_storage.lua | 37 | Space/Caf/Stools/Ls3ReceptaclesExtraO2Storage.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_receptacles/extra_steam_storage.lua | 37 | Space/Caf/Stools/Ls3ReceptaclesExtraSteamStorage.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/ls3_receptacles/extra_water_storage.lua | 30 | Space/Caf/Stools/Ls3ReceptaclesExtraWaterStorage.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/pumps.lua | 68 | Space/Caf/Stools/Pumps.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/resourcenodes.lua | 201 | Space/Caf/Stools/Resourcenodes.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/sb_dev_plants.lua | 78 | Space/Caf/Stools/SbDevPlants.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/sb_terraformer.lua | 70 | Space/Caf/Stools/SbTerraformer.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
+| caf/stools/valves.lua | 100 | Space/Caf/Stools/Valves.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
 | effects/warpcore_breach/init.lua | 173 | - | client / vgui / effect | missing |
 | entities/base_air_exchanger/cl_init.lua | 1 | - | empty / include only | n/a |
 | entities/base_air_exchanger/init.lua | 213 | Space/Ent/BaseAirExchanger.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
@@ -239,15 +239,15 @@ Plan (dependency order):
 | vgui/dcaf_collapsablecategory.lua | 315 | - | client / vgui / effect | missing |
 | vgui/dverticalpropertysheet.lua | 211 | - | client / vgui / effect | missing |
 | vgui/dverticalscroller.lua | 123 | - | client / vgui / effect | missing |
-| weapons/gmod_tool/stools/grav_plate.lua | 72 | Tools/RdLinkTools.cs (one class per Lua file, all in one C# file: split still to do) | translated from the Lua, tool by tool | translated 1:1 (gaps in the Done log) |
-| weapons/gmod_tool/stools/rd3_dev_link.lua | 325 | Tools/RdLinkTools.cs (one class per Lua file, all in one C# file: split still to do) | translated from the Lua, tool by tool | translated 1:1 (gaps in the Done log) |
-| weapons/gmod_tool/stools/rd3_dev_link2.lua | 151 | Tools/RdLinkTools.cs (one class per Lua file, all in one C# file: split still to do) | translated from the Lua, tool by tool | translated 1:1 (gaps in the Done log) |
-| weapons/gmod_tool/stools/rd3_dev_link3.lua | 291 | Tools/RdLinkTools.cs (one class per Lua file, all in one C# file: split still to do) | translated from the Lua, tool by tool | translated 1:1 (gaps in the Done log) |
-| weapons/gmod_tool/stools/rd3_dev_link_adv.lua | 238 | Tools/RdLinkTools.cs (one class per Lua file, all in one C# file: split still to do) | translated from the Lua, tool by tool | translated 1:1 (gaps in the Done log) |
-| weapons/gmod_tool/stools/rd3_dev_link_en_valve.lua | 287 | Tools/RdLinkTools.cs (one class per Lua file, all in one C# file: split still to do) | translated from the Lua, tool by tool | translated 1:1 (gaps in the Done log) |
-| weapons/gmod_tool/stools/rd3_dev_link_valve.lua | 239 | Tools/RdLinkTools.cs (one class per Lua file, all in one C# file: split still to do) | translated from the Lua, tool by tool | translated 1:1 (gaps in the Done log) |
-| weapons/gmod_tool/stools/rd3_resdebug.lua | 35 | Tools/RdLinkTools.cs (one class per Lua file, all in one C# file: split still to do) | translated from the Lua, tool by tool | translated 1:1 (gaps in the Done log) |
-| weapons/gmod_tool/stools/startup_tool.lua | 38 | Tools/RdLinkTools.cs (one class per Lua file, all in one C# file: split still to do) | translated from the Lua, tool by tool | translated 1:1 (gaps in the Done log) |
+| weapons/gmod_tool/stools/grav_plate.lua | 72 | Tools/Rd/GravPlate.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
+| weapons/gmod_tool/stools/rd3_dev_link.lua | 325 | Tools/Rd/Rd3DevLink.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
+| weapons/gmod_tool/stools/rd3_dev_link2.lua | 151 | Tools/Rd/Rd3DevLink2.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
+| weapons/gmod_tool/stools/rd3_dev_link3.lua | 291 | Tools/Rd/Rd3DevLink3.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
+| weapons/gmod_tool/stools/rd3_dev_link_adv.lua | 238 | Tools/Rd/Rd3DevLinkAdv.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
+| weapons/gmod_tool/stools/rd3_dev_link_en_valve.lua | 287 | Tools/Rd/Rd3DevLinkEnValve.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
+| weapons/gmod_tool/stools/rd3_dev_link_valve.lua | 239 | Tools/Rd/Rd3DevLinkValve.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
+| weapons/gmod_tool/stools/rd3_resdebug.lua | 35 | Tools/Rd/Rd3Resdebug.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
+| weapons/gmod_tool/stools/startup_tool.lua | 38 | Tools/Rd/StartupTool.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
 
 
 ## Done log
@@ -273,8 +273,22 @@ Plan (dependency order):
   - Cutover: see the next entry.
 
 - Cutover done. `EntityRegistry.Create(w, cls)` for every Spacebuild class returns a `SpaceDevice` (Space/SpaceDevice.cs); `SpaceHost` (Space/SpaceHost.cs) is the engine glue that stands the scripted entity on it (`ents.Create` + Spawn, `SetPlayer`, Wire ports, `EmitSound`, Use, removal both ways). Because ents.Create is CAF's override, the host routes the CAF spawn hook (`CAF2.EntsCreated`, 0.1 s timer) too. Old by-reading classes deleted: Entities/RdDevice, SpaceNetwork, SpaceStorage, SpaceGenerators, SpaceEnergy, SpaceEnvironment, SpaceLife, Space/SbSystem, Space/LifeSupport; `livable_module` added as Space/Ent/LivableModule.cs; the SBEP space entities in Entities/SbepSpace.cs reduced to SbepSprite (SbepDoor etc. still non-translated, step 4). Wire/Core consumers (RdLinkTools, CafTool, CafFuncs) and every test moved to the translations; no second path remains.
-  - rd3_dev_link / link2 / link3 / adv / valve / en_valve, rd3_resdebug, grav_plate, startup_tool translated whole into Tools/RdLinkTools.cs (one file for the group, to be split per Lua file). Gaps: rd3_resdebug right click is clientside only; grav_plate EntityMods and the CanTool hook; the beam cables (RD.Beam_*) are shim relations only.
+  - rd3_dev_link / link2 / link3 / adv / valve / en_valve, rd3_resdebug, grav_plate, startup_tool translated whole (Tools/RdLinkTools.cs, since split per Lua file, see the tools group entry below).
   - Faithful quirks that the tests now assert: base_gravity_control OnEnvironment never returns (the controller is inert); generator_recycler_nitrogen needs a "Multiplier" input before its Think works; TurnOnOverdrive sets OOO 2; livable_module Destruct errors with the nil global LS_Destruct; base_cube_environment CreateEnvironment takes a parent entity first; rd3_dev_link right click on a node valve calls the non-existent `GetNode` and errors (the tool keeps its first object); the storage/pump tank sizes (`ent.MAXRESOURCE`, `ent.mass`) are set only by the tool funcs, so tests set them like the tool does.
   - Spacebuild status: SB.GetStatus() is only true on a Spacebuild map (SB_InSpace = 1 from the logic_case planets read by Register_Environments), so tests that exercise the suit, solar, wind, gas compressors or the sb stools build such a map (`Sp.W(map: true)` / `Sp.SpacebuildMap`) instead of assuming it.
   - Shim fixes found by the cutover: Entity.Call falls back to IsValid, Entity.SetMaxHealth reaches the engine entity, CafFuncs.LinkInRange unboxes the node's int netid (a swallowed InvalidCastException had left the auto link a no-op).
-  - Still approximations, replaced in the next step: Tools/CafTool.cs, CafFuncs.cs, CafData.cs, CafExtras.cs (the caf/stools and tool_ents.lua).
+  - The approximations Tools/CafTool.cs, CafFuncs.cs, CafData.cs, CafExtras.cs were replaced by the tools group below.
+
+- Tools group translated 1:1. caf core: tool_ents.lua (Space/Caf/ToolEnts.cs), tool_helpers.lua (ToolHelpers.cs: CAFToolSetup, CAFTool), tool_manifest.lua (ToolManifest.cs), caf_tools.lua (CafTools.cs: CAF_* helpers and `CafLegacyTool`), the 10 caf/stools and 20 extras (Space/Caf/Stools, one C# file per Lua file). weapons/gmod_tool/stools: rd3_dev_link, link2, link3, adv, valve, en_valve, rd3_resdebug, grav_plate, startup_tool in Tools/Rd (one file per Lua file, `RdLinkTool` is the ToolObj base). Tests: Wire.Tests/Tools/SpaceLinkToolTests.cs, the Caf tool tests.
+  - The tool object (CafToolObj, RdLinkTool, CafLegacyTool) is both server and client in the shim (`CLIENT` is false), so the CLIENT blocks (language.Add, TOOL.Tab, BuildCPanel) fill the object unconditionally and the `if (CLIENT) then return true end` lines are kept but never taken.
+  - Gaps, all in the toolgun host (S&box has no toolgun, spawn menu or GMod client): 
+    - CPPI: the global `CPPI` is nil in S&box, so `CPPI and CPPI.GetOwner ...` (resourcenodes.lua) and `if CPPI then ent:CPPISetOwner(Player) end` (livable_module) take their fallback branches; the owner is the shim's SetPlayer / GetPlayerName.
+    - Ghost entity: `MakeGhostEntity`, `UpdateGhost`, GhostEntity of CAFTool.Think and CafLegacyTool are host hooks (WireTool.UpdateGhost); the Lua draws a client model, the host places a ghost game entity.
+    - `language.Add`: kept as strings in the tool's `Lang` and in the shim's `language.Strings`; no localisation engine.
+    - `TOOL:CreateConVars()` / `CreateClientConVar`: the ClientConVar table is handed to the host (WireTool.ClientConVar -> ToolConVars).
+    - `cleanup.Register`, `undo.Create/AddEntity/SetPlayer/Finish`, `CheckLimit`, `AddFrozenPhysicsObject`, `AddCleanup`, `PrintMessage`: engine delegates in Gmod/ShimToolgun.cs (GmodWorld.*), set by the host; the Lua calls stay in the translated code.
+    - DTree / DForm panels (`CAF_BuildCPanel`, `ToolPanel.AddControl("DTree", ...)`, cl_tab.lua): recorded as data by ToolPanel, no widgets; cl_tab.lua itself is still missing (step 4).
+    - `self:GetOwner():SendLua("GAMEMODE:AddNotify(...)")`: stands in as `IToolEnv.Notify(text, NOTIFY_GENERIC, 7)` (RdLinkTool.AddNotify, CafLegacyTool); the client GAMEMODE does not exist.
+    - `hook.Add("CanTool", "grav_plate_CanTool", ...)`: GravPlateTool.OverrideCanTool / RegisterHooks are translated, but the host's CanTool (IGameWorld.CanTool) does not call shim hooks, so the override is not consulted; grav_plate Data is stored on both the shim entity (EntityMods) and the game entity (Env.StoreEntityModifier) because the engine duplicator reads the latter.
+    - rd3_resdebug right click prints clientside in the Lua (`not IsFirstTimePredicted()`); here SERVER is true, so it returns true like the server branch.
+    - Beam cables (RD.Beam_*) are shim NWString relations only (no render).

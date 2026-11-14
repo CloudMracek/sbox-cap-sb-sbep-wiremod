@@ -6,6 +6,59 @@ namespace Wire.Space;
 /// <summary>The scripted entity classes of the Spacebuild addon (lua/entities/*): the environments.</summary>
 public static class SbEntities
 {
+	/// <summary>The classes of the addon the engine spawns as devices (SpaceDevice).</summary>
+	public static readonly string[] ClassNames =
+	{
+		"base_sb_environment",
+		"base_sb_planet1",
+		"base_sb_planet2",
+		"base_sb_star1",
+		"base_sb_star2",
+		"base_cube_environment",
+		"base_air_exchanger",
+		"base_climate_control",
+		"base_gravity_control",
+		"base_rd3_entity",
+		"base_temperature_exchanger",
+		"base_terraformer",
+		"generator_energy_fusion",
+		"generator_energy_hydro",
+		"generator_energy_solar",
+		"generator_energy_steam_turbine",
+		"generator_energy_wind",
+		"generator_gas",
+		"generator_gas_o2h_water",
+		"generator_gas_steam",
+		"generator_liquid_hvywater",
+		"generator_liquid_nitrogen",
+		"generator_liquid_water",
+		"generator_liquid_water2",
+		"generator_ramscoop",
+		"generator_recycler_liq_nitrogen",
+		"generator_recycler_nitrogen",
+		"livable_module",
+		"nature_dev_tree",
+		"nature_plant",
+		"other_dispenser",
+		"other_lamp",
+		"other_probe",
+		"other_screen",
+		"other_spotlight",
+		"rd_ent_valve",
+		"rd_node_valve",
+		"rd_one_way_valve",
+		"rd_pump",
+		"resource_node",
+		"storage_cache",
+		"storage_energy",
+		"storage_gas",
+		"storage_gas_steam",
+		"storage_hot_liquid_nitrogen",
+		"storage_liquid_hvywater",
+		"storage_liquid_nitrogen",
+		"storage_liquid_water",
+	};
+
 	/// <summary>The entity folders of the addon, registered with the world (ents.Create(class)).</summary>
 	public static void Register( GmodWorld w )
 	{
@@ -36,6 +89,7 @@ public static class SbEntities
 		w.Register( "generator_ramscoop", () => new Ent.GeneratorRamscoop() );
 		w.Register( "generator_recycler_liq_nitrogen", () => new Ent.GeneratorRecyclerLiqNitrogen() );
 		w.Register( "generator_recycler_nitrogen", () => new Ent.GeneratorRecyclerNitrogen() );
+		w.Register( "livable_module", () => new Ent.LivableModule() );
 		w.Register( "nature_dev_tree", () => new Ent.NatureDevTree() );
 		w.Register( "nature_plant", () => new Ent.NaturePlant() );
 		w.Register( "other_dispenser", () => new Ent.OtherDispenser() );

@@ -1,3 +1,5 @@
+using Wire.Space.Ent;
+using Wire.Gmod;
 using Wire.Gmod;
 using Wire.Space;
 using Wire.Space.Caf;

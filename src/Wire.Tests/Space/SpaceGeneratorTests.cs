@@ -1,3 +1,5 @@
+using Wire.Space.Ent;
+using Wire.Gmod;
 using Wire.Entities;
 using Wire.Tests.Entities;
 using Wire.Space;
@@ -10,7 +12,7 @@ public class SpaceGeneratorTests
 {
 	static (WireWorld W, ResourceNode N) Rig( params (string, double, double)[] stock )
 	{
-		var w = Sp.W();
+		var w = Sp.W( map: true );
 		return (w, Sp.Grid( w, stock ));
 	}
 
@@ -19,21 +21,22 @@ public class SpaceGeneratorTests
 	{
 		var (w, n) = Rig( ("energy", 1000, 1000), ("oxygen", 1000, 0) );
 		Sp.Earth( w );
-		var g = Sp.On( new GeneratorGas( w ), n );
-		Assert.Equal( "generator_gas", g.ClassName );
+		var g = Sp.On( Sp.Make<GeneratorGas>( w, "generator_gas" ), n );
+		Assert.Equal( "generator_gas", Sp.Dv( g ).ClassName );
 		g.SetActive( 1 );
 		g.Think();
 		Assert.Equal( 990, Sp.Net( n, "energy" ) );
 		Assert.Equal( 80, Sp.Net( n, "oxygen" ) );
-		Assert.Equal( 80, Dev.N( g, "GasProduction" ) );
-		Assert.Equal( 10, Dev.N( g, "EnergyUsage" ) );
+		Assert.Equal( 80, Dev.N( Sp.Dv( g ), "GasProduction" ) );
+		Assert.Equal( 10, Dev.N( Sp.Dv( g ), "EnergyUsage" ) );
 	}
 
 	[Fact]
 	public void GasCompressorMakesNothingInSpace()
 	{
 		var (w, n) = Rig( ("energy", 1000, 1000), ("oxygen", 1000, 0) );
-		var g = Sp.On( new GeneratorGas( w ), n );
+		var g = Sp.On( Sp.Make<GeneratorGas>( w, "generator_gas" ), n );
+		Sp.Check( g ); // SB think: ent.environment = sb_space
 		g.SetActive( 1 );
 		g.Think();
 		Assert.Equal( 0, Sp.Net( n, "oxygen" ) );
@@ -44,17 +47,18 @@ public class SpaceGeneratorTests
 	{
 		var (w, n) = Rig( ("energy", 1000, 5), ("oxygen", 1000, 0) );
 		Sp.Earth( w );
-		var g = Sp.On( new GeneratorGas( w ), n );
+		var g = Sp.On( Sp.Make<GeneratorGas>( w, "generator_gas" ), n );
 		g.SetActive( 1 );
 		g.Think();
 		Assert.Equal( 0, g.Active );
-		var (w2, n2) = Rig( ("energy", 1000, 1000), ("oxygen", 1000, 0) );
-		var g2 = Sp.On( new GeneratorGas( w2 ), n2 );
+		var w2 = Sp.W( true );
+		var n2 = Sp.Grid( w2, ("energy", 1000, 1000), ("oxygen", 1000, 0) );
+		var g2 = Sp.On( Sp.Make<GeneratorGas>( w2, "generator_gas" ), n2 );
 		g2.SetActive( 1 );
-		g2.WaterOverride = 2;
+		Sp.Wet( g2, 2 );
 		g2.Think();
 		Assert.Equal( 0, g2.Active );
-		Assert.True( g2.Exploded );
+		Assert.False( g2.IsValid() ); // self.LS.Destruct(self, true): Explode2 removes it
 	}
 
 	[Fact]
@@ -62,8 +66,8 @@ public class SpaceGeneratorTests
 	{
 		var (w, n) = Rig( ("energy", 1000, 1000), ("water", 2000, 2000), ("oxygen", 1000, 0), ("hydrogen", 2000, 0) );
 		Sp.Earth( w );
-		var g = Sp.On( new GeneratorGasO2hWater( w ), n );
-		Assert.Equal( "generator_gas_o2h_water", g.ClassName );
+		var g = Sp.On( Sp.Make<GeneratorGasO2hWater>( w, "generator_gas_o2h_water" ), n );
+		Assert.Equal( "generator_gas_o2h_water", Sp.Dv( g ).ClassName );
 		g.SetActive( 1 );
 		g.Think();
 		Assert.Equal( 850, Sp.Net( n, "energy" ) );
@@ -76,11 +80,11 @@ public class SpaceGeneratorTests
 	public void WaterHeaterWarmsUpThenMakesSteam()
 	{
 		var (w, n) = Rig( ("energy", 5000, 5000), ("water", 1000, 1000), ("steam", 1000, 0) );
-		var g = Sp.On( new GeneratorGasSteam( w ), n );
-		Assert.Equal( "generator_gas_steam", g.ClassName );
+		var g = Sp.On( Sp.Make<GeneratorGasSteam>( w, "generator_gas_steam" ), n );
+		Assert.Equal( "generator_gas_steam", Sp.Dv( g ).ClassName );
 		g.SetActive( 1 );
 		for ( int i = 0; i < 6; i++ ) g.Think();
-		Assert.Equal( 6, g.Time );
+		Assert.Equal( 6, g.time );
 		Assert.Equal( 0, Sp.Net( n, "steam" ) );
 		Assert.Equal( 4400, Sp.Net( n, "energy" ) );
 		g.Think();
@@ -93,8 +97,8 @@ public class SpaceGeneratorTests
 	public void HeavyWaterElectrolyzer()
 	{
 		var (w, n) = Rig( ("energy", 5000, 5000), ("water", 1000, 1000), ("heavy water", 100, 0) );
-		var g = Sp.On( new GeneratorLiquidHvywater( w ), n );
-		Assert.Equal( "generator_liquid_hvywater", g.ClassName );
+		var g = Sp.On( Sp.Make<GeneratorLiquidHvywater>( w, "generator_liquid_hvywater" ), n );
+		Assert.Equal( "generator_liquid_hvywater", Sp.Dv( g ).ClassName );
 		g.SetActive( 1 );
 		g.Think();
 		Assert.Equal( 4800, Sp.Net( n, "energy" ) );
@@ -106,8 +110,8 @@ public class SpaceGeneratorTests
 	public void LiquidNitrogenGenerator()
 	{
 		var (w, n) = Rig( ("energy", 5000, 5000), ("nitrogen", 1000, 1000), ("liquid nitrogen", 1000, 0) );
-		var g = Sp.On( new GeneratorLiquidNitrogen( w ), n );
-		Assert.Equal( "generator_liquid_nitrogen", g.ClassName );
+		var g = Sp.On( Sp.Make<GeneratorLiquidNitrogen>( w, "generator_liquid_nitrogen" ), n );
+		Assert.Equal( "generator_liquid_nitrogen", Sp.Dv( g ).ClassName );
 		g.SetActive( 1 );
 		g.Think();
 		Assert.Equal( 4550, Sp.Net( n, "energy" ) );
@@ -118,17 +122,18 @@ public class SpaceGeneratorTests
 	[Fact]
 	public void WaterPumpWorksEveryTenthThinkAndNeedsWater()
 	{
-		var (w, n) = Rig( ("energy", 1000, 1000), ("water", 1000, 0) );
-		var g = Sp.On( new GeneratorLiquidWater( w ), n );
-		Assert.Equal( "generator_liquid_water", g.ClassName );
-		g.WaterOverride = 3;
+		var w = Sp.W( true );
+		var n = Sp.Grid( w, ("energy", 1000, 1000), ("water", 1000, 0) );
+		var g = Sp.On( Sp.Make<GeneratorLiquidWater>( w, "generator_liquid_water" ), n );
+		Assert.Equal( "generator_liquid_water", Sp.Dv( g ).ClassName );
+		Sp.Wet( g, 3 );
 		g.SetActive( 1 );
 		for ( int i = 0; i < 9; i++ ) g.Think();
 		Assert.Equal( 0, Sp.Net( n, "water" ) );
 		g.Think();
 		Assert.Equal( 80, Sp.Net( n, "water" ) );
 		Assert.Equal( 990, Sp.Net( n, "energy" ) );
-		g.WaterOverride = 0;
+		Sp.Wet( g, 0 );
 		for ( int i = 0; i < 10; i++ ) g.Think();
 		Assert.Equal( 0, g.Active );
 	}
@@ -137,8 +142,8 @@ public class SpaceGeneratorTests
 	public void HydrogenFuelCellMakesEnergyAndWater()
 	{
 		var (w, n) = Rig( ("energy", 1000, 0), ("water", 1000, 0), ("hydrogen", 2000, 2000), ("oxygen", 1000, 1000) );
-		var g = Sp.On( new GeneratorLiquidWater2( w ), n );
-		Assert.Equal( "generator_liquid_water2", g.ClassName );
+		var g = Sp.On( Sp.Make<GeneratorLiquidWater2>( w, "generator_liquid_water2" ), n );
+		Assert.Equal( "generator_liquid_water2", Sp.Dv( g ).ClassName );
 		g.SetActive( 1 );
 		g.Think();
 		Assert.Equal( 125, Sp.Net( n, "energy" ) );
@@ -151,8 +156,8 @@ public class SpaceGeneratorTests
 	public void LiquidNitrogenRecycler()
 	{
 		var (w, n) = Rig( ("energy", 1000, 1000), ("water", 1000, 1000), ("nitrogen", 1000, 1000), ("hot liquid nitrogen", 1000, 1000), ("liquid nitrogen", 5000, 1000) );
-		var g = Sp.On( new GeneratorRecyclerLiqNitrogen( w ), n );
-		Assert.Equal( "generator_recycler_liq_nitrogen", g.ClassName );
+		var g = Sp.On( Sp.Make<GeneratorRecyclerLiqNitrogen>( w, "generator_recycler_liq_nitrogen" ), n );
+		Assert.Equal( "generator_recycler_liq_nitrogen", Sp.Dv( g ).ClassName );
 		g.SetActive( 1 );
 		g.Think();
 		Assert.Equal( 900, Sp.Net( n, "energy" ) );
@@ -164,8 +169,9 @@ public class SpaceGeneratorTests
 	public void NitrogenRecycler()
 	{
 		var (w, n) = Rig( ("energy", 1000, 1000), ("liquid nitrogen", 1000, 1000), ("nitrogen", 1000, 0), ("water", 1000, 0) );
-		var g = Sp.On( new GeneratorRecyclerNitrogen( w ), n );
-		Assert.Equal( "generator_recycler_nitrogen", g.ClassName );
+		var g = Sp.On( Sp.Make<GeneratorRecyclerNitrogen>( w, "generator_recycler_nitrogen" ), n );
+		Assert.Equal( "generator_recycler_nitrogen", Sp.Dv( g ).ClassName );
+		Sp.Dv( g ).TriggerInput( "Multiplier", 1.0, null ); // init.lua never sets self.Multiplier: only the wire input does, Think errors without it
 		g.SetActive( 1 );
 		g.Think();
 		Assert.Equal( 900, Sp.Net( n, "energy" ) );
@@ -178,8 +184,8 @@ public class SpaceGeneratorTests
 	public void SteamTurbine()
 	{
 		var (w, n) = Rig( ("energy", 1000, 0), ("steam", 1000, 100), ("water", 1000, 0) );
-		var g = Sp.On( new GeneratorEnergySteamTurbine( w ), n );
-		Assert.Equal( "generator_energy_steam_turbine", g.ClassName );
+		var g = Sp.On( Sp.Make<GeneratorEnergySteamTurbine>( w, "generator_energy_steam_turbine" ), n );
+		Assert.Equal( "generator_energy_steam_turbine", Sp.Dv( g ).ClassName );
 		g.SetActive( 1 );
 		g.Think();
 		Assert.Equal( 90, Sp.Net( n, "steam" ) );
@@ -191,47 +197,48 @@ public class SpaceGeneratorTests
 	public void MultiplierAndOverdriveScaleTheWork()
 	{
 		var (w, n) = Rig( ("energy", 5000, 5000), ("nitrogen", 1000, 1000), ("liquid nitrogen", 1000, 0) );
-		var g = Sp.On( new GeneratorLiquidNitrogen( w ), n );
-		RdDevice.Rand = ( lo, hi ) => lo;
+		var g = Sp.On( Sp.Make<GeneratorLiquidNitrogen>( w, "generator_liquid_nitrogen" ), n );
+		g.SetMaxHealth( 100 ); g.SetHealth( 100 );
 		g.SetActive( 1 );
-		g.TriggerInput( "Multiplier", 2.0, null );
+		Sp.Dv( g ).TriggerInput( "Multiplier", 2.0, null );
 		g.Think();
 		Assert.Equal( 4100, Sp.Net( n, "energy" ) );
 		Assert.Equal( 90, Sp.Net( n, "liquid nitrogen" ) );
-		g.TriggerInput( "Multiplier", 1.0, null );
-		g.TriggerInput( "Overdrive", 1.0, null );
-		Assert.Equal( 2, g.OOO );
+		Sp.Dv( g ).TriggerInput( "Multiplier", 1.0, null );
+		Sp.Dv( g ).TriggerInput( "Overdrive", 1.0, null );
+		Assert.Equal( 2, g.GetNetworkedInt( "OOO" ) ); // TurnOnOverdrive: self:SetOOO(2)
 		g.Think();
 		Assert.Equal( 4100 - 900, Sp.Net( n, "energy" ) );
 		Assert.Equal( 90 + 90, Sp.Net( n, "liquid nitrogen" ) );
-		Assert.True( g.Health < g.MaxHealth );
+		Assert.True( g.Health() < g.GetMaxHealth() ); // LS.DamageLS(self, math.random(2, 3))
 	}
 
 	[Fact]
 	public void UseTogglesAndDoubleUseOverdrives()
 	{
 		var (w, n) = Rig( ("energy", 1000, 1000) );
-		var g = Sp.On( new GeneratorLiquidNitrogen( w ), n );
+		var g = Sp.On( Sp.Make<GeneratorLiquidNitrogen>( w, "generator_liquid_nitrogen" ), n );
 		g.SetActive( null );
 		Assert.Equal( 1, g.Active );
 		g.SetActive( null );
-		Assert.Equal( 1, g.Overdrive );
+		Assert.Equal( 2, g.GetNetworkedInt( "OOO" ) ); // TurnOnOverdrive (a second use within 2 seconds): self:SetOOO(2)
 		g.SetActive( null );
 		Assert.Equal( 0, g.Active );
-		Assert.Equal( 0, g.Overdrive );
+		Assert.Equal( 0, g.overdrive );
 	}
 
 	[Fact]
 	public void DamageMayShutItDown()
 	{
 		var (w, n) = Rig( ("energy", 1000, 1000) );
-		var g = Sp.On( new GeneratorLiquidNitrogen( w ), n );
+		var g = Sp.On( Sp.Make<GeneratorLiquidNitrogen>( w, "generator_liquid_nitrogen" ), n );
 		g.SetActive( 1 );
-		RdDevice.Rand = ( lo, hi ) => 1;
-		g.Damage();
+		math.randomseed( 1 );
+		// Damage: damaged = 1, and a math.random(1, 10) <= 4 shuts the active device down
+		for ( int i = 0; i < 100 && g.Active == 1; i++ ) g.Damage();
 		Assert.Equal( 0, g.Active );
-		Assert.Equal( 1, g.Damaged );
+		Assert.Equal( 1, g.damaged );
 		g.Repair();
-		Assert.Equal( 0, g.Damaged );
+		Assert.Equal( 0, g.damaged );
 	}
 }

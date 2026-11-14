@@ -66,7 +66,7 @@ public partial class Entity
 	public double GetMaxHealth() => Backing != null ? Backing.GetMaxHealth() : maxHealthValue;
 	double maxHealthValue;
 	/// <summary>Entity:SetMaxHealth(h).</summary>
-	public void SetMaxHealth( double h ) { maxHealthValue = h; }
+	public void SetMaxHealth( double h ) { maxHealthValue = h; Backing?.SetMaxHealth( h ); }
 
 	/// <summary>Player:SilentKill(): GAP, the host's KillSilent (a host without it kills with the notice).</summary>
 	public void SilentKill() { if ( Backing is IGamePlayer p ) p.KillSilent(); }
@@ -174,7 +174,16 @@ public static partial class Gmod
 public partial class Entity
 {
 	/// <summary>ENT:SetPlayer(ply) of base_gmodentity: the founder of the entity (`self:SetVar("Founder", ply)`).</summary>
-	public void SetPlayer( Entity? ply ) { if ( ply != null && ply.IsValid() ) SetVar( "Founder", ply ); }
+	public void SetPlayer( Entity? ply )
+	{
+		if ( ply != null && ply.IsValid() )
+		{
+			SetVar( "Founder", ply );
+			SetNetworkedString( "FounderName", ply.Name() ); // self:SetNetworkedString("FounderName", ply:Nick())
+		}
+	}
+	/// <summary>ENT:GetPlayerName() of base_gmodentity: `self:GetNetworkedString("FounderName")`.</summary>
+	public string GetPlayerName() => GetNetworkedString( "FounderName" );
 	/// <summary>ENT:GetPlayer() of base_gmodentity: `self:GetVar("Founder", NULL)`.</summary>
 	public Entity? GetPlayer() => GetVar( "Founder", null ) as Entity;
 

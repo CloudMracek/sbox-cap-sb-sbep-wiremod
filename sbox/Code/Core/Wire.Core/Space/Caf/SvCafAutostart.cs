@@ -126,7 +126,7 @@ public sealed partial class CAF2
 		gw.EntsCreate = @class => // ents.Create = function(class)
 		{
 			var ent = oldcreate( @class );
-			timer.Simple( 0.1, () => OnEntitySpawn( ent, "SENT", null ) );
+			EntsCreated( ent );
 			return ent;
 		};
 
@@ -195,6 +195,9 @@ public sealed partial class CAF2
 		}
 		return util.tobool( (double)defaultstatusN );
 	}
+
+	/// <summary>The tail of the ents.Create override above: `timer.Simple(0.1, function() OnEntitySpawn(ent, "SENT") end)`. The engine host calls it for an entity it attached to an engine entity instead of creating it.</summary>
+	public void EntsCreated( Entity ent ) => timer.Simple( 0.1, () => OnEntitySpawn( ent, "SENT", null ) );
 
 	void OnEntitySpawn( Entity? ent, string enttype, Entity? ply )
 	{

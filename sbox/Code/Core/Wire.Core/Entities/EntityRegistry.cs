@@ -20,7 +20,6 @@ public static class EntityRegistry
 		Add( w => new WireButton( w ) );
 		Add( w => new GyropodAdvanced( w ) );
 		Add( w => new WirelessGyropod( w ) );
-		Add( w => new LivableModule( w ) );
 		Add( w => new SbepSprite( w ) );
 		Add( w => new SbepDoor( w ) );
 		Add( w => new SbepDoorController( w ) );
@@ -291,54 +290,11 @@ public static class EntityRegistry
 		Add( w => new CapWraithsGrenade( w ) );
 		Add( w => new CapZpmMk3( w ) );
 		Add( w => new CapZpmhub( w ) );
-		Add( w => new GeneratorEnergyFusion( w ) );
-		Add( w => new GeneratorEnergyHydro( w ) );
-		Add( w => new GeneratorEnergySolar( w ) );
-		Add( w => new GeneratorEnergyWind( w ) );
-		Add( w => new GeneratorRamscoop( w ) );
-		Add( w => new BaseTerraformer( w ) );
-		Add( w => new GeneratorGas( w ) );
-		Add( w => new GeneratorGasO2hWater( w ) );
-		Add( w => new GeneratorGasSteam( w ) );
-		Add( w => new GeneratorLiquidHvywater( w ) );
-		Add( w => new GeneratorLiquidNitrogen( w ) );
-		Add( w => new GeneratorLiquidWater( w ) );
-		Add( w => new GeneratorLiquidWater2( w ) );
-		Add( w => new GeneratorRecyclerLiqNitrogen( w ) );
-		Add( w => new GeneratorRecyclerNitrogen( w ) );
-		Add( w => new GeneratorEnergySteamTurbine( w ) );
-		Add( w => new Rd3Entity( w ) );
-		Add( w => new RdPump( w ) );
-		Add( w => new RdEntValve( w ) );
-		Add( w => new RdNodeValve( w ) );
-		Add( w => new RdOneWayValve( w ) );
-		Add( w => new ResourceNode( w ) );
-		Add( w => new StorageEnergy( w ) );
-		Add( w => new StorageGas( w ) );
-		Add( w => new StorageLiquidWater( w ) );
-		Add( w => new StorageLiquidHvywater( w ) );
-		Add( w => new StorageLiquidNitrogen( w ) );
-		Add( w => new StorageHotLiquidNitrogen( w ) );
-		Add( w => new StorageGasSteam( w ) );
-		Add( w => new StorageCache( w ) );
-		Add( w => new SbEnvironmentEntity( w ) );
-		Add( w => new SbPlanet1( w ) );
-		Add( w => new SbPlanet2( w ) );
-		Add( w => new SbCubeEnvironment( w ) );
-		Add( w => new SbStar1( w ) );
-		Add( w => new SbStar2( w ) );
-		Add( w => new GravityControl( w ) );
-		Add( w => new ClimateControl( w ) );
-		Add( w => new AirExchanger( w ) );
-		Add( w => new TemperatureExchanger( w ) );
-		Add( w => new OtherDispenser( w ) );
-		Add( w => new OtherLamp( w ) );
-		Add( w => new OtherSpotlight( w ) );
-		Add( w => new OtherProbe( w ) );
-		Add( w => new OtherScreen( w ) );
-		Add( w => new NaturePlant( w ) );
-		Add( w => new NatureDevTree( w ) );
+		foreach ( var n in Wire.Space.SbEntities.ClassNames ) Add( n, w => new Wire.Space.SpaceDevice( w, n ) );
 	}
+
+	/// <summary>A device made for a class name (no probe instance: the class name is the key).</summary>
+	static void Add( string className, Func<WireWorld, WireDevice> f ) => factories[className] = f;
 
 	static void Add( Func<WireWorld, WireDevice> f )
 	{

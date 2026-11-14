@@ -162,6 +162,7 @@ public partial class Entity
 	public virtual object? Call( string name, params object?[] args )
 	{
 		if ( Tbl.TryGetValue( name, out var f ) && f is Delegate d ) return d.DynamicInvoke( args );
+		if ( name == "IsValid" ) return IsValid(); // the engine's Entity:IsValid
 		throw new InvalidOperationException( "attempt to call method '" + name + "' (a nil value)" );
 	}
 }

@@ -132,6 +132,15 @@ public sealed partial class GmodWorld
 		return e;
 	}
 
+	/// <summary>Attach by class name: the scripted entity of the registered class stands on the engine entity.</summary>
+	public Entity Attach( string className, IGameEntity backing )
+	{
+		var e = Create( className );
+		e.Backing = backing;
+		wrapped[backing] = e;
+		return e;
+	}
+
 	internal IReadOnlyList<Entity> All => all;
 
 	internal void Forget( Entity e )

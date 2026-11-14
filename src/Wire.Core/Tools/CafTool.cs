@@ -33,7 +33,7 @@ public sealed class CafGroup
 public sealed class CafCtx
 {
 	public IGameEntity Ent { get; init; } = null!;
-	public RdDevice? Dev { get; init; }
+	public Wire.Gmod.Entity? Dev { get; init; }
 	public IToolEnv Env { get; init; } = null!;
 	public string Type { get; init; } = "";
 	public string SubType { get; init; } = "";
@@ -218,11 +218,11 @@ public abstract class CafTool : WireTool
 		if ( group == null || dev == null ) return null;
 		model = dev.Model;
 		if ( !Env.IsValidModel( model ) ) return null;
-		if ( group.NeedsSpacebuild && !SbSystem.Of( Env.World ).Enabled ) { Env.Notify( "This device is disabled", 1, 0.5 ); return null; }
+		if ( group.NeedsSpacebuild && !SbEnabled() ) { Env.Notify( "This device is disabled", 1, 0.5 ); return null; }
 
 		var ent = Env.MakeWireEnt( group.Class, pos, ang, model, extra );
 		if ( ent is not { IsValid: true } ) return null;
-		var rd = Env.LookupDevice( ent ) as RdDevice;
+		var rd = (Env.LookupDevice( ent ) as Wire.Space.SpaceDevice)?.Scripted;
 
 		double mass = 0, maxHealth = 0;
 		if ( group.FuncId != null && CafFuncs.Get( group.FuncId ) is { } func )
@@ -232,18 +232,18 @@ public abstract class CafTool : WireTool
 
 		if ( dev.Skin is { } skin ) ent.SetSkin( skin );
 		if ( dev.Material != null ) ent.SetMaterial( dev.Material );
-		if ( rd != null ) { rd.CafType = group.Type; rd.CafSubType = dev.SubType; }
+		if ( rd != null ) { rd["type"] = group.Type; rd["sub_type"] = dev.SubType; } // table.Merge(ent:GetTable(), ent_extras)
 		Env.Setup( ent, extra );
 
 		if ( maxHealth > 0 )
 		{
 			ent.SetHealth( maxHealth ); ent.SetMaxHealth( maxHealth );
-			if ( rd != null ) { rd.Health = maxHealth; rd.MaxHealth = maxHealth; }
+			if ( rd != null ) { rd.SetHealth( maxHealth ); rd.SetMaxHealth( maxHealth ); }
 		}
 		else
 		{
 			ent.SetHealth( 1 ); ent.SetMaxHealth( 0 );
-			if ( rd != null ) { rd.Health = 1; rd.MaxHealth = 0; }
+			if ( rd != null ) { rd.SetHealth( 1 ); rd.SetMaxHealth( 0 ); }
 		}
 
 		if ( mass > 0 || frozen )
@@ -257,7 +257,9 @@ public abstract class CafTool : WireTool
 		return ent;
 	}
 
-	bool Enabled() => NeedsSpacebuild ? SbSystem.Of( Env.World ).Enabled : Wire.Space.Caf.CAF2.Of( Env.World ).GetAddonStatus( "Resource Distribution" ) == true;
+	bool SbEnabled() => Wire.Space.Caf.CAF2.Of( Env.World ).GetAddonStatus( "Spacebuild" ) == true;
+
+	bool Enabled() => NeedsSpacebuild ? SbEnabled() : Wire.Space.Caf.CAF2.Of( Env.World ).GetAddonStatus( "Resource Distribution" ) == true;
 
 	/// <summary>CAFTool.RightClick: Setup on the hit device with the Extra_Data.</summary>
 	public override bool RightClick( TraceResult trace )
@@ -271,12 +273,12 @@ public abstract class CafTool : WireTool
 	public override bool Reload( TraceResult trace )
 	{
 		if ( trace.Entity is not { IsValid: true } e ) return false;
-		if ( Env.LookupDevice( e ) is not RdDevice d )
+		if ( (Env.LookupDevice( e ) as Wire.Space.SpaceDevice)?.Scripted is not { } d || !d.HasMethod( "Repair" ) )
 		{
 			Env.Notify( "Object cannot be repaired!", 0, 7 );
 			return false;
 		}
-		d.Repair();
+		d.Call( "Repair" );
 		return true;
 	}
 

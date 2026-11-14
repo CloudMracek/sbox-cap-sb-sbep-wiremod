@@ -1,3 +1,5 @@
+using Wire.Space.Ent;
+using Wire.Gmod;
 using System.Linq;
 using Wire.Entities;
 using Wire.Space;
@@ -24,7 +26,7 @@ public class ResourceDistributionTests
 		// RD.SupplyNetResource: `amount = max - value` is the part that fitted, and `left = amount` returns that, not what did not fit
 		var w = Sp.W();
 		var node = Sp.Grid( w, ("energy", 100, 90) );
-		var left = RD.Of( w ).SupplyNetResource( node.NetId, "energy", 25 );
+		var left = RD.Of( w ).SupplyNetResource( node.NetId(), "energy", 25 );
 		Assert.Equal( 10, left );
 		Assert.Equal( 100, Sp.Net( node, "energy" ) );
 	}
@@ -34,10 +36,10 @@ public class ResourceDistributionTests
 	{
 		var w = Sp.W();
 		var rd = RD.Of( w );
-		var a = new ResourceNode( w ); var b = new ResourceNode( w ); var c = new ResourceNode( w );
-		rd.linkNodes( a.NetId, b.NetId ); rd.linkNodes( a.NetId, c.NetId );
-		var all = rd.getConnectedNets( a.NetId );
-		Assert.Equal( new[] { a.NetId, b.NetId, c.NetId }.OrderBy( x => x ), all.OrderBy( x => x ) );
+		var a = Sp.Make<ResourceNode>( w, "resource_node" ); var b = Sp.Make<ResourceNode>( w, "resource_node" ); var c = Sp.Make<ResourceNode>( w, "resource_node" );
+		rd.linkNodes( a.NetId(), b.NetId() ); rd.linkNodes( a.NetId(), c.NetId() );
+		var all = rd.getConnectedNets( a.NetId() );
+		Assert.Equal( new[] { a.NetId(), b.NetId(), c.NetId() }.OrderBy( x => x ), all.OrderBy( x => x ) );
 	}
 
 	[Fact]
@@ -45,12 +47,12 @@ public class ResourceDistributionTests
 	{
 		var w = Sp.W();
 		var rd = RD.Of( w );
-		var a = new ResourceNode( w ); var b = new ResourceNode( w );
-		Assert.True( rd.linkNodes( a.NetId, b.NetId ) );
-		Assert.False( rd.linkNodes( a.NetId, b.NetId ) );
-		Assert.True( rd.UnlinkNodes( a.NetId, b.NetId ) );
-		Assert.Empty( rd.GetNetTable( a.NetId ).cons );
-		Assert.Empty( rd.GetNetTable( b.NetId ).cons );
+		var a = Sp.Make<ResourceNode>( w, "resource_node" ); var b = Sp.Make<ResourceNode>( w, "resource_node" );
+		Assert.True( rd.linkNodes( a.NetId(), b.NetId() ) );
+		Assert.False( rd.linkNodes( a.NetId(), b.NetId() ) );
+		Assert.True( rd.UnlinkNodes( a.NetId(), b.NetId() ) );
+		Assert.Empty( rd.GetNetTable( a.NetId() ).cons );
+		Assert.Empty( rd.GetNetTable( b.NetId() ).cons );
 	}
 
 	[Fact]

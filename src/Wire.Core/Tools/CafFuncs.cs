@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Wire.Entities;
+using Wire.Gmod;
 using Wire.Space;
+using Wire.Space.Ent;
+using static Wire.Gmod.Gmod;
 
 namespace Wire.Tools;
 
@@ -27,8 +30,14 @@ public static class CafFuncs
 	/// <summary>ent.mass = mass for the storage devices (the default their Think weighs the contents on top of).</summary>
 	static void SetBaseMass( CafCtx c, double mass )
 	{
-		if ( c.Dev is StorageDevice s ) { s.BaseMass = mass; s.Mass = mass; }
+		if ( c.Dev != null ) c.Dev["mass"] = mass; // ent.mass = mass
 	}
+
+	/// <summary>ent.caf.custom.resource = res</summary>
+	static void SetCustomResource( Entity ent, string res ) => ((Dictionary<string, object?>)((Dictionary<string, object?>)ent["caf"]!)["custom"]!)["resource"] = res;
+
+	/// <summary>CAF.GetAddon("Resource Distribution").AddResource(ent, res, max)</summary>
+	static void AddResource( CafCtx c, string res, double max ) { if ( c.Dev != null ) Wire.Space.RD.Of( c.Env.World ).AddResource( c.Dev, res, max ); }
 
 	static readonly Dictionary<string, Func<CafCtx, (double, double)>> map = new()
 	{
@@ -37,13 +46,13 @@ public static class CafFuncs
 		["valves:resource_valve_func"] = c => Done( c, c.Mul( 2272 ), 10, 50 ),
 
 		// resourcenodes.lua
-		["resourcenodes:resource_node_func"] = ResourceNode,
+		["resourcenodes:resource_node_func"] = ResourceNodeFunc,
 
 		// ls3_other.lua / ls3_other_lights.lua
 		["ls3_other:screen_func"] = c =>
 		{
 			double mul = c.Mul( 11829 );
-			c.Dev?.SetMultiplier( mul );
+			c.Dev?.Call( "SetMultiplier", mul );
 			return Done( c, mul, 20, 60 );
 		},
 		["ls3_other_lights:light_func"] = c => Done( c, c.Mul( 11829 ), 5, 10 ),
@@ -58,7 +67,7 @@ public static class CafFuncs
 		["sb_terraformer:gas_generator_func"] = c =>
 		{
 			double mul = c.Mul( 284267 );
-			c.Dev?.SetMultiplier( mul );
+			c.Dev?.Call( "SetMultiplier", mul );
 			return Done( c, mul, 200, 600 );
 		},
 
@@ -80,7 +89,7 @@ public static class CafFuncs
 		["ls3_receptacles:cache_func"] = Cache,
 	};
 
-	static (double, double) ResourceNode( CafCtx c )
+	static (double, double) ResourceNodeFunc( CafCtx c )
 	{
 		double mul = c.Mul( 2958 );
 		var model = c.Model;
@@ -93,7 +102,7 @@ public static class CafFuncs
 		else if ( model.Contains( "512" ) ) range = 512;
 		else if ( model.Contains( "1024" ) ) range = 1024;
 		else if ( model.Contains( "2048" ) ) range = 2048;
-		if ( c.Dev is ResourceNode node )
+		if ( c.Dev is Wire.Space.Ent.ResourceNode node )
 		{
 			node.SetRange( range );
 			if ( c.Extra.TryGetValue( "custom_name", out var n ) && n is string name ) node.SetCustomNodeName( name );
@@ -103,16 +112,23 @@ public static class CafFuncs
 		return Done( c, mul, 20, 300 );
 	}
 
-	/// <summary>link_in_range: unlinked RD devices of the same owner around the node join its network.</summary>
-	static void LinkInRange( CafCtx c, ResourceNode node, double range )
+	/// <summary>local function link_in_range(ent, range) of resourcenodes.lua (no CPPI here, so the GetPlayerName branch).</summary>
+	static void LinkInRange( CafCtx c, Entity ent, double range )
 	{
-		if ( !node.IsValid || c.Ent is not { IsValid: true } ) return;
-		var game = c.Env.World.Game;
-		if ( game == null ) return;
-		foreach ( var v in game.FindInSphere( c.Ent.GetPos(), range ) )
+		if ( ent != null && ent.IsValid() )
 		{
-			if ( !v.IsValid || c.Env.LookupDevice( v ) is not RdDevice d || d == node || d.Network != 0 ) continue;
-			if ( ReferenceEquals( v.GetPlayer(), c.Ent.GetPlayer() ) ) d.LinkTo( node.NetId );
+			var rd = Wire.Space.RD.Of( c.Env.World );
+			GmodWorld.For( c.Env.World ).Enter();
+			foreach ( var v in ents.FindInSphere( ent.GetPos(), range ) )
+			{
+				var enttable = rd.GetEntityTable( v );
+				if ( v.IsValid() && enttable.ent != null && enttable.network == 0 )
+				{
+					// (ent.GetPlayerName and v.GetPlayerName and ent:GetPlayerName() == v:GetPlayerName())
+					if ( ent.GetPlayerName() == v.GetPlayerName() )
+						rd.Link( v, (int)Convert.ToDouble( ent["netid"] ) );
+				}
+			}
 		}
 	}
 
@@ -124,11 +140,11 @@ public static class CafFuncs
 			case "other_dispenser": break;
 			case "base_air_exchanger":
 				bm = 100; bh = 600;
-				if ( c.Dev is ExchangerBase a ) a.SetRange( c.SubType == "small_air_exchanger" ? 256 : 768 );
+				if ( c.Dev is BaseAirExchanger a ) a.SetRange( c.SubType == "small_air_exchanger" ? 256 : 768 );
 				break;
 			case "base_temperature_exchanger":
 				bm = 100; bh = 500;
-				if ( c.Dev is ExchangerBase t ) t.SetRange( c.SubType == "small_temp_exchanger" ? 256 : 768 );
+				if ( c.Dev is BaseTemperatureExchanger t ) t.SetRange( c.SubType == "small_temp_exchanger" ? 256 : 768 );
 				break;
 			case "base_climate_control": bm = 1200; bh = 1000; break;
 			case "other_probe": bm = 20; bh = 1000; break;
@@ -136,7 +152,7 @@ public static class CafFuncs
 			case "nature_plant": bm = 10; bh = 50; break;
 		}
 		double mul = c.Mul( bv );
-		c.Dev?.SetMultiplier( mul );
+		c.Dev?.Call( "SetMultiplier", mul );
 		return Done( c, mul, bm, bh );
 	}
 
@@ -158,11 +174,10 @@ public static class CafFuncs
 		}
 		if ( res != "" )
 		{
-			if ( c.Dev is GeneratorGas g ) g.Resource = res;
-			else if ( c.Dev is GeneratorRamscoop r ) r.Resource = res;
+			if ( c.Dev != null ) SetCustomResource( c.Dev, res ); // ent.caf.custom.resource = res
 		}
 		double mul = c.Mul( bv );
-		c.Dev?.SetMultiplier( mul );
+		c.Dev?.Call( "SetMultiplier", mul );
 		return Done( c, mul, bm, bh );
 	}
 
@@ -178,7 +193,7 @@ public static class CafFuncs
 			case "generator_recycler_liq_nitrogen": bv = 284267; bm = 300; bh = 500; break;
 		}
 		double mul = c.Mul( bv );
-		c.Dev?.SetMultiplier( mul );
+		c.Dev?.Call( "SetMultiplier", mul );
 		return Done( c, mul, bm, bh );
 	}
 
@@ -193,29 +208,29 @@ public static class CafFuncs
 		{
 			case "generator_energy_fusion":
 				mul = Measure( 339933 * 3 ); bm = 1000; bh = 1000;
-				d?.AddResource( "energy", Ceil( mul * 5000 ) );
-				d?.AddResource( "steam", Ceil( mul * 0.92 * 45 ) );
-				d?.AddResource( "water", Ceil( mul * 0.08 * 45 ) );
+				if ( d != null ) AddResource( c, "energy", Ceil( mul * 5000 ) );
+				if ( d != null ) AddResource( c, "steam", Ceil( mul * 0.92 * 45 ) );
+				if ( d != null ) AddResource( c, "water", Ceil( mul * 0.08 * 45 ) );
 				break;
 			case "generator_energy_hydro":
 				mul = Measure( 69897 );
-				d?.AddResource( "energy", Ceil( mul * 100 ) );
+				if ( d != null ) AddResource( c, "energy", Ceil( mul * 100 ) );
 				break;
 			case "generator_energy_solar":
 				mul = Measure( 1982 );
-				d?.AddResource( "energy", Ceil( mul * 8 ) );
+				if ( d != null ) AddResource( c, "energy", Ceil( mul * 8 ) );
 				break;
 			case "generator_energy_wind":
 				mul = Measure( 34586 ); bm = 200; bh = 200;
-				d?.AddResource( "energy", Ceil( mul * 100 ) );
+				if ( d != null ) AddResource( c, "energy", Ceil( mul * 100 ) );
 				break;
 			case "generator_energy_steam_turbine":
 				mul = Measure( 18619 ); bm = 150; bh = 300;
-				d?.AddResource( "energy", Ceil( mul * 90 ) );
-				d?.AddResource( "water", Ceil( mul * 10 ) );
+				if ( d != null ) AddResource( c, "energy", Ceil( mul * 90 ) );
+				if ( d != null ) AddResource( c, "water", Ceil( mul * 10 ) );
 				break;
 		}
-		d?.SetMultiplier( mul );
+		d?.Call( "SetMultiplier", mul );
 		return Done( c, mul, bm, bh );
 	}
 
@@ -230,7 +245,7 @@ public static class CafFuncs
 			"storage_gas_steam" => "steam",
 			_ => "",
 		};
-		if ( c.Dev is StorageGas g ) g.Resource = res;
+		if ( c.Dev != null ) SetCustomResource( c.Dev, res );
 		return Tank( c, 4084, 10, 100, res, 4600 );
 	}
 
@@ -239,8 +254,8 @@ public static class CafFuncs
 	{
 		double mul = c.Mul( bv );
 		double max = R( cap * mul );
-		c.Dev?.AddResource( res, max );
-		if ( c.Dev is StorageDevice s ) s.MaxResource = max;
+		AddResource( c, res, max );
+		if ( c.Dev != null ) c.Dev["MAXRESOURCE"] = max; // ent.MAXRESOURCE
 		var (mass, hp) = Done( c, mul, bm, bh );
 		SetBaseMass( c, mass );
 		return (mass, hp);
@@ -250,14 +265,14 @@ public static class CafFuncs
 	{
 		double mul = c.Mul( 4084 );
 		var d = c.Dev;
-		d?.AddResource( "energy", R( 5500 * mul ) );
-		d?.AddResource( "oxygen", R( 6000 * mul ) );
-		d?.AddResource( "hydrogen", R( 3000 * mul ) );
-		d?.AddResource( "carbon dioxide", R( 5000 * mul ) );
-		d?.AddResource( "nitrogen", R( 7000 * mul ) );
-		d?.AddResource( "liquid nitrogen", R( 7000 * mul ) );
-		d?.AddResource( "water", R( 4000 * mul ) );
-		d?.AddResource( "heavy water", R( 360 * mul ) );
+		if ( d != null ) AddResource( c, "energy", R( 5500 * mul ) );
+		if ( d != null ) AddResource( c, "oxygen", R( 6000 * mul ) );
+		if ( d != null ) AddResource( c, "hydrogen", R( 3000 * mul ) );
+		if ( d != null ) AddResource( c, "carbon dioxide", R( 5000 * mul ) );
+		if ( d != null ) AddResource( c, "nitrogen", R( 7000 * mul ) );
+		if ( d != null ) AddResource( c, "liquid nitrogen", R( 7000 * mul ) );
+		if ( d != null ) AddResource( c, "water", R( 4000 * mul ) );
+		if ( d != null ) AddResource( c, "heavy water", R( 360 * mul ) );
 		var (mass, hp) = Done( c, mul, 50, 250 );
 		SetBaseMass( c, mass );
 		return (mass, hp);

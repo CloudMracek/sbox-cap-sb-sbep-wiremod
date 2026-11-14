@@ -49,7 +49,7 @@ public interface IShieldCoreTrueUse
 }
 
 /// <summary>math.* of Lua (names kept).</summary>
-public static class math
+public static partial class math
 {
 	public const double pi = Math.PI;
 	/// <summary>math.Clamp(v, min, max) of GMod: math.min(math.max(v, min), max), so max wins when min is above it.</summary>

@@ -1,31 +1,40 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Wire.Entities;
+using Wire.Gmod;
 
 namespace Wire.Cap.Weapons;
 
-/// <summary>State of one stationary_railgun (wire mode of stationary_railgun.lua).</summary>
-public sealed class RailgunState
-{
-	public double Pitch = 15, Yaw, NextShot;
-	public int Bullets = 1000;
-	public bool Active, Fire, Reload, Reloading, CanFire = true;
-	public Vec3? TargetVector;
-	public IGameEntity? TargetEntity;
-}
-
-/// <summary>Wire-driven stationary railgun: aims the barrel 0.5 deg per think inside pitch 15..85, fires hitscan bullets (damage 10, spread 0.01) while Fire is held and ammo remains.</summary>
+/// <summary>
+/// The engine glue of the stationary railgun. The Lua (<see cref="StationaryRailgun"/>) runs on the GMod shim (<see cref="GmodWorld"/>); this
+/// host stands each spawned stationary_railgun device (<see cref="CapEntityDevice"/>) on one scripted entity (<see cref="GmodWorld.Attach{T}"/>),
+/// does the tail of ENT:SpawnFunction for it (Stand, Turn, Cann, Owner), converts the wire inputs, the use key and the bullets the Lua fires
+/// (<see cref="GmodWorld.OnFireBullets"/>) into engine calls and relays the Bullet_tracer effect to the engine's beam. It holds no railgun logic.
+/// </summary>
 public sealed class RailgunHost
 {
 	const string Key = "cap.railgun.host";
-	const double Damage = 10;
 	readonly WireWorld world;
+	readonly GmodWorld gw;
 	readonly List<CapEntityDevice> devices = new();
-	readonly Dictionary<CapEntityDevice, RailgunState> states = new();
+	readonly Dictionary<CapEntityDevice, StationaryRailgun> scripted = new();
+	readonly Dictionary<Entity, CapEntityDevice> owners = new();
 	readonly Random rng = new( 17 );
+	/// <summary>The bullets the railguns of the world fired (a statistic of the glue).</summary>
 	public int Shots;
 
-	RailgunHost( WireWorld w ) { world = w; w.AddThinkHook( Key, Tick ); }
+	RailgunHost( WireWorld w )
+	{
+		world = w;
+		gw = WeaponClasses.Register( w );
+		gw.OnSetWire += OnSetWire;
+		gw.OnEffect += OnEffect;
+		gw.OnRemoved += OnRemoved;
+		var prev = gw.OnFireBullets;
+		gw.OnFireBullets = ( e, b ) => { if ( !OnFireBullets( e, b ) ) prev?.Invoke( e, b ); };
+		w.AddThinkHook( Key, Tick );
+	}
 
 	public static RailgunHost For( WireWorld w )
 	{
@@ -36,93 +45,101 @@ public sealed class RailgunHost
 	}
 
 	public static bool Handles( CapEntityDevice d ) => d.ClassName == "stationary_railgun";
+	public bool Live => world.Game != null;
 	public void Track( CapEntityDevice d ) { if ( !devices.Contains( d ) ) devices.Add( d ); }
-	public void Untrack( CapEntityDevice d ) { devices.Remove( d ); states.Remove( d ); }
-	public RailgunState Of( CapEntityDevice d ) => states.TryGetValue( d, out var s ) ? s : states[d] = new RailgunState();
-
-	public bool Input( CapEntityDevice d, string name, object value )
+	public void Untrack( CapEntityDevice d )
 	{
-		var s = Of( d );
-		double v = value is double x ? x : 0;
-		switch ( name )
+		devices.Remove( d );
+		if ( scripted.Remove( d, out var e ) )
 		{
-			case "Fire": s.Fire = v == 1; return true;
-			case "Active": s.Active = v == 1; return true;
-			case "Reload": s.Reload = v == 1; return true;
-			case "Vector": s.TargetVector = value as Vec3?; return true;
-			case "Entity": s.TargetEntity = value is WireEntityRef { Target: IGameEntity ge } ? ge : value as IGameEntity; return true;
+			owners.Remove( e );
+			gw.Enter();
+			if ( e.IsValid() ) e.Remove(); // ENT:OnRemove of the scripted entity
 		}
-		return false;
 	}
 
-	/// <summary>The barrel direction (the negated cannon forward) for the current pitch and yaw, relative to the stand.</summary>
-	public static Vec3 Barrel( IGameEntity stand, RailgunState s )
+	/// <summary>The scripted stationary_railgun standing on the device.</summary>
+	public StationaryRailgun? Of( CapEntityDevice d ) { Sync(); return scripted.TryGetValue( d, out var e ) ? e : null; }
+
+	/// <summary>ENT:TriggerInput of the railgun; true when the device is one.</summary>
+	public bool Input( CapEntityDevice d, string name, object? value )
 	{
-		var p = s.Pitch * Math.PI / 180; var y = (s.Yaw - 180) * Math.PI / 180;
-		var f = stand.GetForward(); var left = stand.GetRight() * -1; var u = stand.GetUp();
-		return f * (Math.Cos( p ) * Math.Cos( y )) + left * (Math.Cos( p ) * Math.Sin( y )) + u * Math.Sin( p );
+		if ( Of( d ) is not { } rg ) return false;
+		gw.Enter();
+		if ( name == "Entity" ) value = value is WireEntityRef { Target: IGameEntity ge } ? gw.Wrap( ge ) : value is IGameEntity g2 ? gw.Wrap( g2 ) : null;
+		rg.TriggerInput( name, value );
+		return true;
 	}
 
-	static double Approach( double cur, double target, double step ) => Math.Abs( target - cur ) <= step ? target : cur + Math.Sign( target - cur ) * step;
-	static double NormAngle( double a ) { a %= 360; if ( a > 180 ) a -= 360; else if ( a < -180 ) a += 360; return a; }
-	static double ApproachAngle( double cur, double target, double step ) => cur + Math.Clamp( NormAngle( target - cur ), -step, step );
+	/// <summary>ENT:Use(ply, caller) of the railgun.</summary>
+	public void Use( CapEntityDevice d, IGamePlayer? ply )
+	{
+		if ( Of( d ) is not { } rg || ply == null ) return;
+		gw.Enter();
+		rg.Use( gw.Wrap( ply ) );
+	}
 
 	void Tick()
 	{
-		if ( world.Game == null ) return;
-		devices.RemoveAll( x => !x.IsValid );
-		foreach ( var d in devices )
+		if ( !Live ) return;
+		gw.Enter();
+		Sync();
+	}
+
+	void Sync()
+	{
+		if ( !Live ) return;
+		gw.Enter();
+		devices.RemoveAll( d => !d.IsValid );
+		foreach ( var d in scripted.Keys.Where( d => !d.IsValid ).ToList() ) Untrack( d );
+		foreach ( var d in devices.ToList() )
 		{
-			if ( d.GameEntity is not { IsValid: true } e ) continue;
-			var s = Of( d );
-			Think( d, e, s );
+			if ( scripted.ContainsKey( d ) || d.GameEntity is not { IsValid: true } ge ) continue;
+			var e = gw.Attach<StationaryRailgun>( d.ClassName, ge );
+			scripted[d] = e; owners[e] = d;
+			e.Spawn();
+			// ENT:SpawnFunction after ents.Create / Spawn / Activate (the engine made the stand)
+			e.Stand = e;
+			var phys = e.Stand.GetPhysicsObject();
+			if ( phys != null && phys.IsValid() ) phys.EnableMotion( false );
+			var ply = d.Ply is { } p ? gw.Wrap( p ) : null;
+			( e.Turn, e.Cann ) = e.SpawnRest( ply );
+			e.Owner = ply;
 		}
 	}
 
-	void Think( CapEntityDevice d, IGameEntity e, RailgunState s )
+	void OnSetWire( Entity e, string name, object? value )
 	{
-		if ( s.Active )
-		{
-			if ( s.Reload && s.Bullets == 0 ) s.Reloading = true;
-			s.Reload = false;
-		}
-		if ( s.Reloading )
-		{
-			s.Bullets += 25;
-			if ( s.Bullets > 1000 ) { s.Bullets = 1000; s.Reloading = false; s.CanFire = true; }
-			WireLib.TriggerOutput( d, "Ammo", (double)s.Bullets );
-		}
-		if ( !s.CanFire && world.CurTime >= s.NextShot && !s.Reloading ) s.CanFire = true;
-		if ( !s.Active ) return;
-		var pos = e.GetPos() + e.GetUp() * 60;
-		if ( s.Fire && s.CanFire && s.Bullets > 0 ) Shoot( d, e, s, pos );
-		Vec3? target = s.TargetEntity is { IsValid: true } te ? te.LocalToWorld( te.OBBCenter() ) : s.TargetVector;
-		if ( target is { } tv )
-		{
-			var rel = tv - pos;
-			var f = e.GetForward(); var left = e.GetRight() * -1; var u = e.GetUp();
-			var fx = rel.Dot( f ); var lx = rel.Dot( left ); var ux = rel.Dot( u );
-			var down = -Math.Atan2( ux, Math.Sqrt( fx * fx + lx * lx ) ) * 180 / Math.PI; // Source pitch, positive looking down
-			var yaw = Math.Atan2( lx, fx ) * 180 / Math.PI;
-			var a = -NormAngle( down );
-			var b = NormAngle( yaw + 180 );
-			s.Pitch = Math.Clamp( ApproachAngle( s.Pitch, a, 0.5 ), 15, 85 );
-			// stationary_railgun.lua clamps the wire yaw with math.Clamp(d, 160, -160), which always evaluates to -160; kept as is
-			s.Yaw = Math.Min( Math.Max( ApproachAngle( s.Yaw, b, 0.5 ), 160 ), -160 );
-		}
+		if ( !owners.TryGetValue( e, out var d ) || !d.HasPort( name, true ) ) return;
+		WireLib.TriggerOutput( d, name, value is bool b ? ( b ? 1.0 : 0.0 ) : value is string s ? s : Convert.ToDouble( value ?? 0.0 ) );
 	}
 
-	void Shoot( CapEntityDevice d, IGameEntity e, RailgunState s, Vec3 muzzle )
+	// Entity:Remove of the stand (Think of the railgun without Turn / Cann, ENT:OnRemove): the engine entity goes with it.
+	void OnRemoved( Entity e )
 	{
-		s.CanFire = false;
-		var dir = Barrel( e, s );
-		var spread = new Vec3( rng.NextDouble() * 0.02 - 0.01, rng.NextDouble() * 0.02 - 0.01, 0 );
-		var tr = world.GameOrEmpty.TraceLine( new TraceData { Start = muzzle, EndPos = muzzle + (dir + spread) * 56756, Filter = new[] { e } } );
-		if ( tr.Hit && tr.Entity is { IsValid: true } hit && !hit.IsWorld() ) hit.TakeDamage( Damage, d.Ply as IGameEntity, e );
-		CapFxBus.For( world ).Raise( d, "tracer", muzzle, tr.Hit ? tr.HitPos : muzzle + dir * 20000 );
-		s.Bullets--;
-		Shots++;
-		s.NextShot = world.CurTime + (4 + rng.Next( 7 )) / 100.0;
-		WireLib.TriggerOutput( d, "Ammo", (double)s.Bullets );
+		if ( owners.TryGetValue( e, out var d ) && scripted.ContainsKey( d ) && d.IsValid ) d.Remove();
+	}
+
+	// util.Effect("Bullet_tracer"): the engine draws the beam (CapFx "tracer") from the shot position to the hit.
+	void OnEffect( string name, EffectData fx )
+	{
+		if ( name != "Bullet_tracer" ) return;
+		var d = scripted.FirstOrDefault( kv => kv.Value.ShootPos == fx.Start ).Key;
+		if ( d != null ) CapFxBus.For( world ).Raise( d, "tracer", fx.Start, fx.Origin );
+	}
+
+	// Entity:FireBullets of the Cann: one hitscan bullet with the spread of the table, its damage on what it hits.
+	bool OnFireBullets( Entity e, GameBullet b )
+	{
+		var d = scripted.FirstOrDefault( kv => kv.Value.Cann == e ).Key;
+		if ( d == null ) return false;
+		for ( var i = 0; i < b.Num; i++ )
+		{
+			var spread = new Vec3( ( rng.NextDouble() * 2 - 1 ) * b.Spread.X, ( rng.NextDouble() * 2 - 1 ) * b.Spread.Y, 0 );
+			var tr = world.GameOrEmpty.TraceLine( new TraceData { Start = b.Src, EndPos = b.Src + ( b.Dir + spread ) * 56756, Filter = d.GameEntity != null ? new[] { d.GameEntity } : Array.Empty<IGameEntity>() } );
+			if ( tr.Hit && tr.Entity is { IsValid: true } hit && !hit.IsWorld() ) hit.TakeDamage( b.Damage, d.Ply as IGameEntity, d.GameEntity );
+			Shots++;
+		}
+		return true;
 	}
 }

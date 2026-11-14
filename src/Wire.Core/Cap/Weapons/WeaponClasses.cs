@@ -32,6 +32,10 @@ public static class WeaponClasses
 		ZatImpact.Load( w );
 		ZatDisintegrate.Load( w );
 		ZatTracer.Load( w );
+		// stationary_railgun and its effects
+		StationaryRailgun.Register( w );
+		BulletTracer.Load( w );
+		EnergyHit.Load( w );
 		// iris_computer
 		IrisComputer.Register( w );
 		return w;

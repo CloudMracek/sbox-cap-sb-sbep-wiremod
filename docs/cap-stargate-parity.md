@@ -101,5 +101,16 @@ device on the scripted entity and answers the shim's gate/iris questions from th
 - [~] GAP (shim): client side (viewmodel bones, cam/render targets, Derma, killicons, language, the "CLIENT" blocks) is kept as recorded calls; `CLIENT` is a const false so those blocks run only when the engine layer calls the static LoadClient / menu functions
 - [ ] Not observed in play: giving the SWEPs to players (sbox glue), firing, animations (ACT_VM_*), sounds, the GDO screen render target, the iris_computer menu
 
+## Stationary railgun (stationary_railgun, effects/bullet_tracer, effects/energy_hit)
+
+One C# file per Lua file under Cap/Weapons/ (StationaryRailgun with its client half StationaryRailgunCl, BulletTracer, EnergyHit); `RailgunHost` is glue only
+(Attach, the tail of ENT:SpawnFunction, input conversion, Use, FireBullets hitscan and damage, the Bullet_tracer relay to the engine beam, removing the engine entity).
+- [x] Wire mode: Active / Fire / Reload / Vector / Entity, the 0.5 deg approach, the yaw clamp `math.Clamp(d,160,-160)` (always -160, kept), ammo 1000, reload +25 per think, Ammo output and NWInt "ammo" (unit-tested: shots, ammo, damage 10)
+- [x] Driver mode: Use / Enter / Exit (spectate, strip and give weapons, view entity, InRailgun), keys IN_MOVELEFT / RIGHT / FORWARD / BACK / JUMP and Control 1 aim mode, IN_USE exit with the Pressed timer, IN_RELOAD reload (unit-tested: Use enters, JUMP fires)
+- [x] Shoot: StarGate.Trace, Bullet_tracer and MuzzleEffect, FireBullets with spread 0.01, sound, ScreenShake, 0.04-0.10 s timer; SpawnRagdoll / RagdollPose kept (uncalled in the Lua); dupe info; client Draw (ammo screen), HUDPaint crosshair, CalcView
+- [~] GAP (shim): the Turn and Cann props are scripted prop_physics entities with no engine body or model (nothing is drawn for them, the stand is the engine's); constraint.Ballsocket is a recorded relation; the models carry no attachments in S&box, so Ball / FIRE / head / ScreenCenter come from a table read out of the original .mdl files (tools/cap/mdl-attachments.py, ShimModelAttachments.cs); PhysObj:ComputeShadowControl controls the angle only when no position target is given
+- [~] GAP (shim): the motion controller is called PhysicsSimulate in the shim, the Lua's PhysicsUpdate(phys, dt) is run from it; Player:Spectate / SetViewEntity / DrawViewModel are forwarded to IGamePlayer defaults that do nothing yet
+- [ ] Not observed in play: driving the railgun, the view from the head attachment, the tracer beam, the cannon following the aim
+
 ## Verification limits
 Converted models are static (no animations), no refraction shader, many original sounds are not in sbox/Assets/capsounds.

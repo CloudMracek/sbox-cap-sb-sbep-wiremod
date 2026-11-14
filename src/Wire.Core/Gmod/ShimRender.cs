@@ -87,13 +87,13 @@ public sealed partial class GmodWorld
 	readonly Dictionary<string, Func<EffectBase>> effectClasses = new();
 	readonly List<EffectBase> activeEffects = new();
 	/// <summary>effects.Register(EFFECT, name): the EFFECT tables the client knows.</summary>
-	public void RegisterEffect( string name, Func<EffectBase> factory ) => effectClasses[name] = factory;
+	public void RegisterEffect( string name, Func<EffectBase> factory ) => effectClasses[name.ToLowerInvariant()] = factory; // effect names are case insensitive
 	public IReadOnlyList<EffectBase> ActiveEffects => activeEffects;
 
 	/// <summary>The client side of util.Effect(name, data): EFFECT:Init(data).</summary>
 	internal void StartClientEffect( string name, EffectData d )
 	{
-		if ( !RunClientEffects || !effectClasses.TryGetValue( name, out var make ) ) return;
+		if ( !RunClientEffects || !effectClasses.TryGetValue( name.ToLowerInvariant(), out var make ) ) return;
 		var fx = make();
 		fx.World = this;
 		fx.ClassName = name;
@@ -164,8 +164,11 @@ public partial class Entity
 		var w = World;
 		w.RaiseRender( new RenderCall( "DrawModel", null, w.CurrentOverride, GetPos(), Vec3.Zero, 0, 0, 0, 0, GetColor(), this ) );
 	}
-	/// <summary>Entity:GetAttachment(id): { Pos, Ang }, null when the model has none.</summary>
-	public AttachmentPose? GetAttachment( int id ) => Backing?.GetAttachment( id );
+	/// <summary>
+	/// Entity:GetAttachment(id): { Pos, Ang }, null when the model has none. The engine entity answers for its own model; an entity without
+	/// one (a scripted prop) answers from the attachment table of the original model (<see cref="ModelAttachments"/>, ShimRailgun.cs).
+	/// </summary>
+	public AttachmentPose? GetAttachment( int id ) => Backing?.GetAttachment( id ) ?? ScriptedAttachment( id );
 	/// <summary>Player:GetViewModel().</summary>
 	public Entity? GetViewModel() => World.ViewModelProvider?.Invoke( this );
 }

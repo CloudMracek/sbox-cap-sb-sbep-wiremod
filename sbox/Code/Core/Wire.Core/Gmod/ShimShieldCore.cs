@@ -105,7 +105,7 @@ public partial class Entity
 	// ---- player calls of the core's camera and panel ----
 	/// <summary>Player:SetViewEntity(ent): GAP, the view belongs to the engine layer, which reads this.</summary>
 	public Entity? ViewEntity;
-	public void SetViewEntity( Entity e ) => ViewEntity = e;
+	public void SetViewEntity( Entity? e ) { ViewEntity = e; AsPlayer?.SetViewEntity( e?.Backing ); }
 	/// <summary>Player:ConCommand(line): the console command runs on the server (concommand.Add of the entity).</summary>
 	public void ConCommand( string line )
 	{

@@ -18,7 +18,7 @@ public partial class Entity
 	public string ClassName = "";
 	public int Index;
 	public IGameEntity? Backing;
-	bool removed;
+	bool removed, removing;
 	Vec3 pos;
 	Ang ang;
 	Entity? parent;
@@ -71,12 +71,13 @@ public partial class Entity
 	/// <summary>ENT:PhysicsSimulate(phys, deltatime).</summary>
 	public virtual void PhysicsSimulate( PhysObj phys, double deltatime ) { }
 
-	public void Spawn() { World.Enter(); Initialize(); World.Announce( this ); }
+	public void Spawn() { World.Enter(); if ( Backing is IGamePlayer pl ) { pl.Respawn(); return; } /* Player:Spawn() */ Initialize(); World.Announce( this ); }
 	public void Activate() { }
 	public void Remove()
 	{
-		if ( removed ) return;
+		if ( removed || removing ) return;
 		World.Enter();
+		removing = true; // GMod flags the entity at once: ENT:OnRemove calling self:Remove() again does not come back here
 		try { OnRemove(); } finally { removed = true; }
 		foreach ( var e in deleteOnRemove.ToArray() ) if ( e.IsValid() ) e.Remove();
 		World.Forget( this );
@@ -104,7 +105,11 @@ public partial class Entity
 	public Vec3 GetShootPos() => Backing?.GetShootPos() ?? GetPos();
 
 	// ---- parent ----
-	public void SetParent( Entity? p ) => parent = p;
+	public void SetParent( Entity? p = null )
+	{
+		parent = p;
+		if ( Backing != null && (p == null || p.Backing != null) ) Backing.SetParent( p?.Backing ); // ent:SetParent() unparents
+	}
 	public Entity? GetParent() => Backing != null ? World.WrapOrNull( Backing.GetParent() ) : parent;
 
 	// ---- appearance ----

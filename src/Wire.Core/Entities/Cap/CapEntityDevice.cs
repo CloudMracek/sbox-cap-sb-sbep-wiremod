@@ -175,6 +175,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( Kind == CapKind.Dhd && Simulated ) { Wire.Cap.Stargate.StargateHost.For( World ).Press( this, 13 ); return; }
 		if ( Kind is CapKind.Gate or CapKind.Dhd or CapKind.Rings ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) ) { Wire.Cap.Weapons.DroneHost.For( World ).Use( this ); return; }
+		if ( World.Game != null && Wire.Cap.Weapons.RailgunHost.Handles( this ) ) { Wire.Cap.Weapons.RailgunHost.For( World ).Use( this, activator ); return; }
 		if ( World.Game != null && ClassName == "shield_generator" ) { Wire.Cap.Shield.ShieldHost.For( World ).Toggle( this ); return; }
 		SetActive( !ActiveFlag );
 	}

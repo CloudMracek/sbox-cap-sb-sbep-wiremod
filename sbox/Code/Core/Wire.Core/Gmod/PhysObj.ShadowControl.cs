@@ -20,6 +20,16 @@ public sealed partial class PhysObj
 	public void ComputeShadowControl( ShadowParams pr )
 	{
 		var dt = pr.DeltaTime > 0 ? pr.DeltaTime : 1.0 / 66.6666;
+		if ( pr.MaxSpeed > 0 || pr.MaxSpeedDamp > 0 || pr.TeleportDistance > 0 ) ShadowPosition( pr, dt );
+		ShadowAngle( pr, dt );
+	}
+
+	/// <summary>
+	/// The position half of the controller. GAP: a table without maxspeed / maxspeeddamp / teleportdistance (the railgun cannon sets only
+	/// the angle) leaves the position alone; in vphysics the position target is zero-limited then, so the body is not pulled to pr.Pos.
+	/// </summary>
+	void ShadowPosition( ShadowParams pr, double dt )
+	{
 		var p = GetPos();
 		var delta = pr.Pos - p;
 		if ( pr.TeleportDistance > 0 && delta.Length > pr.TeleportDistance )
@@ -36,7 +46,11 @@ public sealed partial class PhysObj
 		// a body that gets closer than the step it would make lands on the target (no overshoot)
 		var step = shadowSpeed * dt;
 		SetPos( step.Length >= delta.Length ? pr.Pos : p + step );
+	}
 
+	void ShadowAngle( ShadowParams pr, double dt )
+	{
+		var fraction = pr.SecondsToArrive > 0 ? Math.Clamp( dt / pr.SecondsToArrive, 0, 1 ) : 1;
 		var a = ent.GetAngles();
 		var maxStep = pr.MaxAngular > 0 ? pr.MaxAngular * dt : double.MaxValue;
 		ent.SetAngles( new Ang( Turn( a.P, pr.Angle.P, fraction, maxStep ), Turn( a.Y, pr.Angle.Y, fraction, maxStep ), Turn( a.R, pr.Angle.R, fraction, maxStep ) ) );

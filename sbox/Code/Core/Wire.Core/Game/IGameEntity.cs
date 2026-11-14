@@ -623,6 +623,16 @@ public interface IGamePlayer : IGameEntity
 	void SetMoveType( int moveType ) { }
 	/// <summary>Player:DrawViewModel(draw).</summary>
 	void DrawViewModel( bool draw ) { }
+	/// <summary>Player:DrawWorldModel(draw).</summary>
+	void DrawWorldModel( bool draw ) { }
+	/// <summary>Player:Spectate(OBS_MODE_*).</summary>
+	void Spectate( int mode ) { }
+	/// <summary>Player:UnSpectate().</summary>
+	void UnSpectate() { }
+	/// <summary>Player:Spawn(): the player respawns (stationary_railgun:Exit).</summary>
+	void Respawn() { }
+	/// <summary>Player:SetViewEntity(ent): the view is taken from the entity, null (NULL / the player) gives it back.</summary>
+	void SetViewEntity( IGameEntity? view ) { }
 	/// <summary>Player:KeyPressed(key): went down this tick.</summary>
 	bool KeyPressed( int inKey ) => false;
 	/// <summary>Player:EyeAngles().</summary>

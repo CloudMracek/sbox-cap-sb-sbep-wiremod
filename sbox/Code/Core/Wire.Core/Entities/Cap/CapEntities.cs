@@ -127,6 +127,7 @@ public sealed class CapAtlantisTransporterDoors : CapEntityDevice
 	public CapAtlantisTransporterDoors( WireWorld w ) : base( w ) { }
 }
 
+/// <summary>Spec shell (ports and model). The logic is the translated Lua of Wire.Cap.Ramps, run by <see cref="Wire.Cap.Ramps.RampHost"/>.</summary>
 public sealed class CapBearing : CapEntityDevice
 {
 	static readonly CapSpec S = new( "Gate bearing", CapKind.Prop, "base_anim", "", System.Array.Empty<string>(), new[] { "Activated" } );
@@ -439,6 +440,7 @@ public sealed class CapFloorchevron : CapEntityDevice
 	public CapFloorchevron( WireWorld w ) : base( w ) { }
 }
 
+/// <summary>Spec shell (ports and model). The logic is the translated Lua of Wire.Cap.Ramps, run by <see cref="Wire.Cap.Ramps.RampHost"/>.</summary>
 public sealed class CapFutureRamp : CapEntityDevice
 {
 	static readonly CapSpec S = new( "2010 Ramp", CapKind.Ramp, "base_anim", "models/MarkJaw/2010_ramp.mdl", System.Array.Empty<string>(), System.Array.Empty<string>() );
@@ -487,6 +489,7 @@ public sealed class CapGoauldIris : CapEntityDevice
 	public CapGoauldIris( WireWorld w ) : base( w ) { }
 }
 
+/// <summary>Spec shell (ports and model). The logic is the translated Lua of Wire.Cap.Ramps, run by <see cref="Wire.Cap.Ramps.RampHost"/>.</summary>
 public sealed class CapGoauldRamp : CapEntityDevice
 {
 	static readonly CapSpec S = new( "2010 Ramp", CapKind.Ramp, "base_anim", "models/boba_fett/ramps/ramp8.mdl", System.Array.Empty<string>(), System.Array.Empty<string>() );
@@ -519,9 +522,10 @@ public sealed class CapHorizonMissile : CapEntityDevice
 	public CapHorizonMissile( WireWorld w ) : base( w ) { }
 }
 
+/// <summary>Spec shell (ports and model). The logic is the translated Lua of Wire.Cap.Ramps, run by <see cref="Wire.Cap.Ramps.RampHost"/>.</summary>
 public sealed class CapIcarusRamp : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Icarus Ramp", CapKind.Ramp, "base_anim", "models/zsdaniel/icarus_ramp/icarus_ramp.mdl", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "Icarus Ramp", CapKind.Ramp, "base_anim", "models/zsdaniel/icarus_ramp/icarus_ramp.mdl", new[] { "Activation Alarm", "Smoke Mode", "Lightning Mode", "Make Lightning" }, System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "icarus_ramp";
 	public CapIcarusRamp( WireWorld w ) : base( w ) { }
@@ -715,6 +719,7 @@ public sealed class CapPuddleJumper : CapEntityDevice
 	public CapPuddleJumper( WireWorld w ) : base( w ) { }
 }
 
+/// <summary>Spec shell (ports and model). The logic is the translated Lua of Wire.Cap.Ramps, run by <see cref="Wire.Cap.Ramps.RampHost"/>.</summary>
 public sealed class CapRamp : CapEntityDevice
 {
 	static readonly CapSpec S = new( "Ramps", CapKind.Ramp, "base_anim", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
@@ -723,6 +728,7 @@ public sealed class CapRamp : CapEntityDevice
 	public CapRamp( WireWorld w ) : base( w ) { }
 }
 
+/// <summary>Spec shell (ports and model). The logic is the translated Lua of Wire.Cap.Ramps, run by <see cref="Wire.Cap.Ramps.RampHost"/>.</summary>
 public sealed class CapRamp2 : CapEntityDevice
 {
 	static readonly CapSpec S = new( "Ramp", CapKind.Ramp, "base_anim", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
@@ -955,9 +961,10 @@ public sealed class CapSgcMonitor : CapEntityDevice
 	public CapSgcMonitor( WireWorld w ) : base( w ) { }
 }
 
+/// <summary>Spec shell (ports and model). The logic is the translated Lua of Wire.Cap.Ramps, run by <see cref="Wire.Cap.Ramps.RampHost"/>.</summary>
 public sealed class CapSgcRamp : CapEntityDevice
 {
-	static readonly CapSpec S = new( "SGC Ramp", CapKind.Ramp, "base_anim", "models/Zup/ramps/sgc_ramp.mdl", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "SGC Ramp", CapKind.Ramp, "base_anim", "models/Zup/ramps/sgc_ramp.mdl", new[] { "Activation Alarm", "Smoke" }, System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sgc_ramp";
 	public CapSgcRamp( WireWorld w ) : base( w ) { }
@@ -979,6 +986,7 @@ public sealed class CapSgcZpmHub : CapEntityDevice
 	public CapSgcZpmHub( WireWorld w ) : base( w ) { }
 }
 
+/// <summary>Spec shell (ports and model). The logic is the translated Lua of Wire.Cap.Ramps, run by <see cref="Wire.Cap.Ramps.RampHost"/>.</summary>
 public sealed class CapSguRamp : CapEntityDevice
 {
 	static readonly CapSpec S = new( "SGU Ramp", CapKind.Ramp, "base_anim", "", System.Array.Empty<string>(), System.Array.Empty<string>() );

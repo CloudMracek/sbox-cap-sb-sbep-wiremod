@@ -31,7 +31,8 @@ public sealed class Particle
 {
 	public string Material = "";
 	public Vec3 Pos, Velocity;
-	public double DieTime, StartAlpha, EndAlpha, StartSize, EndSize, Roll, RollDelta;
+	public double DieTime, StartAlpha, EndAlpha, StartSize, EndSize, Roll, RollDelta, AirResistance;
+	public void SetAirResistance( double a ) => AirResistance = a;
 	public double R, G, B;
 	public void SetVelocity( Vec3 v ) => Velocity = v;
 	public void SetDieTime( double t ) => DieTime = t;

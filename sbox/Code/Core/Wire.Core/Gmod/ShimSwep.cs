@@ -18,7 +18,7 @@ public static partial class GmodConst
 	public const int COLLISION_GROUP_DEBRIS = 1;
 	public const int MAT_FLESH = 70, MAT_GLASS = 89, MAT_METAL = 77;
 	public const int DMG_BLAST = 64;
-	public const int RENDERGROUP_BOTH = 9;
+	public const int RENDERGROUP_BOTH = 9, RENDERGROUP_OPAQUE = 7;
 }
 
 /// <summary>SWEP.Primary / SWEP.Secondary.</summary>

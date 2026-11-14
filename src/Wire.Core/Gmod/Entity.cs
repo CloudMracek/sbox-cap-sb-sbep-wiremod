@@ -133,7 +133,7 @@ public partial class Entity
 	public void Fire( string input, object? param = null, double delay = 0 )
 	{
 		var p = param is double d ? Lua.Num( d ) : param?.ToString() ?? "";
-		if ( input.ToLowerInvariant() == "skin" && int.TryParse( p, out var s ) ) skin = s;
+		if ( input.ToLowerInvariant() == "skin" && int.TryParse( p, out var s ) ) SetSkin( s ); // the skin input of the engine entity: the model skin
 		if ( delay > 0 ) timer.Simple( delay, () => { if ( IsValid() ) AcceptInput( input, p ); } ); else AcceptInput( input, p );
 		World.RaiseFire( this, input, p, delay );
 	}

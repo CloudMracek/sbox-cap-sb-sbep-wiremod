@@ -112,5 +112,18 @@ One C# file per Lua file under Cap/Weapons/ (StationaryRailgun with its client h
 - [~] GAP (shim): the motion controller is called PhysicsSimulate in the shim, the Lua's PhysicsUpdate(phys, dt) is run from it; Player:Spectate / SetViewEntity / DrawViewModel are forwarded to IGamePlayer defaults that do nothing yet
 - [ ] Not observed in play: driving the railgun, the view from the head attachment, the tracer beam, the cannon following the aim
 
+## Ramps (ramp, ramp_2, future_ramp, goauld_ramp, icarus_ramp, sgc_ramp, sgu_ramp, bearing, effects/icarus_zap, stools ring_ramps, bearing)
+
+Translated 1:1 in `src/Wire.Core/Cap/Ramps/` (one file per Lua file, the client halves as `*Cl` classes). `RampHost` is glue only (attach, TriggerInput, OnSetWire relay); `RampClasses` is the file-level registration. The gate members the ramps read (`NewActive`, `IsOpen`, `Outbound`, `Active`, `GetWire(..., true)`) come from the stargate simulation through `GateApi` of `SwepHost`.
+
+Gaps:
+- `duplicator.RegisterEntityClass` of each ramp is not made (the engine layer's duplicator); `PostEntityPaste` is translated but only runs when the engine calls it. The convar `sbox_maxanim_ramps` is created with 10 in `RampClasses`.
+- `env_fire` (goauld_ramp) keeps its key values and inputs; the flames and the burn damage are the engine layer's (`EnvFire` in `ShimRamps.cs`).
+- The client classes (`sgc_ramp#cl`, `icarus_ramp#cl`, `bearing#cl`) and the `icarus_zap` effect are registered, but the engine layer does not instantiate client classes yet; `CreateSound` and `ParticleEmitter` are record only. `render.StartBeam/AddBeam/EndBeam` are recorded like `DrawBeam`.
+- `timer.Stop` pauses the timer (WireTimers has no stop with reset).
+- `StarGate.GetConstrainedEnts(ent, 2)` and the stool constraint walk have the depth limit of the shim (as in floorchevron).
+- `math.random(lo, hi)` with fractions or `hi < lo` follows LuaJIT (`floor(r*(hi-lo+1))+lo`): `math.random(-0.3, 0)` gives -0.3, `math.random(-180, -200)` gives -199..-181.
+- `bearing:Bearing(skin)` is `BearingEntity.Bearing(bool)` (a C# member cannot carry its class name); its caller `stargate_universe` is not translated yet.
+
 ## Verification limits
 Converted models are static (no animations), no refraction shader, many original sounds are not in sbox/Assets/capsounds.

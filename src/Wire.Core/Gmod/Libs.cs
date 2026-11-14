@@ -38,6 +38,8 @@ public static class timer
 	public static bool Exists( string name ) => GmodWorld.Current.Wire.Timers.Exists( name );
 	public static void Destroy( string name ) => GmodWorld.Current.Wire.Timers.Remove( name );
 	public static void Remove( string name ) => Destroy( name );
+	/// <summary>timer.Stop(name): the timer does not run until timer.Start. GAP: WireTimers pauses it; the reset of its repetitions is not modelled.</summary>
+	public static bool Stop( string name ) => GmodWorld.Current.Wire.Timers.Pause( name );
 	public static bool Adjust( string name, double delay, double? reps = null, Action? fn = null ) => GmodWorld.Current.Wire.Timers.Adjust( name, delay, reps, fn );
 }
 
@@ -91,6 +93,8 @@ public sealed class Trace
 {
 	public Vec3 start, endpos;
 	public List<Entity> filter = new();
+	/// <summary>tracedata.mask (CONTENTS_*): the engine layer's trace does not take it.</summary>
+	public int mask;
 }
 
 /// <summary>The TraceResult of util.TraceLine, with entities as the shim has them.</summary>
@@ -213,6 +217,8 @@ public static partial class StarGate
 	};
 	/// <summary>StarGate.NotSpawnable(class, ply): the server's list of classes a duplicator may not paste (nothing is listed).</summary>
 	public static bool NotSpawnable( string cls, Entity? ply ) => false;
+	/// <summary>StarGate.NotSpawnable(class, ply, type): the same list (nothing is listed).</summary>
+	public static bool NotSpawnable( string cls, Entity? ply, string type ) => false;
 	/// <summary>StarGate.WireRD.PostEntityPaste(self, ply, ent, created): GAP, the wire / resource distribution paste hook is the engine layer's.</summary>
 	public static void WireRDPostEntityPaste( Entity self, Entity? ply, Entity ent, object? created ) { }
 }

@@ -127,6 +127,12 @@ public sealed class SwepHost
 		public bool IsStargate => d.Kind == CapKind.Gate;
 		public bool IsOpen => d.OpenFlag;
 		public bool NewActive => d.ActiveFlag;
+		public bool Active => d.ActiveFlag;
+		public double GetWire( string name, double def, bool output )
+		{
+			if ( !output ) return def; // the inputs of a gate are not read back by the scripts
+			return d.Outputs != null && d.Outputs.TryGetValue( name, out var o ) && o.Value is double v ? v : def;
+		}
 		public bool Outbound => d.ActiveFlag && !d.InboundFlag;
 		// GAP: the simulation has no Nox dialling type (stargate_base.NoxDialingType).
 		public bool NoxDialingType => false;

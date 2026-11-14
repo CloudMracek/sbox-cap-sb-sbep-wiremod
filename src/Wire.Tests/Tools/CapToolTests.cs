@@ -39,7 +39,6 @@ public class CapToolTests
 	[InlineData( "asuran_zpm_hub", "asuran_zpm_hub", "models/pg_props/pg_stargate/pg_asuran_hub.mdl", 30 )]
 	[InlineData( "atlantis_light", "atlantis_light", "models/Madman07/wall_decoration/decoration1.mdl", 33 )]
 	[InlineData( "atlantis_zpm_hub", "zpmhub", "models/pg_props/pg_zpm/pg_zpm_hub.mdl", 30 )]
-	[InlineData( "bearing", "bearing", "models/Iziraider/gatebearing/bearing.mdl", 33 )]
 	[InlineData( "braziers", "brazier", "models/Boba_Fett/props/brazier.mdl", 33 )]
 	[InlineData( "capdoors", "cap_doors_frame", "models/cryptalchemy_models/destiny/bridge_door/bridge_door_frame.mdl", 33 )]
 	[InlineData( "capdoors_contr", "cap_doors_contr", "models/iziraider/destinybutton/destinybutton.mdl", 33 )]
@@ -87,7 +86,6 @@ public class CapToolTests
 		("naq_bottle", "refuse"),
 		("tampered_zpm", "refuse"),
 		("zpm_mk3", "refuse"),
-		("bearing", "refuse"),
 		("stargate_shield", "refuse"),
 		("stargate_shield_identifier", "refuse"),
 		("tokra_shield_emmiter", "refuse"),
@@ -112,7 +110,6 @@ public class CapToolTests
 	[InlineData( "asuran_zpm_hub" )]
 	[InlineData( "atlantis_light" )]
 	[InlineData( "atlantis_zpm_hub" )]
-	[InlineData( "bearing" )]
 	[InlineData( "braziers" )]
 	[InlineData( "capdoors" )]
 	[InlineData( "capdoors_contr" )]
@@ -251,7 +248,7 @@ public class CapToolTests
 
 	[Theory]
 	[InlineData( "non_anim_ramps", "models/iziraider/ramp1/ramp1.mdl", 10 )] // no list Position: SpawnSENT puts it at hitpos - normal * OBBMins.z
-	[InlineData( "ring_ramps", "models/madman07/spawn_ramp/spawn_ring.mdl", 7 )]
+	[InlineData( "ring_ramps", "models/madman07/spawn_ramp/spawn_ring.mdl", 10 )] // the Ring list entries are {}: no Position either
 	public void StaticRampsSpawnTheRampClassAtTheHitPosition( string tool, string model, double z )
 	{
 		var env = Mk( tool );
@@ -260,6 +257,29 @@ public class CapToolTests
 		Assert.Equal( model, env.Made[0].Model );
 		Assert.Equal( new Vec3( 5, 6, z ), env.Made[0].Pos );
 		Assert.Equal( 180, System.Math.Abs( env.Made[0].Yaw ), 3 ); // faces back along the aim (the Lua angle is normalised to -180..180)
+	}
+
+	// ---- bearing (bearing.lua: only on a stargate_universe, one bearing per gate) ----
+
+	[Fact]
+	public void BearingNeedsAUniverseGateAndSpawnsAboveIt()
+	{
+		var env = Mk( "bearing" );
+		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( null, new Vec3( 10, 20, 30 ), Up ) ) ); // the world: stool_bearing_err
+		var other = new FakeEntity( 90, "stargate_sg1" ) { Pos = new Vec3( 1, 2, 3 ) };
+		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( other, other.Pos, Up ) ) );
+		Assert.Empty( env.Made );
+		var gate = new FakeEntity( 91, "stargate_universe" ) { Pos = new Vec3( 100, 200, 300 ) };
+		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( gate, gate.Pos, Up ) ) );
+		var e = Assert.Single( env.Made );
+		Assert.Equal( "bearing", e.ClassName );
+		Assert.Equal( "models/Iziraider/gatebearing/bearing.mdl", e.Model );
+		Assert.Equal( gate.LocalToWorld( new Vec3( 2, 0, 136 ) ), e.Pos );
+		Assert.Contains( "limit bearing", env.Log );
+		Assert.Single( env.Undos );
+		// on a bearing itself the Lua answers true without spawning
+		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( e, e.Pos, Up ) ) );
+		Assert.Single( env.Made );
 	}
 
 	// ---- naquadah generators ----

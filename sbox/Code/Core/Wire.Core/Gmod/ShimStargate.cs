@@ -21,6 +21,10 @@ public interface IStargateApi
 	bool NewActive { get; }
 	/// <summary>gate.Outbound.</summary>
 	bool Outbound { get; }
+	/// <summary>gate.Active.</summary>
+	bool Active { get; }
+	/// <summary>gate:GetWire(name, default, out): the value of the output (out) or input of the gate.</summary>
+	double GetWire( string name, double def, bool output );
 	/// <summary>gate.NoxDialingType.</summary>
 	bool NoxDialingType { get; }
 	/// <summary>gate.Target: the gate at the other end, null when none.</summary>

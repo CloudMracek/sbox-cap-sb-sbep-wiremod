@@ -105,13 +105,15 @@ public sealed partial class GmodWorld
 	}
 
 	/// <summary>FrameTime(): the engine layer sets it each frame; the tick interval until then.</summary>
-	public double FrameTimeValue = 1.0 / 66.6666;
+	// On the server FrameTime() is the tick interval; RunEffects sets the client frame time.
+	double? clientFrameTime;
+	public double FrameTimeValue => clientFrameTime ?? Wire.TickInterval;
 
 	/// <summary>One client frame: Think of each effect (false removes it), then Render.</summary>
 	public void RunEffects( double frameTime )
 	{
 		Enter();
-		FrameTimeValue = frameTime;
+		clientFrameTime = frameTime;
 		foreach ( var fx in activeEffects.ToArray() )
 		{
 			if ( !fx.Think() ) { activeEffects.Remove( fx ); continue; }

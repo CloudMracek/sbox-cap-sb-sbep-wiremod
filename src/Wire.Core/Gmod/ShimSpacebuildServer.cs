@@ -136,3 +136,27 @@ public static partial class math
 	/// <summary>math.random(): a float in [0, 1).</summary>
 	public static double random() => Random.Shared.NextDouble();
 }
+
+public static partial class Gmod
+{
+	/// <summary>The type suffix of a wire port name ("Name [STRING]": the port is "Name").</summary>
+	static string WirePortName( string spec ) { var i = spec.IndexOf( " [", StringComparison.Ordinal ); return i < 0 ? spec : spec.Substring( 0, i ); }
+	/// <summary>Wire_CreateInputs(ent, names): the wire inputs of the entity; the table is the one the entity keeps as self.Inputs ({ Name = ... } per input).</summary>
+	public static List<Dictionary<string, object?>> Wire_CreateInputs( Entity ent, string[] names )
+	{
+		ent.CreateWireInputs( names );
+		return names.Select( n => new Dictionary<string, object?> { ["Name"] = WirePortName( n ) } ).ToList();
+	}
+	/// <summary>Wire_CreateOutputs(ent, names): the wire outputs of the entity (self.Outputs).</summary>
+	public static List<Dictionary<string, object?>> Wire_CreateOutputs( Entity ent, string[] names )
+	{
+		ent.CreateWireOutputs( names );
+		return names.Select( n => new Dictionary<string, object?> { ["Name"] = WirePortName( n ) } ).ToList();
+	}
+}
+
+public partial class Entity
+{
+	/// <summary>Entity:SetSequence(seq): the sequence the model plays. GAP: the shim keeps the id; the engine layer plays it through ResetSequence.</summary>
+	public void SetSequence( int seq ) { AnimSeq = seq; }
+}

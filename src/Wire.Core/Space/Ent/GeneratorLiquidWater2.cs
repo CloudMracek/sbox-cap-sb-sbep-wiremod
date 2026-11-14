@@ -1,0 +1,314 @@
+using System;
+using System.Collections.Generic;
+using Wire.Gmod;
+using Wire.Space;
+using Wire.Space.Caf;
+using static Wire.Gmod.Gmod;
+using static Wire.Gmod.GmodConst;
+
+namespace Wire.Space.Ent;
+
+/// <summary>
+/// lua/entities/generator_liquid_water2/shared.lua and init.lua: the Hydrogen Fuel Cell. cl_init.lua only includes shared.lua.
+/// </summary>
+public class GeneratorLiquidWater2 : BaseRd3Entity
+{
+	// shared.lua
+	// ENT.Type = "anim"
+	// ENT.Base = "base_rd3_entity"
+	// ENT.PrintName = "Hydrogen Fuel Cell"
+	static GeneratorLiquidWater2()
+	{
+		list.Set( "LSEntOverlayText", "generator_liquid_water2", new Dictionary<string, object?> { ["HasOOO"] = true, ["resnames"] = new List<object?> { "hydrogen", "oxygen" }, ["genresnames"] = new List<object?> { "water" } } );
+	}
+	public GeneratorLiquidWater2() { PrintName = "Hydrogen Fuel Cell"; }
+
+	// AddCSLuaFile("cl_init.lua") AddCSLuaFile("shared.lua")
+	// util.PrecacheSound("apc_engine_start")
+	// util.PrecacheSound("apc_engine_stop")
+	// include('shared.lua')
+	const double Energy_Increment = 125;
+	const double Water_Increment = 200;
+	const double Generator_Effect = 1; //Less than one means that this generator "leak" resources
+
+	public int overdrive, damaged;
+	public double lastused;
+	public int Mute;
+	/// <summary>self.Multiplier (the wire input; GetMultiplier() is the accessor of the LS multiplier)</summary>
+	public double Multiplier;
+	public string? WireDebugName;
+
+	protected override bool DefinesTurn => true;
+
+	public override void Initialize()
+	{
+		base.Initialize(); // self.BaseClass.Initialize(self)
+		Active = 0;
+		overdrive = 0;
+		damaged = 0;
+		lastused = 0;
+		Mute = 0;
+		Multiplier = 1;
+		if ( WireAddon )
+		{
+			WireDebugName = PrintName;
+			Inputs = Wire_CreateInputs( this, new[] { "On", "Overdrive", "Mute", "Multiplier" } );
+			Outputs = Wire_CreateOutputs( this, new[] { "On", "Overdrive", "EnergyProduction", "HydrogenUsage", "OxygenUsage", "WaterProduction" } );
+		}
+		else
+		{
+			Inputs = new() { new() { ["Name"] = "On" }, new() { ["Name"] = "Overdrive" } };
+		}
+	}
+
+	public override void TurnOn( Entity? caller = null )
+	{
+		if ( (Active == 0) )
+		{
+			if ( (Mute == 0) )
+			{
+				EmitSound( "Airboat_engine_idle" );
+			}
+			Active = 1;
+			if ( WireAddon ) Wire_TriggerOutput( this, "On", Active );
+			SetOOO( 1 );
+		}
+		else if ( (overdrive == 0) )
+		{
+			TurnOnOverdrive();
+		}
+	}
+
+	public override void TurnOff( Entity? caller = null )
+	{
+		if ( (Active == 1) )
+		{
+			if ( (Mute == 0) )
+			{
+				StopSound( "Airboat_engine_idle" );
+				EmitSound( "Airboat_engine_stop" );
+				StopSound( "apc_engine_start" );
+			}
+			Active = 0;
+			overdrive = 0;
+			if ( WireAddon ) Wire_TriggerOutput( this, "On", Active );
+			SetOOO( 0 );
+		}
+	}
+
+	public virtual void TurnOnOverdrive()
+	{
+		if ( (Active == 1) )
+		{
+			if ( (Mute == 0) )
+			{
+				StopSound( "Airboat_engine_idle" );
+				EmitSound( "Airboat_engine_idle" );
+				EmitSound( "apc_engine_start" );
+			}
+			SetOOO( 2 );
+			overdrive = 1;
+			if ( WireAddon ) Wire_TriggerOutput( this, "Overdrive", overdrive );
+		}
+	}
+
+	public virtual void TurnOffOverdrive()
+	{
+		if ( (Active == 1 && overdrive == 1) )
+		{
+			if ( (Mute == 0) )
+			{
+				StopSound( "Airboat_engine_idle" );
+				EmitSound( "Airboat_engine_idle" );
+				StopSound( "apc_engine_start" );
+			}
+			SetOOO( 1 );
+			overdrive = 0;
+			if ( WireAddon ) Wire_TriggerOutput( this, "Overdrive", overdrive );
+		}
+	}
+
+	public override void SetActive( double? value, Entity? caller = null )
+	{
+		if ( value != null )
+		{
+			if ( (value != 0 && Active == 0) )
+			{
+				TurnOn();
+			}
+			else if ( (value == 0 && Active == 1) )
+			{
+				TurnOff();
+			}
+		}
+		else
+		{
+			if ( (Active == 0) )
+			{
+				lastused = CurTime();
+				TurnOn();
+			}
+			else
+			{
+				if ( (((CurTime() - lastused) < 2) && (overdrive == 0)) )
+				{
+					TurnOnOverdrive();
+				}
+				else
+				{
+					overdrive = 0;
+					TurnOff();
+				}
+			}
+		}
+	}
+
+	public override void TriggerInput( string iname, object? value )
+	{
+		if ( (iname == "On") )
+		{
+			SetActive( N( value ) );
+		}
+		else if ( (iname == "Overdrive") )
+		{
+			if ( (N( value ) != 0) )
+			{
+				TurnOnOverdrive();
+			}
+			else
+			{
+				TurnOffOverdrive();
+			}
+		}
+		if ( (iname == "Mute") )
+		{
+			if ( (N( value ) > 0) )
+			{
+				Mute = 1;
+			}
+			else
+			{
+				Mute = 0;
+			}
+		}
+		if ( (iname == "Multiplier") )
+		{
+			if ( (N( value ) > 0) )
+			{
+				Multiplier = N( value );
+			}
+			else
+			{
+				Multiplier = 1;
+			}
+		}
+	}
+
+	public virtual void Damage()
+	{
+		if ( (damaged == 0) )
+		{
+			damaged = 1;
+		}
+		if ( (Active == 1) && (math.random( 1, 10 ) <= 4) )
+		{
+			TurnOff();
+		}
+	}
+
+	public override void Repair()
+	{
+		base.Repair(); // self.BaseClass.Repair(self)
+		SetColor( new WireColor( 255, 255, 255, 255 ) );
+		damaged = 0;
+	}
+
+	public virtual void Destruct()
+	{
+		if ( LSAddon != null )
+		{
+			LSAddon.Destruct( this, true );
+		}
+	}
+
+	public override void OnRemove()
+	{
+		base.OnRemove(); // self.BaseClass.OnRemove(self)
+		StopSound( "apc_engine_start" );
+	}
+
+	public virtual void Proc_Water()
+	{
+		var energy = GetResourceAmount( "energy" );
+		var o2 = GetResourceAmount( "oxygen" );
+		var h = GetResourceAmount( "hydrogen" );
+		var einc = Energy_Increment + (overdrive * Energy_Increment);
+		einc = (math.Round( einc * GetMultiplier() * Multiplier ));
+		var winc = Water_Increment + (overdrive * Water_Increment);
+		winc = (math.Round( winc * GetMultiplier() ) * Multiplier);
+
+		var consumeH = winc * 2;
+		var consumeO2 = math.Round( winc / 2 );
+		if ( (h >= consumeH && o2 >= consumeO2) )
+		{
+			if ( (overdrive == 1) )
+			{
+				if ( LSAddon != null )
+				{
+					LSAddon.DamageLS( this, math.random( 2, 3 ) );
+				}
+				else
+				{
+					SetHealth( Health() - math_Random( 2, 3 ) );
+					if ( Health() <= 0 )
+					{
+						Remove();
+					}
+				}
+			}
+
+			ConsumeResource( "hydrogen", consumeH );
+			if ( WireAddon ) Wire_TriggerOutput( this, "HydrogenUsage", consumeH );
+
+			ConsumeResource( "oxygen", consumeO2 );
+			if ( WireAddon ) Wire_TriggerOutput( this, "OxygenUsage", consumeO2 );
+
+			einc = math.Round( einc * Generator_Effect );
+			SupplyResource( "energy", einc );
+			if ( WireAddon ) Wire_TriggerOutput( this, "EnergyProduction", einc );
+
+			winc = math.Round( winc * Generator_Effect );
+			SupplyResource( "water", winc );
+			if ( WireAddon ) Wire_TriggerOutput( this, "WaterProduction", winc );
+		}
+		else
+		{
+			TurnOff();
+		}
+	}
+
+	public override bool Think()
+	{
+		base.Think(); // self.BaseClass.Think(self)
+
+		if ( (Active == 1) ) Proc_Water();
+
+		NextThink( CurTime() + 1 );
+		return true;
+	}
+
+	public override bool HasMethod( string name ) => name is "TurnOnOverdrive" or "TurnOffOverdrive" or "Damage" or "Repair" or "Destruct" or "Proc_Water" || base.HasMethod( name );
+
+	public override object? Call( string name, params object?[] args )
+	{
+		switch ( name )
+		{
+			case "TurnOnOverdrive": TurnOnOverdrive(); return null;
+			case "TurnOffOverdrive": TurnOffOverdrive(); return null;
+			case "Damage": Damage(); return null;
+			case "Destruct": Destruct(); return null;
+			case "Proc_Water": Proc_Water(); return null;
+		}
+		return base.Call( name, args );
+	}
+}

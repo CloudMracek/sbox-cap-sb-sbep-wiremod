@@ -105,6 +105,45 @@ public static partial class gmstring
 		var ch = PatternSafe( c );
 		return LuaPattern.Match( s, "^" + ch + "*(.-)$" ) is { } m ? (string)m[0] : s;
 	}
+	/// <summary>string.GetNormalizedFilepath(path) (wireshared.lua)</summary>
+	public static string GetNormalizedFilepath( string path )
+	{
+		var @null = LuaPattern.FindPlain( path, "\x00", 1 );
+		if ( @null != null ) path = Lua.Sub( path, 1, @null.Value.Start - 1 );
+
+		var tbl = Explode( "[/\\]+", path, true );
+		var i = 1;
+		while ( i <= tbl.Count )
+		{
+			if ( (string?)tbl[i - 1] == "." || (string?)tbl[i - 1] == "" )
+			{
+				tbl.RemoveAt( i - 1 );
+			}
+			else if ( (string?)tbl[i - 1] == ".." )
+			{
+				tbl.RemoveAt( i - 1 );
+				if ( i > 1 )
+				{
+					i = i - 1;
+					tbl.RemoveAt( i - 1 );
+				}
+			}
+			else
+			{
+				i = i + 1;
+			}
+		}
+		return string.Join( "/", tbl );
+	}
+
+	/// <summary>string.StripExtension(path) (lua/includes/extensions/string.lua)</summary>
+	public static string StripExtension( string path )
+	{
+		var m = LuaPattern.Match( path, ".+()%.%w+$" );
+		if ( m != null ) return Lua.Sub( path, 1, Convert.ToInt32( m[0] ) - 1 );
+		return path;
+	}
+
 	/// <summary>string.PatternSafe(s): the pattern magic characters escaped with %.</summary>
 	public static string PatternSafe( string s ) => LuaPattern.Gsub( s, "([%-%^%$%(%)%%%.%[%]%*%+%?])", "%%%1" ).Result;
 }
@@ -253,4 +292,29 @@ public partial class Entity
 {
 	/// <summary>`self.Name` is a function (the check before ent:Name(...) in `if self.Retransmit then`): a delegate in the table; the classes that override Call by name override this too.</summary>
 	public virtual bool Has( string name ) => Tbl.TryGetValue( name, out var f ) && f is Delegate;
+}
+
+/// <summary>file.Open(path, "r", "GAME") / file.Time(path, "GAME") of the engine layer. GAP: the shim has no game files; absent until the engine layer sets them.</summary>
+public static partial class gmfile
+{
+	/// <summary>file.Open(path, "r", pathId) read line by line: the lines with their trailing newline; null when the file cannot be opened.</summary>
+	public static Func<string, string, List<string>?>? OpenLinesIn;
+	public static List<string>? OpenLines( string path, string mode, string pathId ) => OpenLinesIn?.Invoke( path, pathId );
+	/// <summary>file.Time(path, pathId): the modification time (unix seconds).</summary>
+	public static Func<string, string, double>? TimeIn;
+	public static double Time( string path, string pathId ) => TimeIn?.Invoke( path, pathId ) ?? 0;
+}
+
+public sealed partial class GmodWorld
+{
+	/// <summary>sound.GetProperties(name): the soundscript { level, sound } of a sound name; nil when there is none (the engine layer fills it).</summary>
+	public Func<string, Dictionary<string, object?>?>? SoundProperties;
+	/// <summary>Player:GetUserGroup() (the engine layer / admin mod answers; "user" by default).</summary>
+	public Func<Entity, string>? UserGroupProvider;
+}
+
+public static class ShimWiresharedExt
+{
+	/// <summary>Player:GetUserGroup().</summary>
+	public static string GetUserGroup( this Entity ply ) => GmodWorld.Current.UserGroupProvider?.Invoke( ply ) ?? "user";
 }

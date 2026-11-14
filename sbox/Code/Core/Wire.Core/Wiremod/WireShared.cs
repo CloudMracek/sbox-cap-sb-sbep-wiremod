@@ -676,6 +676,9 @@ public static partial class WireLib
 		SendLinkInfo( Sh.WirePortQueue, ((Entity)input["Entity"]!).EntIndex(), Convert.ToInt32( input["Num"] ), Lua.Truthy( input.GetValueOrDefault( "SrcId" ) ) );
 	}
 
+	/// <summary>WireLib.Notify of cl_wirelib.lua (the client state's field; the server's is WireLib.Notify in wirelib.lua).</summary>
+	public static Action<object?, string, int?, bool?, WireColor?>? ClientNotify;
+
 	/// <summary>The functions of the client side of wireshared.lua that the server side defines differently (the Lua states are two here).</summary>
 	public static class Client
 	{
@@ -1543,7 +1546,6 @@ public static partial class WireLib
 	/// WireLib.Notify(ply, msg, severity, chatprint, color): the client file (cl_wirelib.lua) and the server file (wirelib.lua) each assign it
 	/// (Sends a colored message to the player's chat).
 	/// </summary>
-	public static Action<object?, string, int?, bool?, WireColor?>? Notify;
 
 	/// <summary>WireLib.__old_renderhalos (cl_wirelib.lua).</summary>
 	public static Func<object?[], object?>? __old_renderhalos;

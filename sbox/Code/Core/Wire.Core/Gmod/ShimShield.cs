@@ -202,4 +202,6 @@ public static partial class StarGate
 public static class sound
 {
 	public static void Play( string path, Vec3 pos, double level = 75, double pitch = 100 ) => GmodWorld.Current.RaiseSoundAt( path, pos, level, pitch );
+	/// <summary>sound.GetProperties(name): GAP, the soundscripts are the engine layer's (GmodWorld.SoundProperties); nil without them.</summary>
+	public static Dictionary<string, object?>? GetProperties( string name ) => GmodWorld.Current.SoundProperties?.Invoke( name );
 }

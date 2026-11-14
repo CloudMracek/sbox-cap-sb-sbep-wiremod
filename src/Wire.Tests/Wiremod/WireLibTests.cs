@@ -6,6 +6,7 @@ using Wire.Space.Ent;
 using Wire.Tests.Space;
 using Xunit;
 using static Wire.Gmod.Gmod;
+using static Wire.Gmod.GmodGlobals;
 
 namespace Wire.Tests.Wiremod;
 
@@ -237,5 +238,86 @@ public class WireLibTests
 		GmodWorld.For( w ).Enter();
 		Assert.Equal( (100.0, 20.0), WireLib.CalcElasticConsts( 5, "x" ) );
 		Assert.Equal( (100.0, 20.0), WireLib.CalcElasticConsts( GmodGlobals.Entity( 0 ), 7 ) );
+	}
+
+	[Fact]
+	public void IsValidMaterialBlanksTheBlacklistedPathsHoweverTheyAreWritten()
+	{
+		Assert.Equal( "", WireLib.IsValidMaterial( "PP\\Copy.vmt" ) );
+		Assert.Equal( "", WireLib.IsValidMaterial( "engine//./writez" ) );
+		Assert.Equal( "cable/rope", WireLib.IsValidMaterial( "cable/rope" ) );
+		Assert.Equal( 260, WireLib.IsValidMaterial( new string( 'a', 300 ) ).Length );
+		Assert.Equal( "a/c", gmstring.GetNormalizedFilepath( "a/b/../c" ) );
+		Assert.Equal( "x", gmstring.StripExtension( "x.vmt" ) );
+		Assert.Equal( "x.y/z", gmstring.StripExtension( "x.y/z" ) );
+	}
+
+	[Fact]
+	public void SetColorClampsAndPicksTheRenderMode()
+	{
+		var w = Sp.W();
+		var a = Sp.Make<ResourceNode>( w, "resource_node" );
+		GmodWorld.For( w ).Enter();
+		var c = new WireColor( 300, -5, 10, 100 );
+		WireLib.SetColor( a, ref c );
+		Assert.Equal( new WireColor( 255, 0, 10, 100 ), c );
+		Assert.Equal( new WireColor( 255, 0, 10, 100 ), a.GetColor() );
+		Assert.Equal( RENDERMODE_TRANSALPHA, a.GetRenderMode() );
+		Assert.True( a.EntityMods.ContainsKey( "colour" ) );
+		var d = new WireColor( 1, 2, 3, 255 );
+		WireLib.SetColor( a, ref d );
+		Assert.Equal( RENDERMODE_NORMAL, a.GetRenderMode() );
+	}
+
+	[Fact]
+	public void SoundAndFontsAreLimitedPerPlayer()
+	{
+		var w = Sp.W( game: true );
+		var ply = Ply( w );
+		GmodWorld.For( w ).Enter();
+		Assert.Equal( 255, WireLib.ClampSoundLevel( 0 ) );
+		Assert.Equal( 100, WireLib.ClampSoundLevel( 100 ) );
+		Assert.Equal( 255, WireLib.ClampSoundLevel( 999 ) );
+		Assert.Equal( "a/b.wav", WireLib.SoundExists( "a\\b?.wav", ply ) );
+		Assert.Equal( "b.wav", WireLib.SoundExists( "#<b.wav", ply ) is { } r && r == "#<b.wav" ? "b.wav" : null );
+		Assert.Null( WireLib.SoundExists( "nothing.wav" ) ); // no player, no soundscript, no file
+		CreateConVar( "wire_fonts_unique_max", "2", FCVAR_ARCHIVE );
+		Assert.Equal( "f1", WireLib.CheckFont( "f1", ply ) );
+		Assert.Equal( "f1", WireLib.CheckFont( "f1", ply ) );
+		Assert.Equal( "f2", WireLib.CheckFont( "f2", ply ) );
+		Assert.Null( WireLib.CheckFont( "f3", ply ) );
+	}
+
+	[Fact]
+	public void TheVersionIsUnknownWithoutTheGitFolderAndTheConsoleCommandPrintsIt()
+	{
+		var w = Sp.W( game: true );
+		var ply = Ply( w );
+		var g = GmodWorld.For( w );
+		g.Enter();
+		Assert.Equal( (-1.0, "Unknown"), WireLib.GetVersion() );
+		WireLib.LoadWirelib();
+		var chat = new List<string>();
+		g.OnUmsg += ( name, e, a ) => chat.Add( (string)a[0]! );
+		g.ConCommands["wireversion"]( ply, "wireversion", Array.Empty<string>() );
+		Assert.Equal( new[] { "Wiremod version: Unknown" }, chat );
+	}
+
+	[Fact]
+	public void NotifyGroupSendsToTheMembersOfTheGroupOnly()
+	{
+		var w = Sp.W( game: true );
+		var ply = Ply( w );
+		var g = GmodWorld.For( w );
+		var got = new List<(string, Entity?)>();
+		g.OnNet += ( name, target, args ) => got.Add( (name, target) );
+		g.Enter();
+		g.UserGroupProvider = _ => "admin";
+		WireLib.NotifyGroup( "admin", "hi", 1 );
+		Assert.Contains( ("wirelib_net_message", (Entity?)ply), got );
+		got.Clear();
+		g.UserGroupProvider = _ => "user";
+		WireLib.NotifyGroup( "admin", "hi", 1 );
+		Assert.Empty( got );
 	}
 }

@@ -200,9 +200,9 @@ public class WireLibCoreTests
 		w.SetTime( w.CurTime + 10 ); // notify_antispam starts at 0: the map has been running
 		g.ColoredMessages.Clear();
 		notification.Legacy.Clear();
-		WireLib.Notify!( null, "hello", null, null, null ); // severity 1: chat
+		WireLib.ClientNotify!( null, "hello", null, null, null ); // severity 1: chat
 		Assert.Equal( "hello", g.ColoredMessages.Last().Last() );
-		WireLib.Notify( null, "bad", 3, null, null ); // severity 3: console and a notice
+		WireLib.ClientNotify!( null, "bad", 3, null, null ); // severity 3: console and a notice
 		Assert.Contains( notification.Legacy, n => n.Text == "Wiremod error! Check your console for details" );
 	}
 

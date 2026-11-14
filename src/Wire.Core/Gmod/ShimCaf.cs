@@ -102,7 +102,7 @@ public partial class Entity
 }
 
 /// <summary>file.Read / file.Write of the data folder (C# reserves the name `file`, so the class is gmfile): GAP: in memory unless the engine layer sets <see cref="ReadFile"/>/<see cref="WriteFile"/>.</summary>
-public static class gmfile
+public static partial class gmfile
 {
 	static readonly Dictionary<string, string> files = new();
 	public static Func<string, string?>? ReadFile;

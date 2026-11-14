@@ -929,6 +929,19 @@ public static partial class WireLib
 	/// <summary>The file level of wirelib.lua that is not a function definition (hook.Add "Wire_ApplyDupeInfo").</summary>
 	public static void LoadWirelib()
 	{
+		concommand.Add( "wireversion", ( ply, cmd, args ) =>
+		{
+			var text = "Wiremod version: " + GetVersion().version_string;
+			if ( IsValid( ply ) )
+			{
+				ply.ChatPrint( text );
+			}
+			else
+			{
+				print( text );
+			}
+		} ); // "Prints the server's Wiremod version"
+
 		hook.Add( "Wire_ApplyDupeInfo", "Wire_AddWirelink", a =>
 		{
 			var ply = a[0] as Entity; var inputEnt = (Entity)a[1]!; var outputEnt = (Entity)a[2]!; var inputData = (Dictionary<string, object?>)a[3]!;
@@ -1099,6 +1112,309 @@ public static partial class WireLib
 		if ( ENT_table == null ) throw new LuaError( "attempt to index a nil value" );
 		if ( !(ENT_table.GetValueOrDefault( field ) is Dictionary<string, object?> aliases) ) { aliases = new Dictionary<string, object?>(); ENT_table[field] = aliases; }
 		aliases[old] = @new;
+	}
+
+	/// <summary>Returns the current Wiremod version: the version as a number formatted YYMMDD, and a verbose version for printing</summary>
+	public static (double version, string version_string) GetVersion()
+	{
+		var w = GmodWorld.Current;
+		// If we've already found our version just return that again
+		if ( w.WireLibVersion != null ) return w.WireLibVersion.Value;
+
+		double? version = null;
+		string? version_string = null;
+
+		var wirefolder = "addons/wire";
+		// Brute force find the wire folder if it's not named wire
+		if ( !gmfile.Exists( wirefolder, "GAME" ) )
+		{
+			foreach ( var folder in gmfile.Find( "addons/*", "GAME" ).Directories )
+			{
+				if ( LuaPattern.Find( folder, "wire" ) != null && LuaPattern.Find( folder, "extra" ) == null )
+				{
+					wirefolder = "addons/" + folder;
+					break;
+				}
+			}
+		}
+
+		if ( gmfile.Exists( wirefolder, "GAME" ) )
+		{
+			wirefolder = wirefolder + "/.git";
+			if ( gmfile.Exists( wirefolder, "GAME" ) )
+			{
+				// Find where git HEAD is
+				var head = gmfile.OpenLines( wirefolder + "/HEAD", "r", "GAME" );
+				if ( head != null )
+				{
+					string? @ref = null;
+					foreach ( var line in head )
+					{
+						if ( line.StartsWith( "ref: ", StringComparison.Ordinal ) )
+						{
+							@ref = Lua.Sub( line, 6, -2 );
+						}
+					}
+					if ( @ref != null )
+					{
+						// Generate version string
+						var path = wirefolder + "/" + @ref;
+						var name = @ref.StartsWith( "refs/heads/", StringComparison.Ordinal ) ? Lua.Sub( @ref, 12 ) : @ref;
+						double time = -1;
+						var time_str = "Unknown";
+						var hash = "";
+						if ( gmfile.Exists( path, "GAME" ) )
+						{
+							var t = DateTimeOffset.FromUnixTimeSeconds( (long)gmfile.Time( path, "GAME" ) ).LocalDateTime;
+							time = double.Parse( t.ToString( "yyMMdd" ) );
+							time_str = t.ToString( "yyyy.MM.dd" );
+							hash = Lua.Sub( gmfile.Read( path, "GAME" ) ?? "", 1, 7 );
+						}
+
+						version_string = $"Local {time_str} ({name}:{hash})";
+						version = time;
+					}
+				}
+			}
+		}
+
+		if ( version == null )
+		{
+			version = -1;
+			version_string = "Unknown";
+		}
+
+		w.WireLibVersion = (version.Value, version_string!);
+		return w.WireLibVersion.Value;
+	}
+
+	static readonly HashSet<string> material_blacklist = new()
+	{
+		"pp/copy",
+		"engine/writez",
+		"debug/debugluxels", // Crashes linux client
+		"effects/ar2_altfire1",
+	};
+
+	public static string IsValidMaterial( string material )
+	{
+		material = Lua.Sub( material, 1, 260 );
+		var path = gmstring.StripExtension( gmstring.GetNormalizedFilepath( material.ToLowerInvariant() ) );
+		if ( material_blacklist.Contains( path ) ) return "";
+		return material;
+	}
+
+	/// <summary>Returns if the player can modify the target's editable values. (CPPI.CPPICanEditVariable is not present: the hook form.)</summary>
+	public static bool CanEditVariable( Entity self, Entity ply, string key, string val, object? editor )
+	{
+		return !Equals( hook.Run( "CanEditVariable", self, ply, key, val, editor ), false );
+	}
+
+	public static void SetColor( Entity ent, ref WireColor color )
+	{
+		var r = Math.Clamp( color.R, 0, 255 );
+		var g = Math.Clamp( color.G, 0, 255 );
+		var b = Math.Clamp( color.B, 0, 255 );
+		var a = ent.IsPlayer() ? ent.GetColor().A : Math.Clamp( color.A, 0, 255 );
+		color = new WireColor( r, g, b, a );
+
+		int? rendermode = ent.GetRenderMode();
+		if ( rendermode == RENDERMODE_NORMAL || rendermode == RENDERMODE_TRANSALPHA )
+		{
+			rendermode = color.A == 255 ? RENDERMODE_NORMAL : RENDERMODE_TRANSALPHA;
+			ent.SetRenderMode( rendermode.Value );
+		}
+		else
+		{
+			rendermode = null; // Don't modify the current stored modifier
+		}
+
+		ent.SetColor( color );
+		duplicator.StoreEntityModifier( ent, "colour", new Dictionary<string, object?> { ["Color"] = color, ["RenderMode"] = rendermode } );
+	}
+
+	static ConVar maxUniqueSounds => CreateConVar( "wire_sounds_unique_max", "200", FCVAR_ARCHIVE );
+	static ConVar maxSoundLevel => CreateConVar( "wire_sound_max_level", "255", FCVAR_ARCHIVE );
+
+	static Dictionary<object, object?> UniqueTbl( Dictionary<string, Dictionary<object, object?>> t, string k )
+	{
+		if ( !t.TryGetValue( k, out var r ) ) t[k] = r = new Dictionary<object, object?> { [1.0] = 0.0 };
+		return r;
+	}
+
+	public static double ClampSoundLevel( double level )
+	{
+		var max_level = maxSoundLevel.GetInt();
+
+		if ( max_level > 0 )
+		{
+			return level <= 0 ? max_level : Math.Min( level, max_level );
+		}
+		else
+		{
+			return level;
+		}
+	}
+
+	public static string? SoundExists( string path, Entity? ply = null )
+	{
+		// Limit length and remove invalid chars
+		path = gmstring.GetNormalizedFilepath( LuaPattern.Gsub( Lua.Sub( path, 1, 260 ), "[\"?']", "" ).Result );
+
+		// Extract sound flags. See https://developer.valvesoftware.com/wiki/Soundscripts#Sound_characters
+		var m = LuaPattern.Match( path, "^([^%w_/%.]*)(.*)" )!;
+		string flags = (string)m[0], checkpath = (string)m[1];
+
+		if ( flags.Length > 2 || LuaPattern.Match( flags, "[^#@<>%^%)}]" ) != null )
+		{
+			path = checkpath;
+		}
+
+		// Disallow too loud sounds
+		var max_level = maxSoundLevel.GetInt();
+
+		if ( max_level > 0 )
+		{
+			var sound_data = sound.GetProperties( checkpath );
+
+			if ( sound_data != null )
+			{
+				var sound_level = Convert.ToDouble( sound_data["level"] );
+
+				// We can't clamp soundlevel of soundscript, take it's sound directly
+				if ( sound_level <= 0 || sound_level > max_level )
+				{
+					var sounds = sound_data["sound"];
+					path = istable( sounds ) ? (string)((IList<object?>)sounds!)[Random.Shared.Next( ((IList<object?>)sounds).Count )]! : (string)sounds!;
+				}
+			}
+		}
+
+		if ( ply != null )
+		{
+			// A player can only use a certain number of unique sound paths
+			var playerSounds = UniqueTbl( GmodWorld.Current.WireLibUniqueSounds, ply.SteamID() );
+
+			if ( !Lua.Truthy( playerSounds.GetValueOrDefault( checkpath ) ) )
+			{
+				if ( (double)playerSounds[1.0]! >= maxUniqueSounds.GetInt() )
+				{
+					return null;
+				}
+
+				playerSounds[checkpath] = true;
+				playerSounds[1.0] = (double)playerSounds[1.0]! + 1;
+			}
+		}
+		else if ( sound.GetProperties( checkpath ) == null && !gmfile.Exists( "sound/" + checkpath, "GAME" ) )
+		{
+			return null;
+		}
+
+		return path;
+	}
+
+	static ConVar maxUniqueFonts => CreateConVar( "wire_fonts_unique_max", "50", FCVAR_ARCHIVE );
+
+	public static string? CheckFont( string font, Entity? ply = null )
+	{
+		if ( ply != null )
+		{
+			// A player can only create a certain number of fonts
+			var playerFonts = UniqueTbl( GmodWorld.Current.WireLibUniqueFonts, ply.SteamID() );
+
+			if ( !Lua.Truthy( playerFonts.GetValueOrDefault( font ) ) )
+			{
+				if ( (double)playerFonts[1.0]! >= maxUniqueFonts.GetInt() )
+				{
+					return null;
+				}
+
+				playerFonts[font] = true;
+				playerFonts[1.0] = (double)playerFonts[1.0]! + 1;
+			}
+		}
+
+		return font;
+	}
+
+	// Notify --
+
+	/// <summary>
+	/// Sends a colored message to the player's chat.
+	/// When used serverside, setting the player as nil will only inform the server.
+	/// ply is a Player, a table of players or nil.
+	/// </summary>
+	public static void Notify( object? ply, string msg, int? severity = null, bool? chatprint = null, WireColor? color = null )
+	{
+		var sev = severity ?? 1;
+		var chat_ = chatprint ?? sev < 2;
+
+		if ( ply == null || sev > 2 )
+		{
+			if ( game.SinglePlayer() )
+			{
+				ply = GmodGlobals.Entity( 1 );
+			}
+			else
+			{
+				var arg = new List<object?>( NotifyBuilder( msg, sev, color ) );
+				if ( ply is Entity )
+				{
+					arg.Insert( 1, ": " );
+					arg.Insert( 1, ply );
+				}
+				MsgC( arg.ToArray() );
+			}
+		}
+		if ( ply != null )
+		{
+			Net.Trivial.Start( "notify" );
+			net.WriteUInt( sev, 4 );
+			net.WriteBool( color != null );
+			if ( color != null ) net.WriteColor( color.Value, false );
+			var data = util.Compress( Lua.Sub( msg, 1, 2048 ) )!;
+			var datal = data.Length;
+			net.WriteUInt( datal, 11 );
+			net.WriteData( data, datal );
+			net.WriteBool( chat_ );
+			if ( ply is Entity pe ) net.Send( pe ); else net.Send( (IEnumerable<Entity>)ply );
+		}
+	}
+
+	/// <summary>Sends a colored message to all players in a usergroup.</summary>
+	public static void NotifyGroup( object group, string msg, int? severity = null, bool? chatprint = null, WireColor? color = null )
+	{
+		var plys = new List<Entity>();
+
+		if ( isstring( group ) )
+		{
+			foreach ( var p in player.Iterator() )
+			{
+				if ( p.GetUserGroup() == (string)group )
+				{
+					plys.Add( p );
+				}
+			}
+		}
+		else
+		{
+			foreach ( var p in player.Iterator() )
+			{
+				if ( table.HasValue( group, p.GetUserGroup() ) )
+				{
+					plys.Add( p );
+				}
+			}
+		}
+
+		Notify( plys, msg, severity, chatprint, color );
+	}
+
+	/// <summary>Sends a colored message to all players' chats. Equivalent to the first argument of WireLib.Notify being nil</summary>
+	public static void NotifyAll( string msg, int? severity = null, bool? chatprint = null, WireColor? color = null )
+	{
+		Notify( player.GetAll(), msg, severity, chatprint, color );
 	}
 
 	/// <summary>function WireLib.GetOwner(ent): `return E2Lib.getOwner({}, ent)`.</summary>

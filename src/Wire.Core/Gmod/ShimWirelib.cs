@@ -19,6 +19,10 @@ public sealed partial class GmodWorld
 	internal WireNetState? WireNetState, WireNetClientState;
 	/// <summary>local CurLink = {} of wirelib.lua: the links being made, by idx (the UniqueID of the player).</summary>
 	internal readonly Dictionary<object, Dictionary<string, object?>> WireLibCurLink = new();
+	/// <summary>local version, version_string of wirelib.lua (WireLib.GetVersion).</summary>
+	internal (double Version, string VersionString)? WireLibVersion;
+	/// <summary>uniqueSoundsTbl / uniqueFontsTbl of wirelib.lua: per SteamID the unique paths ([1] is the count).</summary>
+	internal readonly Dictionary<string, Dictionary<object, object?>> WireLibUniqueSounds = new(), WireLibUniqueFonts = new();
 	/// <summary>WireLib.WireMapInterfaceLookup (wire_map_interface.lua): nil until that file is translated.</summary>
 	internal WireLib.WireMapInterfaceLookupTable? WireMapInterfaceLookup;
 	/// <summary>The global ENT of the entity file being loaded (nil outside of one).</summary>

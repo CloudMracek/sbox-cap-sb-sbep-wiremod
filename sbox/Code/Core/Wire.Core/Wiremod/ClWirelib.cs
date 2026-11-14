@@ -217,7 +217,7 @@ public static class ClWirelib
 				}
 			}
 		}
-		WireLib.Notify = notify;
+		WireLib.ClientNotify = notify;
 
 		WireLib.NetClient.Trivial.Receive( "notify", _ =>
 		{

@@ -119,6 +119,8 @@ public static partial class util
 		var r = w.Game.TraceLine( data );
 		return new TraceRes { StartPos = t.start, Hit = r.Hit, HitWorld = r.HitWorld, HitNonWorld = r.Hit && !r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction, Normal = SourceMath.Normalized( t.endpos - t.start ) };
 	}
+	/// <summary>util.TraceHull(tracedata): GAP: the engine layer's trace is a line (the hull has no extents in the shim), so the hull is traced as the line of the same start and end.</summary>
+	public static TraceRes TraceHull( Trace t ) => TraceLine( t );
 	public static void Effect( string name, EffectData d ) => GmodWorld.Current.RaiseEffect( name, d.Clone() );
 	public static void PrecacheModel( string model ) { }
 	public static void BlastDamage( Entity? inflictor, Entity? attacker, Vec3 pos, double radius, double damage ) => GmodWorld.Current.RaiseBlast( inflictor, attacker, pos, radius, damage );

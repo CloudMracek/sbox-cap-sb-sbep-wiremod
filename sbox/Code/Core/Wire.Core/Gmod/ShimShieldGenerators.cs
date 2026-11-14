@@ -125,6 +125,8 @@ public static class net
 	public static void WriteVector( Vec3 v ) => written?.Add( v );
 	public static void WriteBit( bool b ) => written?.Add( b );
 	public static void WriteString( string s ) => written?.Add( s );
+	/// <summary>net.WriteFloat(f).</summary>
+	public static void WriteFloat( double f ) => written?.Add( f );
 	public static void WriteTable( object? t ) => written?.Add( t );
 	public static void Send( Entity? ply ) => Out( ply );
 	public static void Broadcast() => Out( null );

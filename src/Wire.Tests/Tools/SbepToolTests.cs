@@ -356,10 +356,10 @@ public class SbepToolTests
 		Assert.Equal( new Vec3( 0, 0, 14.65 ), e.Pos );
 		Assert.Equal( -90, e.Yaw );
 		var sys = t.System!;
-		Assert.True( sys.UseHatches );
-		Assert.False( sys.UseDoors );
+		Assert.True( (bool)sys.SystemTable["UseHatches"]! );
+		Assert.False( (bool)sys.SystemTable["UseDoors"]! );
 		Assert.True( sys.Usable );
-		Assert.Equal( 1, sys.SkinNum );
+		Assert.Equal( 1, sys.Skin );
 		Assert.Equal( "S", sys.GetSystemSize() );
 		Assert.Single( sys.PartTable );
 		Assert.Equal( "M", sys.PartTable[0].GetPartType() );
@@ -410,7 +410,7 @@ public class SbepToolTests
 	{
 		var (env, t) = Started();
 		t.Finish();
-		Assert.False( t.System!.IsValid );
+		Assert.False( t.System!.IsValid() );
 		Assert.Contains( "convar sbep_lift_designer_editing=0", env.Log );
 	}
 
@@ -419,7 +419,7 @@ public class SbepToolTests
 	{
 		var (env, t) = Started();
 		t.Cancel();
-		Assert.False( t.System!.IsValid );
+		Assert.False( t.System!.IsValid() );
 		Assert.Contains( "convar sbep_lift_designer_editing=0", env.Log );
 	}
 
@@ -432,12 +432,12 @@ public class SbepToolTests
 		Assert.Equal( "ME", t.System!.PartTable[1].GetPartType() );
 		Assert.Contains( "convar sbep_lift_designer_type=ME", env.Log );
 		Assert.Equal( "ME", info!.Second );
-		var inv = t.System.PartTable[1].PartData.Inv;
+		var inv = t.System.PartTable[1].PartData.GetValueOrDefault( "Inv" );
 		t.InvertPart();
-		Assert.NotEqual( inv, t.System.PartTable[1].PartData.Inv );
-		var yaw = t.System.PartTable[1].PartData.Yaw;
+		Assert.NotEqual( inv, t.System.PartTable[1].PartData.GetValueOrDefault( "Inv" ) );
+		var yaw = t.System.PartTable[1].PartData["Yaw"];
 		t.RotatePartYaw( 90 );
-		Assert.Equal( (yaw + 90) % 360, t.System.PartTable[1].PartData.Yaw, 3 );
+		Assert.Equal( ((double)yaw! + 90) % 360, (double)t.System.PartTable[1].PartData["Yaw"]!, 3 );
 	}
 
 	[Fact]
@@ -469,7 +469,7 @@ public class SbepToolTests
 		var info = t.GetCamHeight( 1 )!;
 		Assert.Equal( 1, info.Active );
 		Assert.Equal( 2, info.Count );
-		Assert.Equal( t.System!.PartTable[0].PartData.HO, info.HeightOffset );
+		Assert.Equal( (double)t.System!.PartTable[0].PartData["HO"]!, info.HeightOffset );
 		Assert.False( info.CanDown );
 		Assert.Null( t.GetCamHeight( 9 ) );
 	}

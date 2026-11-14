@@ -59,6 +59,8 @@ public static partial class Gmod
 
 public static partial class GmodConst
 {
+	/// <summary>RENDERMODE_TRANSCOLOR and SIM_NOTHING of GMod (PhysicsSimulate returns SIM_NOTHING for no force; the C# override returns nothing).</summary>
+	public const int RENDERMODE_TRANSCOLOR = 1, SIM_NOTHING = 0;
 	/// <summary>FILL (Enums/DOCK): Panel:Dock(FILL).</summary>
 	public const int FILL = 5;
 	/// <summary>MOUSE_LEFT (Enums/MOUSE): the code PANEL:OnMousePressed(mcode) gets.</summary>

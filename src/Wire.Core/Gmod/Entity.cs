@@ -62,6 +62,12 @@ public partial class Entity
 
 	// ---- lifecycle ----
 	public virtual void Initialize() { }
+	/// <summary>ENT:SetupDataTables(): the entity declares its network vars (the engine calls it before Initialize).</summary>
+	public virtual void SetupDataTables() { }
+	/// <summary>The network vars declared by self:NetworkVar( type, slot, name ): name to (type, slot).</summary>
+	public readonly Dictionary<string, (string Type, int Slot)> NetworkVars = new();
+	/// <summary>Entity:NetworkVar(type, slot, name): the engine makes Set(name) and Get(name) (GAP: the values are kept by the shim only).</summary>
+	public void NetworkVar( string type, int slot, string name ) { NetworkVars[name] = (type, slot); }
 	public virtual void OnRemove() { }
 	public virtual bool Think() => false;
 	/// <summary>ENT:Use(activator, caller).</summary>
@@ -73,7 +79,7 @@ public partial class Entity
 	/// <summary>ENT:PhysicsSimulate(phys, deltatime).</summary>
 	public virtual void PhysicsSimulate( PhysObj phys, double deltatime ) { }
 
-	public void Spawn() { World.Enter(); if ( Backing is IGamePlayer pl ) { pl.Respawn(); return; } /* Player:Spawn() */ Initialize(); World.Announce( this ); }
+	public void Spawn() { World.Enter(); if ( Backing is IGamePlayer pl ) { pl.Respawn(); return; } /* Player:Spawn() */ SetupDataTables(); Initialize(); World.Announce( this ); }
 	public void Activate() { }
 	public virtual void Remove()
 	{

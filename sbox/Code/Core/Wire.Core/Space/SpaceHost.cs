@@ -24,6 +24,8 @@ public sealed class SpaceHost
 	readonly List<SpaceDevice> devices = new();
 	readonly Dictionary<SpaceDevice, Entity> scripted = new();
 	readonly Dictionary<Entity, SpaceDevice> owners = new();
+	/// <summary>GAP: the Lua sets fields on the entity between ents.Create and :Spawn(); the host spawns the scripted entity itself, so a tool leaves what it sets here by class name (run once, just before the Spawn).</summary>
+	public readonly Dictionary<string, Action<Entity>> PreSpawn = new();
 
 	SpaceHost( WireWorld w )
 	{
@@ -108,6 +110,7 @@ public sealed class SpaceHost
 			else continue;
 			scripted[d] = e; owners[e] = d;
 			if ( d.Ply is { } ply ) e.SetPlayer( gw.Wrap( ply ) );
+			if ( PreSpawn.TryGetValue( d.ClassName, out var pre ) ) pre( e );
 			e.Spawn();
 			d.SetPrintName( e switch { BaseRd3Entity r => r.PrintName, BaseSbEnvironment s => s.PrintName, _ => d.ClassName } );
 			// Wire_CreateInputs / Wire_CreateOutputs of ENT:Initialize

@@ -158,11 +158,13 @@ public static partial class Gmod
 		return names.Select( n => new Dictionary<string, object?> { ["Name"] = WirePortName( n ) } ).ToList();
 	}
 	/// <summary>Wire_AdjustInputs(ent, names): the inputs of the entity become the names (ports that stay keep their links).</summary>
-	public static void Wire_AdjustInputs( Entity ent, IEnumerable<string> names )
+	public static List<Dictionary<string, object?>> Wire_AdjustInputs( Entity ent, IEnumerable<string> names )
 	{
+		var arr = names.ToArray();
 		ent.WireInputNames.Clear();
-		ent.CreateWireInputs( names.ToArray() );
+		ent.CreateWireInputs( arr );
 		ent.World?.RaiseWirePorts( ent, false, true );
+		return arr.Select( n => new Dictionary<string, object?> { ["Name"] = WirePortName( n ) } ).ToList();
 	}
 	/// <summary>Wire_AdjustOutputs(ent, names).</summary>
 	public static void Wire_AdjustOutputs( Entity ent, IEnumerable<string> names )

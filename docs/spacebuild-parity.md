@@ -45,7 +45,7 @@ Plan (dependency order):
 | caf/addons/shared/resourcedistribution.lua | 54 | - | comment block only | n/a |
 | caf/core/client/cl_tab.lua | 25 | - | client / vgui / effect | missing |
 | caf/core/client/module_loader.lua | 6 | - | client / vgui / effect | missing |
-| caf/core/server/module_loader.lua | 175 | - | CAF framework / API | missing |
+| caf/core/server/module_loader.lua | 175 | Space/Caf/ModuleLoader.cs | CAF framework / API | translated 1:1 |
 | caf/core/server/tool_ents.lua | 172 | - | CAF framework / API | missing |
 | caf/core/shared/caf_tools.lua | 295 | - | CAF framework / API | missing |
 | caf/core/shared/sh_general_caf.lua | 273 | Space/Caf/ShGeneralCaf.cs | CAF2 partial class | translated 1:1 |
@@ -224,13 +224,13 @@ Plan (dependency order):
 | entities/storage_liquid_water/cl_init.lua | 3 | - | empty / include only | n/a |
 | entities/storage_liquid_water/init.lua | 98 | StorageLiquidWater (Entities/SpaceStorage.cs) |  | written-by-reading |
 | entities/storage_liquid_water/shared.lua | 5 | StorageLiquidWater (Entities/SpaceStorage.cs) | folded into the class (fields only) | written-by-reading |
-| includes/modules/arraylist.lua | 379 | - | Lua helper module | missing |
+| includes/modules/arraylist.lua | 379 | Space/Caf/ArrayList.cs | Lua helper module | translated 1:1 |
 | includes/modules/cache.lua | 116 | Space/Caf/Cache.cs | | translated 1:1 |
-| includes/modules/caf_util.lua | 22 | - | Lua helper module | missing |
-| includes/modules/customarmor.lua | 67 | - | Lua helper module | missing |
-| includes/modules/customattack.lua | 89 | - | Lua helper module | missing |
-| includes/modules/hashmap.lua | 353 | - | Lua helper module | missing |
-| includes/modules/json.lua | 501 | - | Lua helper module | missing |
+| includes/modules/caf_util.lua | 22 | Space/Caf/CafUtil.cs | Lua helper module | translated 1:1 |
+| includes/modules/customarmor.lua | 67 | Space/Caf/CustomArmor.cs | Lua helper module | translated 1:1 |
+| includes/modules/customattack.lua | 89 | Space/Caf/CustomAttack.cs | Lua helper module | translated 1:1 |
+| includes/modules/hashmap.lua | 353 | Space/Caf/HashMap.cs | Lua helper module | translated 1:1 |
+| includes/modules/json.lua | 501 | Space/Caf/Json.cs | Lua helper module | translated 1:1 |
 | includes/modules/rdentitydata.lua | 54 | Space/Rd/RdEntityData.cs | Lua helper module | translated 1:1 |
 | includes/modules/rdnetwork.lua | 54 | Space/Rd/RdNetwork.cs | Lua helper module | translated 1:1 |
 | includes/modules/rdresource.lua | 55 | Space/Rd/RdResource.cs | RDNetwork/RDResource object | translated 1:1 |
@@ -258,3 +258,4 @@ Plan (dependency order):
   - Interim in the entity layer (to be replaced when the entity files are translated): RdDevice constructor calls RegisterNonStorageDevice (base_rd3_entity does in Initialize); the one-way valve edits `GetNetTable(..).cons` as rd_one_way_valve does.
   - Gaps: ClearEntities only removes shim entities (ents.GetByIndex); RD.Beam_* / BuildDupeInfo / ApplyDupeInfo work on shim `Entity` only (the WireNode devices have no EntityMods/NW vars yet); saverestore is an in-memory buffer; the umsg/ClearNets and UpdateNetworksAndEntities are as in the Lua (commented out / nil).
 - RD helper modules: rdentitydata, rdnetwork, rdresource translated (Space/Rd). rdresource.lua declares module("RDNetwork"), so it shares the partial class RDNetwork; its Create(resource) is told from Create() by argument. Not referenced by any entity yet.
+- CAF module loader: module_loader.lua translated (Space/Caf/ModuleLoader.cs; Entity metatable methods getCustomArmor/setCustomArmor/WaterLevel2 as extension methods) with the modules it requires: ArrayList, HashMap, caf_util, Json, CustomArmor, CustomAttack. Shim gained `type`, `Truthy` and the `table` library (Gmod/ShimLua.cs). `CAF2.Includes` now runs in the Lua loop order (core/server, languagevars, addons/server). Quirks kept: HashMap custom key check never works (self.func vs self.keyfunc), ArrayList.AddAll without an index errors, `tmp` globals.

@@ -74,10 +74,18 @@ public sealed partial class CAF2
 	}
 
 	/// <summary>The file.Find + include of the end of the file: translated Lua files register themselves here by their Lua path (the host of the C# port is this registry).</summary>
-	public static readonly SortedDictionary<string, Action<CAF2>> Includes = new( StringComparer.Ordinal )
+	public static readonly SortedDictionary<string, Action<CAF2>> Includes = new( new IncludeOrder() )
 	{
+		["caf/core/server/module_loader.lua"] = ModuleLoader.Include,
 		["caf/addons/server/resourcedistribution.lua"] = RD.Include,
 	};
+
+	/// <summary>The order the loops of the end of the file run: caf/core/server, caf/languagevars, caf/addons/server, each in file name order (file.Find).</summary>
+	sealed class IncludeOrder : IComparer<string>
+	{
+		static int Rank( string p ) => p.StartsWith( "caf/core/server/" ) ? 0 : p.StartsWith( "caf/languagevars/" ) ? 1 : 2;
+		public int Compare( string? a, string? b ) => Rank( a! ) != Rank( b! ) ? Rank( a! ).CompareTo( Rank( b! ) ) : string.CompareOrdinal( a, b );
+	}
 
 	void sv_caf_autostart()
 	{

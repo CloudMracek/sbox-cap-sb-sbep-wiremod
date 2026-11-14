@@ -231,9 +231,9 @@ Plan (dependency order):
 | includes/modules/customattack.lua | 89 | - | Lua helper module | missing |
 | includes/modules/hashmap.lua | 353 | - | Lua helper module | missing |
 | includes/modules/json.lua | 501 | - | Lua helper module | missing |
-| includes/modules/rdentitydata.lua | 54 | - | Lua helper module | missing |
-| includes/modules/rdnetwork.lua | 54 | - | Lua helper module | missing |
-| includes/modules/rdresource.lua | 55 | - | RDNetwork/RDResource object | missing |
+| includes/modules/rdentitydata.lua | 54 | Space/Rd/RdEntityData.cs | Lua helper module | translated 1:1 |
+| includes/modules/rdnetwork.lua | 54 | Space/Rd/RdNetwork.cs | Lua helper module | translated 1:1 |
+| includes/modules/rdresource.lua | 55 | Space/Rd/RdResource.cs | RDNetwork/RDResource object | translated 1:1 |
 | vgui/caf_gui.lua | 106 | - | client / vgui / effect | missing |
 | vgui/caf_gui_button.lua | 66 | - | client / vgui / effect | missing |
 | vgui/dcaf_collapsablecategory.lua | 315 | - | client / vgui / effect | missing |
@@ -257,3 +257,4 @@ Plan (dependency order):
 - RD core: resourcedistribution.lua translated as `RD` (Space/Rd/ResourceDistributionServer.cs); RdSystem.cs removed; RdDevice, ResourceNode, valves, link tools, CafTool and tests moved to it. `CAF2.Of(world)` includes the addons and fires InitPostEntity (CAF.Start).
   - Interim in the entity layer (to be replaced when the entity files are translated): RdDevice constructor calls RegisterNonStorageDevice (base_rd3_entity does in Initialize); the one-way valve edits `GetNetTable(..).cons` as rd_one_way_valve does.
   - Gaps: ClearEntities only removes shim entities (ents.GetByIndex); RD.Beam_* / BuildDupeInfo / ApplyDupeInfo work on shim `Entity` only (the WireNode devices have no EntityMods/NW vars yet); saverestore is an in-memory buffer; the umsg/ClearNets and UpdateNetworksAndEntities are as in the Lua (commented out / nil).
+- RD helper modules: rdentitydata, rdnetwork, rdresource translated (Space/Rd). rdresource.lua declares module("RDNetwork"), so it shares the partial class RDNetwork; its Create(resource) is told from Create() by argument. Not referenced by any entity yet.

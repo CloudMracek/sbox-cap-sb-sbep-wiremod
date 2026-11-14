@@ -44,4 +44,26 @@ public class SbepDataTests
 		var all = smb.Values.Sum( t => ((Dictionary<string, object?>)t!).Values.Sum( c => ((List<object?>)c!).Count ) );
 		Assert.Equal( 823, all );
 	}
+
+	[Fact]
+	public void VehiclesListAndGroundHook()
+	{
+		var w = Sp.W();
+		GmodWorld.For( w ).Enter();
+		ShSbepVehicles.Load();
+		var veh = list.Get( "Vehicles" );
+		var chair = (Dictionary<string, object?>)veh["sbep_chair"]!;
+		Assert.Equal( "prop_vehicle_prisoner_pod", chair["Class"] );
+		Assert.Equal( "SpaceBuild Enhancement Project", chair["Category"] );
+		Assert.Equal( "scripts/vehicles/prisoner_pod.txt", ((Dictionary<string, object?>)chair["KeyValues"]!)["vehiclescript"] );
+		Assert.True( ((Dictionary<string, object?>)chair["Members"]!).ContainsKey( "HandleAnimation" ) );
+		Assert.Equal( 36, veh.Count );
+		var e = ents.Create( "prop_physics" )!;
+		e.SetModel( "models/spacebuild/chair.mdl" );
+		e.ObbMins = new Vec3( -10, -10, -20 );
+		e.ObbMaxs = new Vec3( 10, 10, 20 );
+		e.SetPos( new Vec3( 1, 2, 3 ) );
+		ShSbepVehicles.NotInTheGroundPlz( null, e );
+		Assert.Equal( new Vec3( 1, 2, 23 ), e.GetPos() );
+	}
 }

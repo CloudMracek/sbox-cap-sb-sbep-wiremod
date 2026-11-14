@@ -47,4 +47,9 @@ public partial class Entity
 	public Vec3 OBBMaxs() => Backing != null ? Backing.OBBMaxs() : ObbMaxs;
 	public Vec3 OBBCenter() => Backing != null ? Backing.OBBCenter() : (ObbMins + ObbMaxs) * 0.5;
 	public Entity? GetOwner() => Owner;
+	/// <summary>
+	/// GAP: Entity:SelectWeightedSequence(act): the sequence of the model for the activity. The engine layer has no activity table, so it
+	/// answers like GMod does for a model without the activity: -1 (ACT_INVALID).
+	/// </summary>
+	public int SelectWeightedSequence( int act ) => -1;
 }

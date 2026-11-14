@@ -135,6 +135,7 @@ public static class SbEntities
 		Sbep.SbepModelLists.Load(); // autorun/sbep_model_lists.lua
 		Sbep.SbepPartData.Load(); // autorun/sbep_part_data.lua
 		Sbep.SbepSmallbridgeLists.Load(); // autorun/sbep_smallbridge_lists.lua
+		Sbep.ShSbepVehicles.Load(); // autorun/sh_sbep_vehicles.lua
 		Sbep.SbepBaseDoor.Load(); // entities/sbep_base_door/init.lua
 		Sbep.SbepBaseDoorController.Load(); // entities/sbep_base_door_controller/init.lua
 		Sbep.SbepBaseDockingClamp.Load(); // entities/sbep_base_docking_clamp/init.lua

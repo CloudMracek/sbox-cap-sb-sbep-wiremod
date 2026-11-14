@@ -4,7 +4,7 @@ Rule (CLAUDE.md, docs/PORTING.md): one C# file per Lua file, Lua names, order, c
 
 ## Inventory (44 Lua files, 12367 lines)
 
-Existing C# of the SBEP side: Entities/SbepSpace.cs (SbepSprite, 67), SbepDoors.cs (SbepDoor, SbepDoorController, 251), SbepDoorData.cs, SbepDockingClamp.cs (262), SbepDockData.cs, SbepElevator.cs (SbepElevHousing, SbepElevSystem, 550), SbepLiftData.cs, SbepGyropod.cs (639), Tools/SbepTools.cs (the eight stools, 525); tests in Wire.Tests (SbepSpaceTests, SbepDoorTests, SbepDockingClampTests, SbepToolTests). Space/Ent/LivableModule.cs is already a whole translation (shared, init, cl_init). The entities are WireDevices of the engine, not shim `Entity`s: the cutover pattern of Spacebuild (Space/SpaceDevice.cs + SpaceHost: the scripted shim entity stands on a device of the engine layer) is what replaces them.
+The old by-reading C# is gone: every entity is a whole translation in Space/Sbep (scripted shim entities stood on a SpaceDevice by SpaceHost) and every stool a whole translation in Tools/Sbep (SbepTools.cs keeps only the PartMoveUndo record). Space/Ent/LivableModule.cs is a whole translation too (shared, init, cl_init).
 
 Data files: autorun/sbep_part_data.lua, sbep_model_lists.lua, sbep_smallbridge_lists.lua, data/sbep/smallbridge_filename_changes.lua, autorun/client/cl_spawnlist_gen.lua are tables of models and part data (4.4k lines); they are translated as C# tables in file order (one C# file each). Assets (models, materials, sound) are in sources/spacebuild_sbep and are not Lua.
 

@@ -27,4 +27,21 @@ public class SbepDataTests
 		Assert.Equal( 999, pad.Values.Sum( v => ((List<object?>)v!).Count ) );
 		Assert.Equal( 2, ((List<object?>)pad["models/cerus/modbridge/core/prefab/crew_331.mdl"]!).Count ); // the ModBridge block at the end of the file
 	}
+
+	[Fact]
+	public void SmallbridgeListsFillTheModelList()
+	{
+		var w = Sp.W();
+		GmodWorld.For( w ).Enter();
+		SbepSmallbridgeLists.Load();
+		var smb = list.Get( "SBEP_SmallBridgeModels" );
+		Assert.Contains( "SmallBridge", smb.Keys );
+		Assert.Contains( "ModBridge", smb.Keys );
+		Assert.Contains( "MedBridge", smb.Keys );
+		var sw = (List<object?>)((Dictionary<string, object?>)smb["SmallBridge"]!)["Hulls (SW)"]!;
+		Assert.Equal( "models/smallbridge/hulls_sw/sbhullcurvel.mdl", sw[0] );
+		Assert.Equal( 34, sw.Count );
+		var all = smb.Values.Sum( t => ((Dictionary<string, object?>)t!).Values.Sum( c => ((List<object?>)c!).Count ) );
+		Assert.Equal( 823, all );
+	}
 }

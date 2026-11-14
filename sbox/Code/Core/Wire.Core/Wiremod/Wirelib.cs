@@ -323,6 +323,269 @@ public static partial class WireLib
 		Wire_Unlink( ent, iname, DontSendToCL, Removing );
 	}
 
+	static Dictionary<string, object?> NewInputPort( Entity ent, string name, string? desc, string tp, int n, bool keep )
+	{
+		var port = new Dictionary<string, object?>
+		{
+			["Entity"] = ent,
+			["Name"] = name,
+			["Desc"] = desc,
+			["Type"] = tp,
+			["Value"] = GetDefaultForType( tp ),
+			["Material"] = "tripmine_laser",
+			["Color"] = new WireColor( 255, 255, 255, 255 ),
+			["Width"] = 1.0,
+		};
+		if ( keep ) port["Keep"] = true;
+		port["Num"] = (double)n;
+		return port;
+	}
+
+	static string TypeOf( IList<string?>? types, int n ) => types != null && n >= 1 && n <= types.Count && Lua.Truthy( types[n - 1] ) ? types[n - 1]! : "NORMAL";
+	static string? DescOf( IList<string?>? descs, int n ) => descs != null && n >= 1 && n <= descs.Count ? descs[n - 1] : null;
+
+	public static Dictionary<string, object?> AdjustSpecialInputs( Entity ent, IList<string> names, IList<string?>? types = null, IList<string?>? descs = null )
+	{
+		types ??= new List<string?>();
+		descs ??= new List<string?>();
+
+		var ent_ports = ent["Inputs"] as Dictionary<string, object?>;
+		if ( ent_ports == null ) { ent_ports = new Dictionary<string, object?>(); ent["Inputs"] = ent_ports; }
+
+		for ( var n = 1; n <= names.Count; n++ )
+		{
+			var (name, desc, tp) = ParsePortName( names[n - 1], TypeOf( types, n ), DescOf( descs, n ) );
+
+			if ( ent_ports.TryGetValue( name, out var existing ) && existing != null )
+			{
+				var p = (Dictionary<string, object?>)existing;
+				if ( tp != (string?)p["Type"] )
+				{
+					var nm = name;
+					timer.Simple( 0, () => Link_Clear( ent, nm ) );
+					p["Value"] = GetDefaultForType( tp );
+					p["Type"] = tp;
+				}
+				p["Keep"] = true;
+				p["Num"] = (double)n;
+				p["Desc"] = desc;
+			}
+			else
+			{
+				ent_ports[name] = NewInputPort( ent, name, desc, tp, n, true );
+			}
+		}
+
+		foreach ( var (portname, portO) in ent_ports.ToArray() )
+		{
+			var port = (Dictionary<string, object?>)portO!;
+			if ( Lua.Truthy( port.GetValueOrDefault( "Keep" ) ) )
+			{
+				port["Keep"] = null;
+			}
+			else
+			{
+				Link_Clear( ent, portname );
+
+				ent_ports.Remove( portname );
+			}
+		}
+
+		_SetInputs( ent );
+
+		return ent_ports;
+	}
+
+	public static Dictionary<string, object?> AdjustSpecialOutputs( Entity ent, List<string> names, List<string?>? types = null, IList<string?>? descs = null )
+	{
+		types ??= new List<string?>();
+		descs ??= new List<string?>();
+
+		var ent_ports = ent["Outputs"] as Dictionary<string, object?>;
+		if ( ent_ports == null ) { ent_ports = new Dictionary<string, object?>(); ent["Outputs"] = ent_ports; }
+
+		var ent_mods = ent["EntityMods"] as Dictionary<string, object?>;
+		if ( ent_mods != null )
+		{
+			var n = names.Count;
+			if ( Lua.Truthy( ent_mods.GetValueOrDefault( "CreateEntityOutput" ) ) )
+			{
+				n = n + 1;
+
+				SetAt( names, n, "entity" );
+				SetAt( types, n, "ENTITY" );
+			}
+			if ( Lua.Truthy( ent_mods.GetValueOrDefault( "CreateWirelinkOutput" ) ) )
+			{
+				n = n + 1;
+
+				SetAt( names, n, "wirelink" );
+				SetAt( types, n, "WIRELINK" );
+			}
+		}
+
+		for ( var n = 1; n <= names.Count; n++ )
+		{
+			var (name, desc, tp) = ParsePortName( names[n - 1], TypeOf( types, n ), DescOf( descs, n ) );
+
+			ent_ports.TryGetValue( name, out var portO );
+			var port = portO as Dictionary<string, object?>;
+			if ( port != null )
+			{
+				if ( tp != (string?)port["Type"] )
+				{
+					DisconnectOutput( ent, name );
+					port["Type"] = tp;
+				}
+				port["Keep"] = true;
+				port["Num"] = (double)n;
+				port["Desc"] = desc;
+			}
+			else
+			{
+				port = new Dictionary<string, object?>
+				{
+					["Keep"] = true,
+					["Name"] = name,
+					["Desc"] = desc,
+					["Type"] = tp,
+					["Value"] = GetDefaultForType( tp ),
+					["Connected"] = new List<object?>(),
+					["TriggerLimit"] = 8.0,
+					["Num"] = (double)n,
+				};
+
+				ent_ports[name] = port;
+			}
+		}
+
+		foreach ( var (portname, portO) in ent_ports.ToArray() )
+		{
+			var port = (Dictionary<string, object?>)portO!;
+			if ( Lua.Truthy( port.GetValueOrDefault( "Keep" ) ) )
+			{
+				port["Keep"] = null;
+			}
+			else
+			{
+				DisconnectOutput( ent, portname );
+				RemoveOutPort( ent, portname );
+				ent_ports.Remove( portname );
+			}
+		}
+
+		_SetOutputs( ent );
+
+		return ent_ports;
+	}
+
+	/// <summary>t[n] = v on an array table (n is at most #t + 1).</summary>
+	static void SetAt<T>( List<T> t, int n, T v ) { if ( n <= t.Count ) t[n - 1] = v; else { while ( t.Count < n - 1 ) t.Add( default! ); t.Add( v ); } }
+
+	/// <summary>Disconnects all wires from the given output.</summary>
+	public static void DisconnectOutput( Entity entity, string output_name )
+	{
+		((Dictionary<string, object?>)entity["Outputs"]!).TryGetValue( output_name, out var o );
+		var output = o as Dictionary<string, object?>;
+		if ( output == null ) return;
+		foreach ( var (_, inputO) in pairs_consume( (List<object?>)output["Connected"]! ) )
+		{
+			var input = (Dictionary<string, object?>)inputO!;
+			if ( IsValid( input["Entity"] as Entity ) )
+			{
+				Link_Clear( (Entity)input["Entity"]!, (string)input["Name"]! );
+			}
+		}
+	}
+
+	public static void RetypeInputs( Entity ent, string iname, string? itype, string? descs )
+	{
+		if ( !HasPorts( ent ) ) return;
+
+		var ent_ports = (Dictionary<string, object?>)ent["Inputs"]!;
+		if ( !ent_ports.TryGetValue( iname, out var pO ) || pO == null || itype == null ) return;
+		var p = (Dictionary<string, object?>)pO;
+		if ( itype != (string?)p["Type"] )
+		{
+			Link_Clear( ent, iname );
+			p["Type"] = itype;
+		}
+		p["Desc"] = descs;
+		p["Value"] = GetDefaultForType( itype );
+
+		_SetInputs( ent );
+	}
+
+	public static void RetypeOutputs( Entity ent, string oname, string? otype, string? descs )
+	{
+		if ( !HasPorts( ent ) ) return;
+
+		var ent_ports = (Dictionary<string, object?>)ent["Outputs"]!;
+		if ( !ent_ports.TryGetValue( oname, out var pO ) || pO == null || otype == null ) return;
+		var p = (Dictionary<string, object?>)pO;
+		if ( otype != (string?)p["Type"] )
+		{
+			DisconnectOutput( ent, oname );
+			p["Type"] = otype;
+		}
+		p["Desc"] = descs;
+		p["Value"] = GetDefaultForType( otype );
+
+		_SetOutputs( ent );
+	}
+
+	/// <summary>force_outputs is only needed for existing components to allow them to be updated</summary>
+	public static void Restored( Entity ent, string[]? force_outputs = null )
+	{
+		if ( !HasPorts( ent ) ) return;
+
+		var ent_ports = ent["Inputs"] as Dictionary<string, object?>;
+		if ( ent_ports != null )
+		{
+			foreach ( var (name, portO) in ent_ports )
+			{
+				var port = (Dictionary<string, object?>)portO!;
+				if ( !Lua.Truthy( port.GetValueOrDefault( "Material" ) ) ) // Must be an old save
+				{
+					port["Name"] = name;
+
+					if ( port.GetValueOrDefault( "Ropes" ) is IEnumerable<object?> ropes )
+					{
+						foreach ( var rope in ropes ) ((Entity)rope!).Remove();
+						port["Ropes"] = null;
+					}
+				}
+
+				port["Entity"] = ent;
+				port["Type"] = port.GetValueOrDefault( "Type" ) ?? "NORMAL";
+				port["Material"] = port.GetValueOrDefault( "Material" ) ?? "cable/blue_elec";
+				port["Color"] = port.GetValueOrDefault( "Color" ) ?? new WireColor( 255, 255, 255, 255 );
+				port["Width"] = port.GetValueOrDefault( "Width" ) ?? 2.0;
+				port["StartPos"] = port.GetValueOrDefault( "StartPos" ) ?? new Vec3( 0, 0, 0 );
+				if ( Lua.Truthy( port.GetValueOrDefault( "Src" ) ) && !Lua.Truthy( port.GetValueOrDefault( "Path" ) ) )
+				{
+					port["Path"] = new List<object?> { new Dictionary<string, object?> { ["Entity"] = port["Src"], ["Pos"] = new Vec3( 0, 0, 0 ) } };
+				}
+			}
+		}
+
+		var out_ports = ent["Outputs"] as Dictionary<string, object?>;
+		if ( out_ports != null )
+		{
+			foreach ( var (_, portO) in out_ports )
+			{
+				var port = (Dictionary<string, object?>)portO!;
+				port["Entity"] = ent;
+				port["Type"] = port.GetValueOrDefault( "Type" ) ?? "NORMAL";
+			}
+		}
+		else if ( force_outputs != null )
+		{
+			// GAP: ent.Outputs = WireLib.CreateOutputs(ent, force_outputs) waits for the Lua-shaped CreateOutputs (the families still run on Wire_CreateOutputs).
+			ent["Outputs"] = Wire.Gmod.Gmod.Wire_CreateOutputs( ent, force_outputs );
+		}
+	}
+
 	/// <summary>function WireLib.GetOwner(ent): `return E2Lib.getOwner({}, ent)`.</summary>
 	public static Entity? GetOwner( Entity ent )
 	{

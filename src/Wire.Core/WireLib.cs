@@ -28,34 +28,27 @@ public sealed class OutputIterator
 /// <summary>Port of lua/wire/server/wirelib.lua (ports, links, propagation).</summary>
 public static partial class WireLib
 {
-	/// <summary>"Name (Description) [TYPE]" parsing with fallbacks, as ParsePortName.</summary>
-	public static (string Name, string? Desc, string Type) ParsePortName( string nameDescType, string fallbackType, string? fallbackDesc )
+	/// <summary>Allow to specify the description and type, like "Name (Description) [TYPE]"</summary>
+	public static (string Name, string? Desc, string Type) ParsePortName( string namedesctype, string fbtype, string? fbdesc )
 	{
-		string nameDesc = nameDescType;
-		string type = fallbackType;
-		// ^(.+) %[(.+)%]$  (greedy name: the LAST " [" wins)
-		if ( nameDescType.EndsWith( "]" ) )
+		string namedesc; string tp;
+		var m = LuaPattern.Match( namedesctype, "^(.+) %[(.+)%]$" );
+		if ( m == null )
 		{
-			int i = nameDescType.LastIndexOf( " [", StringComparison.Ordinal );
-			if ( i > 0 && nameDescType.Length - i - 3 >= 1 )
-			{
-				nameDesc = nameDescType[..i];
-				type = nameDescType[(i + 2)..^1];
-			}
+			namedesc = namedesctype;
+			tp = fbtype;
 		}
-		string name = nameDesc;
-		string? desc = fallbackDesc;
-		// ^(.+) %((.*)%)$
-		if ( nameDesc.EndsWith( ")" ) )
+		else { namedesc = (string)m[0]; tp = (string)m[1]; }
+
+		string name; string? desc;
+		var m2 = LuaPattern.Match( namedesc, "^(.+) %((.*)%)$" );
+		if ( m2 == null )
 		{
-			int i = nameDesc.LastIndexOf( " (", StringComparison.Ordinal );
-			if ( i > 0 )
-			{
-				name = nameDesc[..i];
-				desc = nameDesc[(i + 2)..^1];
-			}
+			name = namedesc;
+			desc = fbdesc;
 		}
-		return (name, desc, type);
+		else { name = (string)m2[0]; desc = (string)m2[1]; }
+		return (name, desc, tp);
 	}
 
 	static string TypeAt( IReadOnlyList<string>? types, int i ) => types != null && i < types.Count && types[i] != null ? types[i] : WireTypes.Normal;

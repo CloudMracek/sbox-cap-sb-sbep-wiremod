@@ -222,6 +222,8 @@ public static class list
 	public static void Set( string name, string key, object? value ) { if ( !sets.TryGetValue( name, out var d ) ) sets[name] = d = new(); d[key] = value; }
 	public static void Add( string name, object? value ) { if ( !adds.TryGetValue( name, out var l ) ) adds[name] = l = new(); l.Add( value ); }
 	public static IReadOnlyDictionary<string, object?> Get( string name ) => sets.TryGetValue( name, out var d ) ? d : new Dictionary<string, object?>();
+	/// <summary>`list.Get(name)[key] = nil`: the entry is removed.</summary>
+	public static void Remove( string name, string key ) { if ( sets.TryGetValue( name, out var d ) ) d.Remove( key ); }
 	public static IReadOnlyList<object?> GetAdded( string name ) => adds.TryGetValue( name, out var l ) ? l : new List<object?>();
 }
 

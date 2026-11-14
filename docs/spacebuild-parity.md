@@ -47,7 +47,7 @@ Plan (dependency order):
 | caf/core/client/module_loader.lua | 6 | - | client / vgui / effect | missing |
 | caf/core/server/module_loader.lua | 175 | Space/Caf/ModuleLoader.cs | CAF framework / API | translated 1:1 |
 | caf/core/server/tool_ents.lua | 172 | - | CAF framework / API | missing |
-| caf/core/shared/caf_tools.lua | 295 | - | CAF framework / API | missing |
+| caf/core/shared/caf_tools.lua | 295 | Space/Caf/CafTools.cs (CafTools, CafLegacyTool) | legacy CAF_* helpers; gaps in the shim: Gmod/ShimToolgun.cs (CheckLimit, AddFrozenPhysicsObject, AddCleanup, undo, cleanup, PrintMessage), ghost entity host, CAF_BuildCPanel (cl_tab.lua, client) | translated 1:1 |
 | caf/core/shared/sh_general_caf.lua | 273 | Space/Caf/ShGeneralCaf.cs | CAF2 partial class | translated 1:1 |
 | caf/core/shared/tool_helpers.lua | 521 | - | CAF framework / API | missing |
 | caf/core/shared/tool_manifest.lua | 41 | - | CAF framework / API | missing |

@@ -402,7 +402,7 @@ public static partial class WireLib
 		var ent_ports = ent["Outputs"] as Dictionary<string, object?>;
 		if ( ent_ports == null ) { ent_ports = new Dictionary<string, object?>(); ent["Outputs"] = ent_ports; }
 
-		var ent_mods = ent["EntityMods"] as Dictionary<string, object?>;
+		var ent_mods = ent.EntityMods;
 		if ( ent_mods != null )
 		{
 			var n = names.Count;
@@ -803,6 +803,300 @@ public static partial class WireLib
 			if ( phys != null && phys.IsValid() ) ent.GetPhysicsObject()!.EnableMotion( false );
 			return null;
 		}
+	}
+
+	/// <summary>
+	/// WireLib.WireMapInterfaceLookup (wire_map_interface.lua, not translated yet): getBySpawnIDDuped / getBySpawnID.
+	/// GAP: nil until that file is ported, indexing it errors as in Lua.
+	/// </summary>
+	public sealed class WireMapInterfaceLookupTable
+	{
+		public Func<object?, Entity?> getBySpawnIDDuped = _ => null;
+		public Func<object?, Entity?> getBySpawnID = _ => null;
+	}
+
+	public static WireMapInterfaceLookupTable? WireMapInterfaceLookup { get => GmodWorld.Current.WireMapInterfaceLookup; set => GmodWorld.Current.WireMapInterfaceLookup = value; }
+
+	/// <summary>WireLib.CreateWirelinkOutput(ply, ent, data) / CreateEntityOutput(ply, ent, data) are defined by stools/wire_adv.lua (not translated yet): nil until then.</summary>
+	public static Action<Entity?, Entity, object?>? CreateWirelinkOutput, CreateEntityOutput;
+
+	/// <summary>An entity field the way Lua reads it: the entity table, then the ENT table of its class (the metatable __index).</summary>
+	static object? EntField( Entity ent, string key )
+	{
+		var v = ent[key];
+		if ( v != null ) return v;
+		return scripted_ents.GetStored( ent.GetClass() )?.t.GetValueOrDefault( key );
+	}
+
+	static Entity? LookupEntityByIdOrWmiId( object? entIdx, object? spawnId, Func<object?, Entity?> GetEntByID )
+	{
+		var ent = GetEntByID( entIdx );
+
+		if ( IsValid( ent ) )
+		{
+			return ent;
+		}
+
+		// Used for the Wire Map Interface.
+		// Linked entities might be part of the map but not of the dupe/save file ("createdEntities"),
+		// because the linked entity might be not duplicatable, but still belongs to the contraption.
+		// In this case lookup the entity in an additional list aswell. This fixes wire entities not connecting to Wire Map Interface entities on paste/startup.
+
+		if ( !Lua.Truthy( spawnId ) )
+		{
+			return null;
+		}
+
+		var lookup = WireMapInterfaceLookup ?? throw new LuaError( "attempt to index field 'WireMapInterfaceLookup' (a nil value)" );
+		ent = lookup.getBySpawnIDDuped( spawnId );
+		if ( ent != null )
+		{
+			// The spawnId is a custom id similar to ent:MapCreationID(), but it mostly survives duping.
+			return ent;
+		}
+
+		ent = lookup.getBySpawnID( spawnId );
+		if ( ent != null )
+		{
+			return ent;
+		}
+
+		return null;
+	}
+
+	public static Dictionary<string, object?> BuildDupeInfo( Entity Ent )
+	{
+		if ( !(Ent["Inputs"] is Dictionary<string, object?> inputs) ) return new Dictionary<string, object?>();
+
+		var wires = new Dictionary<string, object?>();
+		var info = new Dictionary<string, object?> { ["Wires"] = wires };
+		foreach ( var (portname, inputO) in inputs )
+		{
+			var input = (Dictionary<string, object?>)inputO!;
+			var SrcEntity = input.GetValueOrDefault( "Src" ) as Entity;
+
+			if ( IsValid( SrcEntity ) )
+			{
+				var w = new Dictionary<string, object?>
+				{
+					["StartPos"] = input.GetValueOrDefault( "StartPos" ),
+					["Material"] = input.GetValueOrDefault( "Material" ),
+					["Color"] = input.GetValueOrDefault( "Color" ),
+					["Width"] = input.GetValueOrDefault( "Width" ),
+					["Src"] = (double)SrcEntity!.EntIndex(),
+					["SrcWmiSpawnId"] = Lua.Truthy( SrcEntity["_IsWireMapInterfaceSubEntity"] ) ? SrcEntity.Call( "_WMI_GetSpawnId" ) : null,
+					["SrcId"] = input.GetValueOrDefault( "SrcId" ),
+					["SrcPos"] = new Vec3( 0, 0, 0 ),
+				};
+				wires[portname] = w;
+
+				if ( Lua.Truthy( input.GetValueOrDefault( "Path" ) ) )
+				{
+					var path = new List<object?>();
+					w["Path"] = path;
+
+					foreach ( var vO in (List<object?>)input["Path"]! )
+					{
+						var v = (Dictionary<string, object?>)vO!;
+						var vEntity = v["Entity"] as Entity;
+
+						if ( IsValid( vEntity ) )
+						{
+							path.Add( new Dictionary<string, object?>
+							{
+								["Entity"] = (double)vEntity!.EntIndex(),
+								["EntityWmiSpawnId"] = Lua.Truthy( vEntity["_IsWireMapInterfaceSubEntity"] ) ? vEntity.Call( "_WMI_GetSpawnId" ) : null,
+								["Pos"] = v["Pos"],
+							} );
+						}
+					}
+
+					var n = path.Count;
+					if ( n > 0 && Lua.RawEq( ((Dictionary<string, object?>)path[n - 1]!)["Entity"], w["Src"] ) )
+					{
+						w["SrcPos"] = ((Dictionary<string, object?>)path[n - 1]!)["Pos"];
+						path.RemoveAt( n - 1 );
+					}
+				}
+			}
+		}
+
+		return info;
+	}
+
+	/// <summary>The file level of wirelib.lua that is not a function definition (hook.Add "Wire_ApplyDupeInfo").</summary>
+	public static void LoadWirelib()
+	{
+		hook.Add( "Wire_ApplyDupeInfo", "Wire_AddWirelink", a =>
+		{
+			var ply = a[0] as Entity; var inputEnt = (Entity)a[1]!; var outputEnt = (Entity)a[2]!; var inputData = (Dictionary<string, object?>)a[3]!;
+			// Wirelink and entity outputs
+
+			// These are required if whichever duplicator you're using does not do entity modifiers before it runs PostEntityPaste
+			// because if so, the wirelink and entity outputs may not have been created yet
+
+			var srcid = inputData.GetValueOrDefault( "SrcId" );
+			if ( Equals( srcid, "link" ) || Equals( srcid, "wirelink" ) ) // If the target entity has no wirelink output, create one (& more old dupe compatibility)
+			{
+				inputData["SrcId"] = "wirelink";
+				if ( !Lua.Truthy( outputEnt["extended"] ) )
+				{
+					(CreateWirelinkOutput ?? throw new LuaError( "attempt to call field 'CreateWirelinkOutput' (a nil value)" ))( ply, outputEnt, new List<object?> { true } );
+				}
+			}
+			else if ( Equals( srcid, "entity" ) && ((outputEnt["Outputs"] is Dictionary<string, object?> o && !Lua.Truthy( o.GetValueOrDefault( "entity" ) )) || outputEnt["Outputs"] == null) ) // if the input name is 'entity', and the target entity doesn't have that output...
+			{
+				(CreateEntityOutput ?? throw new LuaError( "attempt to call field 'CreateEntityOutput' (a nil value)" ))( ply, outputEnt, new List<object?> { true } );
+			}
+			return null;
+		} );
+	}
+
+	public static void ApplyDupeInfo( Entity? ply, Entity inputEnt, Dictionary<string, object?> info, Func<object?, Entity?> GetEntByID )
+	{
+		if ( Lua.Truthy( info.GetValueOrDefault( "extended" ) ) && !Lua.Truthy( inputEnt["extended"] ) )
+		{
+			(CreateWirelinkOutput ?? throw new LuaError( "attempt to call field 'CreateWirelinkOutput' (a nil value)" ))( ply, inputEnt, new List<object?> { true } ); // old dupe compatibility; use the new function
+		}
+
+		if ( !istable( info.GetValueOrDefault( "Wires" ) ) )
+		{
+			return;
+		}
+
+		object idx = 0.0;
+		if ( IsValid( ply ) )
+		{
+			// Map Save loading does not have a ply
+			idx = ply!.UniqueID();
+		}
+
+		foreach ( var (k0, inputDataO) in ((Dictionary<string, object?>)info["Wires"]!).ToArray() )
+		{
+			var k = k0; // k = tostring(k) -- For some reason duplicator will parse strings containing numbers as numbers?
+			var inputData = (Dictionary<string, object?>)inputDataO!;
+			var outputEnt = LookupEntityByIdOrWmiId( inputData.GetValueOrDefault( "Src" ), inputData.GetValueOrDefault( "SrcWmiSpawnId" ), GetEntByID );
+
+			// Input alias
+			if ( inputEnt["Inputs"] is Dictionary<string, object?> inps && !Lua.Truthy( inps.GetValueOrDefault( k ) ) ) // if the entity has any inputs and the input 'k' is not one of them...
+			{
+				if ( EntField( inputEnt, "InputAliases" ) is Dictionary<string, object?> ia && Lua.Truthy( ia.GetValueOrDefault( k ) ) )
+				{
+					k = (string)ia[k]!;
+				}
+				else
+				{
+					Msg( "ApplyDupeInfo: Error, Could not find input '" + k + "' on entity type: '" + inputEnt.GetClass() + "'\n" );
+					continue;
+				}
+			}
+
+			if ( IsValid( outputEnt ) )
+			{
+				// Sometimes you have to prepair the connection entities, before actually linking them during duplication.
+				// Such cases are the Wire Map Interface and Wirelink support.
+				hook.Run( "Wire_ApplyDupeInfo", ply, inputEnt, outputEnt, inputData );
+
+				// Output alias
+				if ( outputEnt!["Outputs"] is Dictionary<string, object?> outs && !Lua.Truthy( outs.GetValueOrDefault( Lua.ToStr( inputData.GetValueOrDefault( "SrcId" ) ) ) ) ) // if the target entity has any outputs and the output 'inputData.SrcId' is not one of them...
+				{
+					if ( EntField( outputEnt, "OutputAliases" ) is Dictionary<string, object?> oa && Lua.Truthy( oa.GetValueOrDefault( Lua.ToStr( inputData.GetValueOrDefault( "SrcId" ) ) ) ) )
+					{
+						inputData["SrcId"] = oa[Lua.ToStr( inputData["SrcId"] )];
+					}
+					else
+					{
+						Msg( "ApplyDupeInfo: Error, Could not find output '" + Lua.ToStr( inputData.GetValueOrDefault( "SrcId" ) ) + "' on entity type: '" + outputEnt.GetClass() + "'\n" );
+						continue;
+					}
+				}
+			}
+
+			Link_Start( idx, inputEnt, (Vec3)inputData.GetValueOrDefault( "StartPos" )!, k, (string)inputData.GetValueOrDefault( "Material" )!, (WireColor)inputData.GetValueOrDefault( "Color" )!, Convert.ToDouble( inputData.GetValueOrDefault( "Width" ) ) );
+
+			if ( Lua.Truthy( inputData.GetValueOrDefault( "Path" ) ) )
+			{
+				foreach ( var vO in (List<object?>)inputData["Path"]! )
+				{
+					var v = (Dictionary<string, object?>)vO!;
+					var pathEnt = LookupEntityByIdOrWmiId( v.GetValueOrDefault( "Entity" ), v.GetValueOrDefault( "EntityWmiSpawnId" ), GetEntByID );
+					if ( IsValid( pathEnt ) )
+					{
+						Link_Node( idx, pathEnt!, (Vec3)v["Pos"]! );
+					}
+					else
+					{
+						Msg( "ApplyDupeInfo: Error, Could not find the entity for wire path\n" );
+					}
+				}
+			}
+
+			if ( IsValid( outputEnt ) )
+			{
+				Link_End( idx, outputEnt!, (Vec3)inputData.GetValueOrDefault( "SrcPos" )!, (string)inputData["SrcId"]! );
+			}
+			else
+			{
+				Msg( "ApplyDupeInfo: Error, Could not find the output entity\n" );
+			}
+		}
+	}
+
+	static double effectiveMass( object? ent )
+	{
+		if ( ent is not Entity e ) return 1;
+		if ( e.IsWorld() ) return 99999;
+		if ( !IsValid( e ) || !(e.GetPhysicsObject()?.IsValid() ?? false) ) return 1;
+		return e.GetPhysicsObject()!.GetMass();
+	}
+
+	public static (double, double) CalcElasticConsts( object? Ent1, object? Ent2 )
+	{
+		var minMass = Math.Min( effectiveMass( Ent1 ), effectiveMass( Ent2 ) );
+		var @const = minMass * 100;
+		var damp = minMass * 20;
+
+		return (@const, damp);
+	}
+
+	/// <summary>Adds an input alias so that we can rename inputs on entities without breaking old dupes (AddInputAlias( old, new ), ( class, old, new ) or ( entity, old, new ).)</summary>
+	public static void AddInputAlias( object? @class, string old, string? @new = null ) => AddAlias( "InputAliases", @class, old, @new );
+
+	/// <summary>Adds an output alias so that we can rename outputs on entities without breaking old dupes.</summary>
+	public static void AddOutputAlias( object? @class, string old, string? @new = null ) => AddAlias( "OutputAliases", @class, old, @new );
+
+	static void AddAlias( string field, object? @class, string old, string? @new )
+	{
+		if ( @new == null )
+		{
+			@new = old;
+			old = (string)@class!;
+			@class = null;
+		}
+
+		Dictionary<string, object?>? ENT_table;
+
+		if ( !Lua.Truthy( @class ) && GmodWorld.Current.ENT != null )
+		{
+			ENT_table = GmodWorld.Current.ENT;
+		}
+		else if ( isstring( @class ) )
+		{
+			ENT_table = scripted_ents.GetStored( (string)@class! )?.t;
+		}
+		else if ( @class is Entity e && IsValid( e ) )
+		{
+			ENT_table = e.Tbl;
+		}
+		else
+		{
+			error( "Invalid class or entity specified" );
+			return;
+		}
+
+		if ( ENT_table == null ) throw new LuaError( "attempt to index a nil value" );
+		if ( !(ENT_table.GetValueOrDefault( field ) is Dictionary<string, object?> aliases) ) { aliases = new Dictionary<string, object?>(); ENT_table[field] = aliases; }
+		aliases[old] = @new;
 	}
 
 	/// <summary>function WireLib.GetOwner(ent): `return E2Lib.getOwner({}, ent)`.</summary>

@@ -56,7 +56,7 @@ public class WireLibTests
 		var inp = P( b, "Inputs", "I" );
 		inp["Src"] = a; inp["SrcId"] = "O";
 		((List<object?>)P( a, "Outputs", "O" )["Connected"]!).Add( new Dictionary<string, object?> { ["Entity"] = b, ["Name"] = "I" } );
-		a["EntityMods"] = new Dictionary<string, object?> { ["CreateEntityOutput"] = true, ["CreateWirelinkOutput"] = true };
+		a.EntityMods["CreateEntityOutput"] = true; a.EntityMods["CreateWirelinkOutput"] = true;
 		var names = new List<string> { "P" };
 		// WIRELINK is added to WireLib.DT by the wirelink entity file (not translated yet); the original would error on it too
 		WireLib.DT["WIRELINK"] = new WireLib.DataType { Zero = () => null, Validator = v => true };
@@ -185,5 +185,57 @@ public class WireLibTests
 		var id = ply.UniqueID();
 		Assert.Equal( id, ply.UniqueID() );
 		Assert.True( uint.TryParse( id, out _ ) );
+	}
+
+	[Fact]
+	public void BuildAndApplyDupeInfoRoundtripALinkAndFollowTheAliases()
+	{
+		var w = Sp.W( game: true );
+		var ply = Ply( w );
+		var (src, dst) = Pair( w );
+		hookLoad( w );
+		WireLib.Link_Start( "k", dst, new Vec3( 1, 2, 3 ), "I", "cable/rope", new WireColor( 9, 8, 7, 255 ), 2 );
+		WireLib.Link_Node( "k", dst, new Vec3( 4, 5, 6 ) );
+		WireLib.Link_End( "k", src, new Vec3( 7, 8, 9 ), "O" );
+		var info = WireLib.BuildDupeInfo( dst );
+		var wire = (Dictionary<string, object?>)((Dictionary<string, object?>)info["Wires"]!)["I"]!;
+		Assert.Equal( (double)src.EntIndex(), wire["Src"] );
+		Assert.Equal( new Vec3( 7, 8, 9 ), wire["SrcPos"] );
+		Assert.Single( (List<object?>)wire["Path"]! );
+		Assert.Empty( WireLib.BuildDupeInfo( ply ) );
+
+		// paste onto a fresh pair; the input was renamed, the old name is an alias
+		var (src2, dst2) = Pair( w );
+		WireLib.AdjustSpecialInputs( dst2, new List<string> { "J" } );
+		WireLib.AddInputAlias( dst2, "I", "J" );
+		wire["Src"] = (double)src2.EntIndex();
+		((Dictionary<string, object?>)((List<object?>)wire["Path"]!)[0]!)["Entity"] = (double)dst2.EntIndex();
+		var log = new List<string>(); w.Log = t => log.Add( t );
+		WireLib.ApplyDupeInfo( ply, dst2, info, id => id is double d ? new[] { src, dst, src2, dst2 }.FirstOrDefault( e => e.EntIndex() == (int)d ) : null );
+		Assert.Empty( log );
+		Assert.Same( src2, P( dst2, "Inputs", "J" )["Src"] );
+		Assert.Equal( 2, ((List<object?>)P( dst2, "Inputs", "J" )["Path"]!).Count );
+	}
+
+	static void hookLoad( WireWorld w ) { }
+
+	[Fact]
+	public void TheInputAliasOfAClassIsKeptInItsStoredTable()
+	{
+		var w = Sp.W();
+		var a = Sp.Make<ResourceNode>( w, "resource_node" );
+		GmodWorld.For( w ).Enter();
+		WireLib.AddOutputAlias( "resource_node", "old", "new" );
+		Assert.Equal( "new", ((Dictionary<string, object?>)scripted_ents.GetStored( "resource_node" )!.t["OutputAliases"]!)["old"] );
+		Assert.Throws<LuaError>( () => WireLib.AddInputAlias( 5, "a", "b" ) );
+	}
+
+	[Fact]
+	public void CalcElasticConstsFromTheLighterMass()
+	{
+		var w = Sp.W();
+		GmodWorld.For( w ).Enter();
+		Assert.Equal( (100.0, 20.0), WireLib.CalcElasticConsts( 5, "x" ) );
+		Assert.Equal( (100.0, 20.0), WireLib.CalcElasticConsts( GmodGlobals.Entity( 0 ), 7 ) );
 	}
 }

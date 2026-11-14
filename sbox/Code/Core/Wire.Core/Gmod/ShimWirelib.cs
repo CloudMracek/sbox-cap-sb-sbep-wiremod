@@ -21,6 +21,12 @@ public sealed partial class GmodWorld
 	internal WireNetState? WireNetState, WireNetClientState;
 	/// <summary>local CurLink = {} of wirelib.lua: the links being made, by idx (the UniqueID of the player).</summary>
 	internal readonly Dictionary<object, Dictionary<string, object?>> WireLibCurLink = new();
+	/// <summary>WireLib.WireMapInterfaceLookup (wire_map_interface.lua): nil until that file is translated.</summary>
+	internal WireLib.WireMapInterfaceLookupTable? WireMapInterfaceLookup;
+	/// <summary>The global ENT of the entity file being loaded (nil outside of one).</summary>
+	public Dictionary<string, object?>? ENT;
+	/// <summary>The ENT tables scripted_ents.GetStored answers, by class.</summary>
+	internal readonly Dictionary<string, ScriptedEntClass> StoredEnts = new();
 	/// <summary>WireLib.Paths.Add (wire_paths.lua, server).</summary>
 	internal Action<Dictionary<string, object?>, Entity?>? WirePathsAdd;
 	/// <summary>ENT.PrintName of a class (scripted_ents.GetList); set by the engine layer.</summary>
@@ -93,6 +99,15 @@ public sealed class ScriptedEntClass
 /// <summary>scripted_ents.* of GMod.</summary>
 public static class scripted_ents
 {
+	/// <summary>scripted_ents.GetStored(class): the ENT table of a registered class (the fields the Lua keeps in it, like InputAliases); nil for an unknown class.</summary>
+	public static ScriptedEntClass? GetStored( string cls )
+	{
+		var w = GmodWorld.Current;
+		if ( !w.RegisteredClasses.Contains( cls ) ) return null;
+		if ( !w.StoredEnts.TryGetValue( cls, out var t ) ) w.StoredEnts[cls] = t = new ScriptedEntClass();
+		return t;
+	}
+
 	/// <summary>scripted_ents.GetList(): the registered classes with their ENT.PrintName (the field or property of the entity class, when it has one).</summary>
 	public static Dictionary<string, ScriptedEntClass> GetList()
 	{

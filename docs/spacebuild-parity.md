@@ -10,7 +10,7 @@ Existing C# of the Spacebuild side (all written by reading, WireDevice based, no
 Space/RdSystem.cs (293), Space/SbSystem.cs (371), Space/LifeSupport.cs (252), Entities/RdDevice.cs, SpaceNetwork.cs, SpaceStorage.cs, SpaceGenerators.cs,
 SpaceEnergy.cs, SpaceEnvironment.cs, SpaceLife.cs, SbepSpace.cs (SBEP, step later), Tools/CafTool.cs, CafData.cs, CafExtras.cs, RdLinkTools.cs.
 
-Lines: 29k Lua; written-by-reading 18.1k, missing 10.8k (CAF framework, client side, vgui, Lua helper modules), n/a 0.1k.
+Lines (sources/spacebuild_spacebuild, 222 files, counted from the per-file table below): 29.0k Lua; translated 1:1 28.9k (186 files), written-by-reading 0, missing 0, n/a 0.1k (36 files).
 Entity keys: the Lua keys its tables by `ent:EntIndex()`; the existing devices are `WireDevice`s (EntIndex from WireNode), not shim `Entity`s, so
 the translated cores take `object` entities and resolve EntIndex / IsValid through helpers until the entities themselves are on the shim.
 
@@ -26,25 +26,25 @@ Plan (dependency order):
 
 | Lua file | lines | C# | note | status |
 |---|---:|---|---|---|
-| autorun/client/cl_caf_autostart.lua | 820 | - | client / vgui / effect | missing |
-| autorun/inputs.lua | 183 | - | CAF framework / API | missing |
-| autorun/resources_api.lua | 210 | - | CAF framework / API | missing |
+| autorun/client/cl_caf_autostart.lua | 820 | Space/Caf/ClCafAutostart.cs | client side, translated whole | translated 1:1 |
+| autorun/inputs.lua | 183 | Space/Caf/Inputs.cs | client side, translated whole | translated 1:1 |
+| autorun/resources_api.lua | 210 | Space/Caf/ResourcesApi.cs | client side, translated whole | translated 1:1 |
 | autorun/server/sv_caf_autostart.lua | 572 | Space/Caf/SvCafAutostart.cs | CAF2 partial class; file.Find/include loops are the `CAF2.Includes` registry | translated 1:1 |
-| caf/addons/client/lifesupport.lua | 502 | - | client / vgui / effect | missing |
-| caf/addons/client/lifesupport1.lua | 90 | - | client / vgui / effect | missing |
-| caf/addons/client/lifesupport2.lua | 90 | - | client / vgui / effect | missing |
-| caf/addons/client/lsents.lua | 143 | - | client / vgui / effect | missing |
-| caf/addons/client/resdistrib1.lua | 90 | - | client / vgui / effect | missing |
-| caf/addons/client/resdistrib2.lua | 90 | - | client / vgui / effect | missing |
-| caf/addons/client/resourcedistribution.lua | 753 | - | client / vgui / effect | missing |
-| caf/addons/client/spacebuild.lua | 345 | - | client / vgui / effect | missing |
+| caf/addons/client/lifesupport.lua | 502 | Space/Ls/LifeSupportClient.cs | client side, translated whole | translated 1:1 |
+| caf/addons/client/lifesupport1.lua | 90 | Space/Ls/LifeSupport1Client.cs | client side, translated whole | translated 1:1 |
+| caf/addons/client/lifesupport2.lua | 90 | Space/Ls/LifeSupport2Client.cs | client side, translated whole | translated 1:1 |
+| caf/addons/client/lsents.lua | 143 | Space/Ls/LsEntsClient.cs | client side, translated whole | translated 1:1 |
+| caf/addons/client/resdistrib1.lua | 90 | Space/Rd/ResDistrib1Client.cs | client side, translated whole | translated 1:1 |
+| caf/addons/client/resdistrib2.lua | 90 | Space/Rd/ResDistrib2Client.cs | client side, translated whole | translated 1:1 |
+| caf/addons/client/resourcedistribution.lua | 753 | Space/Rd/ResourceDistributionClient.cs | client side, translated whole | translated 1:1 |
+| caf/addons/client/spacebuild.lua | 345 | Space/Sb/SpacebuildClient.cs | client side, translated whole | translated 1:1 |
 | caf/addons/server/lifesupport.lua | 692 | Space/Ls/LifeSupport.cs (LS, LsPly) | old Space/LifeSupport.cs (by-reading Check) stays until the exchanger/environment entities are translated | translated 1:1 |
 | caf/addons/server/lsents.lua | 59 | Space/Ls/LsEnts.cs |  | translated 1:1 |
 | caf/addons/server/resourcedistribution.lua | 1542 | Space/Rd/ResourceDistributionServer.cs (RD) | RdSystem.cs deleted; entities/tools/tests use the Lua names | translated 1:1 |
 | caf/addons/server/spacebuild.lua | 1297 | Space/Sb/Spacebuild.cs (SB, SbSpace) | old Space/SbSystem.cs (SbEnv ...) still serves the by-reading entities until base_sb_environment is translated | translated 1:1 |
 | caf/addons/shared/resourcedistribution.lua | 54 | - | comment block only | n/a |
-| caf/core/client/cl_tab.lua | 25 | - | client / vgui / effect | missing |
-| caf/core/client/module_loader.lua | 6 | - | client / vgui / effect | missing |
+| caf/core/client/cl_tab.lua | 25 | Space/Caf/ClTab.cs | client side, translated whole | translated 1:1 |
+| caf/core/client/module_loader.lua | 6 | Space/Caf/ClModuleLoader.cs | client side, translated whole | translated 1:1 |
 | caf/core/server/module_loader.lua | 175 | Space/Caf/ModuleLoader.cs | CAF framework / API | translated 1:1 |
 | caf/core/server/tool_ents.lua | 172 | Space/Caf/ToolEnts.cs (CAFEnts) | CAFEnts.MakeEnt and the sizing helpers; cleanup/undo through Gmod/ShimToolgun.cs | translated 1:1 |
 | caf/core/shared/caf_tools.lua | 295 | Space/Caf/CafTools.cs (CafTools, CafLegacyTool) | legacy CAF_* helpers; gaps in the shim: Gmod/ShimToolgun.cs (CheckLimit, AddFrozenPhysicsObject, AddCleanup, undo, cleanup, PrintMessage), ghost entity host, CAF_BuildCPanel (cl_tab.lua, client) | translated 1:1 |
@@ -82,7 +82,7 @@ Plan (dependency order):
 | caf/stools/sb_dev_plants.lua | 78 | Space/Caf/Stools/SbDevPlants.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
 | caf/stools/sb_terraformer.lua | 70 | Space/Caf/Stools/SbTerraformer.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
 | caf/stools/valves.lua | 100 | Space/Caf/Stools/Valves.cs | CafToolSetup stool file, CafToolObj; gaps: see the tools group notes | translated 1:1 |
-| effects/warpcore_breach/init.lua | 173 | - | client / vgui / effect | missing |
+| effects/warpcore_breach/init.lua | 173 | Space/Effects/WarpcoreBreach.cs | client side, translated whole | translated 1:1 |
 | entities/base_air_exchanger/cl_init.lua | 1 | - | empty / include only | n/a |
 | entities/base_air_exchanger/init.lua | 213 | Space/Ent/BaseAirExchanger.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/base_air_exchanger/shared.lua | 5 | Space/Ent/BaseAirExchanger.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
@@ -95,10 +95,10 @@ Plan (dependency order):
 | entities/base_gravity_control/cl_init.lua | 1 | - | empty / include only | n/a |
 | entities/base_gravity_control/init.lua | 257 | Space/Ent/BaseGravityControl.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/base_gravity_control/shared.lua | 5 | Space/Ent/BaseGravityControl.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/base_rd3_entity/cl_init.lua | 290 | client part of RdDevice | overlay/draw not translated | missing |
+| entities/base_rd3_entity/cl_init.lua | 290 | Space/Ent/BaseRd3EntityClInit.cs | client side, translated whole | translated 1:1 |
 | entities/base_rd3_entity/init.lua | 217 | Space/Ent/BaseRd3Entity.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/base_rd3_entity/shared.lua | 13 | Space/Ent/BaseRd3Entity.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/base_sb_environment/cl_init.lua | 229 | client part of SbEnvironmentEntity/EnvDevice, | overlay/draw not translated | missing |
+| entities/base_sb_environment/cl_init.lua | 229 | Space/Sb/BaseSbEnvironmentClInit.cs | client side, translated whole | translated 1:1 |
 | entities/base_sb_environment/init.lua | 989 | Space/Sb/BaseSbEnvironment.cs | Lua quirks (nil globals) reproduced as thrown errors | translated 1:1 |
 | entities/base_sb_environment/shared.lua | 13 | Space/Sb/BaseSbEnvironment.cs | shared.lua folded into the same class; old SbPlanet/SbStar/SbEnv by-reading classes still serve old consumers until step 7 | translated 1:1 |
 | entities/base_sb_planet1/cl_init.lua | 1 | - | empty / include only | n/a |
@@ -116,7 +116,7 @@ Plan (dependency order):
 | entities/base_temperature_exchanger/cl_init.lua | 1 | - | empty / include only | n/a |
 | entities/base_temperature_exchanger/init.lua | 233 | Space/Ent/BaseTemperatureExchanger.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/base_temperature_exchanger/shared.lua | 5 | Space/Ent/BaseTemperatureExchanger.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/base_terraformer/cl_init.lua | 60 | client part of BaseTerraformer | overlay/draw not translated | missing |
+| entities/base_terraformer/cl_init.lua | 60 | Space/Ent/BaseTerraformerClInit.cs | client side, translated whole | translated 1:1 |
 | entities/base_terraformer/init.lua | 168 | Space/Ent/BaseTerraformer.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/base_terraformer/shared.lua | 9 | Space/Ent/BaseTerraformer.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/generator_energy_fusion/cl_init.lua | 3 | - | empty / include only | n/a |
@@ -164,10 +164,10 @@ Plan (dependency order):
 | entities/generator_recycler_nitrogen/cl_init.lua | 3 | - | empty / include only | n/a |
 | entities/generator_recycler_nitrogen/init.lua | 193 | Space/Ent/GeneratorRecyclerNitrogen.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 (numbers and strings compared against the Lua by script; generator_liquid_water read in full) |
 | entities/generator_recycler_nitrogen/shared.lua | 6 | Space/Ent/GeneratorRecyclerNitrogen.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 (numbers and strings compared against the Lua by script; generator_liquid_water read in full) |
-| entities/nature_dev_tree/cl_init.lua | 17 | client part of NatureDevTree | overlay/draw not translated | missing |
+| entities/nature_dev_tree/cl_init.lua | 17 | Space/Ent/NatureDevTreeClInit.cs | client side, translated whole | translated 1:1 |
 | entities/nature_dev_tree/init.lua | 58 | Space/Ent/NatureDevTree.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/nature_dev_tree/shared.lua | 13 | Space/Ent/NatureDevTree.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/nature_plant/cl_init.lua | 108 | client part of NaturePlant | overlay/draw not translated | missing |
+| entities/nature_plant/cl_init.lua | 108 | Space/Ent/NaturePlantClInit.cs | client side, translated whole | translated 1:1 |
 | entities/nature_plant/init.lua | 119 | Space/Ent/NaturePlant.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/nature_plant/shared.lua | 3 | Space/Ent/NaturePlant.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_dispenser/cl_init.lua | 3 | - | empty / include only | n/a |
@@ -176,28 +176,28 @@ Plan (dependency order):
 | entities/other_lamp/cl_init.lua | 2 | - | empty / include only | n/a |
 | entities/other_lamp/init.lua | 111 | Space/Ent/OtherLamp.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_lamp/shared.lua | 5 | Space/Ent/OtherLamp.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/other_probe/cl_init.lua | 186 | client part of OtherProbe | overlay/draw not translated | missing |
+| entities/other_probe/cl_init.lua | 186 | Space/Ent/OtherProbeClInit.cs | client side, translated whole | translated 1:1 |
 | entities/other_probe/init.lua | 125 | Space/Ent/OtherProbe.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_probe/shared.lua | 5 | Space/Ent/OtherProbe.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/other_screen/cl_init.lua | 276 | client part of OtherScreen | overlay/draw not translated | missing |
+| entities/other_screen/cl_init.lua | 276 | Space/Ent/OtherScreenClInit.cs | client side, translated whole | translated 1:1 |
 | entities/other_screen/init.lua | 233 | Space/Ent/OtherScreen.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_screen/shared.lua | 4 | Space/Ent/OtherScreen.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_spotlight/cl_init.lua | 2 | - | empty / include only | n/a |
 | entities/other_spotlight/init.lua | 111 | Space/Ent/OtherSpotlight.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/other_spotlight/shared.lua | 5 | Space/Ent/OtherSpotlight.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/rd_ent_valve/cl_init.lua | 164 | client part of RdEntValve | overlay/draw not translated | missing |
+| entities/rd_ent_valve/cl_init.lua | 164 | Space/Ent/RdEntValveClInit.cs | client side, translated whole | translated 1:1 |
 | entities/rd_ent_valve/init.lua | 193 | Space/Ent/RdEntValve.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/rd_ent_valve/shared.lua | 14 | Space/Ent/RdEntValve.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/rd_node_valve/cl_init.lua | 164 | client part of RdNodeValve | overlay/draw not translated | missing |
+| entities/rd_node_valve/cl_init.lua | 164 | Space/Ent/RdNodeValveClInit.cs | client side, translated whole | translated 1:1 |
 | entities/rd_node_valve/init.lua | 202 | Space/Ent/RdNodeValve.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/rd_node_valve/shared.lua | 14 | Space/Ent/RdNodeValve.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/rd_one_way_valve/cl_init.lua | 164 | client part of RdOneWayValve | overlay/draw not translated | missing |
+| entities/rd_one_way_valve/cl_init.lua | 164 | Space/Ent/RdOneWayValveClInit.cs | client side, translated whole | translated 1:1 |
 | entities/rd_one_way_valve/init.lua | 224 | Space/Ent/RdOneWayValve.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/rd_one_way_valve/shared.lua | 14 | Space/Ent/RdOneWayValve.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/rd_pump/cl_init.lua | 399 | client part of RdPump | overlay/draw not translated | missing |
+| entities/rd_pump/cl_init.lua | 399 | Space/Ent/RdPumpClInit.cs | client side, translated whole | translated 1:1 |
 | entities/rd_pump/init.lua | 374 | Space/Ent/RdPump.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/rd_pump/shared.lua | 16 | Space/Ent/RdPump.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
-| entities/resource_node/cl_init.lua | 239 | client part of ResourceNode | overlay/draw not translated | missing |
+| entities/resource_node/cl_init.lua | 239 | Space/Ent/ResourceNodeClInit.cs | client side, translated whole | translated 1:1 |
 | entities/resource_node/init.lua | 123 | Space/Ent/ResourceNode.cs | Lua quirks (nil globals) reproduced as thrown errors; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/resource_node/shared.lua | 13 | Space/Ent/ResourceNode.cs | shared.lua folded into the same class; old by-reading class still serves old consumers until the cutover | translated 1:1 |
 | entities/storage_cache/cl_init.lua | 3 | - | empty / include only | n/a |
@@ -234,11 +234,11 @@ Plan (dependency order):
 | includes/modules/rdentitydata.lua | 54 | Space/Rd/RdEntityData.cs | Lua helper module | translated 1:1 |
 | includes/modules/rdnetwork.lua | 54 | Space/Rd/RdNetwork.cs | Lua helper module | translated 1:1 |
 | includes/modules/rdresource.lua | 55 | Space/Rd/RdResource.cs | RDNetwork/RDResource object | translated 1:1 |
-| vgui/caf_gui.lua | 106 | - | client / vgui / effect | missing |
-| vgui/caf_gui_button.lua | 66 | - | client / vgui / effect | missing |
-| vgui/dcaf_collapsablecategory.lua | 315 | - | client / vgui / effect | missing |
-| vgui/dverticalpropertysheet.lua | 211 | - | client / vgui / effect | missing |
-| vgui/dverticalscroller.lua | 123 | - | client / vgui / effect | missing |
+| vgui/caf_gui.lua | 106 | Space/Vgui/CafGui.cs | client side, translated whole | translated 1:1 |
+| vgui/caf_gui_button.lua | 66 | Space/Vgui/CafGuiButton.cs | client side, translated whole | translated 1:1 |
+| vgui/dcaf_collapsablecategory.lua | 315 | Space/Vgui/DcafCollapsableCategory.cs | client side, translated whole | translated 1:1 |
+| vgui/dverticalpropertysheet.lua | 211 | Space/Vgui/DverticalPropertysheet.cs | client side, translated whole | translated 1:1 |
+| vgui/dverticalscroller.lua | 123 | Space/Vgui/DverticalScroller.cs | client side, translated whole | translated 1:1 |
 | weapons/gmod_tool/stools/grav_plate.lua | 72 | Tools/Rd/GravPlate.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
 | weapons/gmod_tool/stools/rd3_dev_link.lua | 325 | Tools/Rd/Rd3DevLink.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
 | weapons/gmod_tool/stools/rd3_dev_link2.lua | 151 | Tools/Rd/Rd3DevLink2.cs (RdLinkTool base: Tools/Rd/RdLinkTool.cs) | TOOL.* fields, language.Add, ClientConVar, BuildCPanel and the click functions in the Lua order; gaps: see the tools group notes | translated 1:1 |
@@ -287,8 +287,12 @@ Plan (dependency order):
     - `language.Add`: kept as strings in the tool's `Lang` and in the shim's `language.Strings`; no localisation engine.
     - `TOOL:CreateConVars()` / `CreateClientConVar`: the ClientConVar table is handed to the host (WireTool.ClientConVar -> ToolConVars).
     - `cleanup.Register`, `undo.Create/AddEntity/SetPlayer/Finish`, `CheckLimit`, `AddFrozenPhysicsObject`, `AddCleanup`, `PrintMessage`: engine delegates in Gmod/ShimToolgun.cs (GmodWorld.*), set by the host; the Lua calls stay in the translated code.
-    - DTree / DForm panels (`CAF_BuildCPanel`, `ToolPanel.AddControl("DTree", ...)`, cl_tab.lua): recorded as data by ToolPanel, no widgets; cl_tab.lua itself is still missing (step 4).
+    - DTree / DForm panels (`CAF_BuildCPanel`, `ToolPanel.AddControl("DTree", ...)`, cl_tab.lua): recorded as data by ToolPanel, no widgets; cl_tab.lua is translated since (Space/Caf/ClTab.cs: spawnmenu.AddToolTab).
     - `self:GetOwner():SendLua("GAMEMODE:AddNotify(...)")`: stands in as `IToolEnv.Notify(text, NOTIFY_GENERIC, 7)` (RdLinkTool.AddNotify, CafLegacyTool); the client GAMEMODE does not exist.
     - `hook.Add("CanTool", "grav_plate_CanTool", ...)`: GravPlateTool.OverrideCanTool / RegisterHooks are translated, but the host's CanTool (IGameWorld.CanTool) does not call shim hooks, so the override is not consulted; grav_plate Data is stored on both the shim entity (EntityMods) and the game entity (Env.StoreEntityModifier) because the engine duplicator reads the latter.
     - rd3_resdebug right click prints clientside in the Lua (`not IsFirstTimePredicted()`); here SERVER is true, so it returns true like the server branch.
     - Beam cables (RD.Beam_*) are shim NWString relations only (no render).
+- Client side translated whole: cl_caf_autostart, caf client addons (lifesupport, lifesupport1/2, lsents, resdistrib1/2, resourcedistribution, spacebuild), cl_tab, client module_loader, the vgui files, the warpcore_breach effect and the cl_init.lua of base_rd3_entity, base_sb_environment, base_terraformer, nature_dev_tree, nature_plant, other_probe, other_screen, rd_pump, resource_node and the three valves; autorun inputs.lua and resources_api.lua (Space/Caf/Inputs.cs, ResourcesApi.cs).
+  - Lua bugs kept: resdistrib1/2 and lifesupport1/2 read the globals GLOBAL/LIFESUPPORT/RES_DISTRIB that nothing sets (status false); lifesupport_think is nil so the hook is added with nil; resources_api.lua uses the undefined globals toolname, category, amtTotal and RD (the server never has RD, so every Entity method that reaches RD throws the Lua error; ResConsume/Register call RD.Consume/RD.RegisterDevice that do not exist); inputs.lua calls `tonumer(entid)` and the old TriggerInput without self.
+  - Gaps isolated in the shim (Lua call beside each): Vector:ToScreen, DrawColorModify / DrawBloom / DrawSunbeams, render.GetDXLevel / UpdateRefractTexture / SupportsPixelShaders_2_0, properties.Add (recorded in `properties.List`), Entity instance TriggerInput (SpaceHost.WireInput checks the delegate stored in the entity table before the class method).
+  - Checked: the client "CAF Think" hook id is the one of the server (both come from sh_general_caf.lua).

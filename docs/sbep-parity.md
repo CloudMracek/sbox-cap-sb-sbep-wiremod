@@ -1,0 +1,60 @@
+# SBEP parity (sources/spacebuild_sbep)
+
+Rule (CLAUDE.md, docs/PORTING.md): one C# file per Lua file, Lua names, order, constants, comments, on the GMod shim (src/Wire.Core/Gmod). Status words as in docs/spacebuild-parity.md: **translated 1:1**, **written-by-reading** (existing C#, a WireDevice or WireTool written from the behaviour, a candidate for replacement), **missing**.
+
+## Inventory (44 Lua files, 12367 lines)
+
+Existing C# of the SBEP side: Entities/SbepSpace.cs (SbepSprite, 67), SbepDoors.cs (SbepDoor, SbepDoorController, 251), SbepDoorData.cs, SbepDockingClamp.cs (262), SbepDockData.cs, SbepElevator.cs (SbepElevHousing, SbepElevSystem, 550), SbepLiftData.cs, SbepGyropod.cs (639), Tools/SbepTools.cs (the eight stools, 525); tests in Wire.Tests (SbepSpaceTests, SbepDoorTests, SbepDockingClampTests, SbepToolTests). Space/Ent/LivableModule.cs is already a whole translation (shared, init, cl_init). The entities are WireDevices of the engine, not shim `Entity`s: the cutover pattern of Spacebuild (Space/SpaceDevice.cs + SpaceHost: the scripted shim entity stands on a device of the engine layer) is what replaces them.
+
+Data files: autorun/sbep_part_data.lua, sbep_model_lists.lua, sbep_smallbridge_lists.lua, data/sbep/smallbridge_filename_changes.lua, autorun/client/cl_spawnlist_gen.lua are tables of models and part data (4.4k lines); they are translated as C# tables in file order (one C# file each). Assets (models, materials, sound) are in sources/spacebuild_sbep and are not Lua.
+
+Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbep_base_docking_clamp, sbep_elev_housing and system, gyropods, then the stools, the data tables and the client files.
+
+## Per file
+
+| Lua file | lines | C# | status |
+|---|---:|---|---|
+| autorun/client/cl_spawnlist_gen.lua | 1129 | - | missing |
+| autorun/client/sbep_dupe_fix.lua | 120 | - | missing |
+| autorun/sbep_global.lua | 37 | - | missing |
+| autorun/sbep_model_lists.lua | 715 | - | missing |
+| autorun/sbep_part_data.lua | 1909 | - | missing |
+| autorun/sbep_smallbridge_lists.lua | 950 | - | missing |
+| autorun/server/sv_sbep_menu.lua | 41 | - | missing |
+| autorun/sh_sbep_vehicles.lua | 272 | - | missing |
+| data/sbep/smallbridge_filename_changes.lua | 588 | - | missing |
+| entities/gyropod_advanced/cl_init.lua | 7 | Entities/SbepGyropod.cs | written-by-reading |
+| entities/gyropod_advanced/init.lua | 740 | Entities/SbepGyropod.cs | written-by-reading |
+| entities/gyropod_advanced/shared.lua | 27 | Entities/SbepGyropod.cs | written-by-reading |
+| entities/livable_module/cl_init.lua | 2 | Space/Ent/LivableModule.cs | translated 1:1 |
+| entities/livable_module/init.lua | 564 | Space/Ent/LivableModule.cs | translated 1:1 |
+| entities/livable_module/shared.lua | 8 | Space/Ent/LivableModule.cs | translated 1:1 |
+| entities/sbep_base_docking_clamp/cl_init.lua | 86 | Entities/SbepDockingClamp.cs, SbepDockData.cs | written-by-reading |
+| entities/sbep_base_docking_clamp/init.lua | 478 | Entities/SbepDockingClamp.cs, SbepDockData.cs | written-by-reading |
+| entities/sbep_base_docking_clamp/shared.lua | 36 | Entities/SbepDockingClamp.cs, SbepDockData.cs | written-by-reading |
+| entities/sbep_base_door/cl_init.lua | 10 | Entities/SbepDoors.cs (SbepDoor), SbepDoorData.cs | written-by-reading |
+| entities/sbep_base_door/init.lua | 417 | Entities/SbepDoors.cs (SbepDoor), SbepDoorData.cs | written-by-reading |
+| entities/sbep_base_door/shared.lua | 11 | Entities/SbepDoors.cs (SbepDoor), SbepDoorData.cs | written-by-reading |
+| entities/sbep_base_door_controller/cl_init.lua | 10 | Entities/SbepDoors.cs (SbepDoorController) | written-by-reading |
+| entities/sbep_base_door_controller/init.lua | 164 | Entities/SbepDoors.cs (SbepDoorController) | written-by-reading |
+| entities/sbep_base_door_controller/shared.lua | 10 | Entities/SbepDoors.cs (SbepDoorController) | written-by-reading |
+| entities/sbep_base_sprite/cl_init.lua | 55 | Entities/SbepSpace.cs (SbepSprite) | written-by-reading |
+| entities/sbep_base_sprite/init.lua | 106 | Entities/SbepSpace.cs (SbepSprite) | written-by-reading |
+| entities/sbep_base_sprite/shared.lua | 7 | Entities/SbepSpace.cs (SbepSprite) | written-by-reading |
+| entities/sbep_elev_housing/cl_init.lua | 12 | Entities/SbepElevator.cs (SbepElevHousing), SbepLiftData.cs | written-by-reading |
+| entities/sbep_elev_housing/init.lua | 281 | Entities/SbepElevator.cs (SbepElevHousing), SbepLiftData.cs | written-by-reading |
+| entities/sbep_elev_housing/shared.lua | 10 | Entities/SbepElevator.cs (SbepElevHousing), SbepLiftData.cs | written-by-reading |
+| entities/sbep_elev_system/cl_init.lua | 20 | Entities/SbepElevator.cs (SbepElevSystem) | written-by-reading |
+| entities/sbep_elev_system/init.lua | 668 | Entities/SbepElevator.cs (SbepElevSystem) | written-by-reading |
+| entities/sbep_elev_system/shared.lua | 20 | Entities/SbepElevator.cs (SbepElevSystem) | written-by-reading |
+| entities/wireless_gyropod/cl_init.lua | 10 | Entities/SbepGyropod.cs | written-by-reading |
+| entities/wireless_gyropod/init.lua | 439 | Entities/SbepGyropod.cs | written-by-reading |
+| entities/wireless_gyropod/shared.lua | 27 | Entities/SbepGyropod.cs | written-by-reading |
+| weapons/gmod_tool/stools/gyropod_advanced.lua | 187 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| weapons/gmod_tool/stools/sbep_docking_clamp.lua | 204 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| weapons/gmod_tool/stools/sbep_door.lua | 173 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| weapons/gmod_tool/stools/sbep_lift_designer.lua | 873 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| weapons/gmod_tool/stools/sbep_part_assembler.lua | 461 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| weapons/gmod_tool/stools/sbep_part_spawner.lua | 196 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| weapons/gmod_tool/stools/sbep_smb_skin_selector.lua | 116 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| weapons/gmod_tool/stools/wireless_gyropod.lua | 171 | Tools/SbepTools.cs (one class per stool) | written-by-reading |

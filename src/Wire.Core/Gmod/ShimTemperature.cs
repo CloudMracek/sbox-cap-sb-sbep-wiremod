@@ -1,6 +1,7 @@
 // lua/stargate/server/cap.lua ("stargateextras.lua" part): the gate heat code (UpdateGateTemperatures, CoolGate, TintGate, DrawGateHeatEffects,
 // MakeGateFlicker, HeatEntity, CoolEntity, CauseHeatDamage) and lua/stargate/shared/cap.lua GetRemoteStargate / CYCLE_INTERVAL.
 // The gate fields (excessPower, excessPowerLimit, overloader, malfunction, OrigColor) live in the entity table.
+using System;
 using Wire.Cap.Stargate;
 
 namespace Wire.Gmod;

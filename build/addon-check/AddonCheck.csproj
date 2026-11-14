@@ -19,7 +19,7 @@
 		<Reference Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Microsoft.AspNetCore.Components.dll" />
 		<Using Include="Microsoft.AspNetCore.Components" />
 		<Using Include="Microsoft.AspNetCore.Components.Rendering" />
-		<Using Include="Sandbox.Internal.GlobalGameNamespace" Static="true" /><Using Include="System" /><Using Include="Sandbox" /><Using Include="System.Threading.Tasks" />
+		<Using Include="Sandbox.Internal.GlobalGameNamespace" Static="true" /><Using Include="Sandbox" /><Using Include="System.Threading.Tasks" />
 		<Analyzer Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Sandbox.CodeUpgrader.dll" />
 		<Analyzer Include="/home/kompatiq/work/gmod-sbox/tools/sbox-server/bin/managed/Sandbox.Generator.dll" />
 		<CompilerVisibleProperty Include="SandboxCodegen" />

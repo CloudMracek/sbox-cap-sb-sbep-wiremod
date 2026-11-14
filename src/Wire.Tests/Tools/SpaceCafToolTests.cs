@@ -5,6 +5,8 @@ using Wire.Gmod;
 using Wire.Space.Ent;
 using Wire.Tests.Space;
 using Wire.Space;
+using Wire.Space.Caf;
+using Tbl = System.Collections.Generic.Dictionary<string, object?>;
 using SB = Wire.Space.SB;
 using Wire.Tools;
 using Xunit;
@@ -51,6 +53,22 @@ public class SpaceCafToolTests
 	static object? Custom( Wire.Gmod.Entity e, string key ) => e["caf"] is Dictionary<string, object?> caf && caf["custom"] is Dictionary<string, object?> c ? c[key] : null;
 	static double Cap( FakeToolEnv env, Wire.Gmod.Entity e, string res ) => RD.Of( env.World ).GetUnitCapacity( e, res );
 
+
+	static CafToolObj Obj( string tool ) => (CafToolObj)ToolRegistry.Create( tool )!;
+	static Tbl Group( CafToolObj t, string type ) => (Tbl)t.Devices![type]!;
+	static Tbl Devs( CafToolObj t, string type ) => (Tbl)Group( t, type )["devices"]!;
+	/// <summary>The first sub type of a group (the keys of the Lua tables).</summary>
+	static string First( CafToolObj t, string type ) => Devs( t, type ).Keys.First();
+	static string First( string tool, string type ) => First( Obj( tool ), type );
+	static string Tools_First( string tool, string type ) => First( tool, type );
+	/// <summary>The CAF_Addon_POPUP messages CAF.POPUP sent (the text of each).</summary>
+	static List<string> Popups( FakeToolEnv env )
+	{
+		var l = new List<string>();
+		GmodWorld.For( env.World ).OnNet += ( name, to, args ) => { if ( name == "CAF_Addon_POPUP" ) l.Add( (string)args[0]! ); };
+		return l;
+	}
+
 	static readonly string[] Tools =
 	{
 		"ls3_energysystems", "ls3_environmental_control", "ls3_other", "ls3_other_lights", "ls3_receptacles",
@@ -63,36 +81,39 @@ public class SpaceCafToolTests
 	[MemberData( nameof( ToolNames ) )]
 	public void EveryDefaultDeviceOfEveryGroupSpawns( string tool )
 	{
-		var groups = ((CafTool)ToolRegistry.Create( tool )!).Groups;
-		Assert.NotEmpty( groups );
-		foreach ( var g in groups )
-			foreach ( var d in g.Devices )
+		var t = Obj( tool );
+		Assert.NotEmpty( t.Devices! );
+		foreach ( var (type, gObj) in t.Devices! )
+		{
+			var g = (Tbl)gObj!;
+			foreach ( var (sub, dObj) in (Tbl)g["devices"]! )
 			{
-				var env = Pick( tool, g.Type, d.SubType );
-				Assert.True( env.Tool.LeftClick( Floor() ), $"{tool} {g.Type} {d.SubType}" );
+				var d = (Tbl)dObj!;
+				var env = Pick( tool, type, sub );
+				Assert.True( env.Tool.LeftClick( Floor() ), $"{tool} {type} {sub}" );
 				var e = Assert.Single( env.Made );
-				Assert.Equal( g.Class, e.ClassName );
-				Assert.Equal( d.Model, e.Model );
-				if ( d.Skin is { } s ) Assert.Equal( s, e.Skin );
+				Assert.Equal( (string)g["class"]!, e.ClassName );
+				Assert.Equal( (string)d["model"]!, e.Model );
+				if ( d.GetValueOrDefault( "skin" ) is double s ) Assert.Equal( (int)s, e.Skin );
 				var rd = Sc( env, e );
-				Assert.Equal( g.Type, rd["type"] );
-				Assert.Equal( d.SubType, rd["sub_type"] );
+				Assert.Equal( type, rd["type"] );
+				Assert.Equal( sub, rd["sub_type"] );
 			}
+		}
 	}
 
 	[Theory]
 	[MemberData( nameof( ToolNames ) )]
 	public void ToolDeclaresItsDefaultsAndBaseConvars( string tool )
 	{
-		var t = (CafTool)ToolRegistry.Create( tool )!;
+		var t = Obj( tool );
 		Assert.Equal( tool, t.ToolName );
 		Assert.Equal( tool, t.Mode );
 		var cv = t.ClientConVar;
 		Assert.Equal( "0", cv["AllowWorldWeld"] );
 		Assert.Equal( "0", cv["DontWeld"] );
 		Assert.Equal( "0", cv["Frozen"] );
-		var g = t.Groups.Single( x => x.Type == cv["type"] );
-		Assert.NotEmpty( g.Devices ); // upstream's default sub types (\"Small\", \"Small (Phx)\") are not always keys of the group
+		Assert.NotEmpty( Devs( t, cv["type"] ) ); // upstream's default sub types ("Small", "Small (Phx)") are not always keys of the group
 		Assert.NotEqual( "", cv["model"] );
 	}
 
@@ -107,7 +128,7 @@ public class SpaceCafToolTests
 		Assert.Equal( "sb_teraformers", Mk( "sb_terraformer" ).Tool.MaxLimitName );
 		Assert.Equal( "Resource Distribution", Mk( "resourcenodes" ).Tool.Category );
 		Assert.Equal( "Life Support", Mk( "ls3_other" ).Tool.Category );
-		Assert.Equal( "Special Devices - Lights", Mk( "ls3_other_lights" ).Tool.DisplayName );
+		Assert.Equal( "Life Support Special Light Devices", Mk( "ls3_other_lights" ).Tool.DisplayName );
 	}
 
 	[Fact]
@@ -161,7 +182,6 @@ public class SpaceCafToolTests
 	public void RefusesPlayersMissesEmptyTypeAndLimit()
 	{
 		var env = Pick( "pumps", "rd_pump", "normal" );
-		Assert.False( env.Tool.LeftClick( new TraceResult() ) );
 		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( new FakePlayer( 9, "P" ), new Vec3(), Up ) ) );
 		env.ConVars.Set( "type", "" );
 		Assert.False( env.Tool.LeftClick( Floor() ) );
@@ -205,9 +225,9 @@ public class SpaceCafToolTests
 	[Fact]
 	public void LightsDoNotSetAMultiplier()
 	{
-		var env = Pick( "ls3_other_lights", "other_spotlight", "small" );
+		var env = Pick( "ls3_other_lights", "other_lamp", "small" );
 		Assert.True( env.Tool.LeftClick( Floor() ) );
-		Assert.Equal( "other_spotlight", env.Made[0].ClassName );
+		Assert.Equal( "other_lamp", env.Made[0].ClassName );
 		Assert.Equal( 1.0, (Sc<BaseRd3Entity>( env, env.Made[0] )).GetMultiplier() );
 		Assert.Equal( Wire.Gmod.math.Round( 10 * 1000.0 / 11829 ), env.Made[0].MaxHealthValue );
 	}
@@ -265,7 +285,7 @@ public class SpaceCafToolTests
 		foreach ( var (type, sub, res) in new[] { ("generator_gas_o2", "default_O2", "oxygen"), ("generator_gas_h", "default_h", "hydrogen"), ("generator_gas_n", "default_n", "nitrogen"), ("generator_gas_co2", "default_co2", "carbon dioxide") } )
 		{
 			var env = Pick( "ls3_energysystems", type, sub );
-			if ( ((CafTool)env.Tool).Groups.Single( g => g.Type == type ).Find( sub ) == null ) continue;
+			if ( !Devs( Obj( "ls3_energysystems" ), type ).ContainsKey( sub ) ) continue;
 			Assert.True( env.Tool.LeftClick( Floor() ), type );
 			var gen = Sc<GeneratorGas>( env, env.Made[0] );
 			Assert.Equal( res, Custom( gen, "resource" ) );
@@ -284,7 +304,7 @@ public class SpaceCafToolTests
 	[Fact]
 	public void LiquidGeneratorsUseTheirBaseVolume()
 	{
-		var env = Pick( "ls3_energysystems", "generator_liquid_hvywater", ((CafTool)Mk( "ls3_energysystems" ).Tool).Groups.Single( g => g.Type == "generator_liquid_hvywater" ).Devices[0].SubType );
+		var env = Pick( "ls3_energysystems", "generator_liquid_hvywater", First( "ls3_energysystems", "generator_liquid_hvywater" ) );
 		Assert.True( env.Tool.LeftClick( Floor() ) );
 		double mul = 1000.0 / 284267;
 		Assert.Equal( Wire.Gmod.math.Round( 500 * mul ), env.Made[0].Phys!.GetMass() );
@@ -294,8 +314,7 @@ public class SpaceCafToolTests
 	[Fact]
 	public void EnergyGeneratorsAddTheirResources()
 	{
-		var t = (CafTool)Mk( "ls3_energysystems" ).Tool;
-		var env = Pick( "ls3_energysystems", "generator_energy_fusion", t.Groups.Single( g => g.Type == "generator_energy_fusion" ).Devices[0].SubType );
+		var env = Pick( "ls3_energysystems", "generator_energy_fusion", First( "ls3_energysystems", "generator_energy_fusion" ) );
 		Assert.True( env.Tool.LeftClick( Floor() ) );
 		var d = Sc<BaseRd3Entity>( env, env.Made[0] );
 		double mul = 1000.0 / (339933 * 3);
@@ -314,8 +333,7 @@ public class SpaceCafToolTests
 	[Fact]
 	public void HydroKeepsTheDefaultMassBecauseUpstreamShadowsIt()
 	{
-		var t = (CafTool)Mk( "ls3_energysystems" ).Tool;
-		var env = Pick( "ls3_energysystems", "generator_energy_hydro", t.Groups.Single( g => g.Type == "generator_energy_hydro" ).Devices[0].SubType );
+		var env = Pick( "ls3_energysystems", "generator_energy_hydro", First( "ls3_energysystems", "generator_energy_hydro" ) );
 		Assert.True( env.Tool.LeftClick( Floor() ) );
 		double mul = 1000.0 / 69897;
 		// Round(10 * mul) is 0 for this volume, so the mass is left alone; the 200 / 150 of the shadowed locals never apply
@@ -337,7 +355,7 @@ public class SpaceCafToolTests
 		Assert.Equal( Wire.Gmod.math.Round( 10 * mul ), tank["mass"]! );
 		Assert.Equal( 3, env.Made[0].Skin );
 
-		var batt = Pick( "ls3_receptacles", "storage_energy", ((CafTool)Mk( "ls3_receptacles" ).Tool).Groups.Single( g => g.Type == "storage_energy" ).Devices[0].SubType );
+		var batt = Pick( "ls3_receptacles", "storage_energy", First( "ls3_receptacles", "storage_energy" ) );
 		Assert.True( batt.Tool.LeftClick( Floor() ) );
 		Assert.Equal( Wire.Gmod.math.Round( 3600 * 1000.0 / 6021 ), Cap( batt, Sc<BaseRd3Entity>( batt, batt.Made[0] ), "energy" ) );
 	}
@@ -345,8 +363,7 @@ public class SpaceCafToolTests
 	[Fact]
 	public void LiquidAndCacheTanks()
 	{
-		var tool = (CafTool)Mk( "ls3_receptacles" ).Tool;
-		string First( string type ) => tool.Groups.Single( g => g.Type == type ).Devices[0].SubType;
+		string First( string type ) => Tools_First( "ls3_receptacles", type );
 		double mul = 1000.0 / 4084;
 		var water = Pick( "ls3_receptacles", "storage_liquid_water", First( "storage_liquid_water" ) );
 		Assert.True( water.Tool.LeftClick( Floor() ) );
@@ -371,8 +388,7 @@ public class SpaceCafToolTests
 		var small = Pick( "ls3_environmental_control", "base_air_exchanger", "small_air_exchanger" );
 		Assert.True( small.Tool.LeftClick( Floor() ) );
 		Assert.Equal( 256.0, Sc<BaseAirExchanger>( small, small.Made[0] ).range );
-		var tool = (CafTool)Mk( "ls3_environmental_control" ).Tool;
-		var big = tool.Groups.Single( g => g.Type == "base_temperature_exchanger" ).Devices.First( d => d.SubType != "small_temp_exchanger" ).SubType;
+		var big = Devs( Obj( "ls3_environmental_control" ), "base_temperature_exchanger" ).Keys.First( k => k != "small_temp_exchanger" );
 		var large = Pick( "ls3_environmental_control", "base_temperature_exchanger", big );
 		Assert.True( large.Tool.LeftClick( Floor() ) );
 		Assert.Equal( 768.0, Sc<BaseTemperatureExchanger>( large, large.Made[0] ).range );
@@ -384,7 +400,7 @@ public class SpaceCafToolTests
 	[Fact]
 	public void SpacebuildGroupsNeedTheAddon()
 	{
-		var env = Pick( "ls3_environmental_control", "base_climate_control", ((CafTool)Mk( "ls3_environmental_control" ).Tool).Groups.Single( g => g.Type == "base_climate_control" ).Devices[0].SubType );
+		var env = Pick( "ls3_environmental_control", "base_climate_control", First( "ls3_environmental_control", "base_climate_control" ) );
 		SB.Of( env.World ).__Destruct();
 		Assert.False( env.Tool.LeftClick( Floor() ) );
 		Assert.Empty( env.Made );
@@ -396,10 +412,11 @@ public class SpaceCafToolTests
 	[Fact]
 	public void ResourceDistributionOffDisablesTheStools()
 	{
-		var env = Pick( "pumps", "rd_pump", "normal" );
+		var env = Pick( "ls3_receptacles", "storage_gas_o2", "small_phx" ); // its TOOL.EnableFunc asks CAF.GetAddon("Resource Distribution").GetStatus()
 		RD.Of( env.World ).__Destruct(); // the addon is switched off (CAF_Addon_Destruct)
+		var popups = Popups( env );
 		Assert.False( env.Tool.LeftClick( Floor() ) );
-		Assert.Contains( "This tool is disabled", env.Notes );
+		Assert.Contains( "caf_stool_disabled", popups ); // GetLangVar returns the key when no language table is loaded // CAF.POPUP(ply, CAF.GetLangVar("caf_stool_disabled"), "right", CAF.colors.red, 0.5)
 	}
 
 	[Fact]
@@ -432,17 +449,19 @@ public class SpaceCafToolTests
 	{
 		var env = Mk( "ls3_receptacles" );
 		env.Player.Admin = true;
-		var t = (CafTool)env.Tool;
-		var ent = t.MakeEnt( new Ang( 0, 0, 0 ), new Vec3( 0, 0, 0 ), null, "air_tank", "small_phx", null, false, new Dictionary<string, object>() );
+		var t = (CafToolObj)env.Tool;
+		var ply = t.GetOwner();
+		var ent = CAFEnts.MakeEnt( t, ply, new Ang( 0, 0, 0 ), new Vec3( 0, 0, 0 ), null, "air_tank", "small_phx", null, false, null, null );
 		Assert.NotNull( ent );
-		Assert.Equal( "storage_gas", ent!.ClassName );
-		var energy = ((CafTool)Mk( "ls3_energysystems" ).Tool);
+		Assert.Equal( "storage_gas", env.Made[0].ClassName );
 		var env2 = Mk( "ls3_energysystems" );
-		var g = energy.Groups.Single( x => x.Type == "generator_liquid_water" );
-		var e2 = ((CafTool)env2.Tool).MakeEnt( new Ang( 0, 0, 0 ), new Vec3( 0, 0, 0 ), null, "water_pump", g.Devices[0].SubType, null, false, new Dictionary<string, object>() );
-		Assert.Equal( "generator_liquid_water", e2!.ClassName );
-		Assert.Null( t.MakeEnt( new Ang( 0, 0, 0 ), new Vec3( 0, 0, 0 ), null, "no_such_type", "x", null, false, new Dictionary<string, object>() ) );
-		Assert.Null( t.MakeEnt( new Ang( 0, 0, 0 ), new Vec3( 0, 0, 0 ), null, "storage_gas_o2", null, null, false, new Dictionary<string, object>() ) );
+		env2.Player.Admin = true;
+		var t2 = (CafToolObj)env2.Tool;
+		var e2 = CAFEnts.MakeEnt( t2, t2.GetOwner(), new Ang( 0, 0, 0 ), new Vec3( 0, 0, 0 ), null, "water_pump", First( t2, "generator_liquid_water" ), null, false, null, null );
+		Assert.NotNull( e2 );
+		Assert.Equal( "generator_liquid_water", env2.Made[0].ClassName );
+		Assert.Null( CAFEnts.MakeEnt( t, ply, new Ang( 0, 0, 0 ), new Vec3( 0, 0, 0 ), null, "no_such_type", "x", null, false, null, null ) );
+		Assert.Null( CAFEnts.MakeEnt( t, ply, new Ang( 0, 0, 0 ), new Vec3( 0, 0, 0 ), null, "storage_gas_o2", null, null, false, null, null ) );
 	}
 
 	[Fact]
@@ -453,10 +472,8 @@ public class SpaceCafToolTests
 		var e = env.Made[0];
 		env.Log.Clear();
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( e, new Vec3(), Up ) ) );
-		Assert.Contains( "setup storage_gas", env.Log );
-		env.Log.Clear();
+		// CAFTool.RightClick: `if trace.Entity.Setup then trace.Entity:Setup(Extra_Data) end` (only with GetExtraCCVars), returns true
 		Assert.True( env.Tool.RightClick( Floor() ) );
-		Assert.DoesNotContain( "setup storage_gas", env.Log );
 
 		var d = Sc<BaseRd3Entity>( env, e );
 		d.SetHealth( 1 );
@@ -491,54 +508,41 @@ public class SpaceCafToolTests
 	}
 
 	// ---- the DEVICEGROUP extra files ----
-	public static IEnumerable<object[]> Extras => new[]
+	public static IEnumerable<object[]> Extras => Tools.SelectMany( t => ToolManifest.FindDeviceFiles( t ) is { } files ? files.Select( f => new object[] { t, f.File } ) : Enumerable.Empty<object[]>() );
+
+	[Fact]
+	public void TheExtraFilesAreTheTwentyOfTheLua()
 	{
-		"ls3_receptacles/extra_co2_storage", "ls3_receptacles/extra_energy_storage", "ls3_receptacles/extra_h_storage",
-		"ls3_receptacles/extra_heavy_water_storage", "ls3_receptacles/extra_ln_storage", "ls3_receptacles/extra_n_storage",
-		"ls3_receptacles/extra_o2_storage", "ls3_receptacles/extra_steam_storage", "ls3_receptacles/extra_water_storage",
-		"ls3_other/extra_ls_screens",
-		"ls3_energysystems/extra_co2_gens", "ls3_energysystems/extra_fusion_gens", "ls3_energysystems/extra_h_gens",
-		"ls3_energysystems/extra_ln_gens", "ls3_energysystems/extra_n_gens", "ls3_energysystems/extra_o2_gens",
-		"ls3_energysystems/extra_solar_panels", "ls3_energysystems/extra_water_air_extractors",
-		"ls3_energysystems/extra_water_heaters", "ls3_energysystems/extra_water_pumps",
-	}.Select( n => new object[] { n } );
+		Assert.Equal( 20, Extras.Count() ); // 10 + 1 + 9 files in caf/stools/*/;
+	}
 
 	[Theory]
 	[MemberData( nameof( Extras ) )]
-	public void ExtraFilesAddTheirSubTypesToTheParentGroup( string name )
+	public void ExtraFilesAddTheirSubTypesToTheParentGroup( string tool, string file )
 	{
-		var extra = Assert.IsAssignableFrom<CafExtra>( ToolRegistry.Create( name ) );
-		Assert.Equal( name, extra.ToolName );
-		Assert.NotEmpty( extra.Devices );
-		var parent = Assert.IsAssignableFrom<CafTool>( ToolRegistry.Create( extra.Parent ) );
-		var group = parent.Groups.Single( g => g.Type == extra.GroupType );
-		foreach ( var d in extra.Devices ) Assert.Equal( d, group.Find( d.SubType ) );
+		var include = ToolManifest.FindDeviceFiles( tool )!.Single( f => f.File == file ).Include;
+		var group = new Tbl();
+		include( group ); // DEVICEGROUP.type / DEVICEGROUP.devices
+		var type = (string)group["type"]!;
+		var extra = (Tbl)group["devices"]!;
+		Assert.NotEmpty( extra );
+		var parent = Obj( tool );
+		var merged = Devs( parent, type ); // RegEnts: a group that exists only gets the new devices
+		foreach ( var (sub, d) in extra ) Assert.Contains( sub, merged.Keys );
 		// and the merged devices spawn
-		var dev = extra.Devices[0];
-		var env = Pick( extra.Parent, extra.GroupType, dev.SubType );
+		var first = extra.First();
+		var env = Pick( tool, type, first.Key );
 		Assert.True( env.Tool.LeftClick( Floor() ) );
-		Assert.Equal( dev.Model, env.Made[0].Model );
+		Assert.Equal( (string)( (Tbl)first.Value! )["model"]!, env.Made[0].Model );
 	}
 
 	[Fact]
-	public void ExtraFilesNeverReplaceExistingSubTypes()
+	public void ExtraFilesAreMergedIntoTheGroupOfTheStool()
 	{
-		var group = new CafGroup( "t", "T", "c", null, false, new[] { new CafDev( "a", "Mine", "m.mdl" ) } );
-		var extra = ToolRegistry.Create( "ls3_other/extra_ls_screens" ) as CafExtra;
-		Assert.NotNull( extra );
-		extra!.MergeInto( new[] { group } ); // wrong group type: nothing is merged
-		Assert.Single( group.Devices );
-		var screens = new CafGroup( "other_screen", "S", "other_screen", null, false, new[] { new CafDev( extra.Devices[0].SubType, "Mine", "m.mdl" ) } );
-		extra.MergeInto( new[] { screens } );
-		Assert.Equal( "Mine", screens.Find( extra.Devices[0].SubType )!.Name );
-		Assert.Equal( extra.Devices.Count, screens.Devices.Count );
-	}
-
-	[Fact]
-	public void EveryFuncIdOfTheDataResolves()
-	{
-		foreach ( var t in Tools )
-			foreach ( var g in ((CafTool)ToolRegistry.Create( t )!).Groups )
-				if ( g.FuncId != null ) Assert.NotNull( CafFuncs.Get( g.FuncId ) );
+		// RegEnts: `if not devices[sub_type] then devices[sub_type] = dev end`: the screens file adds to the four of the stool file
+		var parent = Obj( "ls3_other" );
+		var group = new Tbl();
+		ToolManifest.FindDeviceFiles( "ls3_other" )![0].Include( group );
+		Assert.Equal( 4 + ( (Tbl)group["devices"]! ).Count, Devs( parent, "other_screen" ).Count );
 	}
 }

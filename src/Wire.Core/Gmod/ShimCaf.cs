@@ -84,10 +84,19 @@ public static partial class duplicator
 {
 	/// <summary>duplicator.ClearEntityModifier(ent, name).</summary>
 	public static void ClearEntityModifier( Entity e, string name ) => e.EntityMods.Remove( name );
+
+	/// <summary>
+	/// duplicator.RegisterEntityClass(class, func, ...): the function that makes the class on a paste and the keys of the saved entity it is called with.
+	/// GAP: the engine layer's duplicator reads this table; the shim only keeps what was registered.
+	/// </summary>
+	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (Delegate Func, string[] Args)> EntityClasses = new();
+	public static void RegisterEntityClass( string cls, Delegate func, params string[] args ) => EntityClasses[cls] = (func, args);
 }
 
 public partial class Entity
 {
+	/// <summary>Entity:GetTable(): the table of the entity (what `ent.field` reads and writes).</summary>
+	public Dictionary<string, object?> GetTable() => Tbl;
 	/// <summary>Player:ChatPrint(msg): goes to the engine layer as the usermessage "ChatPrint".</summary>
 	public void ChatPrint( string msg ) => World.RaiseUmsg( "ChatPrint", this, new object[] { msg } );
 }
@@ -121,8 +130,12 @@ public static partial class Gmod
 	public static void RunConsoleCommand( string cmd, params string[] args ) { if ( args.Length > 0 ) GmodWorld.Current.ClientConVarDefaults[cmd] = args[0]; RunConsoleCommandHook?.Invoke( cmd, args ); }
 	/// <summary>Msg(text) / print(...) / ErrorNoHalt(text): the console of the server (the log of the wire world).</summary>
 	public static void Msg( string text ) => GmodWorld.CurrentOrNull?.Wire.Log?.Invoke( text.TrimEnd( '\n' ) );
+	/// <summary>MsgN(...): every argument written one after the other (tostring), then a new line.</summary>
+	public static void MsgN( params object?[] args ) => Msg( string.Concat( Array.ConvertAll( args, a => a is double d ? Lua.Num( d ) : a?.ToString() ?? "nil" ) ) + "\n" );
 	public static void print( params object?[] args ) => Msg( string.Join( "\t", Array.ConvertAll( args, a => a is double d ? Lua.Num( d ) : a?.ToString() ?? "nil" ) ) + "\n" );
 	public static void ErrorNoHalt( string text ) => Msg( text );
+	/// <summary>MsgAll(text): the text to every console; the server console of the wire world is the only one (GAP: no per-player consoles).</summary>
+	public static void MsgAll( string text ) => Msg( text );
 	/// <summary>PrintTable(t): the keys and values of a table to the console.</summary>
 	public static void PrintTable( object? t ) => PrintTable( t, 0, new HashSet<object>( ReferenceEqualityComparer.Instance ) );
 	/// <summary>PrintTable(t, indent, done) of lua/includes/util.lua: the keys sorted, a table value printed below its key indented two tabs further.</summary>

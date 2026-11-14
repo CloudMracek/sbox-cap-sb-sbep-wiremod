@@ -37,6 +37,8 @@ public sealed partial class GmodWorld
 	}
 
 	public GmodWorld Enter() { current = this; return this; }
+	/// <summary>Leaves the world a <see cref="Enter"/> made current when none was (the load of a definition that needs the globals of CAF, before any world exists).</summary>
+	public static void Leave() => current = null;
 
 	public double CurTime => Wire.CurTime;
 

@@ -133,6 +133,8 @@ public partial class Entity
 public sealed partial class PhysObj
 {
 	double mass = 1;
+	/// <summary>PhysObj:GetVolume(): nil (null) when the body has no volume (a scripted entity without an engine body); the caf stools test `phys.GetVolume` first.</summary>
+	public double? GetVolume() => backing?.GetVolume();
 	public double GetMass() => backing?.GetMass() ?? mass;
 	public void SetMass( double m ) { mass = m; backing?.SetMass( m ); }
 	public Vec3 GetVelocity() => backing?.GetVelocity() ?? ent.GetVelocity();

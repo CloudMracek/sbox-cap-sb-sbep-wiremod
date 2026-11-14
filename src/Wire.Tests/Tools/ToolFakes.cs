@@ -40,6 +40,7 @@ sealed class FakeToolEnv : IToolEnv
 		var e = new FakeEntity( next++, className ) { Pos = pos, Yaw = ang.Y, Model = model, Owner = Player, Phys = new FakePhysics() };
 		Made.Add( e );
 		Devices[e] = dev;
+		Game.AttachWireNode( dev, e ); // the engine entity the scripted entity of the device stands on
 		Log.Add( $"make {className} {model} pos={pos} ang={ang}" );
 		return e;
 	}

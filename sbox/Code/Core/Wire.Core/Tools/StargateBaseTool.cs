@@ -179,5 +179,7 @@ public sealed class ToolPanel
 	/// <summary>Panel:AddControl(type, label, convar) as the stools without a table record it.</summary>
 	public ToolPanelControl AddControl( string type, string label, string command )
 		=> AddControl( type, new() { ["Label"] = label, ["Command"] = command } );
+	/// <summary>Panel:TextEntry(label, command)</summary>
+	public ToolPanelControl TextEntry( string label, string command ) => AddControl( "TextEntry", label, command );
 	public ToolPanelControl Help( string text ) => AddControl( "Help", new() { ["Text"] = text } );
 }

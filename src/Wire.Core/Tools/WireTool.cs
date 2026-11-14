@@ -70,6 +70,10 @@ public interface IToolEnv
 	void SetPos( IGameEntity ent, Vec3 pos );
 	/// <summary>undo.Create(name) + AddEntity + SetPlayer + Finish.</summary>
 	void Undo( string name, IReadOnlyList<object> entities );
+	/// <summary>ply:AddCount(name, ent): GAP, the host counts the entity against sbox_max&lt;name&gt; (a host without it counts nothing).</summary>
+	void AddCount( string limitName, IGameEntity ent ) { }
+	/// <summary>ply:AddFrozenPhysicsObject(ent, phys): GAP, the host's unfreeze list (a host without it keeps none).</summary>
+	void AddFrozenPhysicsObject( IGameEntity ent, IGamePhysics phys ) { }
 	/// <summary>ply:AddCleanup(type, ent).</summary>
 	void AddCleanup( string type, IGameEntity ent );
 	/// <summary>duplicator.ApplyEntityModifiers(ply, ent).</summary>

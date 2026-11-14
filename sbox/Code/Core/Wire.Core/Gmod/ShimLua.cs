@@ -83,6 +83,17 @@ public static class table
 		return t;
 	}
 
+	/// <summary>table.Merge(dest, source) of lua/includes/extensions/table.lua: a table value meeting a table in dest is merged into it, everything else is copied over.</summary>
+	public static Dictionary<string, object?> Merge( Dictionary<string, object?> dest, Dictionary<string, object?> source )
+	{
+		foreach ( var kv in source )
+		{
+			if ( kv.Value is Dictionary<string, object?> sv && dest.TryGetValue( kv.Key, out var dv ) && dv is Dictionary<string, object?> dt ) Merge( dt, sv );
+			else dest[kv.Key] = kv.Value;
+		}
+		return dest;
+	}
+
 	/// <summary>table.Add(dest, source): the values of source are appended to dest.</summary>
 	public static List<object?> Add( List<object?> dest, IEnumerable<object?> source )
 	{

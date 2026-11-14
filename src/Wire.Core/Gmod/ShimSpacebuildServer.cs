@@ -79,6 +79,8 @@ public sealed partial class PhysObj
 {
 	/// <summary>PhysObj:GetAngleVelocity(): the angular velocity (the engine body's; a scripted entity has none).</summary>
 	public Vec3 GetAngleVelocity() => backing?.GetAngleVelocity() ?? Vec3.Zero;
+	/// <summary>PhysObj:AddAngleVelocity(v): adds to the angular velocity of the engine body.</summary>
+	public void AddAngleVelocity( Vec3 v ) => backing?.SetAngleVelocity( backing.GetAngleVelocity() + v );
 	internal bool DragEnabled = true;
 	/// <summary>PhysObj:EnableDrag(b). GAP: the engine layer has no drag switch; the value is kept.</summary>
 	public void EnableDrag( bool b ) { DragEnabled = b; }
@@ -137,6 +139,8 @@ public static partial class math
 {
 	/// <summary>math.random(): a float in [0, 1).</summary>
 	public static double random() => Random.Shared.NextDouble();
+	/// <summary>math.fmod(x, y): the C fmod, the remainder keeps the sign of x.</summary>
+	public static double fmod( double x, double y ) => x % y;
 	/// <summary>math.abs(x)</summary>
 	public static double abs( double x ) => Math.Abs( x );
 }

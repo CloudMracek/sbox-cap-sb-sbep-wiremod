@@ -188,50 +188,104 @@ public sealed class SbepDockingClampTool : SbepTool
 		["model"] = "models/smallbridge/panels/sbpaneldockin.mdl", ["allowuse"] = "1",
 	};
 
-	IGameEntity? Spawn( string model, SbepDockModel data, Vec3 pos, Ang ang, bool usable, out SbepDockingClamp? clamp, bool counterpart )
+	static readonly IReadOnlyDictionary<string, object?> DockingClampModels = Gmod.list.Get( "SBEP_DockingClampModels" );
+
+	/// <summary>The common part of LeftClick and RightClick: ents.Create, SetModel, SetDockType, Spawn, Initialize, Activate and the effect points.</summary>
+	IGameEntity? Spawn( string model, Dictionary<string, object?> Data, Vec3 pos, Ang ang, out SbepBaseDockingClamp? clamp )
 	{
 		clamp = null;
+		// local DockEnt = ents.Create( "sbep_base_docking_clamp" ) ... DockEnt:SetModel( model ) DockEnt:Spawn(): the entity stands on the device MakeWireEnt makes
 		var ent = Env.MakeWireEnt( "sbep_base_docking_clamp", pos, ang, model, NoSettings2 );
-		if ( ent == null || Dev( ent ) is not SbepDockingClamp c ) return null;
-		c.Model = model;
-		c.SetDockType( data.ALType );
-		c.Usable = usable;
-		c.AddDockDoor();
-		clamp = c;
+		if ( ent == null || Dev( ent ) is not SpaceDevice sd || sd.Scripted is not SbepBaseDockingClamp DockEnt ) return null;
+		// DockEnt.SPL = ply
+		DockEnt.SetDockType( (string?)Data.GetValueOrDefault( "ALType" ) );
+		DockEnt.Initialize();
+		// DockEnt:Activate()
+		// if CPPI and DockEnt.CPPISetOwner and IsValid(ply) then DockEnt:CPPISetOwner(ply) end: CPPI is false in S&box
+		var n = 0;
+		foreach ( var P_ in (List<object?>)Data["EfPoints"]! )
+		{
+			n++;
+			var P = (Dictionary<string, object?>)P_!;
+			DockEnt.SetNetworkedVector( "EfVec" + Lua.Num( n ), (Vec3)P["vec"]! );
+			DockEnt.SetNetworkedInt( "EfSp" + Lua.Num( n ), (int)Convert.ToDouble( P["sp"] ) );
+		}
+		clamp = DockEnt;
 		return ent;
 	}
 
-	void FinishUndo( IGameEntity ent, SbepDockingClamp clamp ) => UndoEntities( "SBEP Docking Clamp", ent, clamp.Doors );
+	/// <summary>undo.AddEntity( DockEnt ) and one undo.AddEntity( door ) per door of DockEnt.Doors.</summary>
+	void FinishUndo( IGameEntity ent )
+	{
+		// GAP: the doors are entities of the shim without an engine entity, the undo list holds the clamp.
+		UndoEntities( "SBEP Docking Clamp", ent, null );
+	}
 
 	public override bool LeftClick( TraceResult trace )
 	{
 		var model = Info( "model" );
-		if ( !SbepDockData.Models.TryGetValue( model.ToLowerInvariant(), out var data ) ) return false;
-		var ent = Spawn( model, data, trace.HitPos, default, Num( "allowuse" ) == 1, out var clamp, false );
-		if ( ent == null || clamp == null ) return false;
-		Env.SetPos( ent, trace.HitPos - new Vec3( 0, 0, Env.ObbMins( ent ).Z ) );
-		FinishUndo( ent, clamp );
+		var Data = DockingClampModels.GetValueOrDefault( model.ToLowerInvariant() ) as Dictionary<string, object?>;
+		if ( Data == null ) throw new InvalidOperationException( "attempt to index local 'Data' (a nil value)" );
+
+		var pos = trace.HitPos;
+
+		var ent = Spawn( model, Data, pos, default, out var DockEnt );
+		if ( ent == null || DockEnt == null ) return false;
+
+		DockEnt.SetPos( pos - new Vec3( 0, 0, Env.ObbMins( ent ).Z ) );
+		DockEnt.Usable = Num( "allowuse" ) == 1;
+
+		DockEnt.AddDockDoor();
+
+		FinishUndo( ent );
+
 		return true;
 	}
 
 	public override bool RightClick( TraceResult trace )
 	{
-		if ( !trace.Hit || !Valid( trace.Entity ) || trace.Entity!.ClassName != "sbep_base_docking_clamp" ) return false;
-		if ( Dev( trace.Entity ) is not SbepDockingClamp dock ) return false;
-		foreach ( var (model, data) in SbepDockData.Models )
+		if ( !trace.Hit || !Valid( trace.Entity ) ) return false;
+		if ( trace.Entity!.ClassName != "sbep_base_docking_clamp" ) return false;
+		if ( Dev( trace.Entity ) is not SpaceDevice dd || dd.Scripted is not SbepBaseDockingClamp dock ) return false;
+		var type = dock.ALType;
+		foreach ( var (model, data_) in DockingClampModels )
 		{
-			var check = Array.FindIndex( data.Compatible, t => t.Type == dock.ALType );
-			if ( check < 0 ) continue;
-			var pos = trace.Entity.GetPos();
-			var ang = trace.Entity.GetAngles();
-			var nang = new Ang( ang.P, ang.Y + data.Compatible[check].AYaw, ang.R );
-			var ent = Spawn( model, data, pos, nang, dock.Usable, out var clamp, true );
-			if ( ent == null || clamp == null ) return false;
-			Env.SetPos( ent, new Vec3( 0, -50, 100 ) + pos - new Vec3( 0, 0, Env.ObbMins( ent ).Z ) );
-			dock.DMode = 2;
-			clamp.DMode = 2;
-			FinishUndo( ent, clamp );
-			return true;
+			var data = (Dictionary<string, object?>)data_!;
+			var check = 0;
+			var i = 0;
+			foreach ( var T_ in (List<object?>)data["Compatible"]! )
+			{
+				i++;
+				var T = (Dictionary<string, object?>)T_!;
+				if ( type == (string?)T.GetValueOrDefault( "Type" ) )
+				{
+					check = i;
+					break;
+				}
+			}
+			if ( check != 0 )
+			{
+				var pos = dock.GetPos();
+				var ang = dock.GetAngles();
+
+				var AYaw = ((Dictionary<string, object?>)((List<object?>)data["Compatible"]!)[check - 1]!).GetValueOrDefault( "AYaw" );
+				var nang = new Ang( ang.P, ang.Y + (AYaw == null ? 0 : Convert.ToDouble( AYaw )), ang.R );
+				var ent = Spawn( model, data, pos, nang, out var DockEnt );
+				if ( ent == null || DockEnt == null ) return false;
+				DockEnt.Usable = dock.Usable;
+
+				DockEnt.SetPos( new Vec3( 0, -50, 100 ) + pos - new Vec3( 0, 0, Env.ObbMins( ent ).Z ) );
+				DockEnt.SetAngles( nang );
+
+				DockEnt.AddDockDoor();
+
+				dock.DMode = 2;
+				DockEnt.DMode = 2;
+
+				FinishUndo( ent );
+
+				return true;
+			}
 		}
 		return false;
 	}

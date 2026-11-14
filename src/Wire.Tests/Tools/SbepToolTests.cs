@@ -142,11 +142,11 @@ public class SbepToolTests
 		env.ConVars.Set( "model", ClampModel );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( null, new Vec3( 1, 2, 3 ), Up ) ) );
 		var e = Assert.Single( env.Made );
-		var c = (SbepDockingClamp)env.Devices[e];
-		Assert.Equal( SbepDockData.Models[ClampModel].ALType, c.ALType );
+		var c = ((Wire.Space.Sbep.SbepBaseDockingClamp)((Wire.Space.SpaceDevice)env.Devices[e]).Scripted!);
+		Assert.Equal( (string)((System.Collections.Generic.Dictionary<string, object?>)Wire.Gmod.list.Get( "SBEP_DockingClampModels" )[ClampModel.ToLowerInvariant()]!)["ALType"], c.ALType );
 		Assert.True( c.Usable );
 		Assert.Equal( new Vec3( 1, 2, 6 ), e.Pos );
-		Assert.Equal( 1 + (c.Doors?.Count ?? 0), env.Undos.Single().Count );
+		Assert.Equal( 1, env.Undos.Single().Count ); // the doors are shim entities (GAP: no engine entity for the undo)
 	}
 
 	[Fact]
@@ -156,28 +156,28 @@ public class SbepToolTests
 		env.ConVars.Set( "model", ClampModel );
 		env.ConVars.Set( "allowuse", "0" );
 		env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) );
-		Assert.False( ((SbepDockingClamp)env.Devices[env.Made[0]]).Usable );
+		Assert.False( ((Wire.Space.Sbep.SbepBaseDockingClamp)((Wire.Space.SpaceDevice)env.Devices[env.Made[0]]).Scripted!).Usable );
 		env.ConVars.Set( "model", "models/nothing.mdl" );
-		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
+		Assert.Throws<System.InvalidOperationException>( () => env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) ); // Data is nil: the Lua errors
 	}
 
 	[Fact]
-	public void DockingClampRightClickSpawnsACompatibleCounterpart()
+	public void DockingClampRightClickClickSpawnsACompatibleCounterpart()
 	{
 		var env = Mk( "sbep_docking_clamp" );
 		env.ConVars.Set( "model", ClampModel );
 		env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) );
 		var first = env.Made[0];
-		var dock = (SbepDockingClamp)env.Devices[first];
+		var dock = ((Wire.Space.Sbep.SbepBaseDockingClamp)((Wire.Space.SpaceDevice)env.Devices[first]).Scripted!);
 		first.Pos = new Vec3( 10, 20, 30 );
 		Assert.False( env.Tool.RightClick( FakeToolEnv.Hit( Prop( env, "prop_physics" ), Vec3.Zero, Up ) ) );
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( first, first.Pos, Up ) ) );
 		Assert.Equal( 2, env.Made.Count );
 		var second = env.Made[1];
-		var other = (SbepDockingClamp)env.Devices[second];
+		var other = ((Wire.Space.Sbep.SbepBaseDockingClamp)((Wire.Space.SpaceDevice)env.Devices[second]).Scripted!);
 		Assert.Equal( 2, dock.DMode );
 		Assert.Equal( 2, other.DMode );
-		Assert.Contains( other.CompatibleLocks, t => t.Type == dock.ALType );
+		Assert.Contains( other.CompatibleLocks!, t => (string?)((System.Collections.Generic.Dictionary<string, object?>)t!)["Type"] == dock.ALType );
 		Assert.Equal( 10, second.Pos.X );
 		Assert.Equal( 20 - 50, second.Pos.Y );
 		Assert.Equal( 30 + 100 + 3, second.Pos.Z );

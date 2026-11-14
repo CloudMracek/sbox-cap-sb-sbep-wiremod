@@ -51,6 +51,7 @@ public static class SbEntities
 		"resource_node",
 		"sbep_base_door",
 		"sbep_base_door_controller",
+		"sbep_base_docking_clamp",
 		"sbep_base_sprite",
 		"storage_cache",
 		"storage_energy",
@@ -107,6 +108,7 @@ public static class SbEntities
 		w.Register( "resource_node", () => new Ent.ResourceNode() );
 		w.Register( "sbep_base_door", () => new Sbep.SbepBaseDoor() );
 		w.Register( "sbep_base_door_controller", () => new Sbep.SbepBaseDoorController() );
+		w.Register( "sbep_base_docking_clamp", () => new Sbep.SbepBaseDockingClamp() );
 		w.Register( "sbep_base_sprite", () => new Sbep.SbepBaseSprite() );
 		w.Register( "storage_cache", () => new Ent.StorageCache() );
 		w.Register( "storage_energy", () => new Ent.StorageEnergy() );
@@ -123,6 +125,7 @@ public static class SbEntities
 		Sbep.SbepModelLists.Load(); // autorun/sbep_model_lists.lua
 		Sbep.SbepBaseDoor.Load(); // entities/sbep_base_door/init.lua
 		Sbep.SbepBaseDoorController.Load(); // entities/sbep_base_door_controller/init.lua
+		Sbep.SbepBaseDockingClamp.Load(); // entities/sbep_base_docking_clamp/init.lua
 		Sbep.SbepDupeFix.Load(); // autorun/client/sbep_dupe_fix.lua
 		Ent.BaseTerraformer.Load();
 		Ent.BaseTerraformer.LoadClient();

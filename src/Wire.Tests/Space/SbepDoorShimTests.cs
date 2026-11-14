@@ -52,4 +52,23 @@ public class SbepDoorShimTests
 		c.Remove();
 		Assert.False( d.IsValid() );
 	}
+
+	[Fact]
+	public void DockingClampDockInputAndUndock()
+	{
+		var w = Sp.W();
+		var c = Sp.Make<SbepBaseDockingClamp>( w, "sbep_base_docking_clamp" );
+		c.SetModel( "models/smallbridge/ship parts/sblandramp.mdl" );
+		c.SetDockType( "SWSHA" );
+		Assert.NotNull( c.CompatibleLocks );
+		c.TriggerInput( "Dock", 1.0 );
+		Assert.Equal( 2, c.DMode );
+		c.TriggerInput( "Dock", 0.0 );
+		Assert.Equal( 1, c.DMode );
+		c.TriggerInput( "UndockDelay", 1.0 );
+		c.TriggerInput( "Dock", 1.0 );
+		c.TriggerInput( "Dock", 0.0 );
+		Assert.Equal( 0, c.DMode );
+		Assert.NotNull( c.DTime );
+	}
 }

@@ -17,7 +17,7 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | autorun/client/cl_spawnlist_gen.lua | 1129 | - | missing |
 | autorun/client/sbep_dupe_fix.lua | 120 | Space/Sbep/SbepDupeFix.cs | translated 1:1 |
 | autorun/sbep_global.lua | 37 | Space/Sbep/SbepGlobal.cs | translated 1:1 |
-| autorun/sbep_model_lists.lua | 715 | - | src/Wire.Core/Space/Sbep/SbepModelLists.cs | translated whole |
+| autorun/sbep_model_lists.lua | 715 | src/Wire.Core/Space/Sbep/SbepModelLists.cs | translated whole |
 | autorun/sbep_part_data.lua | 1909 | - | missing |
 | autorun/sbep_smallbridge_lists.lua | 950 | - | missing |
 | autorun/server/sv_sbep_menu.lua | 41 | Space/Sbep/SvSbepMenu.cs | translated 1:1 |
@@ -29,9 +29,9 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | entities/livable_module/cl_init.lua | 2 | Space/Ent/LivableModule.cs | translated 1:1 |
 | entities/livable_module/init.lua | 564 | Space/Ent/LivableModule.cs | translated 1:1 |
 | entities/livable_module/shared.lua | 8 | Space/Ent/LivableModule.cs | translated 1:1 |
-| entities/sbep_base_docking_clamp/cl_init.lua | 86 | Entities/SbepDockingClamp.cs, SbepDockData.cs | written-by-reading |
-| entities/sbep_base_docking_clamp/init.lua | 478 | Entities/SbepDockingClamp.cs, SbepDockData.cs | written-by-reading |
-| entities/sbep_base_docking_clamp/shared.lua | 36 | Entities/SbepDockingClamp.cs, SbepDockData.cs | written-by-reading |
+| entities/sbep_base_docking_clamp/cl_init.lua | 86 | Space/Sbep/SbepBaseDockingClamp*.cs | translated whole |
+| entities/sbep_base_docking_clamp/init.lua | 478 | Space/Sbep/SbepBaseDockingClamp*.cs | translated whole |
+| entities/sbep_base_docking_clamp/shared.lua | 36 | Space/Sbep/SbepBaseDockingClamp*.cs | translated whole |
 | entities/sbep_base_door/cl_init.lua | 10 | Space/Sbep/SbepBaseDoor*.cs | translated whole |
 | entities/sbep_base_door/init.lua | 417 | Space/Sbep/SbepBaseDoor*.cs | translated whole |
 | entities/sbep_base_door/shared.lua | 11 | Space/Sbep/SbepBaseDoor*.cs | translated whole |
@@ -51,7 +51,7 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | entities/wireless_gyropod/init.lua | 439 | Entities/SbepGyropod.cs | written-by-reading |
 | entities/wireless_gyropod/shared.lua | 27 | Entities/SbepGyropod.cs | written-by-reading |
 | weapons/gmod_tool/stools/gyropod_advanced.lua | 187 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
-| weapons/gmod_tool/stools/sbep_docking_clamp.lua | 204 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| weapons/gmod_tool/stools/sbep_docking_clamp.lua | 204 | Tools/SbepTools.cs (one class per stool) | engine layer on the shim clamp (BuildCPanel not yet translated) | partial |
 | weapons/gmod_tool/stools/sbep_door.lua | 173 | Tools/SbepTools.cs (one class per stool) | engine layer rewritten to the shim controller (the Lua is not yet translated whole) | partial |
 | weapons/gmod_tool/stools/sbep_lift_designer.lua | 873 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
 | weapons/gmod_tool/stools/sbep_part_assembler.lua | 461 | Tools/SbepTools.cs (one class per stool) | written-by-reading |

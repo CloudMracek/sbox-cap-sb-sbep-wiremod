@@ -15,7 +15,7 @@ namespace Wire.Space.Ent;
 /// lua/entities/nature_dev_tree/shared.lua and init.lua: the Spacebuild Dev Tree (ENT.Base = "base_gmodentity").
 /// cl_init.lua is the client side (RenderGroup, Draw, DrawTranslucent, DoNormalDraw; not translated here).
 /// </summary>
-public class NatureDevTree : Entity
+public partial class NatureDevTree : Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

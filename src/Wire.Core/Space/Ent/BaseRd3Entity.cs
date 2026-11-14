@@ -17,7 +17,7 @@ namespace Wire.Space.Ent;
 /// The methods of the ENT table are virtual C# methods under the Lua names; Lua code that calls an entity by name (LS.Destruct, SB.Call ...)
 /// goes through <see cref="Call"/> / <see cref="HasMethod"/>. cl_init.lua is the client side (not translated here).
 /// </summary>
-public class BaseRd3Entity : Entity
+public partial class BaseRd3Entity : Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

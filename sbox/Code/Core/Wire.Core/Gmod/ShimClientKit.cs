@@ -44,6 +44,16 @@ public sealed partial class Panel
 		Lines.Clear(); Lines.AddRange( sorted );
 	}
 	public void SetMultiSelect( bool b ) => MultiSelect = b;
+	/// <summary>DFrame:SetDeleteOnClose(b): the default argument is true as in GMod.</summary>
+	/// <summary>The Lua fields a script puts on a panel (button.turnOff = on).</summary>
+	public readonly Dictionary<string, object?> Fields = new();
+	public object? this[string key] { get => Fields.TryGetValue( key, out var v ) ? v : null; set => Fields[key] = value; }
+	public bool DeleteOnClose = true;
+	public void SetDeleteOnClose( bool b = true ) => DeleteOnClose = b;
+	/// <summary>Panel:IsVisible().</summary>
+	public bool IsVisible() => Visible && !Removed;
+	/// <summary>DFrame:IsActive(): GAP, the engine layer knows the focus; a popup that is not removed is the active one.</summary>
+	public bool IsActive() => Popup && !Removed;
 }
 
 /// <summary>A row of a DListView.</summary>

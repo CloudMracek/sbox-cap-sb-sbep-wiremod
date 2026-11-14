@@ -112,6 +112,7 @@ public static class SbEntities
 		w.Register( "storage_liquid_water", () => new Ent.StorageLiquidWater() );
 		// The file level of the init.lua files (concommand.Add, hook.Add, duplicator.RegisterEntityModifier)
 		Ent.BaseTerraformer.Load();
+		Ent.BaseTerraformer.LoadClient();
 		Ent.OtherScreen.Load();
 		Ent.RdPump.Load();
 	}

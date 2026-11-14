@@ -12,7 +12,7 @@ namespace Wire.Space.Ent;
 /// lua/entities/base_terraformer/shared.lua and init.lua: the Planet Terraformer. cl_init.lua is the client side (the TF_Open_Menu usermessage
 /// opens the DFrame; not translated here).
 /// </summary>
-public class BaseTerraformer : BaseRd3Entity
+public partial class BaseTerraformer : BaseRd3Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

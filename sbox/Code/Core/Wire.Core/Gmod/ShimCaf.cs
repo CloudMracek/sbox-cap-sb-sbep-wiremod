@@ -119,7 +119,10 @@ public static class gmfile
 	/// <summary>The engine layer's file.Find(pattern, pathId): (files, directories); null: the in-memory files answer (no directories).</summary>
 	public static Func<string, string, (List<string> Files, List<string> Directories)>? FindIn;
 	/// <summary>file.Read(path, pathId).</summary>
-	public static string? Read( string path, string pathId ) => ReadFileIn != null ? ReadFileIn( path, pathId ) : Read( path );
+	public static string? Read( string path, string pathId ) => ReadFileIn != null ? ReadFileIn( path, pathId ) : Read( path ) ?? (pathId == "LUA" && luaFiles.TryGetValue( path, out var l ) ? l : null);
+	static readonly Dictionary<string, string> luaFiles = new();
+	/// <summary>A file of the addon's lua folder (the "LUA" path of file.Read) that is data, not code; a file written with file.Write answers first.</summary>
+	public static void AddLua( string path, string content ) => luaFiles[path] = content;
 	/// <summary>file.Exists(path, pathId).</summary>
 	public static bool Exists( string path, string pathId ) => ExistsIn != null ? ExistsIn( path, pathId ) : Read( path ) != null;
 	/// <summary>file.Find(pattern, pathId): the files and the directories that match the pattern ("*" is any run of characters).</summary>

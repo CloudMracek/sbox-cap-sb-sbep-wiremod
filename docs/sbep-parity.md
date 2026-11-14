@@ -22,7 +22,7 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | autorun/sbep_smallbridge_lists.lua | 950 | Space/Sbep/SbepSmallbridgeLists.cs | translated whole |
 | autorun/server/sv_sbep_menu.lua | 41 | Space/Sbep/SvSbepMenu.cs | translated 1:1 |
 | autorun/sh_sbep_vehicles.lua | 272 | Space/Sbep/ShSbepVehicles.cs | translated whole |
-| data/sbep/smallbridge_filename_changes.lua | 588 | - | missing |
+| data/sbep/smallbridge_filename_changes.lua | 587 | Space/Sbep/SbepSmallbridgeFilenameChanges.cs | translated whole (text kept verbatim, served by gmfile.AddLua) |
 | entities/gyropod_advanced/cl_init.lua | 7 | Space/Sbep/GyropodAdvancedClInit.cs | translated 1:1 |
 | entities/gyropod_advanced/init.lua | 740 | Space/Sbep/GyropodAdvanced.cs | translated 1:1 |
 | entities/gyropod_advanced/shared.lua | 27 | Space/Sbep/GyropodAdvanced.cs | translated 1:1 |

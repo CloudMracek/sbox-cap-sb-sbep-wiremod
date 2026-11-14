@@ -66,4 +66,18 @@ public class SbepDataTests
 		ShSbepVehicles.NotInTheGroundPlz( null, e );
 		Assert.Equal( new Vec3( 1, 2, 23 ), e.GetPos() );
 	}
+
+	[Fact]
+	public void FilenameChangesFileIsVerbatimAndAnswersTheLuaPath()
+	{
+		var w = Sp.W();
+		GmodWorld.For( w ).Enter();
+		SbepSmallbridgeFilenameChanges.Load();
+		Assert.NotNull( gmfile.Read( SbepSmallbridgeFilenameChanges.Path, "LUA" ) );
+		var dir = new System.IO.DirectoryInfo( System.AppContext.BaseDirectory );
+		while ( dir != null && !System.IO.Directory.Exists( System.IO.Path.Combine( dir.FullName, "sources" ) ) ) dir = dir.Parent;
+		if ( dir == null ) return; // the Lua sources are not part of every checkout
+		var src = System.IO.File.ReadAllText( System.IO.Path.Combine( dir.FullName, "sources", "spacebuild_sbep", "lua", "data", "sbep", "smallbridge_filename_changes.lua" ) );
+		Assert.Equal( src.TrimEnd( '\n' ), SbepSmallbridgeFilenameChanges.Text );
+	}
 }

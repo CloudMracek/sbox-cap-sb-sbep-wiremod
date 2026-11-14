@@ -39,6 +39,12 @@ public sealed partial class CAF2
 	public static readonly SortedDictionary<string, Action<CAF2>> ClientIncludes = new( new IncludeOrder() )
 	{
 		["caf/languagevars/defaults.lua"] = LanguageVarsDefaults.Include,
+		["caf/addons/client/lifesupport.lua"] = LifeSupportClient.Include,
+		["caf/addons/client/lifesupport1.lua"] = LifeSupport1Client.Include,
+		["caf/addons/client/lifesupport2.lua"] = LifeSupport2Client.Include,
+		["caf/addons/client/lsents.lua"] = LsEntsClient.Include,
+		["caf/addons/client/resdistrib1.lua"] = ResDistrib1Client.Include,
+		["caf/addons/client/resdistrib2.lua"] = ResDistrib2Client.Include,
 		["caf/addons/client/resourcedistribution.lua"] = RdClient.Include,
 	};
 

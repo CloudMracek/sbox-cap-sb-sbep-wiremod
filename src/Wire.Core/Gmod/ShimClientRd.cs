@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Wire.Gmod;
+
+// Client calls of lua/caf/addons/client/resourcedistribution.lua and the cl_init.lua files of the Spacebuild entities that the earlier
+// client shims (ShimClientKit.cs, ShimShieldCoreClient.cs, ShimRender.cs) did not have yet.
+// GAP: S&box has no world tips and no Derma; the call keeps its Lua name and arguments, the engine layer replays it.
+
+/// <summary>A call of AddWorldTip(entindex, text, dieTime, pos, ent) for the engine layer to show.</summary>
+public sealed record WorldTip( double EntIndex, string Text, double DieTime, Vec3 Pos, Entity? Ent );
+
+public sealed partial class GmodWorld
+{
+	/// <summary>The world tips AddWorldTip asked for (the newest last, the engine layer drains it).</summary>
+	public readonly List<WorldTip> WorldTips = new();
+}
+
+public static partial class Gmod
+{
+	/// <summary>
+	/// CreateClientConVar(name, default, save, userinfo): the ConVar. An existing one is returned as it is (GMod does not change the value
+	/// of a convar that already exists); the value a client's GetInfo answers is remembered like the older overload does.
+	/// </summary>
+	public static ConVar CreateClientConVar( string name, string def, bool save, bool userinfo )
+	{
+		var w = GmodWorld.Current;
+		if ( !w.ConVars.TryGetValue( name, out var c ) ) w.ConVars[name] = c = new ConVar( def );
+		w.ClientConVarDefaults[name] = def;
+		return c;
+	}
+
+	/// <summary>
+	/// AddWorldTip(entindex, text, dieTime, pos, ent) (deprecated hook of the sandbox gamemode: draws the world tip of the "hover" overlay).
+	/// GAP: no world tip in S&amp;box, recorded in <see cref="GmodWorld.WorldTips"/> for the engine layer.
+	/// </summary>
+	public static void AddWorldTip( double entindex, string text, double dieTime, Vec3 pos, Entity? ent )
+	{
+		var w = GmodWorld.Current;
+		w.WorldTips.Add( new WorldTip( entindex, text, dieTime, pos, ent ) );
+		if ( w.WorldTips.Count > 1024 ) w.WorldTips.RemoveRange( 0, 512 );
+		ClientDraw.Log( $"AddWorldTip({entindex},{text.Replace( "\n", "\\n" )},{dieTime})" );
+	}
+
+	/// <summary>string.Explode(separator, str): split at every plain occurrence of the separator (an empty separator splits into characters).</summary>
+	public static string[] StringExplode( string separator, string str ) =>
+		separator == "" ? str.Select( c => c.ToString() ).ToArray() : str.Split( separator );
+}
+
+public static partial class GmodConst
+{
+	/// <summary>FILL (Enums/DOCK): Panel:Dock(FILL).</summary>
+	public const int FILL = 5;
+	/// <summary>MOUSE_LEFT (Enums/MOUSE): the code PANEL:OnMousePressed(mcode) gets.</summary>
+	public const int MOUSE_LEFT = 107;
+}
+
+/// <summary>A column of a DListView (Panel:AddColumn): SetFixedWidth.</summary>
+public partial class Panel
+{
+	public readonly List<Panel> ColumnPanels = new();
+	public double FixedWidth;
+	public void SetFixedWidth( double w ) => FixedWidth = w;
+	/// <summary>mylist.SortByColumn = function() end: a script replaces the sorting of a list view.</summary>
+	public Action? SortByColumnOverride;
+
+	/// <summary>The items of a DPanelList (Panel:AddItem), in order.</summary>
+	public readonly List<Panel> Items = new();
+	public bool Horizontal = true, VerticalScrollbar;
+	public double? Padding;
+	public double Spacing;
+	/// <summary>Panel:GetPadding() (the m_iPadding accessor): null until a SetPadding.</summary>
+	public double? GetPadding() => Padding;
+	public void EnableHorizontal( bool b ) => Horizontal = b;
+	public void EnableVerticalScrollbar( bool b ) => VerticalScrollbar = b;
+	public void SetPadding( double p ) => Padding = p;
+	/// <summary>Panel:SetAlpha(a) / SetZPos(z).</summary>
+	public double Alpha = 255, ZPos;
+	public void SetAlpha( double a ) => Alpha = a;
+	public void SetZPos( double z ) => ZPos = z;
+	/// <summary>Panel:CenterHorizontal() / CenterVertical() / AlignLeft(m) / AlignRight(m): relative to the parent.</summary>
+	public void CenterHorizontal() { if ( Parent != null ) X = (Parent.W - W) / 2; }
+	public void CenterVertical() { if ( Parent != null ) Y = (Parent.H - H) / 2; }
+	public void AlignLeft( double m ) => X = m;
+	public void AlignRight( double m ) { if ( Parent != null ) X = Parent.W - W - m; }
+	/// <summary>Panel:GetSize().</summary>
+	public (double W, double H) GetSize() => (W, H);
+	/// <summary>Panel:IsValid().</summary>
+	public bool IsValid() => !Removed;
+	/// <summary>DSysButton:SetType(type) / DButton:IsDown(): GAP, no mouse state.</summary>
+	public string SysType = "";
+	public void SetType( string t ) => SysType = t;
+	public bool IsDown() => false;
+	public void SetTooltip( string? t ) => ToolTip = t ?? "";
+	/// <summary>DTab:Setup(label, propertysheet, panel, material) / GetPanel().</summary>
+	public Panel? TabPanel;
+	public void Setup( string label, Panel sheet, Panel panel, string? material ) { Text = label; TabPanel = panel; Image = material ?? ""; }
+	public Panel? GetPanel() => TabPanel;
+	public void SetSpacing( double s ) => Spacing = s;
+	public void AddItem( Panel p ) { Items.Add( p ); p.SetParent( this ); }
+
+	/// <summary>Panel:SetConVar(name) of a slider / checkbox: the convar the control writes.</summary>
+	public string ConVarName = "";
+	public void SetConVar( string name ) => ConVarName = name;
+
+	public int DockMode;
+	public double PadLeft, PadTop, PadRight, PadBottom;
+	public void Dock( int mode ) => DockMode = mode;
+	/// <summary>Panel:StretchToParent(left, top, right, bottom): GAP, the size is the parent's minus the margins (what the engine layer would compute).</summary>
+	public void StretchToParent( double left, double top, double right, double bottom )
+	{
+		PadLeft = left; PadTop = top; PadRight = right; PadBottom = bottom;
+		if ( Parent == null ) return;
+		X = left; Y = top; W = Parent.W - left - right; H = Parent.H - top - bottom;
+	}
+	public bool ParentInvalid;
+	public void InvalidateParent( bool layoutNow = false ) { ParentInvalid = true; if ( layoutNow ) Parent?.PerformLayout(); }
+	public bool LayoutInvalid;
+	public void InvalidateLayout( bool layoutNow = false ) { LayoutInvalid = true; if ( layoutNow ) { LayoutInvalid = false; PerformLayout(); } }
+	public void SetWide( double w ) => W = w;
+	public void SetTall( double h ) => H = h;
+	public Panel? GetParent() => Parent;
+
+	/// <summary>DTree:AddNode(name) / DTree_Node:AddNode(name): a node the script puts a DoClick / DoRightClick on.</summary>
+	public Panel AddNode( string name )
+	{
+		var n = new Panel { Class = "DTree_Node", Text = name };
+		n.SetParent( this );
+		return n;
+	}
+	public Action<Panel>? DoRightClick;
+	public string Url = "", Html = "";
+	/// <summary>HTML:OpenURL(url): GAP, no browser panel; the url is recorded.</summary>
+	public void OpenURL( string url ) => Url = url;
+	/// <summary>HTML:SetHTML(html).</summary>
+	public void SetHTML( string html ) => Html = html;
+	public void AddSheet( string name, Panel sheet, string icon, bool a, bool b ) => AddSheet( name, sheet, icon, a, b, "" );
+
+	/// <summary>Panel:SetCookie(name, value) / GetCookieNumber(name, default): GAP, the cookie database of the Derma; kept per panel.</summary>
+	public readonly Dictionary<string, string> Cookies = new();
+	public void SetCookie( string name, string value ) => Cookies[name] = value;
+	public double GetCookieNumber( string name, double def ) => Cookies.TryGetValue( name, out var v ) ? Gmod.tonumber( v ) ?? def : def;
+	/// <summary>DButton:ApplySchemeSettings(): GAP, the skin colors the text.</summary>
+	public virtual void ApplySchemeSettings() { }
+
+	// PANEL:Init / PerformLayout / Think / Paint / OnMousePressed of a vgui.Register'ed table.
+	public virtual void Init() { }
+	public virtual void PerformLayout() { }
+	/// <summary>PANEL:Think().</summary>
+	public virtual void OnThink() { }
+	/// <summary>PANEL:Paint(w, h).</summary>
+	public virtual void DoPaint( double w, double h ) { }
+	/// <summary>PANEL:OnMousePressed(mcode).</summary>
+	public virtual void OnMousePressed( int mcode ) { }
+	/// <summary>panel.Paint = function(pnl, w, h): the Paint of a script that takes the arguments.</summary>
+	public Action<Panel, double, double>? PaintFunc;
+	/// <summary>Panel:SetLabel(text) of a DCollapsibleCategory is <see cref="SetLabel1"/>; the Derma spelling of the others.</summary>
+	public void SetLabel( string t ) => Label1 = t;
+}
+
+/// <summary>A Derma_Anim(name, panel, fn) animation: GAP, no animation clock; Start / Run keep the Derma contract (Started, Finished, the delta).</summary>
+public sealed class DermaAnim
+{
+	public Panel Panel; public Action<DermaAnim, double, Dictionary<string, object?>>? Fn;
+	public bool Started, Finished, Running;
+	public double Length, StartTime;
+	public Dictionary<string, object?> Data = new();
+	public DermaAnim( Panel p, Action<DermaAnim, double, Dictionary<string, object?>>? fn ) { Panel = p; Fn = fn; }
+	public void Start( double length, Dictionary<string, object?> data )
+	{
+		Running = true; Started = true; Finished = false; Length = length; Data = data; StartTime = Gmod.CurTime();
+	}
+	public void Run()
+	{
+		if ( !Running ) return;
+		var delta = Length <= 0 ? 1 : Math.Min( 1, (Gmod.CurTime() - StartTime) / Length );
+		Fn?.Invoke( this, delta, Data );
+		Started = false;
+		if ( delta >= 1 ) { Finished = true; Running = false; Fn?.Invoke( this, 1, Data ); Finished = false; }
+	}
+}
+
+public static partial class Gmod
+{
+	/// <summary>Derma_Anim(name, panel, func).</summary>
+	public static DermaAnim Derma_Anim( string name, Panel panel, Action<DermaAnim, double, Dictionary<string, object?>>? fn ) => new( panel, fn );
+	/// <summary>Lerp(delta, from, to).</summary>
+	/// <summary>VGUIFrameTime().</summary>
+	public static double VGUIFrameTime() => CurTime();
+	public static double Lerp( double delta, double from, double to ) => from + (to - from) * delta;
+}
+
+/// <summary>derma.*: GAP, the Derma skin; each call is recorded.</summary>
+public static class derma
+{
+	/// <summary>derma.DefineControl(name, description, PANEL, base).</summary>
+	public static void DefineControl( string name, string description, Func<Panel> panel, string @base ) => vgui.Register( name, panel );
+	public static void SkinHook( string type, string name, Panel panel, double w, double h ) => ClientDraw.Log( $"derma.SkinHook({type},{name},{panel.Class},{w},{h})" );
+}
+
+/// <summary>spawnmenu.AddToolMenuOption(tab, category, class, name, command, config, cpanelfunction, table): the entries of the tool menu.</summary>
+public static class spawnmenu
+{
+	public static readonly List<(string Tab, string Category, string Class, string Name, string Command, string Config, Action<Panel> CPanel)> ToolMenuOptions = new();
+	public static void AddToolMenuOption( string tab, string category, string cls, string name, string command, string config, Action<Panel> cpanel, Dictionary<string, object?>? table = null )
+		=> ToolMenuOptions.Add( (tab, category, cls, name, command, config, cpanel) );
+}
+
+public partial class Panel
+{
+	/// <summary>The controls a ControlPanel (the tool menu) holds: AddControl(type, data) in order.</summary>
+	public readonly List<(string Type, Dictionary<string, object?> Data)> Controls = new();
+	public void ClearControls() => Controls.Clear();
+	public void AddControl( string type, Dictionary<string, object?> data ) => Controls.Add( (type, data) );
+}

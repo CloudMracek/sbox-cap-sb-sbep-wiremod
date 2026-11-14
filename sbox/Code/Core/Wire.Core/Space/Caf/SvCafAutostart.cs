@@ -14,6 +14,14 @@ namespace Wire.Space.Caf;
 public sealed partial class CAF2
 {
 	public const string GlobalKey = "caf.CAF";
+	/// <summary>The client CAF of a world (cl_caf_autostart.lua): one process holds both realms, so the two `CAF` globals have their own keys.</summary>
+	public const string ClientKey = "caf.CAF.client";
+	/// <summary>True for the table cl_caf_autostart.lua makes.</summary>
+	public bool IsClient;
+	/// <summary>The globals key of this realm's `CAF`.</summary>
+	string ThisKey => IsClient ? ClientKey : GlobalKey;
+	/// <summary>"CAF_Debug/server/" or "CAF_Debug/client/".</summary>
+	string DebugDir => IsClient ? "CAF_Debug/client/" : "CAF_Debug/server/";
 
 	/// <summary>CAF (the global): the table of the world being run.</summary>
 	public static CAF2 CAF => Of( GmodWorld.Current.Wire );
@@ -326,10 +334,10 @@ public sealed partial class CAF2
 		{
 			ErrorNoHalt( "Filename: " + filename + ", Message: " + message + "\n" );
 		}
-		var contents = gmfile.Read( "CAF_Debug/server/" + filename + ".txt" );
+		var contents = gmfile.Read( DebugDir + filename + ".txt" );
 		contents = contents ?? "";
 		contents = contents + message;
-		gmfile.Write( "CAF_Debug/server/" + filename + ".txt", contents );
+		gmfile.Write( DebugDir + filename + ".txt", contents );
 	}
 
 	/*
@@ -340,9 +348,9 @@ public sealed partial class CAF2
 	public string? ClearDebugFile( string? filename )
 	{
 		if ( filename == null ) return null; // nil, "Missing Argument"
-		var contents = gmfile.Read( "CAF_Debug/server/" + filename + ".txt" );
+		var contents = gmfile.Read( DebugDir + filename + ".txt" );
 		contents = contents ?? "";
-		gmfile.Write( "CAF_Debug/server/" + filename + ".txt", "" );
+		gmfile.Write( DebugDir + filename + ".txt", "" );
 		return null; // return content (an undefined global in the Lua: nil)
 	}
 

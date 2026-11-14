@@ -12,7 +12,7 @@ namespace Wire.Gmod;
 // draws it, and the draw calls reach the DrawCalls log the engine layer replays. Nothing here pretends to draw.
 
 /// <summary>A Derma panel (vgui.Create(...)): the properties the shield core menu sets, as plain state.</summary>
-public sealed partial class Panel
+public partial class Panel
 {
 	public string Class = "";
 	public Panel? Parent;
@@ -80,10 +80,15 @@ public static class vgui
 	static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Action<Panel>> registered = new();
 	/// <summary>vgui.Register(name, table): the table's Init is the action; the panel it is run on is the "self" of the table.</summary>
 	public static void Register( string name, Action<Panel> init ) => registered[name] = init;
+	static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Func<Panel>> controls = new();
+	/// <summary>derma.DefineControl(name, description, PANEL, base) / vgui.Register(name, PANEL, base): the table is a Panel subclass (Init, PerformLayout, Think, Paint, OnMousePressed are its virtuals).</summary>
+	public static void Register( string name, Func<Panel> factory ) => controls[name] = factory;
 	public static Panel Create( string cls, Panel? parent = null )
 	{
-		var p = new Panel { Class = cls };
+		var p = controls.TryGetValue( cls, out var make ) ? make() : new Panel();
+		p.Class = cls;
 		if ( parent != null ) p.SetParent( parent );
+		p.Init();
 		if ( cls == "CtrlNumPad" ) p.NumPad1 = new Panel { Class = "DBinder", Parent = p };
 		if ( registered.TryGetValue( cls, out var init ) ) init( p );
 		return p;

@@ -20,6 +20,20 @@ public abstract class CafAddon
 	public virtual List<string> GetRequiredAddons() => new();
 	public virtual bool HasAddResourcesToSend => false;
 	public virtual void AddResourcesToSend() { }
+	/// <summary>Addons[v].GetDescription (client addons): null when the addon has none.</summary>
+	public virtual List<string>? GetDescription() => null;
+	/// <summary>Addons[v].GetMenu (client addons; `if v.GetMenu` is HasGetMenu): the help tree data.</summary>
+	public virtual bool HasGetMenu => false;
+	public virtual Dictionary<string, Dictionary<string, object?>>? GetMenu( string? menutype = null, string? menuname = null ) => null;
+	/// <summary>Addons[v].CanChangeStatus: nil is the same as `true` in the menu (`addon.CanChangeStatus and not addon.CanChangeStatus()`).</summary>
+	public virtual bool? CanChangeStatus() => null;
+	/// <summary>Addons[v].GetDisplayImage: null (no function) keeps the default icon.</summary>
+	public virtual string? GetDisplayImage() => null;
+	/// <summary>Addons[v].IsVisible: null (no function) is visible.</summary>
+	public virtual bool? IsVisible() => null;
+	/// <summary>Addons[v].GetClientMenu(contentpanel) / GetServerMenu(contentpanel): null (no function or no menu).</summary>
+	public virtual Panel? GetClientMenu( Panel contentpanel ) => null;
+	public virtual Panel? GetServerMenu( Panel contentpanel ) => null;
 	public virtual bool HasAutoStart => false;
 	public virtual void __AutoStart( bool state ) { }
 	/// <summary>The (ok, message) of __Construct / __Destruct.</summary>
@@ -135,9 +149,9 @@ public sealed partial class CAF2
 	/// <summary>function CAF3.Think()</summary>
 	public void Think()
 	{
-		if ( GmodWorld.Current.Wire.Globals[GlobalKey] != this )
+		if ( GmodWorld.Current.Wire.Globals[ThisKey] != this )
 		{
-			GmodWorld.Current.Wire.Globals[GlobalKey] = this; // if CAF ~= CAF2 then CAF = CAF2 end
+			GmodWorld.Current.Wire.Globals[ThisKey] = this; // if CAF ~= CAF2 then CAF = CAF2 end
 		}
 		foreach ( var v in hooks["think"].ToArray() )
 		{

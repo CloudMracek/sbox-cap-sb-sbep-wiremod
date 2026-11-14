@@ -8,7 +8,7 @@ namespace Wire.Gmod;
 // GAP: S&box has no Derma, no render targets, no bone matrices on clientside models, no cam library. Every call keeps its Lua name and
 // arguments and is recorded (state on the object, <see cref="ClientDraw.Log"/> for draw calls); the engine layer replays them.
 
-public sealed partial class Panel
+public partial class Panel
 {
 	public string Image = "";
 	public bool AllowNonAscii, MultiSelect = true;
@@ -31,11 +31,17 @@ public sealed partial class Panel
 	public int GetCaretPos() => CaretPos;
 	public void SetCaretPos( int p ) => CaretPos = p;
 	public void SetTextColor( WireColor c ) => TextColor = c;
-	public void AddColumn( string name ) => Columns.Add( name );
-	public PanelLine AddLine( params string[] cols ) { var l = new PanelLine( cols ); Lines.Add( l ); return l; }
-	public void Clear() => Lines.Clear();
+	public Panel AddColumn( string name ) { Columns.Add( name ); var c = new Panel { Class = "DListView_Column", Text = name, Parent = this }; ColumnPanels.Add( c ); return c; }
+	public PanelLine AddLine( params object?[] cols ) { var l = new PanelLine( cols.Select( c => c is double d ? Lua.Num( d ) : c?.ToString() ?? "" ).ToArray() ); Lines.Add( l ); return l; }
+	/// <summary>Panel:Clear(): the lines of a list view, the items and the children of the others (DTree, DPanel).</summary>
+	public void Clear()
+	{
+		Lines.Clear(); Items.Clear();
+		if ( Class != "DListView" ) foreach ( var c in Children.ToArray() ) c.Remove();
+	}
 	public void SortByColumn( int column, bool desc = false )
 	{
+		if ( SortByColumnOverride != null ) { SortByColumnOverride(); return; } // mylist.SortByColumn = function() end
 		SortColumn = column;
 		var idx = Math.Max( 0, column - 1 );
 		var sorted = (desc ? Lines.OrderByDescending( l => l.GetColumnText( column ), StringComparer.Ordinal ) : Lines.OrderBy( l => l.GetColumnText( column ), StringComparer.Ordinal )).ToList();
@@ -54,11 +60,21 @@ public sealed partial class Panel
 	public bool IsActive() => Popup && !Removed;
 }
 
+/// <summary>The cells of a DListView line, indexed from 1 as the Lua table is.</summary>
+public sealed class PanelCells
+{
+	readonly List<Panel> cells;
+	public PanelCells( List<Panel> c ) { cells = c; }
+	public Panel this[int i] => cells[i - 1];
+}
+
 /// <summary>A row of a DListView.</summary>
 public sealed class PanelLine
 {
 	readonly string[] cols;
-	public PanelLine( string[] c ) { cols = c; }
+	/// <summary>Line.Columns[i] (1 based): the label of each cell.</summary>
+	public readonly PanelCells Columns;
+	public PanelLine( string[] c ) { cols = c; Columns = new PanelCells( c.Select( t => new Panel { Class = "DListViewLabel", Text = t } ).ToList() ); }
 	/// <summary>Line:GetColumnText(i): 1 based.</summary>
 	public string GetColumnText( int i ) => i >= 1 && i <= cols.Length ? cols[i - 1] : "";
 }

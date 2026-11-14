@@ -175,7 +175,7 @@ public sealed class RdDevLink2Tool : RdLinkTool
 			["ItemWidth"] = 24d,
 			["ItemHeight"] = 64d,
 			["ConVar"] = "rd3_dev_link2_material",
-			["Options"] = list.Get( "BeamMaterials" ),
+			["Options"] = list.GetAdded( "BeamMaterials" ), // list.Get("BeamMaterials"): list.Add fills the plain list (the shim keeps it apart from list.Set)
 		} );
 
 		panel.AddControl( "Color", new()

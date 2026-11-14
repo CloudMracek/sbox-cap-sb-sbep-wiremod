@@ -27,6 +27,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 	GateClient Make()
 	{
 		var c = new GateClient( Scene.GetSystem<WireSystem>()?.Game, () => LocalPlayer() );
+		GateInput.Install();
 		c.Sound += ( e, path, level, pitch ) => CapSound.Play( path, SboxConvert.ToS( e.GetPos() ), 1f, (float)pitch / 100f );
 		return c;
 	}

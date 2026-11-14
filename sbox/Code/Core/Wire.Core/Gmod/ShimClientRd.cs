@@ -67,6 +67,8 @@ public static partial class GmodConst
 	public const int FILL = 1;
 	/// <summary>MOUSE_LEFT (Enums/MOUSE): the code PANEL:OnMousePressed(mcode) gets.</summary>
 	public const int MOUSE_LEFT = 107;
+	/// <summary>MOUSE_RIGHT .. MOUSE_WHEEL_DOWN (Enums/MOUSE).</summary>
+	public const int MOUSE_RIGHT = 108, MOUSE_MIDDLE = 109, MOUSE_4 = 110, MOUSE_5 = 111, MOUSE_WHEEL_UP = 112, MOUSE_WHEEL_DOWN = 113;
 }
 
 /// <summary>A column of a DListView (Panel:AddColumn): SetFixedWidth.</summary>

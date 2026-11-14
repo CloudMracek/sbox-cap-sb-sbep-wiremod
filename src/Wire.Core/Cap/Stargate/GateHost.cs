@@ -74,6 +74,8 @@ public sealed class GateHost
 		Wire.Cap.Iris.StargateIris.Register( world ); // scripted_ents.Register of entities/stargate_iris and entities/goauld_iris
 		Wire.Cap.Iris.GoauldIris.Register( world );
 		world.Enter();
+		StarGate.Misc(); // the file level of stargate/shared/misc.lua
+		StarGateKeyBoard.Register(); // the file level of stargate/shared/keyboard.lua
 		StarGate.RegisterServerCapHooks(); // the file level of stargate/server/cap.lua
 		return world;
 	}

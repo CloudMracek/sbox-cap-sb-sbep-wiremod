@@ -31,6 +31,8 @@ public sealed class GateClient
 		wire = new WireWorld { Game = game };
 		gw = GateHost.RegisterAll( wire );
 		gw.Enter();
+		gw.IsClient = true;
+		StarGateKeyBoard.LoadClient(); // the file level of stargate/client/keyboard.lua
 		gw.EnableClientEffects();
 		if ( localPlayer != null ) gw.LocalPlayerProvider = () => gw.Wrap( localPlayer()! );
 		gw.OnEmitSound += ( e, path, level, pitch ) => Sound?.Invoke( e, path, level, pitch );

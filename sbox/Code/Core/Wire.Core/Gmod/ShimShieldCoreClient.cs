@@ -75,7 +75,7 @@ public partial class Panel
 }
 
 /// <summary>vgui.Create / vgui.Register.</summary>
-public static class vgui
+public static partial class vgui
 {
 	static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Action<Panel>> registered = new();
 	/// <summary>vgui.Register(name, table): the table's Init is the action; the panel it is run on is the "self" of the table.</summary>

@@ -64,7 +64,7 @@ public static class Vec3Rotate
 }
 
 /// <summary>input.IsShiftDown(): GAP, the engine layer knows the keyboard of the local player.</summary>
-public static class input
+public static partial class input
 {
 	/// <summary>input.LookupKeyBinding(button): the console command bound to the key, nil without one. GAP: the engine layer knows the bindings of the local player.</summary>
 	public static string? LookupKeyBinding( int button ) => GmodWorld.Current.KeyBindingProvider?.Invoke( button );

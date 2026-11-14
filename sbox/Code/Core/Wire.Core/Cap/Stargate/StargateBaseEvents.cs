@@ -158,6 +158,9 @@ public class StargateSequence
 public sealed class EventHorizonData
 {
 	public double OpeningDelay, OpenTime, NNFix;
+	/// <summary>EventHorizonData.LightColor (only read by stargate_base cl_init.lua) and the BaseClass table the derive system (table.Inherit) sets.</summary>
+	public EventHorizonLightColor? LightColor;
+	public EventHorizonData? BaseClass;
 	public string Type = "";
 	public string? Kawoosh;
 }

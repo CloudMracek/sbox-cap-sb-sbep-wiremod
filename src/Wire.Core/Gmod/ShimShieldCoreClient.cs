@@ -125,7 +125,16 @@ public static class draw
 {
 	public static void DrawText( string text, string font, double x, double y, WireColor c, int align ) => ClientDraw.Log( $"draw.DrawText({text},{font},{x},{y})" );
 	public static void SimpleText( string text, string font, double x, double y, WireColor c, int ax = 0, int ay = 0 ) => ClientDraw.Log( $"draw.SimpleText({text},{font},{x},{y})" );
+	/// <summary>draw.WordBox(bordersize, x, y, text, font, boxcolor, textcolor): GAP, recorded for the engine layer like the other draw calls.</summary>
+	public static void WordBox( double bordersize, double x, double y, string text, string font, WireColor boxcolor, WireColor textcolor ) => ClientDraw.Log( $"draw.WordBox({bordersize},{x},{y},{text},{font})" );
 	public static void RoundedBox( double r, double x, double y, double w, double h, WireColor c ) => ClientDraw.Log( $"draw.RoundedBox({r},{x},{y},{w},{h})" );
+}
+
+/// <summary>gui.MousePos(): the cursor of the open menus; (0, 0) when no panel has the mouse. The engine layer sets it.</summary>
+public static class gui
+{
+	public static (double X, double Y) Mouse = (0, 0);
+	public static (double X, double Y) MousePos() => Mouse;
 }
 
 public static partial class render

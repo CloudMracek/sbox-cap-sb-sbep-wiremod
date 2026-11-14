@@ -16,65 +16,70 @@ namespace Wire.Cap.Universe;
 */
 
 /// <summary>lua/entities/stargate_universe/cl_init.lua: the client half of the Universe gate (steam, chevron lights). Registered as "stargate_universe#cl".</summary>
-public sealed class StargateUniverseCl : Entity
+public sealed class StargateUniverseCl : StargateBaseCl
 {
 	// Gmod.IsValid(ent): the instance Entity.IsValid() of the base class hides the global of the same name
 	static bool IsValid( Entity? e ) => Wire.Gmod.Gmod.IsValid( e );
 
 	// include("shared.lua"); the shared members are those of StargateUniverse; the client needs only these
-	public WireColor ChevronColor = Color( 255, 255, 255 );
 
 	// if (SGLanguage!=nil and SGLanguage.GetMessage!=nil) then
-	public string Category = SGLanguage.GetMessage( "stargate_category" );
-	public string PrintName = SGLanguage.GetMessage( "stargate_universe" );
 
-	public const int RenderGroup = RENDERGROUP_BOTH; // needed in gmod13
-
-	public Vec3[] LightPositions =
+	public StargateUniverseCl()
 	{
-		Vector( 8, 88.2829, 104.5427 ),
-		Vector( 8, 134.7614, 23.2695 ),
-		Vector( 8, 118.6142, -68.3697 ),
-		Vector( 8, -118.5464, -68.4004 ),
-		Vector( 8, -134.9181, 22.6665 ),
-		Vector( 8, -86.8867, 105.0110 ),
-		Vector( 8, 0.0461, 136.2538 ),
-		Vector( 8, 47.0651, -128.8588 ),
-		Vector( 8, -46.6631, -128.9825 ),
-		Vector( -8, 88.2829, 104.5427 ),
-		Vector( -8, 134.7614, 23.2695 ),
-		Vector( -8, 118.6142, -68.3697 ),
-		Vector( -8, -118.5464, -68.4004 ),
-		Vector( -8, -134.9181, 22.6665 ),
-		Vector( -8, -86.8867, 105.0110 ),
-		Vector( -8, 0.0461, 136.2538 ),
-		Vector( -8, 47.0651, -128.8588 ),
-		Vector( -8, -46.6631, -128.9825 ),
-	};
-	public Vec3[] SpritePositions =
-	{
-		Vector( 8, 84.7845, 100.6584 ),
-		Vector( 8, 128.5390, 23.2034 ),
-		Vector( 8, 114.1802, -65.6066 ),
-		Vector( 8, -113.6151, -65.8050 ),
-		Vector( 8, -130.3172, 22.9665 ),
-		Vector( 8, -84.0521, 100.6424 ),
-		Vector( 8, 0.1143, 131.3542 ),
-		Vector( 8, 44.9670, -123.5822 ),
-		Vector( 8, -45.0003, -123.5938 ),
-		Vector( -8, 84.7845, 100.6584 ),
-		Vector( -8, 128.5390, 23.2034 ),
-		Vector( -8, 114.1802, -65.6066 ),
-		Vector( -8, -113.6151, -65.8050 ),
-		Vector( -8, -130.3172, 22.9665 ),
-		Vector( -8, -84.0521, 100.6424 ),
-		Vector( -8, 0.1143, 131.3542 ),
-		Vector( -8, 44.9670, -123.5822 ),
-		Vector( -8, -45.0003, -123.5938 ),
-	};
+		// if (SGLanguage!=nil and SGLanguage.GetMessage!=nil) then
+		Category = SGLanguage.GetMessage( "stargate_category" );
+		PrintName = SGLanguage.GetMessage( "stargate_universe" );
+		RenderGroup = RENDERGROUP_BOTH; // needed in gmod13
+		ChevronColor = Color( 255, 255, 255 );
+		// shared.lua of the Universe gate (the derive system sets BaseClass)
+		EventHorizonData = new EventHorizonData { OpeningDelay = 0.8, OpenTime = 2.2, Type = "universe", NNFix = 0, BaseClass = DefaultEventHorizonData() };
+		DialSlowDelay = 1.0;
+		DialFastTime = 7.4;
 
-	/// <summary>ENT.ChevronSprite of stargate_base/cl_init.lua, which this class inherits.</summary>
-	public MaterialRef ChevronSprite = Material( "effects/multi_purpose_noz" );
+		LightPositions = new Vec3[]
+		{
+			Vector( 8, 88.2829, 104.5427 ),
+			Vector( 8, 134.7614, 23.2695 ),
+			Vector( 8, 118.6142, -68.3697 ),
+			Vector( 8, -118.5464, -68.4004 ),
+			Vector( 8, -134.9181, 22.6665 ),
+			Vector( 8, -86.8867, 105.0110 ),
+			Vector( 8, 0.0461, 136.2538 ),
+			Vector( 8, 47.0651, -128.8588 ),
+			Vector( 8, -46.6631, -128.9825 ),
+			Vector( -8, 88.2829, 104.5427 ),
+			Vector( -8, 134.7614, 23.2695 ),
+			Vector( -8, 118.6142, -68.3697 ),
+			Vector( -8, -118.5464, -68.4004 ),
+			Vector( -8, -134.9181, 22.6665 ),
+			Vector( -8, -86.8867, 105.0110 ),
+			Vector( -8, 0.0461, 136.2538 ),
+			Vector( -8, 47.0651, -128.8588 ),
+			Vector( -8, -46.6631, -128.9825 ),
+		};
+		SpritePositions = new Vec3[]
+		{
+			Vector( 8, 84.7845, 100.6584 ),
+			Vector( 8, 128.5390, 23.2034 ),
+			Vector( 8, 114.1802, -65.6066 ),
+			Vector( 8, -113.6151, -65.8050 ),
+			Vector( 8, -130.3172, 22.9665 ),
+			Vector( 8, -84.0521, 100.6424 ),
+			Vector( 8, 0.1143, 131.3542 ),
+			Vector( 8, 44.9670, -123.5822 ),
+			Vector( 8, -45.0003, -123.5938 ),
+			Vector( -8, 84.7845, 100.6584 ),
+			Vector( -8, 128.5390, 23.2034 ),
+			Vector( -8, 114.1802, -65.6066 ),
+			Vector( -8, -113.6151, -65.8050 ),
+			Vector( -8, -130.3172, 22.9665 ),
+			Vector( -8, -84.0521, 100.6424 ),
+			Vector( -8, 0.1143, 131.3542 ),
+			Vector( -8, 44.9670, -123.5822 ),
+			Vector( -8, -45.0003, -123.5938 ),
+		};
+	}
 
 	// self.Gate is never set on the client (init.lua sets it on the server only): nil
 	public Entity? Gate;
@@ -82,7 +87,6 @@ public sealed class StargateUniverseCl : Entity
 	public double DestinyConsoleRange;
 	public string Steam = "";
 	public CSoundPatch? SND;
-	double NextLight;
 
 	// The globals of ENT:Think (ran, ran2, die, start, alph): globals of the Lua state, shared by every gate.
 	static double ran, ran2, die, start, alph;
@@ -183,14 +187,14 @@ public sealed class StargateUniverseCl : Entity
 				if ( GetNWBool( "chevron" + i, false ) )
 				{
 					// Clientside lights, yeah! Can be toggled by clients this causes much less lag when deactivated. Method below is from Catdaemon's harvester
-					var dlight = DynamicLight( EntIndex() + i );
+					var dlight = DynamicLight( int.Parse( EntIndex().ToString() + i ) ) /* self:EntIndex()..i */;
 					var gate = GetNetworkedEntity( "GateLights", Gate );
 					if ( dlight != null && IsValid( gate ) )
 					{
 						dlight.Pos = gate!.LocalToWorld( LightPositions[i - 1] );
-						dlight.r = ChevronColor.R;
-						dlight.g = ChevronColor.G;
-						dlight.b = ChevronColor.B;
+						dlight.r = ChevronColor!.Value.R;
+						dlight.g = ChevronColor!.Value.G;
+						dlight.b = ChevronColor!.Value.B;
 						dlight.Brightness = 0.5;
 						dlight.Decay = 150;
 						dlight.Size = 250;
@@ -202,12 +206,12 @@ public sealed class StargateUniverseCl : Entity
 		return false;
 	}
 
-	public void Draw()
+	public override void Draw()
 	{
 		DrawModel();
 		render.SetMaterial( ChevronSprite );
-		var col = Color( ChevronColor.R, ChevronColor.G, ChevronColor.B, 50 ); // Decent please -> Less alpha
-		var col2 = Color( ChevronColor.R, ChevronColor.G, ChevronColor.B, 40 ); // Decent please -> Less alpha
+		var col = Color( ChevronColor!.Value.R, ChevronColor!.Value.G, ChevronColor!.Value.B, 50 ); // Decent please -> Less alpha
+		var col2 = Color( ChevronColor!.Value.R, ChevronColor!.Value.G, ChevronColor!.Value.B, 40 ); // Decent please -> Less alpha
 		if ( IsValid( Gate ) )
 		{
 			for ( var i = 1; i <= 18; i++ )
@@ -304,17 +308,5 @@ public sealed class StargateUniverseCl : Entity
 		particle.SetRollDelta( 1 );
 		particle.SetAirResistance( 20 );
 		//self.Emitter:Finish()
-	}
-
-	//################# Gets all (valid) gates @aVoN
-	public List<Entity> GetAllGates( bool closed = false )
-	{
-		var sg = new List<Entity>();
-		foreach ( var v in ents.FindByClass( "stargate_*" ) )
-		{
-			if ( v is StargateBase { IsStargate: true } g && !( closed && ( g.IsOpen || g.Dialling ) ) )
-				sg.Add( v );
-		}
-		return sg;
 	}
 }

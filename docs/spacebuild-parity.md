@@ -38,8 +38,8 @@ Plan (dependency order):
 | caf/addons/client/resdistrib2.lua | 90 | - | client / vgui / effect | missing |
 | caf/addons/client/resourcedistribution.lua | 753 | - | client / vgui / effect | missing |
 | caf/addons/client/spacebuild.lua | 345 | - | client / vgui / effect | missing |
-| caf/addons/server/lifesupport.lua | 692 | Space/LifeSupport.cs |  | written-by-reading |
-| caf/addons/server/lsents.lua | 59 | Entities/SpaceLife.cs (overlay list) |  | written-by-reading |
+| caf/addons/server/lifesupport.lua | 692 | Space/Ls/LifeSupport.cs (LS, LsPly) | old Space/LifeSupport.cs (by-reading Check) stays until the exchanger/environment entities are translated | translated 1:1 |
+| caf/addons/server/lsents.lua | 59 | Space/Ls/LsEnts.cs |  | translated 1:1 |
 | caf/addons/server/resourcedistribution.lua | 1542 | Space/Rd/ResourceDistributionServer.cs (RD) | RdSystem.cs deleted; entities/tools/tests use the Lua names | translated 1:1 |
 | caf/addons/server/spacebuild.lua | 1297 | Space/Sb/Spacebuild.cs (SB, SbSpace) | old Space/SbSystem.cs (SbEnv ...) still serves the by-reading entities until base_sb_environment is translated | translated 1:1 |
 | caf/addons/shared/resourcedistribution.lua | 54 | - | comment block only | n/a |
@@ -263,3 +263,6 @@ Plan (dependency order):
 - spacebuild.lua translated (Space/Sb/Spacebuild.cs, `SB : CafAddon`, registered in CAF2.Includes; `sb_space.Get()` is `SbSpace`). Environments are `object?` called by name (`SB.Call` / `SB.Has`: Entity.Call / Entity.HasMethod or SbSpace); the planet/star/cube entities that ents.Create makes will implement them with base_sb_environment. Shim gained player_manager, gamemode.Call, game.CleanUpMap (function value, original = GmodWorld.CleanUpMapEngine), game.GetMap, ents.FindByName, table.Add, CreateConVar with flags, Entity.GetKeyValues/SilentKill/IsSuperAdmin/HasMethod, PhysObj.EnableDrag (GAP: kept, no engine drag), resource.AddFile, umsg.Vector (Gmod/ShimSpacebuildServer.cs).
   - Quirks kept: `Vector:Normalize()` returns nothing so SunAngle is nil when env_sun has a target; `pos` of FindVolume is a global; ipairs/pairs + table.remove skip the shifted entry; the `v.IsPlanet()` dot calls without self.
   - Interim: Space/SbSystem.cs (SbSystem, SbEnv...) stays for the old entities/LifeSupport.cs/tests until step 6/4; SbSystem.Enabled is not the addon status yet.
+- lifesupport.lua and lsents.lua translated (Space/Ls/LifeSupport.cs: `LS : CafAddon` plus the Player metatable methods Ls_Init/LsResetSuit/LsCheck/UpdateLSClient as extensions on Entity in `LsPly`; Space/Ls/LsEnts.cs), registered in CAF2.Includes. Players keep `suit` and `caf.custom.ls` as Lua tables in Entity fields. Environments and exchangers are called by name (SB.Call, Entity.Call). Shim gained Entity.GetMaxHealth/SetMaxHealth, SafeRemoveEntity, constraint.RemoveAll (GAP: only shim relations).
+  - Quirks kept: AddAirRegulator/AddTemperatureRegulator insert but always return false (table.insert returns nothing); `RD.ConsumeResource(pod, "nitorgen", ...)` typo; globals `dam`, `zap`, LS_Core_Override_Heat; TakeDamage's second argument 0 is a comment (the shim has no such parameter).
+  - Interim: Space/LifeSupport.cs (by-reading) still serves SpaceLife.cs and its tests; LS now starts with CAF in the test worlds and adds one SB player override.

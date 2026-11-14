@@ -64,6 +64,12 @@ public partial class Entity
 	/// <summary>`ent.Method` as a test for a function of the entity's class table (`if env.IsStar and env:IsStar()`): the classes that Lua calls by name override this together with Call.</summary>
 	public virtual bool HasMethod( string name ) => Tbl.TryGetValue( name, out var f ) && f is Delegate;
 
+	/// <summary>Entity:GetMaxHealth() (0 when unset).</summary>
+	public double GetMaxHealth() => Backing != null ? Backing.GetMaxHealth() : maxHealthValue;
+	double maxHealthValue;
+	/// <summary>Entity:SetMaxHealth(h).</summary>
+	public void SetMaxHealth( double h ) { maxHealthValue = h; }
+
 	/// <summary>Player:SilentKill(): GAP, the host's KillSilent (a host without it kills with the notice).</summary>
 	public void SilentKill() { if ( Backing is IGamePlayer p ) p.KillSilent(); }
 
@@ -83,4 +89,24 @@ public static class resource
 {
 	public static readonly HashSet<string> Files = new();
 	public static void AddFile( string path ) => Files.Add( path );
+}
+
+public static partial class constraint
+{
+	/// <summary>
+	/// constraint.RemoveAll(ent): every constraint of the entity. GAP: only the relations of the shim (and their engine constraint) are removed; the
+	/// engine constraints of an engine entity are listed but the engine layer cannot remove them by entity.
+	/// </summary>
+	public static void RemoveAll( Entity ent )
+	{
+		var w = ent.World;
+		foreach ( var r in w.Relations.ToArray() )
+			if ( r.A == ent || r.B == ent ) { r.Engine?.Remove(); w.RemoveRelation( r ); }
+	}
+}
+
+public static partial class Gmod
+{
+	/// <summary>SafeRemoveEntity(ent): removes it when it is valid.</summary>
+	public static void SafeRemoveEntity( Entity? ent ) { if ( ent != null && ent.IsValid() ) ent.Remove(); }
 }

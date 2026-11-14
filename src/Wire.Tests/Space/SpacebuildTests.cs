@@ -28,10 +28,12 @@ public class SpacebuildTests
 	public void TheOverridesCount()
 	{
 		var sb = SB.Of( Sp.W() );
+		// Life Support started with CAF and holds one of each
+		var p0 = sb.PlayerOverride; var h0 = sb.Override_PlayerHeatDestroy;
 		sb.AddPlayerOverride(); sb.AddPlayerOverride(); sb.RemovePlayerOverride();
-		Assert.Equal( 1, sb.PlayerOverride );
+		Assert.Equal( p0 + 1, sb.PlayerOverride );
 		sb.AddOverride_PlayerHeatDestroy();
-		Assert.Equal( 1, sb.Override_PlayerHeatDestroy );
+		Assert.Equal( h0 + 1, sb.Override_PlayerHeatDestroy );
 	}
 
 	[Fact]

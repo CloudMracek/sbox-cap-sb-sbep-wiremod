@@ -29,54 +29,8 @@ public static class CapStoolShimB
 	public static bool ArgTrue( object?[] a, int i ) => Arg( a, i ) switch { null => false, bool b => b, _ => true };
 
 	// ---- SGLanguage.GetMessage ----
-	/// <summary>
-	/// SGLanguage.GetMessage(key). GAP: the shim's SGLanguage (Wire.Gmod.ShimLanguage) only holds the strings other ported files ask for; the
-	/// English strings of lua/data/language/en/stargate_*.lua these stools use are answered from <see cref="English"/> until it does. A key
-	/// the English files do not have answers the key, as the Lua does (SGLanguage_Messages[message] or message).
-	/// </summary>
-	public static string GetMessage( string key )
-	{
-		var s = SGLanguage.GetMessage( key );
-		if ( s != key ) return s;
-		return English.TryGetValue( key, out var en ) ? en : key;
-	}
-
-	static readonly Dictionary<string, string> English = new()
-	{
-		["iris_gatespawner"] = "You can't override the gatespawner's iris! Spawn an iris computer to control it.",
-		["iris_protection"] = "Iris has been successfully added to the gatespawner's stargate, spawn an iris computer to control it.",
-		["naq_bomb_menu_02"] = "Detonation Code:",
-		["naq_bomb_menu_02a"] = "Abort Code:",
-		["naq_stool_menu_abort"] = "Enter the code you wish to use to abort the detonation.",
-		["naq_stool_menu_a_d"] = "Autoweld bomb to stuff. If it's spawned with cart, then bomb won't be welded (except cart).",
-		["naq_stool_menu_c"] = "Cart",
-		["naq_stool_menu_c_d"] = "Spawn with cart. (Only works with Tauri bomb)",
-		["naq_stool_menu_code"] = "Enter the code you wish to use to detonate the bomb.",
-		["naq_stool_menu_d"] = "Charge Duration:",
-		["naq_stool_menu_h"] = "HUD",
-		["naq_stool_menu_h_d"] = "Display or hide HUD on bomb. (Does not show on Lucian Bomb)",
-		["naq_stool_menu_y"] = "Yield:",
-		["stool_activate"] = "Activate:",
-		["stool_autolink"] = "Autolink",
-		["stool_autolink_desc"] = "Autolink this to resouce node using Entities?",
-		["stool_autoweld"] = "Autoweld",
-		["stool_deactivate"] = "Deactivate:",
-		["stool_door"] = "Doors",
-		["stool_door_c"] = "Door Controller",
-		["stool_drones"] = "Drones",
-		["stool_giris"] = "Goauld Iris",
-		["stool_immunity"] = "Immunity",
-		["stool_iris"] = "Iris",
-		["stool_jamming"] = "Jamming Device",
-		["stool_mdhd"] = "Mobile DHD",
-		["stool_model"] = "Model:",
-		["stool_naq_bomb"] = "Naquadah Bomb",
-		["stool_sdhd"] = "Supergate DHD",
-		["stool_size"] = "Size:",
-		["stool_toggle"] = "Toggle:",
-		["stool_tolland"] = "Tollan Weapon Disabler",
-		["stool_wh_bomb"] = "Wraith Stun Bomb",
-	};
+	/// <summary>SGLanguage.GetMessage(key) of the translated sg_language_lib.lua (the language files of the addon).</summary>
+	public static string GetMessage( string key ) => SGLanguage.GetMessage( key );
 
 	// ---- file.Exists(path, "GAME") ----
 	/// <summary>file.Exists(path, "GAME"). GAP: the game's file system is the engine layer's; the model is listed as if it were mounted.</summary>

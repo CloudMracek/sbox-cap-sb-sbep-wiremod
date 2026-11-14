@@ -58,32 +58,8 @@ public static class BatchC
 	/// <summary>StarGate.CFG:Get(section, key, default): GAP, answers the default unless the host has the value.</summary>
 	public static Func<string, string, double, double> CfgGet { get; set; } = ( _, _, def ) => def;
 
-	/// <summary>SGLanguage.GetMessage(key): the strings of lua/data/language/en that the stools read; an unknown key answers the key, as the Lua does for a missing string.</summary>
-	public static string Msg( string key )
-	{
-		var s = Wire.Gmod.SGLanguage.GetMessage( key );
-		if ( s != key ) return s;
-		return English.TryGetValue( key, out var e ) ? e : key;
-	}
-	static readonly Dictionary<string, string> English = new()
-	{
-		// lua/data/language/en/stargate_cap.lua
-		["stool_gravc"] = "Gravity Controller",
-		["stool_cloak"] = "Cloaking",
-		["stool_harvester"] = "Harvester",
-		["stool_sgcscreen"] = "SGC Screens",
-		["stool_sgcscreen_srv"] = "SGC Servers",
-		["stool_naq_gen"] = "Naquada Generator MK1/MK2",
-		["stool_staff"] = "Staff Weapon",
-		["stool_autoweld"] = "Autoweld",
-		["stool_autolink"] = "Autolink",
-		["stool_autolink_desc"] = "Autolink this to resouce node using Entities?",
-		["stool_disabled_tool"] = "This tool are disabled on server!",
-		["stool_model"] = "Model:",
-		["stool_size"] = "Size:",
-		["stool_toggle"] = "Toggle:",
-		["stool_activate"] = "Activate: ",
-	};
+	/// <summary>SGLanguage.GetMessage(key) of the translated sg_language_lib.lua.</summary>
+	public static string Msg( string key ) => Wire.Gmod.SGLanguage.GetMessage( key );
 
 	/// <summary>CurTime() of the tool's world.</summary>
 	public static double CurTime( IToolEnv env ) => env.World.CurTime;

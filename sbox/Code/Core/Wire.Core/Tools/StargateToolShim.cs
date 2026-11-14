@@ -13,27 +13,6 @@ namespace Wire.Tools;
 // and the GMod libraries they call (numpad, usermessage, surface, SGLanguage, the control panel) stand for. The stools themselves
 // (shield_door.lua, stargate_shield.lua ...) are translated one file each and read like the Lua on top of this.
 
-/// <summary>SGLanguage.GetMessage(message): the English messages of lua/data/language/en that the shield stools use; an unknown key answers itself (Lua: SGLanguage_Messages[message] or message).</summary>
-public static class SGLanguage
-{
-	static readonly Dictionary<string, string> Messages = new()
-	{
-		["stool_shield"] = "Shield",
-		["stool_tshield"] = "Tokra Shield Emmiter",
-		["stool_tshieldc"] = "Tokra Shield Controller",
-		["shieldid_title"] = "Shield Identifier",
-		["stool_autoweld"] = "Autoweld",
-		["stool_autolink"] = "Autolink",
-		["stool_autolink_desc"] = "Autolink this to resouce node using Entities?",
-		["stool_disabled_tool"] = "This tool are disabled on server!",
-		["stool_model"] = "Model:",
-		["stool_size"] = "Size:",
-		["stool_toggle"] = "Toggle:",
-		["stool_immunity"] = "Immunity",
-	};
-	public static string GetMessage( string message ) => Messages.TryGetValue( message, out var m ) ? m : message;
-}
-
 /// <summary>usermessage.Hook(name, fn) (client) and SendUserMessage(name, ply) (server): the client is the same process here, so the hook runs where the message is sent.</summary>
 public static class usermessage
 {

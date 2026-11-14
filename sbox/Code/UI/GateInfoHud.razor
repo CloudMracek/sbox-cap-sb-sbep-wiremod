@@ -37,7 +37,10 @@
         if ( !tr.Hit || !tr.GameObject.IsValid() ) return;
         var vis = tr.GameObject.GetComponentInParent<CapVisual>();
         if ( !vis.IsValid() || vis.GateInfo.Length == 0 ) return;
-        text = vis.GateInfo; blocked = vis.GateBlockedFlag;
+        var p = vis.GateInfo.Split( '\t' );
+        if ( p.Length < 7 ) return;
+        text = Wire.Cap.Stargate.StargateBaseCl.AddressMessage( true, p[0] == "1", p[1] == "1", p[2], p[3], p[4], p[5], p[6] == "1" ) ?? "";
+        blocked = vis.GateBlockedFlag;
     }
 
     protected override int BuildHash() => HashCode.Combine( text, blocked );

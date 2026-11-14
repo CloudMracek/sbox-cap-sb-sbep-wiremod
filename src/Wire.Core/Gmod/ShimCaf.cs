@@ -117,16 +117,36 @@ public static partial class gmfile
 	/// <summary>The engine layer's file.Find(pattern, pathId): (files, directories); null: the in-memory files answer (no directories).</summary>
 	public static Func<string, string, (List<string> Files, List<string> Directories)>? FindIn;
 	/// <summary>file.Read(path, pathId).</summary>
-	public static string? Read( string path, string pathId ) => ReadFileIn != null ? ReadFileIn( path, pathId ) : Read( path ) ?? (pathId == "LUA" && luaFiles.TryGetValue( path, out var l ) ? l : null);
+	public static string? Read( string path, string pathId ) => ReadFileIn != null ? ReadFileIn( path, pathId ) : Read( path ) ?? (pathId == "LUA" && luaFiles.TryGetValue( path, out var l ) ? l : null) ?? (pathId == "GAME" && gameFiles.TryGetValue( path, out var g ) ? g : null);
 	static readonly Dictionary<string, string> luaFiles = new();
+	static readonly Dictionary<string, string> gameFiles = new();
+	/// <summary>A file of the addon in the GAME path (lua/data/language/en/stargate.lua ...): data the Lua reads with file.Read(path, "GAME").</summary>
+	public static void AddGame( string path, string content ) => gameFiles[path] = content;
 	/// <summary>A file of the addon's lua folder (the "LUA" path of file.Read) that is data, not code; a file written with file.Write answers first.</summary>
 	public static void AddLua( string path, string content ) => luaFiles[path] = content;
 	/// <summary>file.Exists(path, pathId).</summary>
-	public static bool Exists( string path, string pathId ) => ExistsIn != null ? ExistsIn( path, pathId ) : Read( path ) != null;
+	public static bool Exists( string path, string pathId ) => ExistsIn != null ? ExistsIn( path, pathId ) : Read( path ) != null || pathId == "GAME" && gameFiles.ContainsKey( path );
 	/// <summary>file.Find(pattern, pathId): the files and the directories that match the pattern ("*" is any run of characters).</summary>
 	public static (List<string> Files, List<string> Directories) Find( string pattern, string pathId )
 	{
 		if ( FindIn != null ) return FindIn( pattern, pathId );
+		if ( pathId == "GAME" && gameFiles.Count > 0 )
+		{
+			// the files of the addon's GAME path: a name matching the last component of the pattern directly in its folder, and the sub folders that match
+			var slash = pattern.LastIndexOf( '/' );
+			var dir = slash < 0 ? "" : pattern.Substring( 0, slash + 1 );
+			var grx = new System.Text.RegularExpressions.Regex( "^" + System.Text.RegularExpressions.Regex.Escape( pattern.Substring( slash + 1 ) ).Replace( "\\*", "[^/]*" ) + "$" );
+			var gf = new List<string>(); var gd = new List<string>();
+			foreach ( var k in System.Linq.Enumerable.OrderBy( gameFiles.Keys, x => x, StringComparer.Ordinal ) )
+			{
+				if ( !k.StartsWith( dir, StringComparison.Ordinal ) ) continue;
+				var rest = k.Substring( dir.Length );
+				var i = rest.IndexOf( '/' );
+				if ( i < 0 ) { if ( grx.IsMatch( rest ) ) gf.Add( rest ); }
+				else { var d = rest.Substring( 0, i ); if ( grx.IsMatch( d ) && !gd.Contains( d ) ) gd.Add( d ); }
+			}
+			return (gf, gd);
+		}
 		var rx = new System.Text.RegularExpressions.Regex( "^" + System.Text.RegularExpressions.Regex.Escape( pattern ).Replace( "\\*", "[^/]*" ) + "$" );
 		var found = new List<string>();
 		foreach ( var k in files.Keys ) if ( rx.IsMatch( k ) ) found.Add( System.IO.Path.GetFileName( k ) );

@@ -71,20 +71,9 @@ public sealed partial class CapVisual : Component
 		}
 	}
 
-	/// <summary>HUDPaint ShowAddressAndGroupAndName (cl_init of stargate_base) for the gate that is aimed at.</summary>
+	/// <summary>The members HUDPaint ShowAddressAndGroupAndName (cl_init of stargate_base) reads off the aimed gate, tab separated; the client builds the text (StargateBaseCl.AddressMessage) in its language.</summary>
 	static string GateInfoLine( CapEntityDevice d, Wire.Cap.Stargate.StargateBase g )
-	{
-		var address = g.GetGateAddress(); var group = g.GetGateGroup(); var name = g.GetGateName();
-		bool isGroup = g.IsGroupStargate, sgu = g.GetClass() == "stargate_universe";
-		if ( isGroup && g.GetNWBool( "SG_GROUP_SYSTEM" ) )
-		{
-			if ( address == "" || group == "" ) return "";
-			return $"Address: {address} - {(sgu ? "Type" : "Group")}: {group} - Name: {(name == "" ? "N/A" : name)}";
-		}
-		if ( address == "" ) return "";
-		if ( isGroup && !sgu ) return $"Address: {address} - Name: {(name == "" ? "N/A" : name)} - Is Galaxy: {(g.GetGalaxy() ? "Yes" : "No")}";
-		return $"Address: {address} - Name: {(name == "" ? "N/A" : name)}";
-	}
+		=> string.Join( "\t", g.IsGroupStargate ? "1" : "0", g.GetNWBool( "SG_GROUP_SYSTEM" ) ? "1" : "0", g.GetClass(), g.GetGateAddress(), g.GetGateGroup(), g.GetGateName(), g.GetGalaxy() ? "1" : "0" );
 
 	/// <summary>The player of the machine that sent the RPC, as the shim's player.</summary>
 	static IGamePlayer CallerPlayer( CapEntityDevice d )

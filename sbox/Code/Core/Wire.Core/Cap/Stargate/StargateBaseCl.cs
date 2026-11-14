@@ -334,41 +334,53 @@ public abstract class StargateBaseCl : Entity
 					var color = Color( 255, 255, 255, 255 );
 					var isStargate = GateInfo( e, out var isGroup, out var address, out var group, out var name, out var blocked, out var galaxy );
 					if ( isStargate && blocked ) color = Color( 255, 0, 0, 255 );
-					if ( isStargate && isGroup && e.GetNetworkedBool( "SG_GROUP_SYSTEM" ) )
+					var message = AddressMessage( isStargate, isGroup, e.GetNetworkedBool( "SG_GROUP_SYSTEM" ), e.GetClass(), address, group, name, galaxy );
+					if ( message != null )
 					{
-						if ( address != "" && group != "" )
-						{
-							if ( name == "" ) name = "N/A";
-							var message = SGLanguage.GetMessage( "stargate_address" ) + ": " + address + " - " + SGLanguage.GetMessage( "stargate_group" ) + ": " + group + " - " + SGLanguage.GetMessage( "stargate_name" ) + ": " + name;
-							if ( e.GetClass() == "stargate_universe" )
-							{
-								message = SGLanguage.GetMessage( "stargate_address" ) + ": " + address + " - " + SGLanguage.GetMessage( "stargate_type" ) + ": " + group + " - " + SGLanguage.GetMessage( "stargate_name" ) + ": " + name;
-							}
-							draw.WordBox( 8, 40, ScrH() / 2, message, "Default", Color( 50, 50, 75, 100 ), color );
-						}
-					}
-					else if ( isStargate && isGroup && e.GetClass() != "stargate_universe" )
-					{
-						if ( address != "" )
-						{
-							if ( name == "" ) name = "N/A";
-							var galaxyText = galaxy ? SGLanguage.GetMessage( "stargate_galaxy_y" ) : SGLanguage.GetMessage( "stargate_galaxy_n" );
-							var message = SGLanguage.GetMessage( "stargate_address" ) + ": " + address + " - " + SGLanguage.GetMessage( "stargate_name" ) + ": " + name + " - " + SGLanguage.GetMessage( "stargate_galaxy" ) + ": " + galaxyText;
-							draw.WordBox( 8, 40, ScrH() / 2, message, "Default", Color( 50, 50, 75, 100 ), color );
-						}
-					}
-					else if ( isStargate )
-					{
-						if ( address != "" )
-						{
-							if ( name == "" ) name = "N/A";
-							var message = SGLanguage.GetMessage( "stargate_address" ) + ": " + address + " - " + SGLanguage.GetMessage( "stargate_name" ) + ": " + name;
-							draw.WordBox( 8, 40, ScrH() / 2, message, "Default", Color( 50, 50, 75, 100 ), color );
-						}
+						draw.WordBox( 8, 40, ScrH() / 2, message, "Default", Color( 50, 50, 75, 100 ), color );
 					}
 				}
 			}
 		}
+	}
+
+	/// <summary>
+	/// The text of the draw.WordBox calls of HUDPaint ShowAddressAndGroupAndName (the three branches of the hook), null when none draws. The S&amp;box HUD panel draws
+	/// the same box from the gate members the host synced, so the text is built here once and with the language of the machine that draws it.
+	/// </summary>
+	public static string? AddressMessage( bool isStargate, bool isGroup, bool groupSystem, string cls, string address, string group, string name, bool galaxy )
+	{
+		if ( isStargate && isGroup && groupSystem )
+		{
+			if ( address != "" && group != "" )
+			{
+				if ( name == "" ) name = "N/A";
+				var message = SGLanguage.GetMessage( "stargate_address" ) + ": " + address + " - " + SGLanguage.GetMessage( "stargate_group" ) + ": " + group + " - " + SGLanguage.GetMessage( "stargate_name" ) + ": " + name;
+				if ( cls == "stargate_universe" )
+				{
+					message = SGLanguage.GetMessage( "stargate_address" ) + ": " + address + " - " + SGLanguage.GetMessage( "stargate_type" ) + ": " + group + " - " + SGLanguage.GetMessage( "stargate_name" ) + ": " + name;
+				}
+				return message;
+			}
+		}
+		else if ( isStargate && isGroup && cls != "stargate_universe" )
+		{
+			if ( address != "" )
+			{
+				if ( name == "" ) name = "N/A";
+				var galaxyText = galaxy ? SGLanguage.GetMessage( "stargate_galaxy_y" ) : SGLanguage.GetMessage( "stargate_galaxy_n" );
+				return SGLanguage.GetMessage( "stargate_address" ) + ": " + address + " - " + SGLanguage.GetMessage( "stargate_name" ) + ": " + name + " - " + SGLanguage.GetMessage( "stargate_galaxy" ) + ": " + galaxyText;
+			}
+		}
+		else if ( isStargate )
+		{
+			if ( address != "" )
+			{
+				if ( name == "" ) name = "N/A";
+				return SGLanguage.GetMessage( "stargate_address" ) + ": " + address + " - " + SGLanguage.GetMessage( "stargate_name" ) + ": " + name;
+			}
+		}
+		return null;
 	}
 
 	//##################################

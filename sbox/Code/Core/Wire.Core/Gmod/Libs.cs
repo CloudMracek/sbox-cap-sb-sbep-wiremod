@@ -33,7 +33,7 @@ public sealed class ConVar
 }
 
 /// <summary>timer.* of GMod (names, creation order and semantics of <see cref="WireTimers"/>).</summary>
-public static class timer
+public static partial class timer
 {
 	public static void Simple( double delay, Action fn ) => GmodWorld.Current.Wire.Timers.Simple( delay, fn );
 	public static void Create( string name, double delay, double reps, Action fn ) => GmodWorld.Current.Wire.Timers.Create( name, delay, reps, fn );

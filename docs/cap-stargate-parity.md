@@ -123,7 +123,24 @@ Gaps:
 - `timer.Stop` pauses the timer (WireTimers has no stop with reset).
 - `StarGate.GetConstrainedEnts(ent, 2)` and the stool constraint walk have the depth limit of the shim (as in floorchevron).
 - `math.random(lo, hi)` with fractions or `hi < lo` follows LuaJIT (`floor(r*(hi-lo+1))+lo`): `math.random(-0.3, 0)` gives -0.3, `math.random(-180, -200)` gives -199..-181.
-- `bearing:Bearing(skin)` is `BearingEntity.Bearing(bool)` (a C# member cannot carry its class name); its caller `stargate_universe` is not translated yet.
+- `bearing:Bearing(skin)` is `BearingEntity.Bearing(bool)` (a C# member cannot carry its class name); its caller is `stargate_universe` (next section).
+
+## Universe gate (stargate_universe, dhd_universe)
+
+Translated 1:1 in `src/Wire.Core/Cap/Universe/`: `StargateUniverseShared.cs` (shared.lua), `StargateUniverseInit.cs` (init.lua incl. `UniverseSequence.DialFail`), `UniverseDialling.cs` (modules/dialling.lua: Dial, InstantOpen, OnButtonDialFail, OnButtonChevron), `UniverseWireDial.cs` (modules/wire_dial.lua), `StargateUniverseCl.cs` (cl_init.lua, class `stargate_universe#cl`), `DhdUniverse.cs` (dhd_universe.lua server and client). `UniverseClasses` is the file level registration (event horizon type "universe", `list.Set("CAP.Entity")`, `scripted_ents.Register`); `UniverseHost` only creates the scripted gate on demand. The entity Lua code runs on `Cap/Stargate/StargateBase.cs`, which holds what the Universe code reaches of `stargate_base`: the action machinery (`Act`, `ActionList`, `StargateSequence`, RunActions/StopActions/PauseActions/StartSequence), SetStatus, SetDialMode, the DHD/chevron/wire helpers, EncodeChevron, Chevron7Lock (failing branch), TriggerInputDefault ("Disable Autoclose", "Disable Menu").
+Shim additions: derive system (`SetDerive`, `DeriveOnSetColor`, `ShimDerive.cs`), `CSoundPatch:PlayEx/SetSoundLevel`, the `Tick` hook, number/bool `SetNetworkedEntity`/`GetNetworkedEntity`, `timer.Pause/UnPause`, `engine.TickInterval`.
+
+Gaps (stargate_base is 4512 lines and is NOT translated; `StargateBase` is a documented subset):
+- The sequence entry points that the base drives (`ENT:ActivateStargate`, `DeactivateStargate`, `EmergencyShutdown`, `FindGate`, the dial menus, the rest of `Chevron7Lock` after the failing branch) are stubs: `UniverseSequence.Dial/InstantOpen` are translated but nothing in the port calls them yet.
+- The scripted Universe gate is not attached to the gates the player spawns: its colour has alpha 1 (invisible) and the ring, chevrons and 45 symbols are `prop_dynamic_override` children that the engine layer does not draw. The native `StargateSim` keeps driving live gates.
+- RD energy (`HasRD`, `CheckEnergy` always true), DHD finding (`FindDHD` empty), the event horizon (`IGateEventHorizon`), address and group lists (`CheckAddress`, `CheckGroup`, `RefreshGateList`, `RemoveGateFromList`), `Spark`, `UpdateGateTemperatures`, `CartersRamps`, `LowPriorityThink`/`ConvarsThink`, the remaining `TriggerInputDefault` branches and `GateWireInputs` of the base are stubs. `StarGate.ReloadSystem` and `StopUpdateGateTemperatures` are stubs in `ShimUniverse.cs`.
+- `dhd_base` is not translated (`DhdBase` holds the members dhd_universe.lua sets); `CartersRampsDHD` is a stub.
+- `floorchevron:FloorChev` is a stub (`ShimUniverse.cs`).
+- `PlaySpVal` does not exist on the Universe gate, so the Lua entries with that `f` are dropped by RunActions (omitted).
+- `SymbolsLockGroup`/`SymbolsLockGalaxy` keys are strings; the Lua has numeric keys for `9`, `0`... (`tonumber(symbol) or symbol` is the same lookup), but `pairs` yields the number there, so the "Ring Symbol" wire gets the digit as text.
+- `duplicator.RegisterEntityClass` and `properties.Add` (the `Properties` class has the Filter/Receive functions) are the engine layer's.
+- Client: `stargate_universe#cl` is registered but the engine layer does not instantiate client classes yet; `self.Gate` stays nil on the client as in the Lua, so `Draw` draws no sprites (as in the original).
+- Not observed in play: ring rotation, symbol lighting, steam, chevron dynamic lights.
 
 ## Verification limits
 Converted models are static (no animations), no refraction shader, many original sounds are not in sbox/Assets/capsounds.

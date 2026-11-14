@@ -142,6 +142,7 @@ public sealed partial class GmodWorld
 	{
 		current = this;
 		var dt = Wire.TickInterval;
+		hook.Call( "Tick" ); // GAMEMODE:Tick, every server tick
 		foreach ( var e in all.ToArray() )
 		{
 			if ( !e.IsValid() ) continue;

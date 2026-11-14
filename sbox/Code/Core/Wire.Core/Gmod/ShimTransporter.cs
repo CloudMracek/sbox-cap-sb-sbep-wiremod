@@ -96,7 +96,7 @@ public partial class Entity
 	/// <summary>Entity:IsWeapon().</summary>
 	public bool IsWeapon() => Backing?.IsWeapon() ?? false;
 	/// <summary>Entity:GetRenderMode().</summary>
-	public int GetRenderMode() => Backing?.GetRenderMode() ?? 0;
+	public int GetRenderMode() => Backing?.GetRenderMode() ?? renderMode;
 	/// <summary>Player:EyeAngles().</summary>
 	public Ang EyeAngles() => AsPlayer?.EyeAngles() ?? GetAngles();
 	/// <summary>Player:SetEyeAngles(ang).</summary>

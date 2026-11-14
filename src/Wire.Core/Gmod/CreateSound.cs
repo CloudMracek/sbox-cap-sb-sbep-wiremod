@@ -12,6 +12,11 @@ public sealed class CSoundPatch
 	internal CSoundPatch( Entity e, string path ) { Ent = e; Path = path; }
 	public void Play() { Playing = true; Ent.World.RaiseSoundPatch( this, "play" ); }
 	public void Stop() { Playing = false; Ent.World.RaiseSoundPatch( this, "stop" ); }
+	/// <summary>CSoundPatch:PlayEx(volume, pitch).</summary>
+	public void PlayEx( double volume, double pitch ) { Volume = volume; Pitch = pitch; Play(); }
+	/// <summary>CSoundPatch:SetSoundLevel(level).</summary>
+	public double SoundLevel = 75;
+	public void SetSoundLevel( double level ) { SoundLevel = level; Ent.World.RaiseSoundPatch( this, "level" ); }
 	public void ChangePitch( double pitch, double delta = 0 ) { Pitch = pitch; Ent.World.RaiseSoundPatch( this, "pitch" ); }
 	public void ChangeVolume( double volume, double delta = 0 ) { Volume = volume; Ent.World.RaiseSoundPatch( this, "volume" ); }
 	public bool IsPlaying() => Playing;

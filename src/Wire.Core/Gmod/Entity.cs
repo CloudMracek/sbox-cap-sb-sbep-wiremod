@@ -113,13 +113,17 @@ public partial class Entity
 	// ---- appearance ----
 	public void SetModel( string m ) { model = m; }
 	public string GetModel() => Backing != null ? Backing.GetModel() : model;
-	public void SetColor( WireColor c ) { color = c; Backing?.SetColor( c ); }
+	/// <summary>Entity:__SetColor: the engine's SetColor (lua/stargate/server/entity.lua keeps it under this name).</summary>
+	public void __SetColor( WireColor c ) { color = c; Backing?.SetColor( c ); }
 	public WireColor GetColor() => Backing != null ? Backing.GetColor() : color;
-	public void SetMaterial( string m ) { material = m; World.RaiseAppearance( this, "material", m ); }
+	/// <summary>Entity:__SetMaterial: the engine's SetMaterial.</summary>
+	public void __SetMaterial( string m ) { material = m; World.RaiseAppearance( this, "material", m ); }
 	public string GetMaterial() => Backing != null ? Backing.GetMaterial() : material;
 	public void SetSkin( int s ) { skin = s; Backing?.SetSkin( s ); }
 	public int GetSkin() => skin;
-	public void SetRenderMode( int mode ) { Backing?.SetRenderMode( mode ); }
+	/// <summary>Entity:__SetRenderMode: the engine's SetRenderMode.</summary>
+	public void __SetRenderMode( int mode ) { renderMode = mode; Backing?.SetRenderMode( mode ); }
+	int renderMode;
 	public void SetUseType( int t ) { }
 	public void SetTrigger( bool b ) { trigger = b; }
 	public void SetSolid( int s ) { }

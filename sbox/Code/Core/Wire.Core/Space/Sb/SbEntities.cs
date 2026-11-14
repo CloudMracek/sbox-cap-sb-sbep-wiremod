@@ -51,6 +51,7 @@ public static class SbEntities
 		"rd_one_way_valve",
 		"rd_pump",
 		"resource_node",
+		"sbep_base_sprite",
 		"storage_cache",
 		"storage_energy",
 		"storage_gas",
@@ -104,6 +105,7 @@ public static class SbEntities
 		w.Register( "rd_one_way_valve", () => new Ent.RdOneWayValve() );
 		w.Register( "rd_pump", () => new Ent.RdPump() );
 		w.Register( "resource_node", () => new Ent.ResourceNode() );
+		w.Register( "sbep_base_sprite", () => new Sbep.SbepBaseSprite() );
 		w.Register( "storage_cache", () => new Ent.StorageCache() );
 		w.Register( "storage_energy", () => new Ent.StorageEnergy() );
 		w.Register( "storage_gas", () => new Ent.StorageGas() );

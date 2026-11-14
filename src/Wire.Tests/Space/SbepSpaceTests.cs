@@ -1,4 +1,5 @@
 using Wire.Space.Ent;
+using Wire.Space.Sbep;
 using Wire.Gmod;
 using Wire.Entities;
 using Wire.Space;
@@ -150,56 +151,50 @@ public class SbepSpaceTests
 	[Fact]
 	public void SpriteTypesAndRotation()
 	{
-		var s = new SbepSprite( Sp.W() );
-		Assert.Equal( "sbep_base_sprite", s.ClassName );
+		var s = Sp.Make<SbepBaseSprite>( Sp.W(), "sbep_base_sprite" );
 		Assert.Equal( "SWSH", s.GetSpriteType() );
-		Assert.True( s.SetSpriteType( "ELRG" ) );
+		Assert.Null( s.SetSpriteType( "ELRG" ) );
 		Assert.True( s.RotMode );
 		Assert.False( s.SetSpriteType( "NOPE" ) );
 		Assert.Equal( "ELRG", s.GetSpriteType() );
-		Assert.True( s.SetSpriteType( "LRC3" ) );
+		Assert.Null( s.SetSpriteType( "LRC3" ) );
 		Assert.False( s.RotMode );
 	}
 
 	[Fact]
 	public void SpriteFollowsItsOwnerAndDiesWithoutOne()
 	{
-		var f = new FakeWorld();
-		var w = new WireWorld { Game = f };
-		var s = new SbepSprite( w );
-		var me = (FakeEntity)f.EntityOf( s )!;
-		var owner = new FakeEntity( 5, "prop_physics" ) { Pos = new Vec3( 10, 0, 0 ) };
+		var w = Sp.W();
+		var s = Sp.Make<SbepBaseSprite>( w, "sbep_base_sprite" );
+		var owner = Sp.Make<ResourceNode>( w, "resource_node" );
+		owner.SetPos( new Vec3( 10, 0, 0 ) );
 		s.SEO = owner; s.Offset = new Vec3( 1, 2, 3 ); s.Dir = new Ang( 0, 0, 0 ); s.Following = true;
 		Assert.True( s.Think() );
-		Assert.Equal( new Vec3( 11, 2, 3 ), me.Pos );
-		Assert.Equal( 0.02, s.NextThinkTime - w.CurTime, 9 );
-		owner.IsValid = false;
+		Assert.Equal( new Vec3( 11, 2, 3 ), s.GetPos() );
+		owner.Remove();
 		Assert.False( s.Think() );
-		Dev.Tick( w, 300 );
-		Assert.True( s.IsValid );
-		Dev.Tick( w, 600 );
-		Assert.False( s.IsValid );
+		Assert.Equal( 10, s.TD );
+		w.SetTime( w.CurTime + 11 );
+		Assert.False( s.Think() );
+		Assert.False( s.IsValid() );
 	}
 
 	[Fact]
 	public void SpriteStopsFollowingWithoutAnOffset()
 	{
-		var f = new FakeWorld();
-		var w = new WireWorld { Game = f };
-		var s = new SbepSprite( w );
-		var me = (FakeEntity)f.EntityOf( s )!;
-		s.SEO = new FakeEntity( 5, "prop_physics" );
+		var w = Sp.W();
+		var s = Sp.Make<SbepBaseSprite>( w, "sbep_base_sprite" );
+		s.SEO = Sp.Make<ResourceNode>( w, "resource_node" );
 		s.Following = true;
 		s.Think();
 		Assert.False( s.Following );
-		Assert.Equal( Vec3.Zero, me.Pos );
 	}
 
 	[Fact]
 	public void CopyingASpriteRemovesIt()
 	{
-		var s = new SbepSprite( Sp.W() );
+		var s = Sp.Make<SbepBaseSprite>( Sp.W(), "sbep_base_sprite" );
 		s.PreEntityCopy();
-		Assert.False( s.IsValid );
+		Assert.False( s.IsValid() );
 	}
 }

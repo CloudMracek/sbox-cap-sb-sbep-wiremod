@@ -138,6 +138,8 @@ public partial class Entity
 	public Vec3 GetRight() => SourceMath.AngleVectors( GetAngles() ).Right;
 	public Vec3 GetUp() => SourceMath.AngleVectors( GetAngles() ).Up;
 	public Vec3 LocalToWorld( Vec3 v ) => SourceMath.LocalToWorld( v, Ang.Zero, GetPos(), GetAngles() ).Pos;
+	/// <summary>Entity:LocalToWorldAngles(ang): the angle of the entity's frame turned by the local angle.</summary>
+	public Ang LocalToWorldAngles( Ang a ) => SourceMath.LocalToWorld( Vec3.Zero, a, GetPos(), GetAngles() ).Ang;
 	public Vec3 WorldToLocal( Vec3 v ) => SourceMath.WorldToLocal( v, Ang.Zero, GetPos(), GetAngles() ).Pos;
 	public Vec3 GetVelocity() => Backing != null ? Backing.GetVelocity() : scriptedVelocity;
 	public Vec3 GetShootPos() => Backing?.GetShootPos() ?? GetPos();

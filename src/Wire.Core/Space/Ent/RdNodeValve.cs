@@ -11,9 +11,9 @@ namespace Wire.Space.Ent;
 
 /// <summary>
 /// lua/entities/rd_node_valve/shared.lua and init.lua: the Resource Node (2-way) Valve (ENT.Base = "base_gmodentity").
-/// cl_init.lua is the client side (not translated here).
+/// cl_init.lua is the client side (RdNodeValveClInit.cs).
 /// </summary>
-public class RdNodeValve : Entity
+public partial class RdNodeValve : Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

@@ -13,9 +13,9 @@ namespace Wire.Space.Ent;
 
 /// <summary>
 /// lua/entities/rd_one_way_valve/shared.lua and init.lua: the One Way Valve (ENT.Base = "base_gmodentity").
-/// cl_init.lua is the client side (not translated here).
+/// cl_init.lua is the client side (RdOneWayValveClInit.cs).
 /// </summary>
-public class RdOneWayValve : Entity
+public partial class RdOneWayValve : Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

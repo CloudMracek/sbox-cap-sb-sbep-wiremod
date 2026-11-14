@@ -142,6 +142,7 @@ public static class SbEntities
 		Sbep.GyropodAdvanced.Load(); // entities/gyropod_advanced/init.lua
 		Sbep.WirelessGyropod.Load(); // entities/wireless_gyropod/init.lua
 		Sbep.SbepSmallbridgeFilenameChanges.Load(); // data/sbep/smallbridge_filename_changes.lua (read by SBEP_LoadReplaceTable)
+		Sbep.ClSpawnlistGen.Load(); // autorun/client/cl_spawnlist_gen.lua
 		Sbep.SbepDupeFix.Load(); // autorun/client/sbep_dupe_fix.lua
 		Ent.BaseTerraformer.Load();
 		Ent.BaseTerraformer.LoadClient();

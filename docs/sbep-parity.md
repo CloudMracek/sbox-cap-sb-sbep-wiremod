@@ -14,7 +14,7 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 
 | Lua file | lines | C# | status |
 |---|---:|---|---|
-| autorun/client/cl_spawnlist_gen.lua | 1129 | - | missing |
+| autorun/client/cl_spawnlist_gen.lua | 1129 | Space/Sbep/ClSpawnlistGen.cs | translated whole |
 | autorun/client/sbep_dupe_fix.lua | 120 | Space/Sbep/SbepDupeFix.cs | translated 1:1 |
 | autorun/sbep_global.lua | 37 | Space/Sbep/SbepGlobal.cs | translated 1:1 |
 | autorun/sbep_model_lists.lua | 715 | src/Wire.Core/Space/Sbep/SbepModelLists.cs | translated whole |

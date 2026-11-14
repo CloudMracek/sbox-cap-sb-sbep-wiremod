@@ -218,7 +218,7 @@ public static class derma
 }
 
 /// <summary>spawnmenu.AddToolMenuOption(tab, category, class, name, command, config, cpanelfunction, table): the entries of the tool menu.</summary>
-public static class spawnmenu
+public static partial class spawnmenu
 {
 	public static readonly List<(string Tab, string Category, string Class, string Name, string Command, string Config, Action<Panel> CPanel)> ToolMenuOptions = new();
 	/// <summary>The tabs of the tool menu: spawnmenu.AddToolTab(name, label, icon).</summary>

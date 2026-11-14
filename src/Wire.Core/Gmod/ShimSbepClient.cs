@@ -81,3 +81,38 @@ public static partial class cam
 	public static void Start3D( Vec3 pos, Ang ang ) => ClientDraw.Log( $"cam.Start3D({pos},{ang})" );
 	public static void End3D() => ClientDraw.Log( "cam.End3D()" );
 }
+
+public static partial class spawnmenu
+{
+	/// <summary>
+	/// spawnmenu.GetContentType(name): the function that puts a content icon into a container; "model" makes a SpawnIcon of the model.
+	/// nil for a name that is not a content type.
+	/// </summary>
+	public static Action<Panel, Dictionary<string, object?>>? GetContentType( string name )
+	{
+		if ( name != "model" ) return null;
+		return ( container, data ) =>
+		{
+			var icon = new Panel { Class = "SpawnIcon" };
+			icon.SetParent( container );
+			icon.IconModel = (string?)data["model"] ?? "";
+		};
+	}
+}
+
+public partial class Panel
+{
+	/// <summary>Panel:Clear(deleteChildren): the children go (DListView lines and items as <see cref="Clear()"/>).</summary>
+	public void Clear( bool deleteChildren ) => Clear();
+	/// <summary>The panel a ContentPanel shows (SpawnmenuContentPanel:SwitchPanel(panel)).</summary>
+	public Panel? CurrentPanel;
+	/// <summary>SpawnmenuContentPanel:SwitchPanel(panel): the shown panel is hidden, the new one is shown.</summary>
+	public void SwitchPanel( Panel panel )
+	{
+		CurrentPanel?.SetVisible( false );
+		CurrentPanel = panel;
+		panel.SetVisible( true );
+	}
+	/// <summary>DTree_Node:AddNode(name, icon).</summary>
+	public Panel AddNode( string name, string icon ) { var n = AddNode( name ); n.Image = icon; return n; }
+}

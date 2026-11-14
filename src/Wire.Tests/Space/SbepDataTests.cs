@@ -80,4 +80,25 @@ public class SbepDataTests
 		var src = System.IO.File.ReadAllText( System.IO.Path.Combine( dir.FullName, "sources", "spacebuild_sbep", "lua", "data", "sbep", "smallbridge_filename_changes.lua" ) );
 		Assert.Equal( src.TrimEnd( '\n' ), SbepSmallbridgeFilenameChanges.Text );
 	}
+
+	[Fact]
+	public void SpawnlistGenFillsTheContentTreeAndShowsTheModels()
+	{
+		var w = Sp.W();
+		GmodWorld.For( w ).Enter();
+		ClSpawnlistGen.Load();
+		Assert.Equal( 20, ClSpawnlistGen.med_bridges.Count );
+		Assert.Equal( 5, ClSpawnlistGen.sbep_modellist.Count );
+		Assert.Equal( 8, ClSpawnlistGen.sbep_modellist["ModBridge Parts"].Count ); // two of its names are nil in the Lua, leaving holes
+		var content = vgui.Create( "SpawnmenuContentPanel" );
+		var node = new Panel { Class = "DTree" };
+		hook.Call( "PopulateContent", content, null, node );
+		var master = node.Children[0];
+		Assert.Equal( 5, master.Children.Count );
+		var med = master.Children.First( c => c.Text == "MedBridge Parts" );
+		med.DoClick!( med );
+		var view = content.CurrentPanel!;
+		Assert.True( view.Visible );
+		Assert.Equal( "models/spacebuild/medbridge.mdl", view.Children[0].IconModel );
+	}
 }

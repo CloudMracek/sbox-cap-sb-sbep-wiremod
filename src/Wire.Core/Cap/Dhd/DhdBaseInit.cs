@@ -967,9 +967,6 @@ public abstract class DhdBase : DhdBaseCommon, IGateDhd
 		}
 	}
 
-	/// <summary>e.Ring.WireMoving / e.Gate.Moving ...: the members the gate classes (stargate_sg1, infinity, movie, atlantis) define on themselves.</summary>
-	static object? Member( Entity e, string key ) => e[key];
-
 	//################# Press Button @aVoN
 	// This function is also used by the USE function and the ConCommand which is getting triggered by the GUI click
 	public void PressButton( string? btn, bool nolightup = false, bool no_menu = false )
@@ -979,9 +976,9 @@ public abstract class DhdBase : DhdBaseCommon, IGateDhd
 		var e = FindGate();
 		if ( !IsValid( e ) ) return;
 		if ( GetConVar( "stargate_dhd_close_incoming" ).GetInt() == 0 && e!.IsOpen && !e.Outbound ) return; // if incoming, then we can do nothign
-		if ( e!.Dialling && e.Active && !e.IsOpen || Member( e, "Jamming" ) != null && Member( e, "Jamming" ) is true || e.IsShutdown() ) return;
+		if ( e!.Dialling && e.Active && !e.IsOpen || e.DhdJamming || e.IsShutdown() ) return;
 		if ( IsValid( e.EventHorizon as Entity ) && !e.EventHorizon!.IsOpen() ) return;
-		if ( e.Dialling && ( Member( e, "Stop" ) != null && Member( e, "Stop" ) is true || Member( e, "Gate" ) is Entity eg && eg["Moving"] != null && eg["Moving"] is true ) || Member( e, "WireManualDial" ) != null && e.WireManualDial == true ) return;
+		if ( e.Dialling && ( e.DhdStop || e.DhdGateMoving ) || e.WireManualDial ) return;
 		var num = DialledAddress.Count;
 		if ( ( num == 0 || btn != "DIAL" ) && e.IsOpen ) return;
 		var nosound = ( WireNoSound && no_menu );
@@ -1168,7 +1165,7 @@ public abstract class DhdBase : DhdBaseCommon, IGateDhd
 					AddChevron( btn, nosound, lightup, e, city, fail );
 				}
 			}
-			if ( !remove && IsValid( e ) && ( e.GetClass() == "stargate_sg1" || e.GetClass() == "stargate_infinity" || e.GetClass() == "stargate_movie" || atlantis ) && ( btn == "#" || num == 8 || atlantis ) && ( !DisRingRotate && GetConVar( "stargate_dhd_ring" ).GetBool() || atlantis && DisRingRotate || Member( e, "Ring" ) is Entity ring && ring["WireMoving"] is true ) )
+			if ( !remove && IsValid( e ) && ( e.GetClass() == "stargate_sg1" || e.GetClass() == "stargate_infinity" || e.GetClass() == "stargate_movie" || atlantis ) && ( btn == "#" || num == 8 || atlantis ) && ( !DisRingRotate && GetConVar( "stargate_dhd_ring" ).GetBool() || atlantis && DisRingRotate || e.DhdRingWireMoving ) )
 			{
 				if ( atlantis )
 				{

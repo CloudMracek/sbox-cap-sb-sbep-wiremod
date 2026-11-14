@@ -11,6 +11,7 @@ public sealed partial class GmodWorld
 	{
 		if ( w.Globals.TryGetValue( InstanceKey, out var o ) ) return ((GmodWorld)o).Enter();
 		var g = new GmodWorld( w );
+		g.Register( "func_rotating", () => new FuncRotating() ); // the engine's func_rotating (ShimFuncRotating.cs)
 		w.Globals[InstanceKey] = g;
 		return g;
 	}

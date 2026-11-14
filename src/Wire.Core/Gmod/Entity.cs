@@ -84,6 +84,8 @@ public partial class Entity
 	public void DeleteOnRemove( Entity e ) => deleteOnRemove.Add( e );
 
 	// ---- think scheduling ----
+	/// <summary>The engine's own per tick work of a native entity class the shim stands in for (func_rotating).</summary>
+	public virtual void EngineTick( double dt ) { }
 	internal double NextThinkTime;
 	internal bool WantsThink = true;
 	public void NextThink( double t ) => NextThinkTime = t;

@@ -191,6 +191,9 @@ public partial class StargateUniverse
 		set { if ( Gate != null ) Gate["Moving"] = value; }
 	}
 
+	public override bool DhdStop => Stop;
+	public override bool DhdGateMoving => GateMoving;
+
 	protected override StargateSequence NewSequenceTable() => new UniverseSequence( this );
 	/// <summary>self.Sequence of the Universe gate: ENT.Sequence of dialling.lua.</summary>
 	public UniverseSequence Seq => (UniverseSequence)Sequence;

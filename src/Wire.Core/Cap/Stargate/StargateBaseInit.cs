@@ -80,6 +80,12 @@ public abstract partial class StargateBase : Entity
 	public List<string> WireDialledAddress = new();
 	public bool IsOpen, Dialling, Active, NewActive, Outbound;
 	public bool WireManualDial, WireBlock, WireSpin;
+	// The members the DHD reads off the gate classes that define them (self.Jamming of stargate_orlin, self.Stop and self.Gate.Moving of stargate_universe,
+	// self.Ring.WireMoving of stargate_sg1 / infinity / movie / atlantis); nil (false) on a gate that does not have them.
+	public virtual bool DhdJamming => false;
+	public virtual bool DhdStop => false;
+	public virtual bool DhdGateMoving => false;
+	public virtual bool DhdRingWireMoving => false;
 	public string WireEncodeSymbol = "", WireLockSymbol = "";
 	/// <summary>self.DialType: {Inbound, Fast, Nox}</summary>
 	public DialTypeTable DialType = new();
@@ -699,7 +705,7 @@ public abstract partial class StargateBase : Entity
 	static double Num( object? v ) => v switch { double d => d, int i => i, bool b => b ? 1 : 0, _ => 0 };
 
 	/// <summary>string:TrimExplode("") of the Lua (StarGate.String.TrimExplode with an empty separator): the characters, each one trimmed.</summary>
-	static List<string> TrimExplodeChars( string s )
+	protected static List<string> TrimExplodeChars( string s )
 	{
 		s = Regex.Replace( s, "^\\s+", "" );
 		return s.Select( c => c.ToString().Trim() ).ToList();

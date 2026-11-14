@@ -96,7 +96,7 @@ public partial class Entity
 	}
 
 	/// <summary>Entity:GetLocalAngles(): the angles relative to the parent (the world angles of an entity without one).</summary>
-	public Ang GetLocalAngles()
+	public virtual Ang GetLocalAngles()
 	{
 		var p = GetParent();
 		if ( p == null || !p.IsValid() ) return GetAngles();

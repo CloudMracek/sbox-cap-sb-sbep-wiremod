@@ -150,6 +150,7 @@ public sealed partial class GmodWorld
 			if ( !e.IsValid() ) continue;
 			e.SimulateMotion( dt );
 			e.SimulateBody( dt );
+			e.EngineTick( dt );
 			e.ProbeTouch();
 			if ( !e.WantsThink || CurTime < e.NextThinkTime ) continue;
 			bool custom;

@@ -75,6 +75,11 @@ def main():
             if f.endswith('.lua'):
                 lua.append(os.path.relpath(os.path.join(dp, f), LUA).replace(os.sep, '/'))
     lua.sort()
+    def cite_ids(cite):
+        return set().union(*(cs_ids[p] for p in cite)) if cite else set()
+    def suffix(nm, ids):
+        # the port names a method of a local Lua table with the table name in front; or a static of the shim with a different case
+        return len(nm) > 4 and any(i.endswith(nm) or i.lower() == nm.lower() for i in ids)
     rows = []
     for rel in lua:
         names, n = lua_functions(os.path.join(LUA, rel))
@@ -87,6 +92,7 @@ def main():
         for nm in names:
             if cite and any(nm in cs_ids[p] for p in cite): found_in.add(nm)
             elif nm in idents: found_in.add(nm + '*')   # found, but not in a citing file
+            elif suffix(nm, cite_ids(cite)): found_in.add(nm)   # prefixed port name (BUFFER:EmptyBuffer -> BufferEmptyBuffer)
             else: absent.append(nm)
         loose = [x for x in found_in if x.endswith('*')]
         probable = []

@@ -20,6 +20,7 @@ public sealed class IrisHost
 	IrisHost( WireWorld w )
 	{
 		world = w;
+		Wire.Cap.Iris.StargateIris.Register( Wire.Gmod.GmodWorld.For( w ) ); // scripted_ents.Register of entities/stargate_iris
 		w.AddThinkHook( Key, Tick );
 	}
 

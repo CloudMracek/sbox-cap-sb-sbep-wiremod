@@ -9,7 +9,7 @@ public static partial class GmodConst
 {
 	public const int MOVETYPE_NONE = 0, MOVETYPE_WALK = 2, MOVETYPE_VPHYSICS = 6, MOVETYPE_NOCLIP = 8;
 	public const int SOLID_NONE = 0, SOLID_BBOX = 2, SOLID_VPHYSICS = 6;
-	public const int RENDERMODE_NORMAL = 0, RENDERMODE_NONE = 10;
+	public const int RENDERMODE_NORMAL = 0, RENDERMODE_GLOW = 9, RENDERMODE_NONE = 10;
 	public const int COLLISION_GROUP_NONE = 0, COLLISION_GROUP_WEAPON = 11;
 	public const int SIMPLE_USE = 3, TRANSMIT_ALWAYS = 0;
 	public const int EF_NODRAW = 32;
@@ -183,6 +183,8 @@ public static partial class StarGate
 	/// <summary>StarGate.HasResourceDistribution / HasRD: false in S&box.</summary>
 	public static bool HasResourceDistribution = false;
 	public static bool HasRD = false;
+	/// <summary>StarGate.CheckModule(name) (lua/stargate/shared/init.lua): whether the module ("base", "extra", "devices" ...) is installed; the port ships every module.</summary>
+	public static bool CheckModule( string name ) => true;
 	public static bool HasInternet = false;
 
 	/// <summary>StarGate.WireRD (lua/stargate/server/wire_rd.lua): the entity-copy side of the wire / RD bridge.</summary>

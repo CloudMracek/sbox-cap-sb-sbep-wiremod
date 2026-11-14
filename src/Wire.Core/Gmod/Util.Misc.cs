@@ -62,6 +62,7 @@ public sealed partial class GmodWorld
 		Register( "env_laser", () => new EnvLaser() );
 		Register( "env_fire", () => new EnvFire() );
 		Register( "prop_physics", () => new PropPhysics() );
+		Register( "info_particle_system", () => new InfoParticleSystem() );
 		Register( "prop_dynamic_override", () => new PropDynamicOverride() );
 		TouchProbe ??= DefaultTouchProbe;
 	}

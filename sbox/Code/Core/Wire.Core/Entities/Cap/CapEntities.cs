@@ -1101,7 +1101,7 @@ public sealed class CapStaffWeaponGlider : CapEntityDevice
 
 public sealed class CapStargateAsuran : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Asuran Satellite", CapKind.Prop, "base_anim", "models/Iziraider/asuransat/asuran_sat.mdl", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "Asuran Satellite", CapKind.Prop, "base_anim", "models/Iziraider/asuransat/asuran_sat.mdl", new[] { "Active", "AsuranShield", "HyperDrive", "Vector [VECTOR]", "X", "Y", "Z", "Entity [ENTITY]" }, System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "stargate_asuran";
 	public CapStargateAsuran( WireWorld w ) : base( w ) { }

@@ -145,7 +145,7 @@ public partial class CapEntityTests
 	[InlineData( "staff_stationary", "Prop", 0, 0 )]
 	[InlineData( "staff_stationary_part", "Prop", 0, 0 )]
 	[InlineData( "staff_weapon_glider", "Prop", 10, 2 )]
-	[InlineData( "stargate_asuran", "Prop", 0, 0 )]
+	[InlineData( "stargate_asuran", "Prop", 8, 0 )]
 	[InlineData( "stargate_atlantis", "Gate", 14, 14 )]
 	[InlineData( "stargate_infinity", "Gate", 20, 16 )]
 	[InlineData( "stargate_iris", "Iris", 2, 1 )]

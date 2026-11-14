@@ -100,6 +100,9 @@ public partial class Entity
 /// </summary>
 public sealed class PropPhysics : Entity
 {
+	/// <summary>Hammer input "Kill" (Entity:Fire("Kill", "", 10)).</summary>
+	protected override void AcceptInput( string input, string param ) { if ( input.ToLowerInvariant() == "kill" ) Remove(); }
+
 	public override void Initialize()
 	{
 		PhysicsInit( GmodConst.SOLID_VPHYSICS );

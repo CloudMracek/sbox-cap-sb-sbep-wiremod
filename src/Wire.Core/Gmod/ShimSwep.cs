@@ -194,7 +194,7 @@ public sealed partial class PhysObj
 	internal bool Driven;
 	internal bool GravityEnabled = true;
 	/// <summary>PhysObj:EnableGravity(b).</summary>
-	public void EnableGravity( bool b ) => GravityEnabled = b;
+	public void EnableGravity( bool b ) { GravityEnabled = b; backing?.EnableGravity( b ); }
 }
 
 public static partial class Gmod

@@ -93,6 +93,12 @@ public sealed class GateHost
 		}
 	}
 
+	/// <summary>
+	/// An entity of another class host that carries scripted gates (stargate_asuran): its children are listed by <see cref="PartsOf"/> / <see cref="Snapshot"/>
+	/// and their sounds and effects are raised for the device, as for a gate.
+	/// </summary>
+	public void Adopt( CapEntityDevice d, Entity root ) { scripted[d] = root; owners[root] = d; }
+
 	/// <summary>The scripted entity (a stargate_* or dhd_*) standing on the device.</summary>
 	public Entity? EntityOf( CapEntityDevice d ) { Sync(); return scripted.TryGetValue( d, out var e ) ? e : null; }
 	public StargateBase? GateOf( CapEntityDevice d ) => EntityOf( d ) as StargateBase;

@@ -40,6 +40,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( Wire.Cap.Weapons.DroneHost.Handles( this ) ) Wire.Cap.Weapons.DroneHost.For( w ).Track( this );
 		if ( Wire.Cap.Weapons.RailgunHost.Handles( this ) ) Wire.Cap.Weapons.RailgunHost.For( w ).Track( this );
 		if ( Wire.Cap.Ramps.RampHost.Handles( this ) ) Wire.Cap.Ramps.RampHost.For( w ).Track( this );
+		if ( Wire.Cap.Asuran.AsuranHost.Handles( this ) ) Wire.Cap.Asuran.AsuranHost.For( w ).Track( this );
 		if ( s.Kind == CapKind.Jammer ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
 	}
 
@@ -55,6 +56,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		Wire.Cap.Weapons.DroneHost.For( World ).Untrack( this );
 		Wire.Cap.Weapons.RailgunHost.For( World ).Untrack( this );
 		Wire.Cap.Ramps.RampHost.For( World ).Untrack( this );
+		Wire.Cap.Asuran.AsuranHost.For( World ).Untrack( this );
 	}
 
 	bool RingsLive => World.Game != null;
@@ -133,6 +135,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( World.Game != null && Wire.Cap.Weapons.RailgunHost.Handles( this ) && Wire.Cap.Weapons.RailgunHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.SwepHost.Handles( this ) && Wire.Cap.Weapons.SwepHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Ramps.RampHost.Handles( this ) && Wire.Cap.Ramps.RampHost.For( World ).Input( this, name, value ) ) return;
+		if ( World.Game != null && Wire.Cap.Asuran.AsuranHost.Handles( this ) && Wire.Cap.Asuran.AsuranHost.For( World ).Input( this, name, value ) ) return;
 		if ( Scripted && Wire.Cap.Stargate.GateHost.For( World ).Input( this, name, value ) ) return;
 		switch ( name )
 		{

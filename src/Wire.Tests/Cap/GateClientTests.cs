@@ -89,6 +89,28 @@ public class GateClientTests
 	}
 
 	[Fact]
+	public void TheChevronsStandOnTheRingTurnedAboutTheGatesAxis()
+	{
+		// stargate_sg1 AddChevron: every prop at the gate's origin, angles = gate angles - Angle(Up*i*40): a roll of -40 * i about the gate's own x axis
+		var r = new Rig();
+		r.EA.Pos = new Vec3( 1000, 200, 30 ); r.EA.Yaw = 90;
+		r.Sync( r.A, r.EA );
+		var g = r.Host.GateOf( r.A )!;
+		var root = r.Client.Entities.First( e => r.Client.IsRoot( e ) );
+		var chev = r.Client.IdsOf( -( r.Host.EntityOf( r.A )!.EntIndex() + 1 ) ).Select( id => r.Client.Get( id )! ).Where( e => Is( e.GetModel(), "chevron.mdl" ) ).ToList();
+		Assert.Equal( 9, chev.Count );
+		for ( int i = 1; i <= 9; i++ )
+		{
+			var c = chev[i - 1];
+			Assert.True( ( c.GetPos() - root.GetPos() ).Length < 0.01, $"chevron {i} position {c.GetPos()} gate {root.GetPos()}" );
+			var l = SourceMath.WorldToLocal( Vec3.Zero, c.GetAngles(), Vec3.Zero, root.GetAngles() ).Ang;
+			var want = -40.0 * i;
+			var dr = ( ( l.R - want ) % 360 + 540 ) % 360 - 180;
+			Assert.True( System.Math.Abs( dr ) < 0.01 && System.Math.Abs( l.P ) < 0.01 && System.Math.Abs( l.Y ) < 0.01, $"chevron {i} local angles {l.P},{l.Y},{l.R}" );
+		}
+	}
+
+	[Fact]
 	public void TheLitChevronsDrawSpritesAndLightsAndTheModelsAreDrawn()
 	{
 		var r = new Rig();

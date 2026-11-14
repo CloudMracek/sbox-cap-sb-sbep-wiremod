@@ -8,6 +8,8 @@ usage: tools/cap/mdl-attachments.py RESOURCES_DIR model1.mdl model2.mdl ... > sr
 (RESOURCES_DIR = sources/RafaelDeJongh_cap_resources, models given as models/madman07/railgun/turn.mdl)
 """
 import math, struct, sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'))
+import srcmodel  # idle_world: the pose the engine shows (sequence 0, frame 0)
 
 
 def quat_matrix(q):
@@ -49,6 +51,7 @@ def read(path):
         ppos, pm = world(parent)
         wp = tuple(ppos[r] + sum(pm[r][c] * pos[c] for c in range(3)) for r in range(3))
         return wp, mul(pm, m)
+    iw = srcmodel.idle_world(path)
     out = []
     for i in range(na):
         a = ao + i * 92
@@ -56,7 +59,8 @@ def read(path):
         lm = struct.unpack_from('<12f', d, a + 12)
         local = [[lm[0], lm[1], lm[2]], [lm[4], lm[5], lm[6]], [lm[8], lm[9], lm[10]]]
         lp = (lm[3], lm[7], lm[11])
-        bp, bm = world(bone)
+        if iw: bp = tuple(iw[1][bone][r][3] for r in range(3)); bm = [list(iw[1][bone][r][:3]) for r in range(3)]  # the idle pose (GetAttachment is the bone as drawn)
+        else: bp, bm = world(bone)
         pos = tuple(bp[r] + sum(bm[r][c] * lp[c] for c in range(3)) for r in range(3))
         out.append((d[a + ni:d.index(b'\0', a + ni)].decode(), pos, matrix_angles(mul(bm, local))))
     return out

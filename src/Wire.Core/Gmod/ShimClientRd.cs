@@ -164,6 +164,11 @@ public partial class Panel
 	public virtual void OnMousePressed( int mcode ) { }
 	/// <summary>panel.Paint = function(pnl, w, h): the Paint of a script that takes the arguments.</summary>
 	public Action<Panel, double, double>? PaintFunc;
+	/// <summary>DTextEntry:AllowInput(b) / DTree:SetShowIcons(b) / DButton:SetDisabled(b): the flags the panel keeps.</summary>
+	public bool InputAllowed = true, ShowIcons = true, Disabled;
+	public void AllowInput( bool b ) => InputAllowed = b;
+	public void SetShowIcons( bool b ) => ShowIcons = b;
+	public void SetDisabled( bool b ) => Disabled = b;
 	/// <summary>Panel:SetLabel(text) of a DCollapsibleCategory is <see cref="SetLabel1"/>; the Derma spelling of the others.</summary>
 	public void SetLabel( string t ) => Label1 = t;
 }

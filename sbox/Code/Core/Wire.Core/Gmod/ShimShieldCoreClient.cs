@@ -54,7 +54,7 @@ public partial class Panel
 	public void SetMax( double v ) => Max = v;
 	public void SetValue( double v ) { Value = v; Checked = v != 0; OnValueChanged?.Invoke( this, v ); }
 	public void SetValue( bool b ) { Checked = b; Value = b ? 1 : 0; }
-	public void SetValue( string s ) { Value = Gmod.tonumber( s ) ?? 0; }
+	public void SetValue( string s ) { Value = Gmod.tonumber( s ) ?? 0; Text = s; }
 	public double GetValue() => Value;
 	public void SetDecimals( int d ) => Decimals = d;
 	public void SetToolTip( string t ) => ToolTip = t;

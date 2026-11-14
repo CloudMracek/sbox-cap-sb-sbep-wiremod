@@ -16,9 +16,9 @@ namespace Wire.Space.Ent;
 
 /// <summary>
 /// lua/entities/rd_pump/shared.lua and init.lua: the RD Pump (ENT.Base = "base_gmodentity").
-/// cl_init.lua is the client side (the menu of the RD_Open_Pump_Menu / RD_Add_ResourceRate_to_Pump messages; not translated here).
+/// cl_init.lua is the client side (RdPumpClInit.cs: the menu of the RD_Open_Pump_Menu / RD_Add_ResourceRate_to_Pump messages).
 /// </summary>
-public class RdPump : Entity
+public partial class RdPump : Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

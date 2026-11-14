@@ -117,6 +117,7 @@ public static class SbEntities
 		Ent.NaturePlant.LoadClient();
 		Ent.OtherProbe.LoadClient();
 		Ent.OtherScreen.LoadClient();
+		Ent.RdPump.LoadClient();
 		Ent.OtherScreen.Load();
 		Ent.RdPump.Load();
 	}

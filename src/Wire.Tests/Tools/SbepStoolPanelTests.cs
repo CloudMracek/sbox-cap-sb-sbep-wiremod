@@ -52,6 +52,25 @@ public class SbepStoolPanelTests
 	}
 
 	[Fact]
+	public void SkinSelectorListsClickSkinAndGlass()
+	{
+		var (_, p) = Build( "sbep_smb_skin_selector" );
+		Assert.Equal( "SBEP SmallBridge Skin Selector", p.Name );
+		var model = p.Items[0];
+		Assert.Equal( "models/smallbridge/hulls_sw/sbhulle1.mdl", model.IconModel );
+		var skins = p.Items[1];
+		var glass = p.Items[2];
+		Assert.Equal( 5, skins.Lines.Count );
+		Assert.Equal( 2, glass.Lines.Count );
+		skins.OnClickLine!( skins, skins.Lines[2], false );
+		Assert.True( skins.Lines[2].Selected );
+		Assert.Equal( 4, model.Entity!.Skin );
+		Assert.Equal( "2", GmodWorld.Current.ClientConVarDefaults["sbep_smb_skin_selector_skin"] );
+		glass.OnClickLine!( glass, glass.Lines[1], false );
+		Assert.Equal( "1", GmodWorld.Current.ClientConVarDefaults["sbep_smb_skin_selector_glass"] );
+	}
+
+	[Fact]
 	public void LanguageStringsOfTheStoolFiles()
 	{
 		var t = (SbepTool)ToolRegistry.Create( "sbep_door" )!;

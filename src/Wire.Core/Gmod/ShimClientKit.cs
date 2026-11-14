@@ -32,7 +32,7 @@ public partial class Panel
 	public void SetCaretPos( int p ) => CaretPos = p;
 	public void SetTextColor( WireColor c ) => TextColor = c;
 	public Panel AddColumn( string name ) { Columns.Add( name ); var c = new Panel { Class = "DListView_Column", Text = name, Parent = this }; ColumnPanels.Add( c ); return c; }
-	public PanelLine AddLine( params object?[] cols ) { var l = new PanelLine( cols.Select( c => c is double d ? Lua.Num( d ) : c?.ToString() ?? "" ).ToArray() ); Lines.Add( l ); return l; }
+	public PanelLine AddLine( params object?[] cols ) { var l = new PanelLine( cols.Select( c => c is double d ? Lua.Num( d ) : c?.ToString() ?? "" ).ToArray() ); Lines.Add( l ); l.ID = Lines.Count; return l; }
 	/// <summary>Panel:Clear(): the lines of a list view, the items and the children of the others (DTree, DPanel).</summary>
 	public void Clear()
 	{
@@ -76,6 +76,12 @@ public sealed class PanelLine
 	public readonly PanelCells Columns;
 	public PanelLine( string[] c ) { cols = c; Columns = new PanelCells( c.Select( t => new Panel { Class = "DListViewLabel", Text = t } ).ToList() ); }
 	/// <summary>Line:GetColumnText(i): 1 based.</summary>
+	/// <summary>Line:GetID() (1 based, the order of AddLine) / Line:SetSelected(b) / Line.m_bSelected.</summary>
+	public int ID;
+	public bool Selected;
+	public int GetID() => ID;
+	public void SetSelected( bool b ) => Selected = b;
+	public bool IsSelected() => Selected;
 	public string GetColumnText( int i ) => i >= 1 && i <= cols.Length ? cols[i - 1] : "";
 	/// <summary>The Lua fields a script puts on a line (node.res = v).</summary>
 	public readonly Dictionary<string, object?> Fields = new();

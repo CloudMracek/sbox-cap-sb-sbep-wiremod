@@ -30,5 +30,16 @@ public partial class Panel
 	public void SetExpanded( bool b ) => Expanded = b;
 	/// <summary>SpawnIcon:SetModel(path).</summary>
 	public string IconModel = "";
-	public void SetModel( string path ) => IconModel = path;
+	/// <summary>SpawnIcon:SetModel(path) / DModelPanel:SetModel(path): the DModelPanel makes its clientside model (Panel.Entity).</summary>
+	public void SetModel( string path ) { IconModel = path; Entity = Gmod.ClientsideModel( path, 0 ); }
+	/// <summary>DModelPanel.Entity</summary>
+	public ClientModel? Entity;
+	/// <summary>DModelPanel:SetCamPos(v) / SetLookAt(v)</summary>
+	public Vec3 CamPos, LookAt;
+	public void SetCamPos( Vec3 v ) => CamPos = v;
+	public void SetLookAt( Vec3 v ) => LookAt = v;
+	/// <summary>DListView.OnClickLine = function( parent, line, isselected ): called by the engine layer when a line is clicked.</summary>
+	public Action<Panel, PanelLine, bool>? OnClickLine;
+	/// <summary>DListView:ClearSelection()</summary>
+	public void ClearSelection() { foreach ( var l in Lines ) l.Selected = false; }
 }

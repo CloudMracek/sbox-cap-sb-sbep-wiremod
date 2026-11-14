@@ -142,26 +142,6 @@ public sealed class WirelessGyropodTool : SbepTool
 	}
 }
 
-/// <summary>sbep_smb_skin_selector: sets the skin of a SmallBridge prop (glass variants double the skin index).</summary>
-public sealed class SbepSmbSkinSelectorTool : SbepTool
-{
-	public override string ToolName => "sbep_smb_skin_selector";
-	public override string DisplayName => "SmallBridge Skin Selector";
-	public override string? LeftHelp => "Left click a prop to switch to the selected skin.";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["skin"] = "0", ["glass"] = "0" };
-
-	public override bool LeftClick( TraceResult trace )
-	{
-		if ( !Valid( trace.Entity ) ) return false;
-		var ent = trace.Entity!;
-		if ( !ent.GetModel().ToLowerInvariant().Contains( "smallbridge" ) ) return false;
-		var skin = Num( "skin" );
-		var glass = Num( "glass" );
-		ent.SetSkin( (int)(ent.SkinCount() == 10 ? 2 * skin + glass : skin) );
-		return true;
-	}
-}
-
 /// <summary>sbep_part_spawner: spawns a SmallBridge prop (or a livable module) with the chosen skin, optionally welded to what was clicked.</summary>
 public sealed class SbepPartSpawnerTool : SbepTool
 {

@@ -56,5 +56,5 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | weapons/gmod_tool/stools/sbep_lift_designer.lua | 873 | Tools/SbepTools.cs (SbepLiftDesignerTool: the server side 1:1 on the shim entities; the client menu, camera and BuildCPanel are missing) | partial |
 | weapons/gmod_tool/stools/sbep_part_assembler.lua | 461 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
 | weapons/gmod_tool/stools/sbep_part_spawner.lua | 196 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
-| weapons/gmod_tool/stools/sbep_smb_skin_selector.lua | 116 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| weapons/gmod_tool/stools/sbep_smb_skin_selector.lua | 116 | Tools/Sbep/SbepSmbSkinSelectorStool.cs | translated whole |
 | weapons/gmod_tool/stools/wireless_gyropod.lua | 171 | Tools/SbepTools.cs (one class per stool) | translated; client BuildCPanel text not yet |

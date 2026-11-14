@@ -210,6 +210,9 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	bool ICapDevice.Active => ActiveFlag;
 	bool ICapDevice.NewActive => ActiveFlag && !OpenFlag;
 
+	/// <summary>StarGate.RandomGateName(nil, ent, nil, true, mode) (the E2 / Starfall stargateRandomAddress).</summary>
+	void ICapDevice.RandomizeGateName( double mode ) { if ( Kind == CapKind.Gate && Scripted ) Wire.Cap.Stargate.GateHost.For( World ).RandomGateName( this, mode ); }
+
 	public void DialGate( string address, bool? mode )
 	{
 		if ( ActiveFlag || address.Length == 0 ) return;

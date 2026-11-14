@@ -72,7 +72,10 @@ public sealed class GateHost
 		Wire.Cap.Orlin.OrlinClasses.Register( w );
 		Wire.Cap.Supergate.SupergateClasses.Register( w );
 		Wire.Cap.Tollan.TollanClasses.Register( w );
-		return Wire.Cap.Universe.UniverseClasses.Register( w );
+		var world = Wire.Cap.Universe.UniverseClasses.Register( w );
+		world.Enter();
+		StarGate.RegisterServerCapHooks(); // the file level of stargate/server/cap.lua
+		return world;
 	}
 
 	/// <summary>The gate and DHD classes this host stands scripted entities on.</summary>
@@ -133,6 +136,15 @@ public sealed class GateHost
 		g.DialGate( address, mode );
 		Publish();
 		return true;
+	}
+
+	/// <summary>StarGate.RandomGateName(nil, ent, nil, true, mode).</summary>
+	public void RandomGateName( CapEntityDevice d, double mode )
+	{
+		if ( GateOf( d ) is not { } g ) return;
+		gw.Enter();
+		StarGate.RandomGateName( null, g, null, true, mode );
+		Publish();
 	}
 
 	/// <summary>ENT:AbortDialling() of the gate (of the DHD's gate for a DHD).</summary>
@@ -264,6 +276,7 @@ public sealed class GateHost
 			if ( e == null ) continue;
 			scripted[d] = e; owners[e] = d;
 			e.Owner = d.Ply is { } p ? gw.Wrap( (IGameEntity)p ) : null;
+			hook.Call( "PlayerSpawnedSENT", e.Owner, e ); // the sandbox spawn of the sent: cap.lua RandomGateName gives the gate its address and name
 			if ( e is StargateBase g )
 			{
 				if ( d.GateAddr.Length > 0 ) g.SetGateAddress( d.GateAddr );

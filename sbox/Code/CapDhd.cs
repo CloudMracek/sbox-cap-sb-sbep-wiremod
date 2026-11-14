@@ -36,30 +36,37 @@ public sealed partial class CapVisual
 
 	bool GroupSystem => (DhdFlags & 128) != 0;
 
-	/// <summary>The button the ray aims at (ENT:GetCurrentButton): the local hit direction against the button table.</summary>
-	string AimedButton( Ray ray, float reach = 140 )
+	/// <summary>
+	/// Where the player's eye trace meets the DHD, in its local space (ENT:GetCurrentButton reads LocalPlayer():GetEyeTrace().HitPos with the entity's LocalToWorld,
+	/// which ignores the model scale). The buttons are props without a collider of their own, so a ray that does not hit the DHD's body is
+	/// taken to the plane of the DHD through its DIAL button. Null when the ray meets neither within <paramref name="reach"/>.
+	/// </summary>
+	Vec3? AimLocal( Ray ray, float reach )
 	{
+		var tf = SboxConvert.Unscaled( GameObject );
 		var tr = Scene.Trace.Ray( ray, reach ).WithoutTags( "player" ).Run();
 		Vector3 hit;
 		if ( tr.Hit && tr.GameObject.IsValid() && tr.GameObject.Root == GameObject.Root ) hit = tr.HitPosition;
 		else
 		{
-			// the buttons are props without a collider of their own: aim the ray at the DHD's plane through the DIAL button
 			var layout0 = DhdLayouts.For( Class );
 			var table = GroupSystem ? layout0.Group : layout0.Galaxy;
 			if ( !table.TryGetValue( "DIAL", out var dial ) ) return null;
-			var p = WorldTransform.PointToWorld( new Vector3( (float)dial.X, (float)dial.Y, (float)dial.Z ) );
-			var n = WorldRotation.Up;
+			var p = tf.PointToWorld( new Vector3( (float)dial.X, (float)dial.Y, (float)dial.Z ) );
+			var n = tf.Rotation.Up;
 			var denom = Vector3.Dot( ray.Forward, n );
 			if ( MathF.Abs( denom ) < 1e-4f ) return null;
 			var t = Vector3.Dot( p - ray.Position, n ) / denom;
 			if ( t < 0 || t > reach ) return null;
 			hit = ray.Position + ray.Forward * t;
 		}
-		var local = WorldTransform.PointToLocal( hit );
-		var layout = DhdLayouts.For( Class );
-		return DhdLayouts.Pick( layout, GroupSystem, new Vec3( local.x, local.y, local.z ), Class == "dhd_city" );
+		var local = tf.PointToLocal( hit );
+		return new Vec3( local.x, local.y, local.z );
 	}
+
+	/// <summary>The button the ray aims at (ENT:GetCurrentButton): the local hit direction against the button table.</summary>
+	string AimedButton( Ray ray, float reach = 140 )
+		=> AimLocal( ray, reach ) is { } local ? DhdLayouts.Pick( DhdLayouts.For( Class ), GroupSystem, local, Class == "dhd_city" ) : null;
 
 	/// <summary>+use on the DHD: the aimed button is sent to the host; the central button with nothing entered opens the dial menu there.</summary>
 	public bool UseAt( Ray ray )
@@ -117,11 +124,11 @@ public sealed partial class CapVisual
 		var table = GroupSystem ? layout.Group : layout.Galaxy;
 		bool city = Class == "dhd_city", concept = Class == "dhd_concept";
 		if ( !table.TryGetValue( "DIAL", out var dialV ) ) return;
-		var dialW = WorldTransform.PointToWorld( new Vector3( (float)dialV.X, (float)dialV.Y, (float)dialV.Z ) );
+		var dialW = SboxConvert.Unscaled( GameObject ).PointToWorld( new Vector3( (float)dialV.X, (float)dialV.Y, (float)dialV.Z ) );
 		if ( (cam.WorldPosition - dialW).Length > 400 ) return;
 
 		var ray = Mouse.Visibility == MouseVisibility.Visible ? cam.ScreenPixelToRay( Mouse.Position ) : new Ray( cam.WorldPosition, cam.WorldRotation.Forward );
-		string btn = (cam.WorldPosition - dialW).Length <= 120 ? AimedButton( ray, 400 ) : null;
+		string btn = (cam.WorldPosition - dialW).Length <= 90 ? AimedButton( ray, 400 ) : null;
 
 		var address = DhdLit.Split( ',', StringSplitOptions.RemoveEmptyEntries ).ToList();
 		bool buttonsMode = (DhdFlags & 2) != 0;
@@ -170,19 +177,13 @@ public sealed partial class CapVisual
 
 	float? blinkStart;
 
-	Vec3 DhdAimLocal( Ray ray )
-	{
-		var tr = Scene.Trace.Ray( ray, 400 ).WithoutTags( "player" ).Run();
-		var hit = tr.Hit && tr.GameObject.IsValid() && tr.GameObject.Root == GameObject.Root ? tr.HitPosition : ray.Position + ray.Forward * 100;
-		var l = WorldTransform.PointToLocal( hit );
-		return new Vec3( l.x, l.y, l.z );
-	}
+	Vec3 DhdAimLocal( Ray ray ) => AimLocal( ray, 400 ) ?? new Vec3( 0, 0, 1e6 );
 
 	/// <summary>Screen position and pixel height of the 65px glyph at the button (cam3D2D scale 0.05 -> 3.25 units).</summary>
 	(Vector2 Pos, float Size) ProjectGlyph( CameraComponent cam, Vec3 pos, Vec3 dial, float vc )
 	{
-		var p = WorldTransform.PointToWorld( new Vector3( (float)pos.X, (float)pos.Y, (float)(pos.Z - vc) ) );
-		var d = (WorldTransform.PointToWorld( new Vector3( (float)(pos.X - dial.X), (float)(pos.Y - dial.Y), (float)(pos.Z - dial.Z) ) ) - WorldPosition).Normal;
+		var p = SboxConvert.Unscaled( GameObject ).PointToWorld( new Vector3( (float)pos.X, (float)pos.Y, (float)(pos.Z - vc) ) );
+		var d = (SboxConvert.Unscaled( GameObject ).PointToWorld( new Vector3( (float)(pos.X - dial.X), (float)(pos.Y - dial.Y), (float)(pos.Z - dial.Z) ) ) - WorldPosition).Normal;
 		p += d * 0.5f;
 		var sp = cam.PointToScreenPixels( p, out var behind );
 		var depth = Vector3.Dot( p - cam.WorldPosition, cam.WorldRotation.Forward );

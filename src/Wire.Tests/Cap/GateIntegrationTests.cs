@@ -135,4 +135,18 @@ public class GateIntegrationTests
 		r.A.Use( r.Ply, null ); // the device's Use reaches the same ENT:Use
 		Assert.NotEmpty( r.Host.MenuRows( r.A, "" ) ); // the menu's address book works on a gate
 	}
+
+	[Fact]
+	public void SpawnedGateGetsRandomAddressAndName()
+	{
+		// cap.lua hook PlayerSpawnedSENT -> StarGate.RandomGateName (stargate_random_address is 1): "P1A-1BC" style name, 6 symbol address
+		var w = new WireWorld { Game = new FakeWorld(), TickInterval = 0.05 };
+		var host = GateHost.For( w );
+		var d = (CapEntityDevice)Wire.Entities.EntityRegistry.Create( w, "stargate_sg1" )!;
+		for ( int i = 0; i < 20; i++ ) w.Tick();
+		var g = host.GateOf( d )!;
+		Assert.Equal( 6, g.GetGateAddress().Length );
+		Assert.Matches( "^P[0-9][A-Z]-[0-9][0-9A-Z]{2}$", g.GetGateName() );
+		Assert.Equal( g.GetGateAddress(), d.GateAddr );
+	}
 }

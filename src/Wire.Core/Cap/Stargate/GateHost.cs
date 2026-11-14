@@ -71,13 +71,15 @@ public sealed class GateHost
 		Wire.Cap.Supergate.SupergateClasses.Register( w );
 		Wire.Cap.Tollan.TollanClasses.Register( w );
 		var world = Wire.Cap.Universe.UniverseClasses.Register( w );
+		Wire.Cap.Iris.StargateIris.Register( world ); // scripted_ents.Register of entities/stargate_iris and entities/goauld_iris
+		Wire.Cap.Iris.GoauldIris.Register( world );
 		world.Enter();
 		StarGate.RegisterServerCapHooks(); // the file level of stargate/server/cap.lua
 		return world;
 	}
 
-	/// <summary>The gate and DHD classes this host stands scripted entities on.</summary>
-	public static bool Handles( CapEntityDevice d ) => d.Kind is CapKind.Gate or CapKind.Dhd;
+	/// <summary>The gate, DHD and iris classes this host stands scripted entities on.</summary>
+	public static bool Handles( CapEntityDevice d ) => d.Kind is CapKind.Gate or CapKind.Dhd or CapKind.Iris;
 
 	public bool Live => world.Game != null;
 	public void Track( CapEntityDevice d ) { if ( !devices.Contains( d ) ) devices.Add( d ); }
@@ -89,7 +91,7 @@ public sealed class GateHost
 		{
 			owners.Remove( e );
 			gw.Enter();
-			if ( e.IsValid() ) e.Remove(); // ENT:OnRemove of the scripted entity (removes its children too)
+			if ( e.IsValid() ) e.NativeRemove(); // ENT:OnRemove of the scripted entity (removes its children too)
 		}
 	}
 
@@ -312,6 +314,14 @@ public sealed class GateHost
 			case "stargate_universe": return Wire.Cap.Universe.UniverseHost.For( world ).Create( pos, ang, ge );
 		}
 		gw.Enter();
+		// the irises: SpawnFunction of the stool is the sandbox one, ents.Create + Spawn + Activate on the engine entity of the device
+		if ( d.ClassName == "stargate_iris" || d.ClassName == "goauld_iris" )
+		{
+			Entity iris = d.ClassName == "stargate_iris" ? gw.Attach<Wire.Cap.Iris.StargateIris>( d.ClassName, ge ) : gw.Attach<Wire.Cap.Iris.GoauldIris>( d.ClassName, ge );
+			iris.Spawn();
+			iris.Activate();
+			return iris.IsValid() ? iris : null;
+		}
 		DhdBase? dhd = d.ClassName switch
 		{
 			"dhd_sg1" => gw.Attach<Wire.Cap.Dhd.DhdSg1>( d.ClassName, ge ),
@@ -349,6 +359,10 @@ public sealed class GateHost
 				d.ChevMask = mask; d.ChevTotal = g.Chev9Special ? 9 : 7;
 				if ( g.GetNWEntity( "EntRing" ) is FuncRotating ring ) { d.RingAngle = ring.Motor.Angle; d.RingSpeed = ring.Motor.Speed; }
 				d.Chevron = d.Outputs != null && d.Outputs.TryGetValue( "Chevron", out var ch ) && ch.Value is double cv ? (int)cv : 0;
+			}
+			else if ( e is Wire.Cap.Iris.StargateIris or Wire.Cap.Iris.GoauldIris )
+			{
+				d.ActiveFlag = e.IsActivated; // self.IsActivated of the iris
 			}
 			else if ( e is DhdBase h )
 			{

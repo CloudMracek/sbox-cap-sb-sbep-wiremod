@@ -80,14 +80,16 @@ public class CapSwepTests
 		var ea = (FakeEntity)r.Game.EntityOf( a )!; var eb = (FakeEntity)r.Game.EntityOf( b )!;
 		ea.Pos = new Vec3( 0, 0, 0 ); eb.Pos = new Vec3( 5000, 0, 0 ); eb.Yaw = 180;
 		a.GateAddr = "ABCDEF"; b.GateAddr = "GHIJKL"; a.GateGrp = b.GateGrp = "g";
-		var iris = (CapEntityDevice)EntityRegistry.Create( r.W, "stargate_iris" )!;
-		var ei = (FakeEntity)r.Game.EntityOf( iris )!; ei.Pos = new Vec3( 5000, 10, 0 );
 		var pc = (CapEntityDevice)EntityRegistry.Create( r.W, "iris_computer" )!;
 		var ep = (FakeEntity)r.Game.EntityOf( pc )!; ep.Pos = new Vec3( 5000, 200, 0 );
-		r.Game.All.Add( ea ); r.Game.All.Add( eb ); r.Game.All.Add( ei ); r.Game.All.Add( ep );
+		r.Game.All.Add( ea ); r.Game.All.Add( eb ); r.Game.All.Add( ep );
 		var ic = SwepHost.For( r.W ).ComputerOf( pc )!;
 		ic.Codes["1234"] = "SG-1";
 		Wire.Cap.Stargate.GateHost.For( r.W ); r.Run( 1 ); a.DialGate( "GHIJKL#", true ); r.Run( 30 );
+		// a free iris is removed by StarGateIrisCheck after 10 s (no GateLink): it is made once the gate is open
+		var iris = (CapEntityDevice)EntityRegistry.Create( r.W, "stargate_iris" )!;
+		var ei = (FakeEntity)r.Game.EntityOf( iris )!; ei.Pos = new Vec3( 5000, 10, 0 ); ei.Model = "models/zup/stargate/iris.mdl"; ei.Phys = new FakePhysics();
+		r.Game.All.Add( ei ); r.Run( 1 );
 		iris.TriggerInput( "Activate", 1.0, null ); r.Run( 5 );
 		Assert.True( a.OpenFlag && iris.ActiveFlag );
 		r.Owner.Infos["cl_weapon_gdo_iriscode"] = "1234";

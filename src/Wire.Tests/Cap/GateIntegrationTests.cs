@@ -112,12 +112,13 @@ public class GateIntegrationTests
 	public void AnIrisAtTheTargetBlocksTheTeleport()
 	{
 		var r = new DeviceRig();
-		var iris = (CapEntityDevice)Wire.Entities.EntityRegistry.Create( r.W, "stargate_iris" )!;
-		var ei = (FakeEntity)r.Game.EntityOf( iris )!; ei.Pos = r.EB.Pos + new Vec3( 0, 5, 0 );
-		r.Game.All.Add( ei ); r.Run( 1 );
 		Assert.True( r.Host.DialFromPanel( r.Dhd, r.Ply, "GHIJKL#", true ) );
 		r.Run( 40 );
 		Assert.True( r.B.OpenFlag );
+		// a free iris is removed by StarGateIrisCheck after 10 s (no GateLink): it is made once the gate is open
+		var iris = (CapEntityDevice)Wire.Entities.EntityRegistry.Create( r.W, "stargate_iris" )!;
+		var ei = (FakeEntity)r.Game.EntityOf( iris )!; ei.Pos = r.EB.Pos + new Vec3( 0, 5, 0 ); ei.Model = "models/zup/stargate/iris.mdl"; ei.Phys = new FakePhysics(); // the model the engine spawns the class with (CapCatalog)
+		r.Game.All.Add( ei ); r.Run( 1 );
 		iris.TriggerInput( "Activate", 1.0, null ); r.Run( 3 ); // stargate_iris:IrisProtection would open it again after 15 s
 		Assert.True( iris.ActiveFlag );
 		Assert.True( r.Host.IrisActive( r.B ) );

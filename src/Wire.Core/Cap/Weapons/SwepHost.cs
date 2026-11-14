@@ -22,7 +22,7 @@ public sealed class SwepHost
 	readonly List<CapEntityDevice> devices = new();
 	readonly Dictionary<CapEntityDevice, IrisComputer> scripted = new();
 	readonly Dictionary<Entity, CapEntityDevice> owners = new();
-	readonly Dictionary<CapEntityDevice, IrisApi> apis = new();
+	readonly Dictionary<Entity, IrisApi> apis = new();
 
 	SwepHost( WireWorld w )
 	{
@@ -31,6 +31,7 @@ public sealed class SwepHost
 		gw.OnSetWire += OnSetWire;
 		gw.OnBlastDamage += OnBlastDamage;
 		gw.StargateOf ??= StargateOf;
+		gw.OnRemoved += e => apis.Remove( e );
 		w.AddThinkHook( Key, Tick );
 	}
 
@@ -49,7 +50,6 @@ public sealed class SwepHost
 	public void Untrack( CapEntityDevice d )
 	{
 		devices.Remove( d );
-		apis.Remove( d );
 		if ( scripted.Remove( d, out var e ) )
 		{
 			owners.Remove( e );
@@ -108,9 +108,9 @@ public sealed class SwepHost
 	{
 		// the translated gates answer for themselves (stargate_base and its classes are scripted entities)
 		if ( e is StargateBase g ) return new GateApi( g );
-		if ( e.Backing == null || world.Game?.NodeOf( e.Backing ) is not CapEntityDevice d ) return null;
-		if ( d.Kind != CapKind.Iris ) return null;
-		if ( !apis.TryGetValue( d, out var api ) ) apis[d] = api = new IrisApi( this, d );
+		// the irises are the scripted stargate_iris / goauld_iris entities (Wire.Cap.Iris)
+		if ( e is not ( Wire.Cap.Iris.StargateIris or Wire.Cap.Iris.GoauldIris ) ) return null;
+		if ( !apis.TryGetValue( e, out var api ) ) apis[e] = api = new IrisApi( e );
 		return api;
 	}
 
@@ -137,29 +137,27 @@ public sealed class SwepHost
 		public void HitIris( Entity e, Vec3 pos, Vec3 dir ) { }
 	}
 
-	/// <summary>stargate_iris / goauld_iris (engine entities, <see cref="CapKind.Iris"/>) as the shim's <see cref="IStargateApi"/>.</summary>
+	/// <summary>stargate_iris / goauld_iris (scripted entities, Wire.Cap.Iris) as the shim's <see cref="IStargateApi"/>: the members the GDO and the iris computer read.</summary>
 	sealed class IrisApi : IStargateApi
 	{
-		readonly SwepHost h;
-		readonly CapEntityDevice d;
-		public IrisApi( SwepHost host, CapEntityDevice dev ) { h = host; d = dev; }
+		readonly Entity i;
+		public IrisApi( Entity iris ) { i = iris; }
 
 		public bool IsStargate => false;
 		public bool IsOpen => false;
 		public bool NewActive => false;
 		public bool Active => false;
 		public bool Outbound => false;
-		public double GetWire( string name, double def, bool output )
-			=> output && d.Outputs != null && d.Outputs.TryGetValue( name, out var o ) && o.Value is double v ? v : def;
+		public double GetWire( string name, double def, bool output ) => i.GetWire( name, def, output );
 		public bool NoxDialingType => false;
 		public Entity? Target => null;
 		public Entity? GetIris() => null;
-		public bool IsBlocked( int a, int b ) => d.ActiveFlag;
-		public void TriggerInput( string name, object? value ) => d.TriggerInput( name, value ?? 0.0, null );
-		public bool IsActivated => d.ActiveFlag;
-		public void Toggle() => d.IrisEntityToggle();
-		public bool IsBusy() => d.IrisBusy;
-		// stargate_iris ENT:HitIris: the hit sound and effect (the fx of IrisHost)
-		public void HitIris( Entity e, Vec3 pos, Vec3 dir ) => IrisHost.For( h.world ).Hit( d );
+		public bool IsBlocked( int a, int b ) => IsActivated;
+		public void TriggerInput( string name, object? value ) => i.TriggerInput( name, value );
+		// the field of the entity table (Entity.IsActivated asks this API when the field is not set)
+		public bool IsActivated => i["IsActivated"] is true;
+		public void Toggle() => i.Toggle();
+		public bool IsBusy() => i is Wire.Cap.Iris.StargateIris s ? s.IsBusy() : i is Wire.Cap.Iris.GoauldIris g && g.IsBusy();
+		public void HitIris( Entity e, Vec3 pos, Vec3 dir ) => i.HitIris( e, pos, dir );
 	}
 }

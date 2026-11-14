@@ -121,13 +121,11 @@ public sealed partial class CapVisual : Component
 
 	// ---- every machine: sounds and visuals from the changes ----
 
-	bool seeded, wasActive, wasOpen, wasIris, wasBusy;
+	bool seeded, wasActive, wasOpen, wasBusy;
 	int lastChevron;
 	string lastEntered = "";
 	bool everOpened;
 	SoundHandle loop, rollLoop;
-	GameObject iris;
-	SpriteRenderer irisSprite;
 	TimeSince sinceOpen = 999, sinceClose = 999;
 
 	void Snd( string path, float vol = 1f, float pitch = 1f ) => CapSound.Play( path, WorldPosition, vol, pitch );
@@ -140,14 +138,13 @@ public sealed partial class CapVisual : Component
 		{
 			// A device that appears already open (late join, reload): show it without the transition sounds.
 			seeded = true;
-			wasActive = Active; wasOpen = Open; wasIris = Kind == nameof( CapKind.Iris ) ? Active : IrisOn; wasBusy = Busy; lastChevron = Chevron; lastEntered = Entered;
+			wasActive = Active; wasOpen = Open; wasBusy = Busy; lastChevron = Chevron; lastEntered = Entered;
 			if ( Open ) sinceOpen = 999;
 		}
 		switch ( Kind )
 		{
 			case nameof( CapKind.Gate ): GateTick(); break;
 			case nameof( CapKind.Dhd ): DhdTick(); break;
-			case nameof( CapKind.Iris ): IrisTick( Active ); break;
 			case nameof( CapKind.Rings ): RingsTick(); break;
 			case nameof( CapKind.RingPanel ): PanelTick(); break;
 		}
@@ -155,7 +152,6 @@ public sealed partial class CapVisual : Component
 		FxTick();
 		if ( Kind != nameof( CapKind.Gate ) ) return;
 		HorizonTick();
-		IrisDiscTick();
 	}
 
 	bool RingClass => Class is "stargate_sg1" or "stargate_infinity" or "stargate_movie";
@@ -181,55 +177,7 @@ public sealed partial class CapVisual : Component
 			loop = null;
 		}
 		if ( !Active && wasActive && !wasOpen && !everOpened && !Open ) Snd( RingClass ? "stargate/dial_fail_sg1.mp3" : "stargate/dial_fail.mp3" );
-		if ( IrisOn != wasIris ) { Snd( IrisOn ? "stargate/iris_close.mp3" : "stargate/iris_open.mp3" ); }
-		wasActive = Active; wasOpen = Open; wasIris = IrisOn;
-	}
-
-	// ---- stargate_iris / goauld_iris: sounds of modules/iris.lua and modules/shield.lua ----
-	SoundHandle irisIdle;
-	TimeSince sinceIrisClose = 999;
-	float irisHideAt = -1;
-	ModelRenderer[] irisMeshes;
-
-	bool IrisShield => Class == "goauld_iris";
-
-	string IrisSnd( string kind ) => IrisShield
-		? kind switch { "open" => "stargate/iris_atlantis_open.mp3", "close" => "stargate/iris_atlantis_close.mp3", "hit" => "stargate/iris_atlantis_hit.mp3", _ => "stargate/iris_open_atlantis.mp3" }
-		: kind switch { "open" => "stargate/iris_open.mp3", "close" => "stargate/iris_close.mp3", _ => "stargate/iris_hit.mp3" };
-
-	void IrisTick( bool on )
-	{
-		irisMeshes ??= Components.GetAll<ModelRenderer>( FindMode.EverythingInSelfAndDescendants ).ToArray();
-		if ( on != wasIris )
-		{
-			wasIris = on;
-			if ( on )
-			{
-				// ANIM:Close: the model draws again, the close sound pitched 98..103 %
-				CapSound.Play( IrisSnd( "close" ), WorldPosition, 1f, Rand( 0.98f, 1.03f ) );
-				irisHideAt = -1;
-				foreach ( var m in irisMeshes ) if ( m.IsValid() ) m.Enabled = true;
-				sinceIrisClose = 0;
-			}
-			else
-			{
-				// ANIM:Open: the stargate_iris model hides after 3.6 s (animation), the shield at once; the shield idle loop fades out in 0.2 s
-				CapSound.Play( IrisSnd( IrisShield ? "energy" : "open" ), WorldPosition, 1f, Rand( 0.98f, 1.03f ) );
-				irisHideAt = IrisShield ? Time.Now : Time.Now + 3.6f;
-				irisIdle?.Stop( 0.2f ); irisIdle = null;
-			}
-		}
-		if ( irisHideAt >= 0 && Time.Now >= irisHideAt )
-		{
-			irisHideAt = -1;
-			foreach ( var m in irisMeshes ) if ( m.IsValid() ) m.Enabled = false;
-		}
-		// shield: the idle loop starts 1.5 s after closing
-		if ( on && IrisShield && irisIdle == null && sinceIrisClose > 1.5f && sinceIrisClose < 100f )
-		{
-			irisIdle = CapSound.Play( "stargate/iris_atlantis_loop.wav", WorldPosition, 1f, Rand( 0.98f, 1.03f ) );
-		}
-		if ( irisIdle.IsValid() ) irisIdle.Position = WorldPosition;
+		wasActive = Active; wasOpen = Open;
 	}
 
 	void RingsTick() => RingsFx();
@@ -307,21 +255,6 @@ public sealed partial class CapVisual : Component
 		return sp;
 	}
 
-	void IrisDiscTick()
-	{
-		float full = Radius * 1.75f;     // sprite size across: the horizon fills the inner ring
-		if ( IrisOn && iris == null )
-		{
-			irisSprite = MakeSprite( ref iris, "iris", new Color( 0.45f, 0.47f, 0.5f, 1f ), false, false );
-			iris.LocalPosition = Vector3.Forward * (0.5f / Math.Max( 0.0001f, WorldScale.x ));
-		}
-		if ( iris != null )
-		{
-			iris.Enabled = IrisOn;
-			irisSprite.Size = new Vector2( full * 1.02f );
-		}
-	}
-
 	protected override void OnDisabled()
 	{
 		loop?.Stop( 0.1f );
@@ -332,8 +265,6 @@ public sealed partial class CapVisual : Component
 	{
 		FxDestroy();
 		loop?.Stop( 0.1f );
-		irisIdle?.Stop( 0.1f );
 		HorizonDestroy();
-		if ( iris.IsValid() ) iris.Destroy();
 	}
 }

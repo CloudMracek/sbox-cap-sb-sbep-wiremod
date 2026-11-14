@@ -88,7 +88,6 @@ public sealed partial class CapVisual
 			case "atl_start": CapSound.Play( "tech/atlantis_transport.wav", WorldPosition ); Flash( WorldPosition + Vector3.Up * 60, 160, new Color( 0.6f, 0.85f, 1f ), 1.4f ); break;
 			case "eh_tp": if ( Scene.Camera is { } cam && (cam.WorldPosition - a).Length < 250 ) CapScreenFx.Teleport(); break;
 			case "eh_enter": EnterEffect( a, f, id, b.x > 0 ); break;
-			case "iris_hit": CapSound.Play( IrisSnd( "hit" ), WorldPosition, 1f, Rand( 0.98f, 1.03f ) ); break;
 			case "sg_super": SuperSegments( 0 ); CapSound.Play( "stargate/supergate/supergate.wav", WorldPosition, 1f ); break;
 			case "sg_segment": SuperSegments( id ); break;
 			case "sg_ring": RingSound( f ); break;
@@ -102,11 +101,36 @@ public sealed partial class CapVisual
 				break;
 			case "asgard_tp": AsgardFx( a, b ); break;
 			// the sounds the translated Lua emits (Entity:EmitSound): "snd:<path>", f = pitch / 100
+			// CSoundPatch of the translated Lua (CreateSound): "loop:<action>:<path>", f = pitch / 100
+			// GAP: only the irises play them; the loops of the gates are still those of GateTick (hand written), playing both would double them
+			case var n when n.StartsWith( "loop:" ): if ( Kind == nameof( CapKind.Iris ) ) SoundPatch( n, f ); break;
 			case var n when n.StartsWith( "snd:" ): CapSound.Play( n.Substring( 4 ), WorldPosition, 1f, f ); break;
 			case "ring_core": Flash( a, 600, new Color( 244 / 255f, 247 / 255f, 172 / 255f ), 1.0f, 1f ); break; // util.Effect("transportcore")
 			case var n when n.StartsWith( "ringmat:" ): RingMaterial( n ); break; // ring_ring:ChangeMaterial
 			case "ring_flash": if ( Scene.Camera is { } rcam && (rcam.WorldPosition - a).Length < 250 ) CapScreenFx.Teleport(); break;
 			case "ring_laser": RingLaser( a, b, f ); break;
+		}
+	}
+
+	readonly Dictionary<string, SoundHandle> patches = new();
+
+	/// <summary>CSoundPatch:Play / PlayEx / Stop / FadeOut / ChangePitch of a patch the Lua made on this device's entity.</summary>
+	void SoundPatch( string name, float pitch )
+	{
+		var rest = name.Substring( 5 );
+		var colon = rest.IndexOf( ':' );
+		if ( colon < 0 ) return;
+		string action = rest.Substring( 0, colon ), path = rest.Substring( colon + 1 );
+		patches.TryGetValue( path, out var h );
+		switch ( action )
+		{
+			case "play":
+				h?.Stop( 0.05f );
+				patches[path] = CapSound.Play( path, WorldPosition, 1f, pitch );
+				break;
+			case "stop": h?.Stop( 0.05f ); patches.Remove( path ); break;
+			case "fadeout": h?.Stop( 0.2f ); patches.Remove( path ); break; // CSoundPatch:FadeOut(0.2)
+			case "pitch": if ( h.IsValid() ) h.Pitch = pitch; break;
 		}
 	}
 

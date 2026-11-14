@@ -83,7 +83,9 @@ public partial class Entity
 
 	public void Spawn() { World.Enter(); if ( Backing is IGamePlayer pl ) { pl.Respawn(); return; } /* Player:Spawn() */ SetupDataTables(); Initialize(); World.Announce( this ); }
 	public void Activate() { }
-	public virtual void Remove()
+	public virtual void Remove() => NativeRemove();
+	/// <summary>The engine's own Entity:Remove, which a scripted class that defines ENT:Remove (goauld_iris) overrides; the engine calls this when the entity goes away.</summary>
+	public void NativeRemove()
 	{
 		if ( removed || removing ) return;
 		World.Enter();

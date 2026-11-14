@@ -23,7 +23,7 @@ DhdDialPanel
 .dhd-body { flex-direction: column; flex-grow: 1; padding: 6px 10px 10px 10px; position: relative; gap: 4px; }
 .dhd-head { position: absolute; left: 10px; top: 4px; color: #000000; font-size: 15px; }
 .dhd-head.shadow { left: 12px; top: 6px; color: #000000; }
-.dhd-head:last-of-type { color: #ffffff; left: 10px; top: 4px; }
+.dhd-head.front { color: #ffffff; left: 10px; top: 4px; }
 .dhd-bar { flex-direction: row; align-items: center; gap: 4px; margin-top: 26px; height: 22px; }
 .dhd-lbl { color: #e6e6e6; }
 .dhd-search { width: 110px; height: 20px; background-color: #ffffff; color: #000000; padding: 0px 3px; }

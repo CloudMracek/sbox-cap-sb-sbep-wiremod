@@ -18,7 +18,7 @@
         </div>
         <div class="dhd-body">
             <label class="dhd-head shadow">Dialling</label>
-            <label class="dhd-head">Dialling</label>
+            <label class="dhd-head front">Dialling</label>
             <div class="dhd-bar">
                 <label class="dhd-lbl">Search:</label>
                 <TextEntry class="dhd-search" Value=@Search OnTextEdited=@( (string t) => { Search = t ?? ""; searchTyped = Time.Now; } ) tooltip="Enter Parts of the Address or Name to find a Stargate" />
@@ -129,6 +129,7 @@
     void Close()
     {
         Mouse.Visibility = MouseVisibility.Auto;
+        InputFocus.Clear(); // a focused address entry would keep eating the spawnmenu key (Q) after the panel is gone
         if ( dhd.IsValid() ) dhd.MenuRows -= OnRows;
         GameObject.Destroy();
     }

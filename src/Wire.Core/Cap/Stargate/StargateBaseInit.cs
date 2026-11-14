@@ -120,6 +120,16 @@ public abstract partial class StargateBase : Entity
 	public Entity?[] Chevron = new Entity?[10];
 	public new bool GateSpawnerSpawned;
 	public bool Cooldown, jammed;
+	/// <summary>
+	/// GAP: stargate_orlin JammingGates (and StarGate.JamRemoteGate) rebind instance functions in Lua (gate.Close = DummyFunction, gate.backups.Close = the old one).
+	/// A C# method cannot be rebound per instance, so each of these functions starts with the test of its flag (the flag is the rebinding, restoring the
+	/// backup is clearing it). gate.AcceptInput = DummyFunction has no flag: stargate_base defines no ENT:AcceptInput, so the dummy changes nothing.
+	/// </summary>
+	public bool DummyClose, DummyOpen, DummyEmergencyShutdown, DummyDeactivateStargate, DummyActivateStargate;
+	/// <summary>self.auto_close (never read by stargate_base; stargate_orlin JammingGates saves and clears it)</summary>
+	public object? auto_close;
+	/// <summary>gate.backups of JammingGates / StarGate.JamRemoteGate (only auto_close is a value; the functions are the Dummy* flags)</summary>
+	public GateBackups? backups;
 	/// <summary>self.LockedMDHD (a mobile DHD that is locked to this gate)</summary>
 	public Entity? LockedMDHD;
 	/// <summary>self.SparkEnt</summary>
@@ -1195,4 +1205,10 @@ public abstract partial class StargateBase : Entity
 
 		StarGate.WireRD.PostEntityPaste( this, ply, Ent, CreatedEntities );
 	}
+}
+
+/// <summary>gate.backups = {} of JammingGates.</summary>
+public sealed class GateBackups
+{
+	public object? auto_close;
 }

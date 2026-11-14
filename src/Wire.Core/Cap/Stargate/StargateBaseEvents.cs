@@ -247,6 +247,7 @@ public abstract partial class StargateBase
 	//################# Close wormhole (effect) @aVoN
 	public void Close( bool ignore = false )
 	{
+		if ( DummyClose ) return; // gate.Close = DummyFunction (stargate_orlin JammingGates)
 		if ( !IsValid( this ) ) return;
 		StopActions();
 		// Remove the EH
@@ -288,8 +289,9 @@ public abstract partial class StargateBase
 	}
 
 	//################# Openes the gate (creates the event horizon) @aVoN
-	public void Open()
+	public virtual void Open()
 	{
+		if ( DummyOpen ) return; // gate.Open = DummyFunction (stargate_orlin JammingGates)
 		if ( !IsValid( this ) ) return;
 		var e = (IGateEventHorizon)ents.Create( "event_horizon" )!;
 		var ee = (Entity)e;
@@ -325,6 +327,7 @@ public abstract partial class StargateBase
 	//################# Emergency shutdown of the gate @aVoN
 	public void EmergencyShutdown( bool dont_clear_address = false, bool instant_stop = false )
 	{
+		if ( DummyEmergencyShutdown ) return; // gate.EmergencyShutdown = DummyFunction (stargate_orlin JammingGates)
 		if ( !IsOpen )
 		{
 			StopActions(); // Stop all previous actions
@@ -367,6 +370,7 @@ public abstract partial class StargateBase
 	//################# Deactivates the stargate, when it's opened @aVoN
 	public void DeactivateStargate( bool ignore = false )
 	{
+		if ( DummyDeactivateStargate ) return; // gate.DeactivateStargate = DummyFunction (stargate_orlin JammingGates)
 		if ( IsOpen && !Dialling && ( Outbound || ignore ) )
 		{
 			if ( IsValid( Target ) )
@@ -394,6 +398,7 @@ public abstract partial class StargateBase
 	//#################  Run the dial process, activate the gate ETC @aVoN
 	public void ActivateStargate( bool inbound = false, bool fast = false )
 	{
+		if ( DummyActivateStargate ) return; // gate.ActivateStargate = DummyFunction (stargate_orlin JammingGates)
 		var e = Target; // Quick reference (keeps code shorter)
 		var fail = false;
 		var busy = false;

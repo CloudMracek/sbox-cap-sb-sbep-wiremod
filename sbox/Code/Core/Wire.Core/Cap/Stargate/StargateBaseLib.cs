@@ -1748,7 +1748,7 @@ public abstract partial class StargateBase
 	// !!!!!ONLY USE THESE FUNCTIONS FOR YOUR SCRIPTS!!!!!!!
 
 	//################# Dials a gate direcly (mode means: true = DHD like, false = SGC-Computer like) @aVoN
-	public void DialGate( string address, bool mode = false )
+	public virtual void DialGate( string address, bool mode = false )
 	{
 		var allow_override_dial = false;
 		// Someone dials in. Are we getting dialled slowly? If yes, allow dialling out (and abort the dial-in)

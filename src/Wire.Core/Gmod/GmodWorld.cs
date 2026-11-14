@@ -50,6 +50,9 @@ public sealed partial class GmodWorld
 	public event Action<string, Entity?, IReadOnlyList<object>>? OnUmsg;
 	/// <summary>Entity:SetWire(name, value) (the wire output of the entity).</summary>
 	public event Action<Entity, string, object?>? OnSetWire;
+	/// <summary>Wire_CreateInputs / Wire_CreateOutputs / Wire_AdjustInputs / Wire_AdjustOutputs on an entity: (entity, outputs, adjust).</summary>
+	public event Action<Entity, bool, bool>? OnWirePorts;
+	internal void RaiseWirePorts( Entity e, bool outputs, bool adjust ) => OnWirePorts?.Invoke( e, outputs, adjust );
 	/// <summary>Entity:Fire(input, param): the skin input and friends on an entity the engine owns.</summary>
 	public event Action<Entity, string, string, double>? OnFire;
 	/// <summary>Entity:ResetSequence(seq): the name of the sequence (Entity:LookupSequence).</summary>

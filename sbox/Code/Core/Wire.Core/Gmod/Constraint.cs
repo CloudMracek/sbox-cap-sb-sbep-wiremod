@@ -15,7 +15,17 @@ public sealed class ConstraintRel
 	public string Type = "";
 	public Entity A = null!, B = null!;
 	public IGameConstraint? Engine;
+	/// <summary>The constraint entity the script got from constraint.Weld.</summary>
+	public Constraint? Obj;
 	public bool IsValid() => (A.IsWorld() || A.IsValid()) && (B.IsWorld() || B.IsValid());
+}
+
+/// <summary>A row of constraint.FindConstraints: { Type, Ent1, Ent2, Constraint }.</summary>
+public sealed class ConstraintInfo
+{
+	public string Type = "";
+	public Entity Ent1 = null!, Ent2 = null!;
+	public Constraint Constraint = null!;
 }
 
 public sealed partial class GmodWorld
@@ -64,8 +74,18 @@ public static partial class constraint
 		var rel = w.AddRelation( "Weld", a, b, engine );
 		if ( nocollide ) NoCollide( a, b, bone1, bone2 );
 		var c = new Constraint();
+		rel.Obj = c;
 		c.OnRemoved = () => { engine?.Remove(); w.RemoveRelation( rel ); };
 		return c;
+	}
+
+	/// <summary>constraint.FindConstraints(ent, type): the constraints of the type on the entity (Ent1, Ent2, Constraint of the Lua table).</summary>
+	public static List<ConstraintInfo> FindConstraints( Entity e, string type )
+	{
+		var ret = new List<ConstraintInfo>();
+		foreach ( var r in e.World.Relations )
+			if ( r.Type == type && (r.A == e || r.B == e) && r.Obj != null ) ret.Add( new ConstraintInfo { Type = type, Ent1 = r.A, Ent2 = r.B, Constraint = r.Obj } );
+		return ret;
 	}
 
 	/// <summary>The constraints of an entity: the relations of the shim and the ones the engine lists (ent.Constraints).</summary>

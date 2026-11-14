@@ -148,13 +148,31 @@ public static partial class Gmod
 	/// <summary>Wire_CreateInputs(ent, names): the wire inputs of the entity; the table is the one the entity keeps as self.Inputs ({ Name = ... } per input).</summary>
 	public static List<Dictionary<string, object?>> Wire_CreateInputs( Entity ent, string[] names )
 	{
+		ent.WireInputNames.Clear(); // the ports replace the ones the entity had
 		ent.CreateWireInputs( names );
+		ent.World?.RaiseWirePorts( ent, false, false );
 		return names.Select( n => new Dictionary<string, object?> { ["Name"] = WirePortName( n ) } ).ToList();
+	}
+	/// <summary>Wire_AdjustInputs(ent, names): the inputs of the entity become the names (ports that stay keep their links).</summary>
+	public static void Wire_AdjustInputs( Entity ent, IEnumerable<string> names )
+	{
+		ent.WireInputNames.Clear();
+		ent.CreateWireInputs( names.ToArray() );
+		ent.World?.RaiseWirePorts( ent, false, true );
+	}
+	/// <summary>Wire_AdjustOutputs(ent, names).</summary>
+	public static void Wire_AdjustOutputs( Entity ent, IEnumerable<string> names )
+	{
+		ent.WireOutputNames.Clear();
+		ent.CreateWireOutputs( names.ToArray() );
+		ent.World?.RaiseWirePorts( ent, true, true );
 	}
 	/// <summary>Wire_CreateOutputs(ent, names): the wire outputs of the entity (self.Outputs).</summary>
 	public static List<Dictionary<string, object?>> Wire_CreateOutputs( Entity ent, string[] names )
 	{
+		ent.WireOutputNames.Clear();
 		ent.CreateWireOutputs( names );
+		ent.World?.RaiseWirePorts( ent, true, false );
 		return names.Select( n => new Dictionary<string, object?> { ["Name"] = WirePortName( n ) } ).ToList();
 	}
 }

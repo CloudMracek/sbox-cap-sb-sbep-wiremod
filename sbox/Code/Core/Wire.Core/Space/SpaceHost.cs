@@ -32,6 +32,7 @@ public sealed class SpaceHost
 		CAF2.Of( w );
 		gw.OnEmitSound += OnEmitSound;
 		gw.OnSetWire += OnSetWire;
+		gw.OnWirePorts += OnWirePorts;
 		w.AddThinkHook( Key, Sync );
 	}
 
@@ -118,6 +119,14 @@ public sealed class SpaceHost
 	void OnEmitSound( Entity e, string path, double level, double pitch )
 	{
 		if ( owners.ContainsKey( e ) ) e.Backing?.EmitSound( path, (int)level, pitch, null );
+	}
+
+	/// <summary>Wire_CreateInputs / Wire_AdjustInputs and the outputs ones, called after the entity was spawned (the door controller does when its doors change).</summary>
+	void OnWirePorts( Entity e, bool outputs, bool adjust )
+	{
+		if ( !owners.TryGetValue( e, out var d ) ) return;
+		if ( outputs ) { if ( adjust ) WireLib.AdjustOutputs( d, e.WireOutputNames ); else WireLib.CreateOutputs( d, e.WireOutputNames ); }
+		else { if ( adjust ) WireLib.AdjustInputs( d, e.WireInputNames ); else WireLib.CreateInputs( d, e.WireInputNames ); }
 	}
 
 	void OnSetWire( Entity e, string name, object? value )

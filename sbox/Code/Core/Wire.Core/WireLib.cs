@@ -28,7 +28,7 @@ public sealed class OutputIterator
 }
 
 /// <summary>Port of lua/wire/server/wirelib.lua (ports, links, propagation).</summary>
-public static class WireLib
+public static partial class WireLib
 {
 	/// <summary>"Name (Description) [TYPE]" parsing with fallbacks, as ParsePortName.</summary>
 	public static (string Name, string? Desc, string Type) ParsePortName( string nameDescType, string fallbackType, string? fallbackDesc )

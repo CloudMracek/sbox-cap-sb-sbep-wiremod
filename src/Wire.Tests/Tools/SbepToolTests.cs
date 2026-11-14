@@ -192,13 +192,13 @@ public class SbepToolTests
 		var env = Mk( "sbep_door" );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( null, new Vec3( 5, 6, 7 ), Up ) ) );
 		var e = env.Made.Single();
-		var dc = (SbepDoorController)env.Devices[e];
+		var dc = (Wire.Space.Sbep.SbepBaseDoorController)((Wire.Space.SpaceDevice)env.Devices[e]).Scripted!;
 		Assert.Equal( "models/smallbridge/panels/sbpaneldoor.mdl", e.Model );
 		Assert.Equal( new Vec3( 5, 6, 10 ), e.Pos );
 		Assert.True( dc.EnableUse );
 		Assert.True( dc.EnableWire );
 		Assert.NotEmpty( dc.DT );
-		Assert.Equal( 1 + dc.DT.Count, env.Undos.Single().Count );
+		Assert.Equal( 1, env.Undos.Single().Count ); // the doors are shim entities (GAP: no engine entity for the undo)
 	}
 
 	[Fact]
@@ -213,16 +213,18 @@ public class SbepToolTests
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
 		var e = env.Made[0];
 		Assert.Equal( 3, e.Skin );
-		Assert.False( ((SbepDoorController)env.Devices[e]).EnableWire );
+		Assert.False( ((Wire.Space.Sbep.SbepBaseDoorController)((Wire.Space.SpaceDevice)env.Devices[e]).Scripted!).EnableWire );
 	}
 
 	[Fact]
 	public void DoorToolRightClickCyclesTheDoorClass()
 	{
 		var env = Mk( "sbep_door" );
-		var door = new SbepDoor( env.World );
-		Assert.True( door.SetDoorType( "Door_AnimS1" ) );
-		var e = Prop( env, "sbep_base_door", dev: door );
+		var e = Prop( env, "sbep_base_door" );
+		var sd = new Wire.Space.SpaceDevice( env.World, "sbep_base_door" );
+		env.Devices[e] = sd;
+		var door = (Wire.Space.Sbep.SbepBaseDoor)sd.Scripted!;
+		door.SetDoorType( "Door_AnimS1" );
 		var before = door.GetDoorClass();
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( e, Vec3.Zero, Up ) ) );
 		Assert.NotEqual( before, door.GetDoorClass() );

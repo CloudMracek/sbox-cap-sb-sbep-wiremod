@@ -213,11 +213,17 @@ public partial class Entity
 	public void EmitSound( string path, double level = 75, double pitch = 100 ) => World.RaiseSound( this, path, level, pitch );
 
 	// ---- animation ----
-	static readonly List<string> sequences = new();
+	/// <summary>The sequences of the models: 0 is the sequence a model starts with (the idle one), the names it was asked for follow.</summary>
+	static readonly List<string> sequences = new() { "" };
+	int sequence;
 	/// <summary>Entity:LookupSequence(name): the id of the sequence (the shim numbers the names it has seen).</summary>
 	public int LookupSequence( string name ) { var i = sequences.IndexOf( name ); if ( i < 0 ) { sequences.Add( name ); i = sequences.Count - 1; } return i; }
 	/// <summary>Entity:ResetSequence(seq).</summary>
-	public void ResetSequence( int seq ) => World.RaiseSequence( this, sequences[seq] );
+	public void ResetSequence( int seq ) { sequence = seq; World.RaiseSequence( this, sequences[seq] ); }
+	/// <summary>Entity:GetSequence(): the sequence the last ResetSequence started (0 before one).</summary>
+	public int GetSequence() => sequence;
+	/// <summary>Entity:SkinCount(): the number of skins of the model (an entity without an engine entity has none).</summary>
+	public int SkinCount() => Backing?.SkinCount() ?? 0;
 
 	// ---- networked vars ----
 	public void SetNWInt( string k, int v ) => SetNW( k, v );

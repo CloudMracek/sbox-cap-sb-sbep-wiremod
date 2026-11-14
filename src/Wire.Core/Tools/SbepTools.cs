@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Wire.Entities;
+using Wire.Space;
+using Wire.Space.Sbep;
 
 namespace Wire.Tools;
 
@@ -252,24 +254,27 @@ public sealed class SbepDoorTool : SbepTool
 			return false;
 		}
 		var model = Info( "model" );
+		// local ent = ents.Create( "sbep_base_door_controller" ) ... ent:Spawn() ent:Activate()
+		// the controller is the scripted entity standing on the device that MakeWireEnt spawns
 		var ent = Env.MakeWireEnt( "sbep_base_door_controller", trace.HitPos, default, model, NoSettings2 );
-		if ( ent == null || Dev( ent ) is not SbepDoorController dc ) return false;
-		dc.Model = model;
-		ent.SetSkin( (int)Num( "skin" ) );
-		dc.Skin = (int)Num( "skin" );
+		if ( ent == null || Dev( ent ) is not SpaceDevice sd || sd.Scripted is not SbepBaseDoorController dc ) return false;
+		dc.SetModel( model );
+		dc.SetSkin( (int)Num( "skin" ) );
 		dc.SetUsable( Num( "enableuse" ) == 1 );
 		Env.SetPos( ent, trace.HitPos - new Vec3( 0, 0, Env.ObbMins( ent ).Z ) );
 		dc.AddDoors();
 		dc.MakeWire( Num( "wire" ) == 1 );
-		UndoEntities( "SBEP Door", ent, dc.DT );
+		// undo.AddEntity( ent ) and one undo.AddEntity( v ) per door of ent.DT
+		// GAP: the doors are entities of the shim without an engine entity, the undo list holds the controller; its OnRemove removes the doors.
+		UndoEntities( "SBEP Door", ent, null );
 		return true;
 	}
 
 	public override bool RightClick( TraceResult trace )
 	{
 		if ( !trace.Hit || !Valid( trace.Entity ) || trace.Entity!.ClassName != "sbep_base_door" ) return false;
-		if ( Dev( trace.Entity ) is not SbepDoor door ) return false;
-		door.SetDoorClass( door.GetDoorClass() + 1 );
+		if ( Dev( trace.Entity ) is not SpaceDevice dd || dd.Scripted is not SbepBaseDoor door ) return false;
+		door.SetDoorClass( (door.GetDoorClass() ?? 0) + 1 );
 		return true;
 	}
 }

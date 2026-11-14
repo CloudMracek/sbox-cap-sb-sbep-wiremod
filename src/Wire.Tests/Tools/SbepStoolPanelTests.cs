@@ -101,4 +101,19 @@ public class SbepStoolPanelTests
 		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, new Vec3( 0, 0, 1 ) ) ) );
 		Assert.Contains( "Cannot be both unusable and unwireable.", env.Notes );
 	}
+
+	[Theory]
+	[InlineData( "gyropod_advanced", "SBEP Gyro-Pod (Advanced)", "BASIC INSTRUCTIONS\n\n1:   Left Click to create a Gyro-Pod." )]
+	[InlineData( "wireless_gyropod", "Wireless Gyropod", "BASIC INSTRUCTIONS\n\n1:  Press Left-Click to create a gyropod." )]
+	public void GyropodPanelsHoldTheThreeInstructionLabels( string tool, string name, string start )
+	{
+		var (_, p) = Build( tool );
+		Assert.Equal( name, p.Name );
+		Assert.Equal( 10, p.Spacing );
+		Assert.Equal( 3, p.Controls.Count );
+		Assert.All( p.Controls, c => Assert.Equal( "Label", c.Type ) );
+		Assert.StartsWith( start, (string)p.Controls[0].Data["Text"]! );
+		Assert.Equal( "Basic Instructions3", p.Controls[2].Data["Description"] );
+		Assert.Contains( "Credit goes to", (string)p.Controls[2].Data["Text"]! );
+	}
 }

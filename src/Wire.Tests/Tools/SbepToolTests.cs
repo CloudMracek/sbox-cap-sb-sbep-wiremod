@@ -66,8 +66,9 @@ public class SbepToolTests
 		Assert.Empty( env.Made );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
 		var pod = env.Made[0];
-		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( pod, pod.Pos, Up ) ) ); // clicking your own pod does nothing
-		Assert.Single( env.Made );
+		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( pod, pod.Pos, Up ) ) );
+		// gyropod_advanced: clicking your own pod does nothing. wireless_gyropod.lua compares GetTable().pl but ConstructGyropod stores owner, so the original spawns another pod
+		Assert.Equal( tool == "gyropod_advanced" ? 1 : 2, env.Made.Count );
 	}
 
 	[Fact]

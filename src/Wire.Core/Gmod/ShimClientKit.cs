@@ -77,6 +77,9 @@ public sealed class PanelLine
 	public PanelLine( string[] c ) { cols = c; Columns = new PanelCells( c.Select( t => new Panel { Class = "DListViewLabel", Text = t } ).ToList() ); }
 	/// <summary>Line:GetColumnText(i): 1 based.</summary>
 	public string GetColumnText( int i ) => i >= 1 && i <= cols.Length ? cols[i - 1] : "";
+	/// <summary>The Lua fields a script puts on a line (node.res = v).</summary>
+	public readonly Dictionary<string, object?> Fields = new();
+	public object? this[string key] { get => Fields.TryGetValue( key, out var v ) ? v : null; set => Fields[key] = value; }
 }
 
 /// <summary>Matrix() with the Scale call the SWEP Construction Kit uses.</summary>

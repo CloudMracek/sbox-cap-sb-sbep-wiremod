@@ -11,10 +11,10 @@ using static Wire.Gmod.GmodConst;
 namespace Wire.Space.Ent;
 
 /// <summary>
-/// lua/entities/other_screen/shared.lua and init.lua: the Life Support Screen. cl_init.lua is the client side (the menu of the
-/// LS_Open_Screen_Menu / LS_Add_ScreenResource / LS_Remove_ScreenResource messages; not translated here).
+/// lua/entities/other_screen/shared.lua and init.lua: the Life Support Screen. cl_init.lua is the client side (OtherScreenClInit.cs: the menu of the
+/// LS_Open_Screen_Menu / LS_Add_ScreenResource / LS_Remove_ScreenResource messages).
 /// </summary>
-public class OtherScreen : BaseRd3Entity
+public partial class OtherScreen : BaseRd3Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

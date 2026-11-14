@@ -9,10 +9,10 @@ using static Wire.Gmod.GmodConst;
 namespace Wire.Space.Ent;
 
 /// <summary>
-/// lua/entities/other_probe/shared.lua and init.lua: the Atmospheric Probe. cl_init.lua is the client side (language entry "Environment Probe",
-/// DoNormalDraw; not translated here).
+/// lua/entities/other_probe/shared.lua and init.lua: the Atmospheric Probe. cl_init.lua is the client side (OtherProbeClInit.cs: language entry "Environment Probe",
+/// DoNormalDraw).
 /// </summary>
-public class OtherProbe : BaseRd3Entity
+public partial class OtherProbe : BaseRd3Entity
 {
 	// shared.lua
 	// ENT.Type = "anim"

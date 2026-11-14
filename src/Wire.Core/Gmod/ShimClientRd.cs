@@ -43,6 +43,15 @@ public static partial class Gmod
 		ClientDraw.Log( $"AddWorldTip({entindex},{text.Replace( "\n", "\\n" )},{dieTime})" );
 	}
 
+	/// <summary>string.format("%g", v): six significant digits (glibc), "inf", "-inf", "nan" like <see cref="Lua.Num"/>.</summary>
+	public static string StringFormatG( double v )
+	{
+		if ( double.IsNaN( v ) ) return double.IsNegative( v ) ? "-nan" : "nan";
+		if ( v == 0 ) return double.IsNegative( v ) ? "-0" : "0";
+		if ( double.IsInfinity( v ) ) return v > 0 ? "inf" : "-inf";
+		return (v < 0 ? "-" : "") + CPrintf.G( Math.Abs( v ), 6 );
+	}
+
 	/// <summary>string.Explode(separator, str): split at every plain occurrence of the separator (an empty separator splits into characters).</summary>
 	public static string[] StringExplode( string separator, string str ) =>
 		separator == "" ? str.Select( c => c.ToString() ).ToArray() : str.Split( separator );

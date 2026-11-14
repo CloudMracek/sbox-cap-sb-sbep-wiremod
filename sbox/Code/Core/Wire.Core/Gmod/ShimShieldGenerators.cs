@@ -59,6 +59,10 @@ public static partial class math
 	public static double ceil( double v ) => Math.Ceiling( v );
 	public static double floor( double v ) => Math.Floor( v );
 	public static double exp( double v ) => Math.Exp( v );
+	public static double sin( double v ) => Math.Sin( v );
+	public static double cos( double v ) => Math.Cos( v );
+	/// <summary>math.rad(deg)</summary>
+	public static double rad( double deg ) => deg * Math.PI / 180.0;
 	public static double Round( double v ) => Math.Floor( v + 0.5 );
 	/// <summary>math.random(m, n): an integer in [m, n].</summary>
 	public static int random( int m, int n ) => Random.Shared.Next( m, n + 1 );

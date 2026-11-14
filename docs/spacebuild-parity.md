@@ -51,7 +51,7 @@ Plan (dependency order):
 | caf/core/shared/sh_general_caf.lua | 273 | Space/Caf/ShGeneralCaf.cs | CAF2 partial class | translated 1:1 |
 | caf/core/shared/tool_helpers.lua | 521 | - | CAF framework / API | missing |
 | caf/core/shared/tool_manifest.lua | 41 | - | CAF framework / API | missing |
-| caf/languagevars/defaults.lua | 410 | - | CAF framework / API | missing |
+| caf/languagevars/defaults.lua | 410 | Space/Caf/LanguageVarsDefaults.cs | CAF.LANGUAGE en/nl/de/pt-BR | translated 1:1 |
 | caf/stools/ls3_energysystems.lua | 491 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
 | caf/stools/ls3_energysystems/extra_co2_gens.lua | 25 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
 | caf/stools/ls3_energysystems/extra_fusion_gens.lua | 41 | Tools/CafTool.cs + CafData.cs / CafExtras.cs / RdLinkTools.cs | device menus as data | written-by-reading |
@@ -259,3 +259,4 @@ Plan (dependency order):
   - Gaps: ClearEntities only removes shim entities (ents.GetByIndex); RD.Beam_* / BuildDupeInfo / ApplyDupeInfo work on shim `Entity` only (the WireNode devices have no EntityMods/NW vars yet); saverestore is an in-memory buffer; the umsg/ClearNets and UpdateNetworksAndEntities are as in the Lua (commented out / nil).
 - RD helper modules: rdentitydata, rdnetwork, rdresource translated (Space/Rd). rdresource.lua declares module("RDNetwork"), so it shares the partial class RDNetwork; its Create(resource) is told from Create() by argument. Not referenced by any entity yet.
 - CAF module loader: module_loader.lua translated (Space/Caf/ModuleLoader.cs; Entity metatable methods getCustomArmor/setCustomArmor/WaterLevel2 as extension methods) with the modules it requires: ArrayList, HashMap, caf_util, Json, CustomArmor, CustomAttack. Shim gained `type`, `Truthy` and the `table` library (Gmod/ShimLua.cs). `CAF2.Includes` now runs in the Lua loop order (core/server, languagevars, addons/server). Quirks kept: HashMap custom key check never works (self.func vs self.keyfunc), ArrayList.AddAll without an index errors, `tmp` globals.
+- languagevars/defaults.lua translated (Space/Caf/LanguageVarsDefaults.cs, all four language tables in file order); registered in CAF2.Includes, GetLangVar now answers from it.

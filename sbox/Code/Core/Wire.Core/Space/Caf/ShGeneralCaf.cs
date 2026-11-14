@@ -125,7 +125,7 @@ public sealed partial class CAF2
 	// END CAF Custom Status Saving
 
 	public string currentlanguage = "";
-	/// <summary>CAF2.LANGUAGE[language][name] (lua/caf/languagevars/defaults.lua, not translated yet: empty, so GetLangVar answers the name).</summary>
+	/// <summary>CAF2.LANGUAGE[language][name] (filled by lua/caf/languagevars/defaults.lua, LanguageVarsDefaults.cs).</summary>
 	public Dictionary<string, Dictionary<string, string>>? LANGUAGE;
 
 	void ShGeneralCaf_Load()

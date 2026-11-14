@@ -69,3 +69,15 @@ public class CafModulesTests
 		Assert.True( keys.IndexOf( "caf/core/server/module_loader.lua" ) < keys.IndexOf( "caf/addons/server/resourcedistribution.lua" ) );
 	}
 }
+
+public class LanguageVarsTests
+{
+	[Fact]
+	public void DefaultsFillCafLanguage()
+	{
+		var caf = CAF2.Of( Sp.W() );
+		Assert.Equal( 4, caf.LANGUAGE!.Count );
+		Assert.Equal( "Custom Addon Framework Menu", caf.LANGUAGE["en"]["caf_menu_title"] );
+		Assert.Equal( "Esse Stool não está ativo", caf.LANGUAGE["pt-BR"]["caf_stool_disabled"] );
+	}
+}

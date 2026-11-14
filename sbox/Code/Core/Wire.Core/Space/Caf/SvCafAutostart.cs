@@ -77,6 +77,7 @@ public sealed partial class CAF2
 	public static readonly SortedDictionary<string, Action<CAF2>> Includes = new( new IncludeOrder() )
 	{
 		["caf/core/server/module_loader.lua"] = ModuleLoader.Include,
+		["caf/languagevars/defaults.lua"] = LanguageVarsDefaults.Include,
 		["caf/addons/server/resourcedistribution.lua"] = RD.Include,
 	};
 

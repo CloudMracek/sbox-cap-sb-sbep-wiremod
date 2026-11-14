@@ -18,7 +18,7 @@ public static partial class GmodConst
 public static partial class StarGate
 {
 	/// <summary>StarGate.CAP_SGConvars (lua/stargate/server/convars.lua): name -> default.</summary>
-	public static readonly Dictionary<string, double> CAP_SGConvars = new();
+	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, double> CAP_SGConvars = new();
 
 	/// <summary>
 	/// The sgconvars loop of lua/stargate/server/convars.lua: CreateConVar(val[1], tostring(val[2]), flags) of every entry ("From stargate group

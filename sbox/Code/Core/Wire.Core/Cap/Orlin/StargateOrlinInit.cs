@@ -151,7 +151,7 @@ public partial class StargateOrlin
 	}
 
 	/// <summary>The body of SpawnFunction after ang and pos are known (the host spawns a gate without a player's trace through it).</summary>
-	public static StargateOrlin SpawnFunctionAt( Vec3 pos, Ang ang )
+	public static StargateOrlin SpawnFunctionAt( Vec3 pos, Ang ang, IGameEntity? backing = null )
 	{
 		var e0 = ents.Create( "ramp" );
 		e0.SetModel( "models/ZsDaniel/minigate-ramp/ramp.mdl" );
@@ -167,8 +167,8 @@ public partial class StargateOrlin
 		{
 			phys0.EnableMotion( false );
 		}
-		var e = (StargateOrlin)ents.Create( "stargate_orlin" );
-		e.SetPos( pos );
+		var e = backing == null ? (StargateOrlin)ents.Create( "stargate_orlin" ) : GmodWorld.Current.Attach<StargateOrlin>( "stargate_orlin", backing ); // the engine entity of a spawned device stands for the scripted one
+		if ( backing == null ) e.SetPos( pos );
 		e.DrawShadow( true );
 		e.Spawn();
 		e.Activate();
@@ -176,7 +176,7 @@ public partial class StargateOrlin
 		e.SetGateName( "Stargate Orlin" );
 		e.SetGateGroup( "M@" );
 		//e:SetGateAddress("ORLIN0")
-		e.SetAngles( ang );
+		if ( backing == null ) e.SetAngles( ang ); // the pose of an attached gate is its engine entity's
 		e.SetWire( "Dialing Mode", -1 );
 		constraint.NoCollide( RampClass, e, 0, 0 );
 		//timer.Simple(0.5,function()

@@ -55,25 +55,39 @@ public sealed partial class CapVisual : Component
 		Entered = d.DialString ?? "";
 		DhdLit = d.DhdLit ?? ""; DhdFlags = d.DhdFlags;
 		HostFx( d );
-		if ( d.Kind == CapKind.Gate && Wire.Cap.Stargate.StargateHost.For( d.World ).GateOf( d ) is { } g ) { Radius = (float)g.Radius; OpenDelay = (float)g.Data.OpeningDelay; OpenTime = (float)g.Data.OpenTime; KawooshKind = g.Data.Kawoosh; GateInfo = GateInfoLine( d, g ); GateBlockedFlag = d.BlockedGate; }
+		if ( d.Kind == CapKind.Gate && Wire.Cap.Stargate.GateHost.For( d.World ).GateOf( d ) is { } g )
+		{
+			// ENT.EventHorizonData of the translated gate (shared.lua) and the BoundingRadius the horizon is sized by
+			Radius = (float)g.BoundingRadius(); OpenDelay = (float)g.EventHorizonData.OpeningDelay; OpenTime = (float)g.EventHorizonData.OpenTime; KawooshKind = g.EventHorizonData.Kawoosh ?? "sg1";
+			GateInfo = GateInfoLine( d, g ); GateBlockedFlag = d.BlockedGate;
+		}
 	}
 
-	static string GateInfoLine( CapEntityDevice d, Wire.Cap.Stargate.SgGate g )
+	/// <summary>HUDPaint ShowAddressAndGroupAndName (cl_init of stargate_base) for the gate that is aimed at.</summary>
+	static string GateInfoLine( CapEntityDevice d, Wire.Cap.Stargate.StargateBase g )
 	{
-		if ( d.GateAddr.Length == 0 ) return "";
-		var name = d.GateNm.Length > 0 ? d.GateNm : "N/A";
-		bool isGroup = g.Kind != Wire.Cap.Stargate.GateKind.Supergate, sgu = g.Kind == Wire.Cap.Stargate.GateKind.Universe;
-		if ( g.Net.Cfg.GroupSystem && isGroup && d.GateGrp.Length > 0 ) return $"Address: {d.GateAddr} - {(sgu ? "Type" : "Group")}: {d.GateGrp} - Name: {name}";
-		if ( isGroup && !sgu ) return $"Address: {d.GateAddr} - Name: {name} - Is Galaxy: {(d.GalaxyGate ? "Yes" : "No")}";
-		return $"Address: {d.GateAddr} - Name: {name}";
+		var address = g.GetGateAddress(); var group = g.GetGateGroup(); var name = g.GetGateName();
+		bool isGroup = g.IsGroupStargate, sgu = g.GetClass() == "stargate_universe";
+		if ( isGroup && g.GetNWBool( "SG_GROUP_SYSTEM" ) )
+		{
+			if ( address == "" || group == "" ) return "";
+			return $"Address: {address} - {(sgu ? "Type" : "Group")}: {group} - Name: {(name == "" ? "N/A" : name)}";
+		}
+		if ( address == "" ) return "";
+		if ( isGroup && !sgu ) return $"Address: {address} - Name: {(name == "" ? "N/A" : name)} - Is Galaxy: {(g.GetGalaxy() ? "Yes" : "No")}";
+		return $"Address: {address} - Name: {(name == "" ? "N/A" : name)}";
 	}
+
+	/// <summary>The player of the machine that sent the RPC, as the shim's player.</summary>
+	static IGamePlayer CallerPlayer( CapEntityDevice d )
+		=> ( (SboxGameWorld)d.World.Game! ).Wrap( Player.FindForConnection( Rpc.Caller )?.GameObject ) as IGamePlayer;
 
 	/// <summary>The dial menu's DIAL: the host dials the listed address on this DHD's gate (DHD-like fast dial when checked, else the slow dialling computer).</summary>
 	[Rpc.Host]
 	public void DialFromMenu( string address, bool fast )
 	{
 		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d ) return;
-		Wire.Cap.Stargate.StargateHost.For( d.World ).DialFromPanel( d, DhdMenu.DialString( address ), fast );
+		Wire.Cap.Stargate.GateHost.For( d.World ).DialFromPanel( d, CallerPlayer( d ), DhdMenu.DialString( address ), fast );
 	}
 
 	/// <summary>The menu's abort button: stops the dialling or closes the gate.</summary>
@@ -81,7 +95,7 @@ public sealed partial class CapVisual : Component
 	public void AbortFromMenu()
 	{
 		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d ) return;
-		Wire.Cap.Stargate.StargateHost.For( d.World ).AbortFromDhd( d );
+		Wire.Cap.Stargate.GateHost.For( d.World ).AbortFromDhd( d, CallerPlayer( d ) );
 	}
 
 	/// <summary>The address book of the DHD's gate (the host knows every gate); the answer goes to the asking machine only.</summary>
@@ -89,7 +103,7 @@ public sealed partial class CapVisual : Component
 	public void RequestMenuRows( string search )
 	{
 		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d || Rpc.Caller is not { } caller ) return;
-		var rows = Wire.Cap.Stargate.StargateHost.For( d.World ).MenuRows( d, search );
+		var rows = Wire.Cap.Stargate.GateHost.For( d.World ).MenuRows( d, search );
 		var text = string.Join( "\n", rows.Select( r => string.Join( "\t", r.Glyphs, r.Address, r.Group, r.Name, r.Blocked ? "1" : "0" ) ) );
 		using ( Rpc.FilterInclude( caller ) ) MenuRowsRpc( text, GroupSystem, (DhdFlags & 256) != 0 );
 	}

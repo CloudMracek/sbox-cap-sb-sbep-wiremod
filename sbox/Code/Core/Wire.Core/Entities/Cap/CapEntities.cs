@@ -312,14 +312,6 @@ public sealed class CapDhdAtlantis : CapEntityDevice
 	public CapDhdAtlantis( WireWorld w ) : base( w ) { }
 }
 
-public sealed class CapDhdBase : CapEntityDevice
-{
-	static readonly CapSpec S = new( "DHD_base", CapKind.Dhd, "base_anim", "", new[] { "Press Button", "Disable Menu", "Hide Letters", "Disable Ring Rotation", "Wire Disable DHD Sound", "Buttons Mode", "Lock Buttons", "Lock Main Button", "Lock to Gate [ENTITY]", "Disable DHD", "Slow Mode", "Disable Iris Toggle" }, new[] { "Pressed Buttons [STRING]" } );
-	protected override CapSpec Spec => S;
-	public override string ClassName => "dhd_base";
-	public CapDhdBase( WireWorld w ) : base( w ) { }
-}
-
 public sealed class CapDhdCity : CapEntityDevice
 {
 	static readonly CapSpec S = new( "DHD (City)", CapKind.Dhd, "dhd_base", "", new[] { "Press Button", "Disable Menu", "Hide Letters", "Disable Ring Rotation", "Wire Disable DHD Sound", "Buttons Mode", "Lock Buttons", "Lock Main Button", "Lock to Gate [ENTITY]", "Disable DHD", "Slow Mode", "Disable Iris Toggle" }, new[] { "Pressed Buttons [STRING]" } );
@@ -422,14 +414,6 @@ public sealed class CapEnergyPulseStun : CapEntityDevice
 	protected override CapSpec Spec => S;
 	public override string ClassName => "energy_pulse_stun";
 	public CapEnergyPulseStun( WireWorld w ) : base( w ) { }
-}
-
-public sealed class CapEventHorizon : CapEntityDevice
-{
-	static readonly CapSpec S = new( "Eventhorizon", CapKind.Prop, "base_anim", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
-	protected override CapSpec Spec => S;
-	public override string ClassName => "event_horizon";
-	public CapEventHorizon( WireWorld w ) : base( w ) { }
 }
 
 public sealed class CapFloorchevron : CapEntityDevice
@@ -557,14 +541,6 @@ public sealed class CapJumperButton : CapEntityDevice
 	protected override CapSpec Spec => S;
 	public override string ClassName => "jumper_button";
 	public CapJumperButton( WireWorld w ) : base( w ) { }
-}
-
-public sealed class CapKawooshHurt : CapEntityDevice
-{
-	static readonly CapSpec S = new( "Kawoosh", CapKind.Prop, "base_entity", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
-	protected override CapSpec Spec => S;
-	public override string ClassName => "kawoosh_hurt";
-	public CapKawooshHurt( WireWorld w ) : base( w ) { }
 }
 
 public sealed class CapKinoBall : CapEntityDevice
@@ -1137,14 +1113,6 @@ public sealed class CapStargateAtlantis : CapEntityDevice
 	protected override CapSpec Spec => S;
 	public override string ClassName => "stargate_atlantis";
 	public CapStargateAtlantis( WireWorld w ) : base( w ) { }
-}
-
-public sealed class CapStargateBase : CapEntityDevice
-{
-	static readonly CapSpec S = new( "stargate_base_entity", CapKind.Gate, "base_anim", "", new[] { "Dial Address", "Dial String [STRING]", "Dial Mode", "Start String Dial", "Close", "Disable Autoclose", "Disable Menu", "Transmit [STRING]" }, new[] { "Active", "Open", "Inbound", "Chevron", "Chevron Locked", "Chevrons [STRING]", "Dialing Address [STRING]", "Dialing Mode", "Dialing Symbol [STRING]", "Dialed Symbol [STRING]", "Received [STRING]" } );
-	protected override CapSpec Spec => S;
-	public override string ClassName => "stargate_base";
-	public CapStargateBase( WireWorld w ) : base( w ) { }
 }
 
 public sealed class CapStargateInfinity : CapEntityDevice

@@ -23,15 +23,15 @@ public sealed class AtlantisHost
 	}
 
 	/// <summary>ents.Create("stargate_atlantis") + Spawn + Activate at the position (SpawnFunction without the player's trace).</summary>
-	public StargateAtlantis Create( Vec3 pos, Ang ang )
+	public StargateAtlantis Create( Vec3 pos, Ang ang, IGameEntity? backing = null )
 	{
 		gw.Enter();
-		var e = (StargateAtlantis)ents.Create( "stargate_atlantis" );
-		e.SetPos( pos );
+		var e = backing == null ? (StargateAtlantis)ents.Create( "stargate_atlantis" ) : gw.Attach<StargateAtlantis>( "stargate_atlantis", backing ); // the engine entity of a spawned device stands for the scripted one
+		if ( backing == null ) e.SetPos( pos );
 		e.DrawShadow( false );
 		e.Spawn();
 		e.Activate();
-		e.SetAngles( ang );
+		if ( backing == null ) e.SetAngles( ang ); // the pose of an attached gate is its engine entity's
 		e.SetGateGroup( "P@" );
 		e.SetLocale( true );
 		e.SetWire( "Dialing Mode", -1 );

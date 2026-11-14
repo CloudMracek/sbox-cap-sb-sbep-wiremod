@@ -22,7 +22,7 @@ public sealed class SwepHost
 	readonly List<CapEntityDevice> devices = new();
 	readonly Dictionary<CapEntityDevice, IrisComputer> scripted = new();
 	readonly Dictionary<Entity, CapEntityDevice> owners = new();
-	readonly Dictionary<CapEntityDevice, GateApi> apis = new();
+	readonly Dictionary<CapEntityDevice, IrisApi> apis = new();
 
 	SwepHost( WireWorld w )
 	{
@@ -106,42 +106,60 @@ public sealed class SwepHost
 
 	IStargateApi? StargateOf( Entity e )
 	{
+		// the translated gates answer for themselves (stargate_base and its classes are scripted entities)
+		if ( e is StargateBase g ) return new GateApi( g );
 		if ( e.Backing == null || world.Game?.NodeOf( e.Backing ) is not CapEntityDevice d ) return null;
-		if ( d.Kind is not (CapKind.Gate or CapKind.Iris) ) return null;
-		if ( !apis.TryGetValue( d, out var api ) ) apis[d] = api = new GateApi( this, d );
+		if ( d.Kind != CapKind.Iris ) return null;
+		if ( !apis.TryGetValue( d, out var api ) ) apis[d] = api = new IrisApi( this, d );
 		return api;
 	}
 
-	Entity? Wrapped( CapEntityDevice? d ) => d?.GameEntity is { } g ? gw.Wrap( g ) : null;
-
-	/// <summary>stargate_base / stargate_iris of the stargate simulation as the shim's <see cref="IStargateApi"/>.</summary>
+	/// <summary>The members of the translated stargate_base the GDO and the iris computer read, as the shim's <see cref="IStargateApi"/>.</summary>
 	sealed class GateApi : IStargateApi
+	{
+		readonly StargateBase g;
+		public GateApi( StargateBase gate ) { g = gate; }
+
+		public bool IsStargate => true;
+		public bool IsOpen => g.IsOpen;
+		public bool NewActive => g.NewActive;
+		public bool Outbound => g.Outbound;
+		public bool Active => g.Active;
+		public double GetWire( string name, double def, bool output ) => g.GetWire( name, def, output );
+		public bool NoxDialingType => g.NoxDialingType;
+		public Entity? Target => g.Target;
+		public Entity? GetIris() => g.GetIris();
+		public bool IsBlocked( int a, int b ) => g.IsBlocked();
+		public void TriggerInput( string name, object? value ) => g.TriggerInput( name, value );
+		public bool IsActivated => false;
+		public void Toggle() { }
+		public bool IsBusy() => false;
+		public void HitIris( Entity e, Vec3 pos, Vec3 dir ) { }
+	}
+
+	/// <summary>stargate_iris / goauld_iris (engine entities, <see cref="CapKind.Iris"/>) as the shim's <see cref="IStargateApi"/>.</summary>
+	sealed class IrisApi : IStargateApi
 	{
 		readonly SwepHost h;
 		readonly CapEntityDevice d;
-		public GateApi( SwepHost host, CapEntityDevice dev ) { h = host; d = dev; }
-		StargateHost Sg => StargateHost.For( h.world );
+		public IrisApi( SwepHost host, CapEntityDevice dev ) { h = host; d = dev; }
 
-		public bool IsStargate => d.Kind == CapKind.Gate;
-		public bool IsOpen => d.OpenFlag;
-		public bool NewActive => d.ActiveFlag;
-		public bool Active => d.ActiveFlag;
+		public bool IsStargate => false;
+		public bool IsOpen => false;
+		public bool NewActive => false;
+		public bool Active => false;
+		public bool Outbound => false;
 		public double GetWire( string name, double def, bool output )
-		{
-			if ( !output ) return def; // the inputs of a gate are not read back by the scripts
-			return d.Outputs != null && d.Outputs.TryGetValue( name, out var o ) && o.Value is double v ? v : def;
-		}
-		public bool Outbound => d.ActiveFlag && !d.InboundFlag;
-		// GAP: the simulation has no Nox dialling type (stargate_base.NoxDialingType).
+			=> output && d.Outputs != null && d.Outputs.TryGetValue( name, out var o ) && o.Value is double v ? v : def;
 		public bool NoxDialingType => false;
-		public Entity? Target => h.Wrapped( Sg.GateOf( d )?.Partner is { } p ? Sg.DeviceOf( p ) : null );
-		public Entity? GetIris() { Sg.Sync(); return h.Wrapped( Sg.IrisEntityOf( d ) ); }
-		public bool IsBlocked( int a, int b ) { Sg.Sync(); return Sg.IrisEntityOf( d ) is { } i && i.ActiveFlag || d.IrisOn; }
+		public Entity? Target => null;
+		public Entity? GetIris() => null;
+		public bool IsBlocked( int a, int b ) => d.ActiveFlag;
 		public void TriggerInput( string name, object? value ) => d.TriggerInput( name, value ?? 0.0, null );
 		public bool IsActivated => d.ActiveFlag;
 		public void Toggle() => d.IrisEntityToggle();
 		public bool IsBusy() => d.IrisBusy;
-		// GAP: the native iris has no hit effect call (stargate_iris ENT:HitIris plays the hit sound and effect).
-		public void HitIris( Entity e, Vec3 pos, Vec3 dir ) { }
+		// stargate_iris ENT:HitIris: the hit sound and effect (the fx of IrisHost)
+		public void HitIris( Entity e, Vec3 pos, Vec3 dir ) => IrisHost.For( h.world ).Hit( d );
 	}
 }

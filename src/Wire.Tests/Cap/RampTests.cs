@@ -21,6 +21,7 @@ public class RampTests
 			W.Game = Game; W.TickInterval = 0.05;
 			Gw = RampClasses.Register( W );
 			RampHost.For( W );
+			Wire.Cap.Stargate.GateHost.For( W );
 			A = (CapEntityDevice)EntityRegistry.Create( W, "stargate_sg1" )!;
 			B = (CapEntityDevice)EntityRegistry.Create( W, "stargate_sg1" )!;
 			EA = (FakeEntity)Game.EntityOf( A )!; EB = (FakeEntity)Game.EntityOf( B )!;
@@ -63,7 +64,7 @@ public class RampTests
 		var (_, e, _) = r.Ramp( "future_ramp" );
 		r.Run( 2 );
 		Assert.Equal( 0, e.Skin );
-		r.A.DialGate( "GHIJKL#", null ); r.Run( 14 );
+		r.Run( 1 ); r.A.DialGate( "GHIJKL#", true ); r.Run( 30 );
 		Assert.True( r.A.OpenFlag );
 		Assert.Equal( 3, e.Skin ); // NewActive and IsOpen and Outbound
 	}
@@ -113,7 +114,7 @@ public class RampTests
 		var ramp = (GoauldRamp)lua;
 		r.Run( 1 );
 		Assert.Equal( "20", ramp.Act );
-		r.A.DialGate( "GHIJKL#", null ); r.Run( 14 );
+		r.Run( 1 ); r.A.DialGate( "GHIJKL#", true ); r.Run( 30 );
 		Assert.Equal( "80", ramp.Act );
 	}
 

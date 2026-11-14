@@ -23,9 +23,9 @@ public sealed class SupergateHost
 	}
 
 	/// <summary>The SpawnFunction of stargate_supergate with the position and the angles of the player (p:GetPos(), p:GetAngles()).</summary>
-	public StargateSupergate Create( Vec3 pos, Ang ang )
+	public StargateSupergate Create( Vec3 pos, Ang ang, IGameEntity? backing = null )
 	{
 		gw.Enter();
-		return StargateSupergate.SpawnFunctionAt( pos, ang );
+		return StargateSupergate.SpawnFunctionAt( pos, ang, backing );
 	}
 }

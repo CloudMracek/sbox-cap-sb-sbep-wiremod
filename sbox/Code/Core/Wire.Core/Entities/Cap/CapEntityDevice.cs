@@ -30,7 +30,8 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		var s = Spec;
 		if ( s.Inputs.Length > 0 ) WireLib.CreateInputs( this, s.Inputs );
 		if ( s.Outputs.Length > 0 ) WireLib.CreateOutputs( this, s.Outputs );
-		if ( s.Kind is CapKind.Gate or CapKind.Dhd or CapKind.Iris ) Wire.Cap.Stargate.StargateHost.For( w ).Track( this );
+		if ( Wire.Cap.Stargate.GateHost.Handles( this ) ) Wire.Cap.Stargate.GateHost.For( w ).Track( this );
+			if ( Wire.Cap.Stargate.IrisHost.Handles( this ) ) Wire.Cap.Stargate.IrisHost.For( w ).Track( this );
 		if ( Wire.Cap.Weapons.SwepHost.Handles( this ) ) Wire.Cap.Weapons.SwepHost.For( w ).Track( this );
 		if ( s.Kind is CapKind.Rings or CapKind.RingPanel ) Wire.Cap.Rings.RingsHost.For( w ).Track( this );
 		if ( Wire.Cap.Transport.TransportHost.Handles( this ) ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
@@ -44,7 +45,8 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 
 	protected override void OnRemove()
 	{
-		Wire.Cap.Stargate.StargateHost.For( World ).Untrack( this );
+		Wire.Cap.Stargate.GateHost.For( World ).Untrack( this );
+		Wire.Cap.Stargate.IrisHost.For( World ).Untrack( this );
 		Wire.Cap.Rings.RingsHost.For( World ).Untrack( this );
 		Wire.Cap.Transport.TransportHost.For( World ).Untrack( this );
 		Wire.Cap.Shield.ShieldHost.For( World ).Untrack( this );
@@ -58,8 +60,8 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	bool RingsLive => World.Game != null;
 	bool TransportLive => World.Game != null;
 
-	/// <summary>True when the stargate simulation (a game world is attached) runs this device.</summary>
-	bool Simulated => Kind is CapKind.Gate or CapKind.Dhd && Wire.Cap.Stargate.StargateHost.For( World ).Live;
+	/// <summary>True when the translated gate / DHD entity (a game world is attached) runs this device.</summary>
+	bool Scripted => World.Game != null && Wire.Cap.Stargate.GateHost.Handles( this );
 
 	// ---- shared state ----
 	public bool ActiveFlag;
@@ -131,17 +133,15 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( World.Game != null && Wire.Cap.Weapons.RailgunHost.Handles( this ) && Wire.Cap.Weapons.RailgunHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.SwepHost.Handles( this ) && Wire.Cap.Weapons.SwepHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Ramps.RampHost.Handles( this ) && Wire.Cap.Ramps.RampHost.For( World ).Input( this, name, value ) ) return;
+		if ( Scripted && Wire.Cap.Stargate.GateHost.For( World ).Input( this, name, value ) ) return;
 		switch ( name )
 		{
 			case "Dial String": DialString = value as string ?? ""; return;
 			case "Dial Mode": DialMode = v; return;
-			case "Press Button":
-				if ( v >= 1 && Kind == CapKind.Dhd && Simulated ) Wire.Cap.Stargate.StargateHost.For( World ).Press( this, v );
-				return;
+			case "Press Button": return; // dhd_base TriggerInput (GateHost.Input) when the game runs
 			case "Rotate Ring": case "Ring Speed Mode": case "Chevron Encode": case "Chevron 7 Lock": case "SGC Type":
 			case "Encode Symbol": case "Lock Symbol":
-				if ( Kind == CapKind.Gate && Simulated ) Wire.Cap.Stargate.StargateHost.For( World ).WireInput( this, name, v, value as string ?? "" );
-				return;
+				return; // stargate_sg1 TriggerInput (GateHost.Input) when the game runs
 			case "Disable Use": UseDisabled = v > 0; return;
 			case "Disable Sound": SoundDisabled = v > 0; return;
 			case "Dial Closest":
@@ -177,7 +177,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	{
 		if ( UseDisabled ) return;
 		if ( Kind == CapKind.RingPanel ) return; // the panel is used through RingsHost.PanelUse (3D aim) by the engine layer
-		if ( Kind == CapKind.Dhd && Simulated ) { Wire.Cap.Stargate.StargateHost.For( World ).Press( this, 13 ); return; }
+		if ( Kind == CapKind.Dhd && Scripted ) { Wire.Cap.Stargate.GateHost.For( World ).Use( this, activator, "DIAL" ); return; }
 		if ( Kind is CapKind.Gate or CapKind.Dhd or CapKind.Rings ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) ) { Wire.Cap.Weapons.DroneHost.For( World ).Use( this ); return; }
 		if ( World.Game != null && Wire.Cap.Weapons.RailgunHost.Handles( this ) ) { Wire.Cap.Weapons.RailgunHost.For( World ).Use( this, activator ); return; }
@@ -209,10 +209,11 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public void DialGate( string address, bool? mode )
 	{
 		if ( ActiveFlag || address.Length == 0 ) return;
-		if ( Simulated )
+		if ( Scripted )
 		{
-			if ( Kind == CapKind.Gate ) Wire.Cap.Stargate.StargateHost.For( World ).Dial( this, address, mode == true );
-			else if ( Kind == CapKind.Dhd ) Wire.Cap.Stargate.StargateHost.For( World ).DhdOf( this )?.Gate?.Dial( address.EndsWith( '#' ) ? address : address + "#", mode == true );
+			// ENT:DialGate(address, mode) of the gate (of the DHD's gate for a DHD)
+			if ( Kind == CapKind.Gate ) Wire.Cap.Stargate.GateHost.For( World ).Dial( this, address, mode == true );
+			else Wire.Cap.Stargate.GateHost.For( World ).DhdOf( this )?.FindGate()?.DialGate( address, mode == true );
 			return;
 		}
 		Dialling = address;
@@ -225,12 +226,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 	public void NoxDialGate( string address ) => DialGate( address, null );
 	public void AbortDialling()
 	{
-		if ( Simulated )
-		{
-			var host = Wire.Cap.Stargate.StargateHost.For( World );
-			if ( Kind == CapKind.Gate ) host.Abort( this ); else host.DhdOf( this )?.Gate?.Abort();
-			return;
-		}
+		if ( Scripted ) { Wire.Cap.Stargate.GateHost.For( World ).Abort( this ); return; }
 		if ( !ActiveFlag && !OpenFlag ) return;
 		ActiveFlag = false; OpenFlag = false; InboundFlag = false; Chevron = 0; Dialling = "";
 		Refresh();
@@ -290,8 +286,13 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		return true;
 	}
 
-	bool ICapDevice.IrisActive => IrisOn;
-	public void IrisToggle() { IrisOn = !IrisOn; Refresh(); }
+	bool ICapDevice.IrisActive => Kind == CapKind.Gate && Scripted ? Wire.Cap.Stargate.GateHost.For( World ).IrisActive( this ) : IrisOn;
+	public void IrisToggle()
+	{
+		// stargate_base:IrisToggle (the E2 lib): the iris at the gate toggles
+		if ( Kind == CapKind.Gate && Scripted ) { Wire.Cap.Stargate.GateHost.For( World ).IrisToggle( this ); return; }
+		IrisOn = !IrisOn; Refresh();
+	}
 	void ICapDevice.IrisToggle() => IrisToggle();
 
 	bool ICapDevice.HasWire => Inputs != null || Outputs != null;

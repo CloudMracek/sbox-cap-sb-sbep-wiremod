@@ -81,7 +81,7 @@ public sealed class KawooshHurt : Entity
 							if ( cont ) continue;
 						}
 						var vp = v.GetParent();
-						if ( !( vp != null && ( parent!.Attached?.ContainsKey( vp ) ?? false ) ) && !( parent!.Attached?.ContainsKey( v.GetDerive() ) ?? false ) )
+						if ( !( vp != null && ( parent!.Attached?.ContainsKey( vp ) ?? false ) ) && !( v.GetDerive() is { } derive && ( parent!.Attached?.ContainsKey( derive ) ?? false ) ) /* Attached[nil] reads nil */ )
 						{
 							v.TakeDamageInfo( dmginfo );
 						}

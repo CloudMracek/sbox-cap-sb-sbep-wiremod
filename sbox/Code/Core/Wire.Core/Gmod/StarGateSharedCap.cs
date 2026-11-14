@@ -251,7 +251,7 @@ public static partial class StarGate
 
 	//################# Instead of overwriting the FireBullets function twice (shield/eventhorizon) to recognize bullets, we create a customhook here @aVoN
 	//################# I know that hooks are good way of doing that, but some gmod update broke then and i had nbo idea how to fix them, so i turend it ent side into a function @Mad
-	public static readonly Dictionary<string, object?> Bullets = new();
+	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, object?> Bullets = new();
 
 	/// <summary>hook.Add("EntityFireBullets","StarGate.EntityFireBullets", ...) and the other load-time hooks of this file (called by Trace.EnsureHooks).</summary>
 	public static void EnsureCapHooks()

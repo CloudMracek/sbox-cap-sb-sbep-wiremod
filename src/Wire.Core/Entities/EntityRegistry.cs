@@ -165,7 +165,6 @@ public static class EntityRegistry
 		Add( w => new CapDestinyConsole( w ) );
 		Add( w => new CapDestinyTimer( w ) );
 		Add( w => new CapDhdAtlantis( w ) );
-		Add( w => new CapDhdBase( w ) );
 		Add( w => new CapDhdCity( w ) );
 		Add( w => new CapDhdConcept( w ) );
 		Add( w => new CapDhdInfinity( w ) );
@@ -179,7 +178,6 @@ public static class EntityRegistry
 		Add( w => new CapEnergyLaser( w ) );
 		Add( w => new CapEnergyPulse( w ) );
 		Add( w => new CapEnergyPulseStun( w ) );
-		Add( w => new CapEventHorizon( w ) );
 		Add( w => new CapFloorchevron( w ) );
 		Add( w => new CapFutureRamp( w ) );
 		Add( w => new CapGateNuke( w ) );
@@ -195,7 +193,6 @@ public static class EntityRegistry
 		Add( w => new CapIrisComputer( w ) );
 		Add( w => new CapJammingDevice( w ) );
 		Add( w => new CapJumperButton( w ) );
-		Add( w => new CapKawooshHurt( w ) );
 		Add( w => new CapKinoBall( w ) );
 		Add( w => new CapKinoDispenser( w ) );
 		Add( w => new CapKullDisruptor( w ) );
@@ -267,7 +264,6 @@ public static class EntityRegistry
 		Add( w => new CapStaffWeaponGlider( w ) );
 		Add( w => new CapStargateAsuran( w ) );
 		Add( w => new CapStargateAtlantis( w ) );
-		Add( w => new CapStargateBase( w ) );
 		Add( w => new CapStargateInfinity( w ) );
 		Add( w => new CapStargateIris( w ) );
 		Add( w => new CapStargateMovie( w ) );

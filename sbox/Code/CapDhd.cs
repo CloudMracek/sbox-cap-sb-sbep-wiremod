@@ -116,8 +116,8 @@ public sealed partial class CapVisual
 	void UseButton( string button )
 	{
 		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d ) return;
-		var r = StargateHost.For( d.World ).UseButton( d, button );
-		if ( r == DhdResult.Menu && Rpc.Caller is { } caller )
+		var ply = ( (SboxGameWorld)d.World.Game! ).Wrap( Player.FindForConnection( Rpc.Caller )?.GameObject ) as IGamePlayer;
+		if ( GateHost.For( d.World ).Use( d, ply, button ) && Rpc.Caller is { } caller )
 			using ( Rpc.FilterInclude( caller ) ) OpenMenuRpc();
 	}
 

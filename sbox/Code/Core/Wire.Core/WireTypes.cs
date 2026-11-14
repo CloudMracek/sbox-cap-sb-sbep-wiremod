@@ -46,7 +46,8 @@ public static class WireTypes
 	public const string Wirelink = "WIRELINK";
 	public const string Ranger = "RANGER";
 
-	static readonly Dictionary<string, WireDataType> types = new();
+	// concurrent: E2 libraries register their types from whichever thread first touches them (the tests run in parallel)
+	static readonly System.Collections.Concurrent.ConcurrentDictionary<string, WireDataType> types = new();
 
 	static WireTypes()
 	{

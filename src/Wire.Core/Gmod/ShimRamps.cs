@@ -17,7 +17,11 @@ public static partial class GmodConst
 
 public static partial class math
 {
-	static readonly Random rng = new();
+	// Random is not thread safe: the shared instance of the runtime, or the thread's own after math.randomseed
+	[ThreadStatic] static Random? seeded;
+	static Random rng => seeded ?? Random.Shared;
+	/// <summary>math.randomseed(seed): the sequence of this thread (a test) becomes reproducible.</summary>
+	public static void randomseed( double seed ) => seeded = new Random( (int)seed );
 	/// <summary>
 	/// math.random(m, n) with fractions as LuaJIT (the Lua of GMod) does it: floor(r * (n - m + 1)) + m, no integer conversion of the limits.
 	/// math.random(-0.3, 0) is -0.3.

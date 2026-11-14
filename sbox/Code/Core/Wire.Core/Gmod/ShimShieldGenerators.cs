@@ -65,7 +65,7 @@ public static partial class math
 	public static double rad( double deg ) => deg * Math.PI / 180.0;
 	public static double Round( double v ) => Math.Floor( v + 0.5 );
 	/// <summary>math.random(m, n): an integer in [m, n].</summary>
-	public static int random( int m, int n ) => Random.Shared.Next( m, n + 1 );
+	public static int random( int m, int n ) => (int)random( (double)m, (double)n );
 	/// <summary>The number a wire input holds (v >= 1 on nil is an error in Lua, so null throws here too).</summary>
 	public static double tonumber( object? v ) => v switch { double d => d, int i => i, bool b => b ? 1 : 0, _ => Convert.ToDouble( v ) };
 }

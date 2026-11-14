@@ -6,8 +6,8 @@ using System.Collections.Generic;
 namespace Wire.Gmod;
 
 // The stargate entities (stargate_*, stargate_iris) as the scripts of weapon_gdo and iris_computer see them.
-// GAP: the gates and irises are not scripted classes of the shim (the stargate simulation, Cap/Stargate, owns them as devices), so the members
-// of ENT the Lua reads off them come through <see cref="GmodWorld.StargateOf"/>, which the engine layer (StargateHost) answers.
+// GAP: the irises (stargate_iris, goauld_iris) are engine entities, not scripted classes of the shim, so the members of ENT the Lua reads off them
+// come through <see cref="GmodWorld.StargateOf"/>, which the engine layer (SwepHost) answers; for the scripted gates it adapts StargateBase.
 // Fields the scripts put on those entities (gate.LockedIrisComp) live in the Tbl of the entity, as in GMod.
 
 /// <summary>stargate_base / stargate_iris members the GDO and the iris computer read.</summary>

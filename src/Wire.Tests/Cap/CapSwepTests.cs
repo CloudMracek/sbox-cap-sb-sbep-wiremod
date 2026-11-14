@@ -87,7 +87,7 @@ public class CapSwepTests
 		r.Game.All.Add( ea ); r.Game.All.Add( eb ); r.Game.All.Add( ei ); r.Game.All.Add( ep );
 		var ic = SwepHost.For( r.W ).ComputerOf( pc )!;
 		ic.Codes["1234"] = "SG-1";
-		a.DialGate( "GHIJKL#", null ); r.Run( 14 );
+		Wire.Cap.Stargate.GateHost.For( r.W ); r.Run( 1 ); a.DialGate( "GHIJKL#", true ); r.Run( 30 );
 		iris.TriggerInput( "Activate", 1.0, null ); r.Run( 5 );
 		Assert.True( a.OpenFlag && iris.ActiveFlag );
 		r.Owner.Infos["cl_weapon_gdo_iriscode"] = "1234";

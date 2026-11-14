@@ -8,7 +8,7 @@ namespace Wire.Gmod;
 /// <summary>numpad.Register(name, fn(ply, ent)) / numpad.OnDown(ply, key, name, ent): the numpad of the owner presses call fn.</summary>
 public static class numpad
 {
-	public static readonly Dictionary<string, Action<Entity, Entity>> Registered = new();
+	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Action<Entity, Entity>> Registered = new();
 	public static readonly List<(Entity? Ply, int Key, string Name, Entity Ent)> Down = new();
 	public static void Register( string name, Action<Entity, Entity> fn ) => Registered[name] = fn;
 	public static void OnDown( Entity? ply, double key, string name, Entity ent ) => Down.Add( (ply, (int)key, name, ent) );

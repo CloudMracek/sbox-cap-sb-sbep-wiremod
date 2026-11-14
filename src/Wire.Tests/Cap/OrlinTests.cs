@@ -140,6 +140,7 @@ public class OrlinTests
 	[Fact]
 	public void ThinkLightsTheChevronsWhileActiveAndDarkensThemOtherwise()
 	{
+		math.randomseed( 3 ); // the chevrons of the Think flicker by math.random
 		var r = new Rig();
 		r.G.Active = true;
 		r.Run( 0.5 );

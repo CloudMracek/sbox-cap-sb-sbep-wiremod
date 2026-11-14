@@ -281,7 +281,7 @@ public static partial class StarGate
 /// <summary>language.Add(key, text): GAP, the engine layer's localisation table; the calls are kept here.</summary>
 public static class language
 {
-	public static readonly Dictionary<string, string> Strings = new();
+	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Strings = new();
 	public static void Add( string key, string text ) => Strings[key] = text;
 }
 

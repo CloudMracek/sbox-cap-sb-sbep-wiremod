@@ -181,7 +181,7 @@ public static class cam
 
 public static partial class surface
 {
-	public static readonly Dictionary<string, Dictionary<string, object?>> Fonts = new();
+	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Dictionary<string, object?>> Fonts = new();
 	public static string CurrentFont = "";
 	public static (double X, double Y) TextPos;
 	public static void CreateFont( string name, Dictionary<string, object?> font ) => Fonts[name] = font;

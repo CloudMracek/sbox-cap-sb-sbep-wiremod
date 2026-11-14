@@ -56,7 +56,7 @@ public sealed class EventHorizonLightColor
 public static partial class StarGate
 {
 	/// <summary>StarGate.EventHorizonTypes (lua/stargate/shared): name -> the registered table.</summary>
-	public static readonly Dictionary<string, EventHorizonType> EventHorizonTypes = new();
+	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, EventHorizonType> EventHorizonTypes = new();
 
 	/// <summary>StarGate.RegisterEventHorizon(name, tbl).</summary>
 	public static void RegisterEventHorizon( string name, EventHorizonType tbl ) => EventHorizonTypes[name] = tbl;

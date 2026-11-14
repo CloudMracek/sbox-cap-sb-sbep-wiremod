@@ -217,8 +217,8 @@ public static partial class Gmod
 /// <summary>list.Set / list.Add / list.Get of GMod (the spawn menu lists).</summary>
 public static class list
 {
-	static readonly Dictionary<string, Dictionary<string, object?>> sets = new();
-	static readonly Dictionary<string, List<object?>> adds = new();
+	static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Dictionary<string, object?>> sets = new();
+	static readonly System.Collections.Concurrent.ConcurrentDictionary<string, List<object?>> adds = new();
 	public static void Set( string name, string key, object? value ) { if ( !sets.TryGetValue( name, out var d ) ) sets[name] = d = new(); d[key] = value; }
 	public static void Add( string name, object? value ) { if ( !adds.TryGetValue( name, out var l ) ) adds[name] = l = new(); l.Add( value ); }
 	public static IReadOnlyDictionary<string, object?> Get( string name ) => sets.TryGetValue( name, out var d ) ? d : new Dictionary<string, object?>();
@@ -306,7 +306,7 @@ public static partial class StarGate
 	public static class Teleport
 	{
 		public delegate object? Behaviour( Entity e, Vec3 pos, Ang ang, Vec3 vel, Vec3 old_pos, Ang old_ang, Vec3 old_vel, Ang ang_delta );
-		public static readonly Dictionary<string, Behaviour> Class = new();
+		public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Behaviour> Class = new();
 		public static void Add( string cls, Behaviour func ) => Class[cls] = func;
 		/// <summary>StarGate.Teleport:__Run(class, e, ...).</summary>
 		public static Entity Run( string cls, Entity e, Vec3 pos, Ang ang, Vec3 vel, Vec3 old_pos, Ang old_ang, Vec3 old_vel, Ang ang_delta )
@@ -340,9 +340,7 @@ public sealed class PropDynamicOverride : Entity
 
 /// <summary>
 /// The event_horizon entity as the zat sees it (ENT.Target, ENT:TeleportVectorWithEffect, ENT:EnterEffect, ENT.Sounds.Teleport of
-/// lua/entities/event_horizon). The scripted <c>EventHorizonEntity</c> (Cap/EventHorizon) implements it. GAP until the cutover of the gate
-/// classes: the horizon of the native stargate simulation is not a scripted entity, the engine layer answers for it through
-/// <see cref="GmodWorld.EventHorizonOf"/>.
+/// lua/entities/event_horizon). The scripted <c>EventHorizonEntity</c> (Cap/EventHorizon) implements it.
 /// </summary>
 public interface IEventHorizon
 {
@@ -356,16 +354,10 @@ public interface IEventHorizon
 	IReadOnlyList<string> TeleportSounds { get; }
 }
 
-public sealed partial class GmodWorld
-{
-	/// <summary>The event_horizon API of an engine entity of that class, null for anything else.</summary>
-	public Func<Entity, IEventHorizon?>? EventHorizonOf;
-}
-
 public partial class Entity
 {
 	/// <summary>The event_horizon members of this entity (null when it is none or the engine layer does not answer).</summary>
-	public IEventHorizon? EventHorizon => GetClass() == "event_horizon" ? ( this as IEventHorizon ?? World.EventHorizonOf?.Invoke( this ) ) : null;
+	public IEventHorizon? EventHorizon => GetClass() == "event_horizon" ? this as IEventHorizon : null;
 }
 
 /// <summary>GAMEMODE of the base gamemode.</summary>

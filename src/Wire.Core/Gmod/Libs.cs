@@ -178,7 +178,7 @@ public static class StarGateCfg
 /// <summary>duplicator.* of GMod: entity modifiers are stored on the entity and applied by the engine layer on a paste.</summary>
 public static class duplicator
 {
-	public static readonly Dictionary<string, Action<Entity?, Entity, object?>> Modifiers = new();
+	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Action<Entity?, Entity, object?>> Modifiers = new();
 	public static void RegisterEntityModifier( string name, Action<Entity?, Entity, object?> fn ) => Modifiers[name] = fn;
 	public static void StoreEntityModifier( Entity e, string name, object? data ) => e.EntityMods[name] = data;
 	/// <summary>The paste: every stored modifier runs.</summary>

@@ -23,9 +23,9 @@ public sealed class OrlinHost
 	}
 
 	/// <summary>The SpawnFunction of stargate_orlin from the trace on: the ramp, the gate on it, welded.</summary>
-	public StargateOrlin Create( Vec3 pos, Ang ang )
+	public StargateOrlin Create( Vec3 pos, Ang ang, IGameEntity? backing = null )
 	{
 		gw.Enter();
-		return StargateOrlin.SpawnFunctionAt( pos, ang );
+		return StargateOrlin.SpawnFunctionAt( pos, ang, backing );
 	}
 }

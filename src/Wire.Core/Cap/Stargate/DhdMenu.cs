@@ -28,20 +28,20 @@ public static class DhdMenu
 		return true;
 	}
 
-	public static List<DhdMenuRow> Rows( SgNetwork net, SgGate self, string search )
+	public static List<DhdMenuRow> Rows( IEnumerable<StargateBase> gates, StargateBase self, string search )
 	{
 		var rows = new List<DhdMenuRow>();
 		var seen = new HashSet<string>();
-		bool super = self.Kind == GateKind.Supergate;
-		bool groupAllowed = !super && net.Cfg.GroupSystem;
-		bool canDialGroups = net.Cfg.CanDialGroupsDhd;
-		bool localGate = self.Local || !canDialGroups;
-		bool sguSelf = self.Kind == GateKind.Universe;
+		bool super = self.GetClass() == "stargate_supergate";
+		bool groupAllowed = !super && Wire.Gmod.Gmod.GetConVar( "stargate_group_system" ).GetInt() == 1;
+		bool canDialGroups = Wire.Gmod.Gmod.GetConVar( "stargate_candial_groups_dhd" ).GetInt() == 1;
+		bool localGate = self.GetLocale() || !canDialGroups;
+		bool sguSelf = self.GetClass() == "stargate_universe";
 		search ??= "";
-		foreach ( var v in net.Gates )
+		foreach ( var v in gates )
 		{
-			if ( v == self || v.Private || (v.Kind == GateKind.Supergate) != super ) continue;
-			var address = v.Address; var name = v.Name ?? "";
+			if ( v == self || v.GetPrivate() || (v.GetClass() == "stargate_supergate") != super ) continue;
+			var address = v.GetGateAddress(); var name = v.GetGateName() ?? "";
 			if ( address.Length == 0 ) continue;
 			if ( super )
 			{
@@ -51,29 +51,30 @@ public static class DhdMenu
 			}
 			if ( groupAllowed )
 			{
-				var group = v.Group;
-				bool sguV = v.Kind == GateKind.Universe;
+				var group = v.GetGateGroup();
+				bool sguV = v.GetClass() == "stargate_universe";
+				var selfGroup = self.GetGateGroup();
 				if ( group.Length == 0 ) continue;
-				if ( !((!v.Local && !self.Local && !localGate) || self.Group == group || sguV && sguSelf) ) continue;
-				if ( address == self.Address && group == self.Group ) continue;
-				double range = (self.Pos - v.Pos).Length, cRange = net.Cfg.SguFindRange;
-				if ( self.Group != group && (!sguV || !sguSelf) || cRange > 0 && range > cRange && self.Group.Length == 3 )
+				if ( !((!v.GetLocale() && !self.GetLocale() && !localGate) || selfGroup == group || sguV && sguSelf) ) continue;
+				if ( address == self.GetGateAddress() && group == selfGroup ) continue;
+				double range = (self.GetPos() - v.GetPos()).Length, cRange = Wire.Gmod.Gmod.GetConVar( "stargate_sgu_find_range" ).GetInt();
+				if ( selfGroup != group && (!sguV || !sguSelf) || cRange > 0 && range > cRange && selfGroup.Length == 3 )
 				{
-					if ( v.Local || self.Local ) continue;
-					address += self.Group.Length == 3 && group.Length == 3 || self.Group.Length == 2 && group.Length == 2 ? group[..1] : group;
-					if ( group.Length == 2 && self.Group.Length == 3 ) address += "#";
+					if ( v.GetLocale() || self.GetLocale() ) continue;
+					address += selfGroup.Length == 3 && group.Length == 3 || selfGroup.Length == 2 && group.Length == 2 ? group[..1] : group;
+					if ( group.Length == 2 && selfGroup.Length == 3 ) address += "#";
 				}
 				var a2 = (address.Replace( "#", "" ) + "#"); if ( a2.Length > 9 ) a2 = a2[..9];
 				if ( seen.Contains( address ) ) continue;
 				if ( search.Length > 0 && !(Find( address, search ) || name.Length > 0 && Find( name, search )) ) continue;
 				seen.Add( address );
-				rows.Add( new DhdMenuRow( a2, address, GroupName( group ), name.Length == 0 ? "N/A" : name, v.Blocked ) );
+				rows.Add( new DhdMenuRow( a2, address, GroupName( group ), name.Length == 0 ? "N/A" : name, v.GetBlocked() ) );
 			}
 			else
 			{
 				if ( search.Length > 0 && !(Find( address, search ) || name.Length > 0 && Find( name, search )) ) continue;
 				var a2 = (address.Replace( "#", "" ) + "#"); if ( a2.Length > 9 ) a2 = a2[..9];
-				if ( canDialGroups || address.Length == 6 ) rows.Add( new DhdMenuRow( a2, address, "", name.Length == 0 ? "N/A" : name, v.Blocked ) );
+				if ( canDialGroups || address.Length == 6 ) rows.Add( new DhdMenuRow( a2, address, "", name.Length == 0 ? "N/A" : name, v.GetBlocked() ) );
 			}
 		}
 		return rows;

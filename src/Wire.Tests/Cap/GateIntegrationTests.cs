@@ -1,0 +1,128 @@
+using Wire.Entities;
+using System.Linq;
+using Wire.Cap.Horizon;
+using Wire.Cap.Stargate;
+using Wire.Cap.Universe;
+using Wire.Gmod;
+using static Wire.Gmod.Gmod;
+using Xunit;
+
+namespace Wire.Tests.Cap;
+
+/// <summary>Two translated gates and a DHD in a fake world: dial, open, teleport an entity, close.</summary>
+public class GateIntegrationTests
+{
+	sealed class Rig
+	{
+		public FakeWorld Game = new();
+		public WireWorld W = new();
+		public GmodWorld Gw;
+		public StargateUniverse A, B;
+		public Rig()
+		{
+			W.Game = Game; W.TickInterval = 0.05;
+			Gw = UniverseClasses.Register( W );
+			var h = UniverseHost.For( W );
+			A = h.Create( new Vec3( 0, 0, 0 ), new Ang( 0, 0, 0 ) );
+			B = h.Create( new Vec3( 2000, 0, 0 ), new Ang( 0, 180, 0 ) );
+		}
+		public void Run( double seconds ) { for ( int i = 0; i < seconds / W.TickInterval; i++ ) W.Tick(); }
+	}
+
+	[Fact]
+	public void DialOpenTeleportClose()
+	{
+		var r = new Rig();
+		r.Gw.Enter();
+		r.A.SetGateAddress( "ABCDEF" );
+		r.B.SetGateAddress( "GHIJKL" );
+		r.A.DialGate( "GHIJKL#", true );
+		r.Run( 150 );
+		Assert.True( r.A.IsOpen );
+		Assert.True( r.B.IsOpen );
+		r.A.AbortDialling();
+		r.Run( 15 );
+		Assert.False( r.A.IsOpen );
+		Assert.False( r.B.IsOpen );
+	}
+
+	/// <summary>The spawn-menu path: devices created by the registry, the GateHost attaches the translated gates and the DHD.</summary>
+	sealed class DeviceRig
+	{
+		public FakeWorld Game = new();
+		public WireWorld W = new();
+		public CapEntityDevice A, B, Dhd;
+		public FakeEntity EA, EB, ED;
+		public FakePlayer Ply = new( 1, "ply" ) { Pos = new Vec3( 100, 0, 0 ), Eye = new Vec3( 100, 0, 60 ), Aim = new Vec3( 1, 0, 0 ), HealthValue = 100 };
+		public GateHost Host;
+		public DeviceRig()
+		{
+			W.Game = Game; W.TickInterval = 0.05;
+			Host = GateHost.For( W );
+			A = (CapEntityDevice)Wire.Entities.EntityRegistry.Create( W, "stargate_sg1" )!;
+			B = (CapEntityDevice)Wire.Entities.EntityRegistry.Create( W, "stargate_sg1" )!;
+			Dhd = (CapEntityDevice)Wire.Entities.EntityRegistry.Create( W, "dhd_sg1" )!;
+			EA = (FakeEntity)Game.EntityOf( A )!; EB = (FakeEntity)Game.EntityOf( B )!; ED = (FakeEntity)Game.EntityOf( Dhd )!;
+			EA.Pos = new Vec3( 0, 0, 0 ); EB.Pos = new Vec3( 5000, 0, 0 ); EB.Yaw = 180; ED.Pos = new Vec3( 150, 0, 0 );
+			A.GateAddr = "ABCDEF"; B.GateAddr = "GHIJKL"; A.GateGrp = B.GateGrp = "g";
+			Game.All.Add( EA ); Game.All.Add( EB ); Game.All.Add( ED );
+			Game.Players.Add( Ply ); Game.All.Add( Ply );
+			Run( 1 );
+		}
+		public void Run( double seconds ) { for ( int i = 0; i < seconds / W.TickInterval; i++ ) W.Tick(); }
+	}
+
+	[Fact]
+	public void SpawnedDevicesBecomeTranslatedEntities()
+	{
+		var r = new DeviceRig();
+		Assert.IsType<Wire.Cap.Sg1.StargateSg1>( r.Host.GateOf( r.A ) );
+		Assert.IsType<Wire.Cap.Sg1.StargateSg1>( r.Host.GateOf( r.B ) );
+		Assert.NotNull( r.Host.DhdOf( r.Dhd ) );
+	}
+
+	[Fact]
+	public void DhdDialsOpensTeleportsAndCloses()
+	{
+		var r = new DeviceRig();
+		var prop = new FakeEntity( 50, "prop_physics" ) { Pos = new Vec3( 0, 0, 0 ), Phys = new FakePhysics(), Radius = 16 };
+		r.Game.All.Add( prop );
+		Assert.True( r.Host.DialFromPanel( r.Dhd, r.Ply, "GHIJKL#", true ) );
+		r.Run( 40 );
+		Assert.True( r.A.OpenFlag );
+		Assert.True( r.B.OpenFlag );
+		r.Ply.Pos = new Vec3( 10, 0, 0 ); // steps into the horizon of A
+		r.Run( 3 );
+		Assert.True( r.Ply.Pos.X > 2500, $"player at {r.Ply.Pos}" ); // came out at B
+		Assert.True( r.Host.AbortFromDhd( r.Dhd, r.Ply ) );
+		r.Run( 15 );
+		Assert.False( r.A.OpenFlag );
+		Assert.False( r.B.OpenFlag );
+	}
+
+	[Fact]
+	public void DhdMenuListsTheOtherGate()
+	{
+		var r = new DeviceRig();
+		var rows = r.Host.MenuRows( r.Dhd, "" );
+		Assert.NotEmpty( rows );
+	}
+
+	[Fact]
+	public void AnIrisAtTheTargetBlocksTheTeleport()
+	{
+		var r = new DeviceRig();
+		var iris = (CapEntityDevice)Wire.Entities.EntityRegistry.Create( r.W, "stargate_iris" )!;
+		var ei = (FakeEntity)r.Game.EntityOf( iris )!; ei.Pos = r.EB.Pos + new Vec3( 0, 5, 0 );
+		r.Game.All.Add( ei ); r.Run( 1 );
+		Assert.True( r.Host.DialFromPanel( r.Dhd, r.Ply, "GHIJKL#", true ) );
+		r.Run( 40 );
+		Assert.True( r.B.OpenFlag );
+		iris.TriggerInput( "Activate", 1.0, null ); r.Run( 3 ); // stargate_iris:IrisProtection would open it again after 15 s
+		Assert.True( iris.ActiveFlag );
+		Assert.True( r.Host.IrisActive( r.B ) );
+		r.Ply.Pos = new Vec3( 10, 0, 0 );
+		r.Run( 3 );
+		Assert.False( r.Ply.Pos.X > 2500, "the iris of the target stops the traveller" );
+	}
+}

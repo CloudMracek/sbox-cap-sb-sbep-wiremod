@@ -21,15 +21,15 @@ public sealed class MovieHost
 	}
 
 	/// <summary>ents.Create("stargate_movie") + Spawn + Activate at the position (SpawnFunction without the player's trace).</summary>
-	public StargateMovie Create( Vec3 pos, Ang ang )
+	public StargateMovie Create( Vec3 pos, Ang ang, IGameEntity? backing = null )
 	{
 		gw.Enter();
-		var e = (StargateMovie)ents.Create( "stargate_movie" );
-		e.SetPos( pos );
+		var e = backing == null ? (StargateMovie)ents.Create( "stargate_movie" ) : gw.Attach<StargateMovie>( "stargate_movie", backing ); // the engine entity of a spawned device stands for the scripted one
+		if ( backing == null ) e.SetPos( pos );
 		e.DrawShadow( false );
 		e.Spawn();
 		e.Activate();
-		e.SetAngles( ang );
+		if ( backing == null ) e.SetAngles( ang ); // the pose of an attached gate is its engine entity's
 		e.SetGateGroup( "M@" );
 		e.SetLocale( true );
 		e.SetWire( "Dialing Mode", -1 );

@@ -165,13 +165,13 @@ public partial class StargateSupergate
 	}
 
 	/// <summary>The body of SpawnFunction after the position and the angles of the player are known (the host spawns a gate without a player through it).</summary>
-	public static StargateSupergate SpawnFunctionAt( Vec3 pos, Ang pAngles )
+	public static StargateSupergate SpawnFunctionAt( Vec3 pos, Ang pAngles, IGameEntity? backing = null )
 	{
-		var ent = (StargateSupergate)ents.Create( "stargate_supergate" );
-		ent.SetPos( pos );
+		var ent = backing == null ? (StargateSupergate)ents.Create( "stargate_supergate" ) : GmodWorld.Current.Attach<StargateSupergate>( "stargate_supergate", backing ); // the engine entity of a spawned device stands for the scripted one
+		if ( backing == null ) ent.SetPos( pos );
 		ent.Spawn();
 		ent.Activate();
-		ent.SetAngles( pAngles + Angle( 0, 180, 0 ) );
+		if ( backing == null ) ent.SetAngles( pAngles + Angle( 0, 180, 0 ) ); // the pose of an attached gate is its engine entity's
 		ent.SetWire( "Dialing Mode", -1 );
 		return ent;
 	}

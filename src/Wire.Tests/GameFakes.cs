@@ -697,7 +697,7 @@ class FakeWorld : IGameWorld
 	public double MaxVelocity = 4000;
 	readonly Dictionary<WireNode, FakeEntity> nodes = new();
 
-	public IGameEntity? GetEntity( int index ) => Entities.TryGetValue( index, out var e ) ? e : null;
+	public IGameEntity? GetEntity( int index ) => Entities.TryGetValue( index, out var e ) ? e : All.FirstOrDefault( x => x.IsValid && x.EntIndex == index );
 	public void AttachWireNode( WireNode node, IGameEntity entity ) => nodes[node] = (FakeEntity)entity;
 	public IGameEntity? EntityOf( WireNode node )
 	{
@@ -707,7 +707,7 @@ class FakeWorld : IGameWorld
 		return e;
 	}
 	public IReadOnlyList<IGamePlayer> GetAllPlayers() => Players;
-	public IReadOnlyList<IGameEntity> FindInSphere( Vec3 c, double r ) { LastFind = (c, c, r); return Found; }
+	public IReadOnlyList<IGameEntity> FindInSphere( Vec3 c, double r ) { LastFind = (c, c, r); return Found.Count > 0 ? Found : All.Where( e => e.IsValid && (e.GetPos() - c).Length <= r ).Cast<IGameEntity>().ToList(); }
 	public IReadOnlyList<IGameEntity> FindInBox( Vec3 mins, Vec3 maxs ) { LastFind = (mins, maxs, 0); return Found; }
 	public readonly List<(string Kind, TraceData Data)> Traces = new();
 	/// <summary>When set, answers a trace first (null falls back to NextTrace / a miss).</summary>

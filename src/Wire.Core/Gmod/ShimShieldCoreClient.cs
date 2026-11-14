@@ -135,6 +135,9 @@ public static class gui
 {
 	public static (double X, double Y) Mouse = (0, 0);
 	public static (double X, double Y) MousePos() => Mouse;
+	/// <summary>gui.ScreenToVector(x, y): GAP, the engine layer owns the camera; it answers the direction under the cursor, the aim of the local player without one.</summary>
+	public static Func<double, double, Vec3>? ScreenToVectorProvider;
+	public static Vec3 ScreenToVector( double x, double y ) => ScreenToVectorProvider?.Invoke( x, y ) ?? Gmod.LocalPlayer().GetAimVector();
 }
 
 public static partial class render

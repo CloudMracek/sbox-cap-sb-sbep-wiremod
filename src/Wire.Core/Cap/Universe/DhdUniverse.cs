@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Wire.Cap.Dhd;
 using Wire.Cap.Stargate;
 using Wire.Gmod;
 using static Wire.Gmod.Gmod;
@@ -7,41 +8,26 @@ using static Wire.Gmod.GmodConst;
 
 namespace Wire.Cap.Universe;
 
-/// <summary>
-/// ENT.Base = "dhd_base" of dhd_universe.lua. GAP: dhd_base (about 2000 lines, lua/entities/dhd_base) is not translated; the DHD simulation of the
-/// engine layer (SgDhd.cs) stands in for it. Only the members dhd_universe.lua sets or calls on its base are here.
-/// </summary>
-public abstract class DhdBase : Entity
-{
-	public string PlorkSound = "";
-	public bool LockSound = true;
-	public int SkinNumber, SkinBase;
-	public bool IsDHDUni;
-	public Dictionary<string, string> Color = new();
-	/// <summary>GAP: ENT:CartersRampsDHD(tr) of dhd_base puts the DHD on the nearby carter's ramp; not translated.</summary>
-	public virtual void CartersRampsDHD( TraceRes t ) { }
-}
-
 /*
 	DHD Code
 	Copyright (C) 2011 Madman07
 */
 
 /// <summary>lua/entities/dhd_universe.lua (server part, shared header and the client part in <see cref="DhdUniverseCl"/>).</summary>
-public sealed class DhdUniverse : DhdBase
+public sealed class DhdUniverse : Wire.Cap.Dhd.DhdBase
 {
 	// Gmod.IsValid(ent): the instance Entity.IsValid() of the base class hides the global of the same name
 	static bool IsValid( Entity? e ) => Wire.Gmod.Gmod.IsValid( e );
 
 	// ENT.Type = "anim"; ENT.Base = "dhd_base"
-	public string PrintName = "DHD (Universe)";
-	public string Author = "aVoN, Madman07, Llapp, Rafael De Jongh, MarkJaw, AlexALX";
-	public string Category = "Stargate Carter Addon Pack: Gates and Rings";
 
 	// list.Set("CAP.Entity", ENT.PrintName, ENT);  (UniverseClasses.Register)
 
 	public DhdUniverse()
 	{
+		PrintName = "DHD (Universe)";
+		Author = "aVoN, Madman07, Llapp, Rafael De Jongh, MarkJaw, AlexALX";
+		Category = "Stargate Carter Addon Pack: Gates and Rings";
 		Color = new Dictionary<string, string> { ["chevron"] = "255 255 255" };
 
 		IsDHDUni = true;
@@ -52,7 +38,7 @@ public sealed class DhdUniverse : DhdBase
 		// AddCSLuaFile();
 
 		PlorkSound = "stargate/universe/chevron.mp3"; // The old sound
-		LockSound = false;
+		LockSound = null; // false
 		SkinNumber = 4;
 		SkinBase = 2;
 	}
@@ -77,12 +63,19 @@ public sealed class DhdUniverse : DhdBase
 }
 
 /// <summary>lua/entities/dhd_universe.lua, the <c>if CLIENT then</c> block.</summary>
-public sealed class DhdUniverseCl : Entity
+public sealed class DhdUniverseCl : DhdBaseCl
 {
-	public const int RenderGroup = RENDERGROUP_BOTH; // This FUCKING THING avoids the clipping bug I have had for ages since stargate BETA 1.0. DAMN!
+	public new const int RenderGroup = RENDERGROUP_BOTH; // This FUCKING THING avoids the clipping bug I have had for ages since stargate BETA 1.0. DAMN!
 	// Damn u aVoN. It need to be setted to BOTH. I spend many hours on trying to fix Z-index issue. @Mad
 
 	// if (SGLanguage!=nil and SGLanguage.GetMessage!=nil) then
-	public string Category = SGLanguage.GetMessage( "stargate_category" );
-	public string PrintName = SGLanguage.GetMessage( "dhd_universe" );
+	public DhdUniverseCl()
+	{
+		// shared header of dhd_universe.lua
+		Color = new Dictionary<string, string> { ["chevron"] = "255 255 255" };
+		IsDHDUni = true;
+	}
+
+	public new string Category = SGLanguage.GetMessage( "stargate_category" );
+	public new string PrintName = SGLanguage.GetMessage( "dhd_universe" );
 }

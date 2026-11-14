@@ -359,7 +359,7 @@ public partial class UniverseSequence : StargateSequence
 		return action;
 	}
 
-	public ActionList OnButtonChevron( bool lightup, int dialchev, List<string> address, string symbol, bool fail = false, bool busy = false )
+	public override ActionList OnButtonChevron( bool lightup, int dialchev, List<string> address, string symbol, bool fail = false, bool busy = false, bool disRingRotate = false )
 	{
 		var action = New();
 		var dialaddress = "";

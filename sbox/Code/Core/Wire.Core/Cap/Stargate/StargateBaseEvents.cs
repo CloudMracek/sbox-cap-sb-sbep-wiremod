@@ -74,6 +74,7 @@ public class StargateSequence
 	public virtual ActionList Dial( bool inbound, bool fast, bool fail, bool busy ) => throw Nil( "Dial" );
 	public virtual ActionList InstantOpen( ActionList? action, double delay, bool instant = false, bool inbound = false, bool slow = false, bool nox = false, bool fail = false ) => throw Nil( "InstantOpen" );
 	public virtual ActionList OnButtonDialFail( int chev, bool only_chev_wire = false, bool busy = false ) => throw Nil( "OnButtonDialFail" );
+	public virtual ActionList OnButtonChevron( bool lightup, int dialchev, List<string> address, string symbol, bool fail = false, bool busy = false, bool disRingRotate = false ) => throw Nil( "OnButtonChevron" );
 	public virtual ActionList SeqFirstActivation() => throw Nil( "SeqFirstActivation" );
 	public virtual ActionList SeqEncodeChevron( int dialchev, List<string> address ) => throw Nil( "SeqEncodeChevron" );
 	public virtual ActionList SeqChevron7Lock( int dialchev, List<string> address, bool fail = false, bool busy = false ) => throw Nil( "SeqChevron7Lock" );

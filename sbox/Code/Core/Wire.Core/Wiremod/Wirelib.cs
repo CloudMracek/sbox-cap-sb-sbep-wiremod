@@ -586,6 +586,227 @@ public static partial class WireLib
 		}
 	}
 
+	static Dictionary<object, Dictionary<string, object?>> CurLink => GmodWorld.Current.WireLibCurLink;
+
+	static void Wire_Link( Entity dst, string dstid, Entity src, string srcid, List<object?>? path )
+	{
+		var dstInputs = IsValid( dst ) && HasPorts( dst ) ? dst["Inputs"] as Dictionary<string, object?> : null;
+		if ( dstInputs == null || !Lua.Truthy( dstInputs.GetValueOrDefault( dstid ) ) )
+		{
+			Msg( "Wire_link: Invalid destination!\n" );
+			return;
+		}
+		var srcOutputs = IsValid( src ) && HasPorts( src ) ? src["Outputs"] as Dictionary<string, object?> : null;
+		if ( srcOutputs == null || !Lua.Truthy( srcOutputs.GetValueOrDefault( srcid ) ) )
+		{
+			Msg( "Wire_link: Invalid source!\n" );
+			return;
+		}
+
+		var input = (Dictionary<string, object?>)dstInputs[dstid]!;
+		var output = (Dictionary<string, object?>)srcOutputs[srcid]!;
+
+		if ( IsValid( input.GetValueOrDefault( "Src" ) as Entity ) )
+		{
+			var inputSrc = (Entity)input["Src"]!;
+			if ( inputSrc["Outputs"] is Dictionary<string, object?> oldOutputs )
+			{
+				oldOutputs.TryGetValue( (string)input["SrcId"]!, out var oldO );
+				if ( oldO is Dictionary<string, object?> oldOutput )
+				{
+					var connected = (List<object?>)oldOutput["Connected"]!;
+					for ( var k = 1; k <= connected.Count; k++ )
+					{
+						var v = (Dictionary<string, object?>)connected[k - 1]!;
+						if ( v["Entity"] == (object)dst && (string?)v["Name"] == dstid )
+						{
+							connected.RemoveAt( k - 1 ); // table.remove inside ipairs: the next element is skipped, as in the original
+						}
+					}
+				}
+			}
+		}
+
+		input["Src"] = src;
+		input["SrcId"] = srcid;
+		input["Path"] = path;
+
+		Paths.Add( input );
+		_SetLink( input );
+
+		((List<object?>)output["Connected"]!).Add( new Dictionary<string, object?> { ["Entity"] = dst, ["Name"] = dstid } );
+
+		if ( dst.Has( "OnInputWireLink" ) )
+		{
+			// ENT:OnInputWireLink(iName, iType, oEnt, oName, oType)
+			dst.Call( "OnInputWireLink", dstid, input["Type"], src, srcid, output["Type"] );
+		}
+
+		if ( src.Has( "OnOutputWireLink" ) )
+		{
+			// ENT:OnOutputWireLink(oName, oType, iEnt, iName, iType)
+			src.Call( "OnOutputWireLink", srcid, output["Type"], dst, dstid, input["Type"] );
+		}
+
+		TriggerInput( dst, dstid, output["Value"] );
+	}
+
+	public static bool Link_Start( object idx, Entity ent, Vec3 pos, string iname, string material, WireColor color, double width )
+	{
+		if ( !IsValid( ent ) ) return false;
+		if ( !HasPorts( ent ) ) return false;
+		var inputs = ent["Inputs"] as Dictionary<string, object?>;
+		if ( inputs == null || !Lua.Truthy( inputs.GetValueOrDefault( iname ) ) ) return false;
+
+		var input = (Dictionary<string, object?>)inputs[iname]!;
+
+		if ( !Lua.Truthy( input.GetValueOrDefault( "Path" ) ) ) input["Path"] = new List<object?>();
+		var ipath = (List<object?>)input["Path"]!;
+
+		var link = new Dictionary<string, object?>
+		{
+			["Dst"] = ent,
+			["DstId"] = iname,
+			["Path"] = ipath,
+			["OldPath"] = new List<object?>(),
+		};
+		CurLink[idx] = link;
+		for ( var i = 1; i <= ipath.Count; i++ )
+		{
+			((List<object?>)link["OldPath"]!).Add( ipath[i - 1] );
+		}
+		ipath.Clear(); // input.Path[i] = nil for every i
+
+		input["StartPos"] = pos;
+		input["Material"] = material;
+		input["Color"] = color;
+		input["Width"] = Math.Clamp( width, 0, 5 );
+
+		return true;
+	}
+
+	public static void Link_Node( object idx, Entity ent, Vec3 pos )
+	{
+		if ( !CurLink.TryGetValue( idx, out var link ) ) return;
+		if ( !IsValid( link["Dst"] as Entity ) ) return;
+		if ( !IsValid( ent ) ) return; // its the world, give up
+
+		((List<object?>)link["Path"]!).Add( new Dictionary<string, object?> { ["Entity"] = ent, ["Pos"] = pos } );
+		Paths.Add( (Dictionary<string, object?>)((Dictionary<string, object?>)((Entity)link["Dst"]!)["Inputs"]!)[(string)link["DstId"]!]! );
+	}
+
+	public static void Link_End( object idx, Entity ent, Vec3 pos, string oname, Entity? pl = null )
+	{
+		if ( !CurLink.TryGetValue( idx, out var link ) ) return;
+
+		var dst = link["Dst"] as Entity;
+		if ( !IsValid( dst ) ) return;
+		if ( !HasPorts( dst! ) ) return;
+
+		if ( !IsValid( ent ) ) return;
+		if ( !HasPorts( ent ) ) return;
+		if ( !(ent["Outputs"] is Dictionary<string, object?> outputs) ) return;
+
+		if ( dst!.GetClass() == "gmod_wire_sensor" && ent.GetClass() != "gmod_wire_target_finder" )
+		{
+			MsgN( "Wire_link: Beacon Sensor can only be wired to a Target Finder!" );
+			if ( pl != null )
+			{
+				AddNotify( pl, "Beacon Sensor can only be wired to a Target Finder!", NOTIFY_GENERIC, 7 );
+			}
+			Link_Cancel( idx );
+			return;
+		}
+
+		var input = (Dictionary<string, object?>)((Dictionary<string, object?>)dst["Inputs"]!)[(string)link["DstId"]!]!;
+		outputs.TryGetValue( oname, out var outputO );
+		var output = outputO as Dictionary<string, object?>;
+		if ( output == null )
+		{
+			//output = { Type = "NORMAL" }
+			var text = "Selected output not found or no output present.";
+			MsgN( text );
+			if ( pl != null ) AddNotify( pl, text, NOTIFY_GENERIC, 7 );
+			Link_Cancel( idx );
+			return;
+		}
+		//Msg("input type= " .. input.Type .. "  output type= " .. (output.Type or "NIL") .. "\n")	-- I bet that was getting anoying (TAD2020)
+		var itype = (string)input["Type"]!; var otype = (string)output["Type"]!;
+		if ( itype != otype && itype != "ANY" && otype != "ANY" )
+		{
+			var text = "Data Type Mismatch! Input takes " + itype + " and Output gives " + otype;
+			MsgN( text );
+			if ( pl != null ) AddNotify( pl, text, NOTIFY_GENERIC, 7 );
+			Link_Cancel( idx );
+			return;
+		}
+
+		var path = (List<object?>)link["Path"]!;
+		path.Add( new Dictionary<string, object?> { ["Entity"] = ent, ["Pos"] = pos } );
+		Wire_Link( dst, (string)link["DstId"]!, ent, oname, path );
+
+		if ( DT[itype].BiDir )
+		{
+			Wire_Link( ent, oname, dst, (string)link["DstId"]!, new List<object?>() );
+		}
+
+		CurLink.Remove( idx );
+	}
+
+	public static void Link_Cancel( object idx )
+	{
+		if ( !CurLink.TryGetValue( idx, out var link ) ) return;
+		if ( !IsValid( link["Dst"] as Entity ) ) return;
+
+		if ( Lua.Truthy( link.GetValueOrDefault( "input" ) ) )
+		{
+			link["Path"] = ((Dictionary<string, object?>)link["input"]!)["Path"];
+		}
+		else
+		{
+			Paths.Add( new Dictionary<string, object?> { ["Entity"] = link["Dst"], ["Name"] = link["DstId"], ["Width"] = 0.0 } );
+		}
+		CurLink.Remove( idx );
+	}
+
+	public static bool? WireAll( Entity ply, Entity ient, Entity oent, Vec3 ipos, Vec3 opos, string? material = null, WireColor? color = null, double? width = null )
+	{
+		if ( !IsValid( ient ) || !IsValid( oent ) || !(ient["Inputs"] is Dictionary<string, object?> inputs) || !(oent["Outputs"] is Dictionary<string, object?> outputs) ) return false;
+
+		foreach ( var iname in inputs.Keys.ToArray() )
+		{
+			if ( Lua.Truthy( outputs.GetValueOrDefault( iname ) ) )
+			{
+				Link_Start( ply.UniqueID(), ient, ipos, iname, material ?? "arrowire/arrowire2", color ?? new WireColor( 255, 255, 255, 255 ), width ?? 0 );
+				Link_End( ply.UniqueID(), oent, opos, iname, ply );
+			}
+		}
+		return null; // the Lua function returns nothing after the loop; false on the early return
+	}
+
+	/// <summary>used for welding wired stuff, if trace is world, the ent is not welded and is frozen instead</summary>
+	public static Constraint? Weld( Entity? ent, Entity? traceEntity, int tracePhysicsBone, bool DOR, bool collision, bool AllowWorldWeld = false )
+	{
+		if ( ent == null || traceEntity == null || traceEntity.IsNPC() || traceEntity.IsPlayer() ) return null;
+		var phys = ent.GetPhysicsObject();
+		if ( traceEntity.IsValid() || (traceEntity.IsWorld() && AllowWorldWeld) )
+		{
+			var @const = constraint.Weld( ent, traceEntity, 0, tracePhysicsBone, 0, !collision, DOR );
+			// Don't disable collision if it's not attached to anything
+			if ( !collision )
+			{
+				if ( phys != null && phys.IsValid() ) phys.EnableCollisions( false );
+				ent["nocollide"] = true;
+			}
+			return @const;
+		}
+		else
+		{
+			if ( phys != null && phys.IsValid() ) ent.GetPhysicsObject()!.EnableMotion( false );
+			return null;
+		}
+	}
+
 	/// <summary>function WireLib.GetOwner(ent): `return E2Lib.getOwner({}, ent)`.</summary>
 	public static Entity? GetOwner( Entity ent )
 	{

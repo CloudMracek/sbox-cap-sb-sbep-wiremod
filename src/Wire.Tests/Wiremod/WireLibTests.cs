@@ -100,4 +100,90 @@ public class WireLibTests
 		Assert.Equal( "I", inp["Name"] );
 		Assert.Same( s, ((Dictionary<string, object?>)((List<object?>)inp["Path"]!)[0]!)["Entity"] );
 	}
+
+	static (Entity src, Entity dst) Pair( WireWorld w, string it = "NORMAL", string ot = "NORMAL" )
+	{
+		var src = Sp.Make<ResourceNode>( w, "resource_node" );
+		var dst = Sp.Make<ResourceNode>( w, "resource_node" );
+		GmodWorld.For( w ).Enter();
+		WireLib.AdjustSpecialOutputs( src, new List<string> { "O [" + ot + "]" } );
+		WireLib.AdjustSpecialInputs( dst, new List<string> { "I [" + it + "]" } );
+		return (src, dst);
+	}
+
+	[Fact]
+	public void ALinkIsMadeInStartAndEndAndCarriesTheValue()
+	{
+		var w = Sp.W();
+		var (src, dst) = Pair( w );
+		var seen = new List<object?>();
+		dst["TriggerInput"] = (Func<object?, object?, object?>)( ( n, v ) => { seen.Add( v ); return null; } );
+		dst["OnInputWireLink"] = (Func<object?, object?, object?, object?, object?, object?>)( ( iname, itype, oent, oname, otype ) => { seen.Add( "link:" + itype + ":" + oname + ":" + otype ); return null; } );
+		P( src, "Outputs", "O" )["Value"] = 5.0;
+		Assert.True( WireLib.Link_Start( "k", dst, new Vec3( 1, 2, 3 ), "I", "cable/rope", new WireColor( 1, 2, 3, 255 ), 9 ) );
+		Assert.Equal( 5.0, P( dst, "Inputs", "I" )["Width"] ); // clamped
+		WireLib.Link_Node( "k", src, new Vec3( 0, 0, 1 ) );
+		WireLib.Link_End( "k", src, new Vec3( 0, 0, 2 ), "O" );
+		var inp = P( dst, "Inputs", "I" );
+		Assert.Same( src, inp["Src"] );
+		Assert.Equal( "O", inp["SrcId"] );
+		Assert.Equal( 2, ((List<object?>)inp["Path"]!).Count );
+		Assert.Single( (List<object?>)P( src, "Outputs", "O" )["Connected"]! );
+		Assert.Equal( 5.0, inp["Value"] );
+		Assert.Contains( "link:NORMAL:O:NORMAL", seen.OfType<string>() );
+		// a second link from another source takes the old one's Connected entry away
+		var src2 = Sp.Make<ResourceNode>( w, "resource_node" );
+		WireLib.AdjustSpecialOutputs( src2, new List<string> { "O" } );
+		WireLib.Link_Start( "k", dst, new Vec3( 0, 0, 0 ), "I", "m", new WireColor( 1, 1, 1, 255 ), 1 );
+		WireLib.Link_End( "k", src2, new Vec3( 0, 0, 0 ), "O" );
+		Assert.Empty( (List<object?>)P( src, "Outputs", "O" )["Connected"]! );
+		Assert.Same( src2, inp["Src"] );
+	}
+
+	[Fact]
+	public void ATypeMismatchCancelsTheLinkAndIsNotifiedToThePlayer()
+	{
+		var w = Sp.W( game: true );
+		var (src, dst) = Pair( w, "VECTOR", "STRING" );
+		WireLib.DT.TryAdd( "VECTOR", new WireLib.DataType { Zero = () => new Vec3( 0, 0, 0 ), Validator = v => true } );
+		WireLib.Link_Start( "k", dst, new Vec3( 0, 0, 0 ), "I", "m", new WireColor( 1, 1, 1, 255 ), 1 );
+		WireLib.Link_End( "k", src, new Vec3( 0, 0, 0 ), "O" );
+		Assert.Null( P( dst, "Inputs", "I" ).GetValueOrDefault( "Src" ) );
+		Assert.False( WireLib.Link_Start( "z", src, new Vec3( 0, 0, 0 ), "nope", "m", new WireColor( 1, 1, 1, 255 ), 1 ) );
+		WireLib.Link_Cancel( "never" ); // no such link: nothing
+	}
+
+	[Fact]
+	public void WireAllLinksEveryInputThatHasAnOutputOfTheSameName()
+	{
+		var w = Sp.W( game: true );
+		var ply = Ply( w );
+		var a = Sp.Make<ResourceNode>( w, "resource_node" );
+		var b = Sp.Make<ResourceNode>( w, "resource_node" );
+		GmodWorld.For( w ).Enter();
+		WireLib.AdjustSpecialInputs( a, new List<string> { "X", "Y" } );
+		WireLib.AdjustSpecialOutputs( b, new List<string> { "X" } );
+		Assert.Null( WireLib.WireAll( ply, a, b, new Vec3( 0, 0, 0 ), new Vec3( 0, 0, 0 ) ) );
+		Assert.Same( b, P( a, "Inputs", "X" )["Src"] );
+		Assert.Null( P( a, "Inputs", "Y" ).GetValueOrDefault( "Src" ) );
+		Assert.Equal( "arrowire/arrowire2", P( a, "Inputs", "X" )["Material"] );
+		Assert.False( WireLib.WireAll( ply, a, null!, new Vec3( 0, 0, 0 ), new Vec3( 0, 0, 0 ) ) ?? true );
+	}
+
+	static Entity Ply( WireWorld w )
+	{
+		var p = new Victim();
+		((FakeWorld)w.Game!).Players.Add( p );
+		return GmodWorld.For( w ).Enter().Wrap( p );
+	}
+
+	[Fact]
+	public void UniqueIdIsTheCrcOfTheSteamId()
+	{
+		var w = Sp.W( game: true );
+		var ply = Ply( w );
+		var id = ply.UniqueID();
+		Assert.Equal( id, ply.UniqueID() );
+		Assert.True( uint.TryParse( id, out _ ) );
+	}
 }

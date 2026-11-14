@@ -77,6 +77,10 @@ public static partial class constraint
 		return c;
 	}
 
+	/// <summary>constraint.Weld(e1, e2, bone1, bone2, forcelimit, nocollide, deleteOnBreak): GAP, the shim welds never break, so deleteOnBreak has nothing to act on.</summary>
+	public static Constraint? Weld( Entity a, Entity b, int bone1, int bone2, double forcelimit, bool nocollide, bool deleteOnBreak )
+		=> Weld( a, b, bone1, bone2, forcelimit, nocollide );
+
 	/// <summary>constraint.FindConstraints(ent, type): the constraints of the type on the entity (Ent1, Ent2, Constraint of the Lua table).</summary>
 	public static List<ConstraintInfo> FindConstraints( Entity e, string type )
 	{

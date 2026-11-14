@@ -19,6 +19,8 @@ public sealed partial class GmodWorld
 	internal readonly List<System.Collections.IDictionary> WireLibPlayerTables = new();
 	/// <summary>The file locals wirenet.lua keeps.</summary>
 	internal WireNetState? WireNetState, WireNetClientState;
+	/// <summary>local CurLink = {} of wirelib.lua: the links being made, by idx (the UniqueID of the player).</summary>
+	internal readonly Dictionary<object, Dictionary<string, object?>> WireLibCurLink = new();
 	/// <summary>WireLib.Paths.Add (wire_paths.lua, server).</summary>
 	internal Action<Dictionary<string, object?>, Entity?>? WirePathsAdd;
 	/// <summary>ENT.PrintName of a class (scripted_ents.GetList); set by the engine layer.</summary>
@@ -192,6 +194,17 @@ public static class ShimWirelibExt
 	public static string SteamID( this Entity ply ) => (ply.Backing as Wire.IGamePlayer)?.SteamID() ?? "NULL";
 	/// <summary>Player:UserID(): GAP, the shim has no user ids apart from the entity index.</summary>
 	public static int UserID( this Entity ply ) => ply.EntIndex();
+	/// <summary>Player:UniqueID(): util.CRC("gm_" .. SteamID() .. "_gm") as GMod computes it (CRC32 of the string, as a decimal string).</summary>
+	public static string UniqueID( this Entity ply )
+	{
+		uint crc = 0xFFFFFFFF;
+		foreach ( var b in System.Text.Encoding.UTF8.GetBytes( "gm_" + ply.SteamID() + "_gm" ) )
+		{
+			crc ^= b;
+			for ( var k = 0; k < 8; k++ ) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
+		}
+		return (~crc).ToString();
+	}
 	/// <summary>Panel:SetBackgroundBlur(blur): GAP, no Derma.</summary>
 	public static void SetBackgroundBlur( this Panel p, bool blur ) => ClientDraw.Log( $"Panel:SetBackgroundBlur({blur})" );
 }

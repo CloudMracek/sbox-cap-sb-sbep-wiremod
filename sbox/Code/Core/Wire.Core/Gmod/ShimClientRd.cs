@@ -165,7 +165,7 @@ public partial class Panel
 	/// <summary>PANEL:Paint(w, h).</summary>
 	public virtual void DoPaint( double w, double h ) { }
 	/// <summary>PANEL:OnMousePressed(mcode).</summary>
-	public virtual void OnMousePressed( int mcode ) { }
+	public virtual void OnMousePressed( int mcode ) => OnMousePressedFn?.Invoke();
 	/// <summary>panel.Paint = function(pnl, w, h): the Paint of a script that takes the arguments.</summary>
 	public Action<Panel, double, double>? PaintFunc;
 	/// <summary>DTextEntry:AllowInput(b) / DTree:SetShowIcons(b) / DButton:SetDisabled(b): the flags the panel keeps.</summary>

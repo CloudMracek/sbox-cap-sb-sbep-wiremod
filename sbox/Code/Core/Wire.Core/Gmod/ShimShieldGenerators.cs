@@ -108,7 +108,7 @@ public sealed partial class GmodWorld
 }
 
 /// <summary>net.* of GMod: writes go out as one message through <see cref="GmodWorld.OnNet"/>, reads come from the values of <see cref="GmodWorld.ReceiveNet"/>.</summary>
-public static class net
+public static partial class net
 {
 	[ThreadStatic] static string? name;
 	[ThreadStatic] static List<object?>? written;

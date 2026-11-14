@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Wire.Entities;
 using Wire.Gmod;
+using Wire.Space.Sbep;
 using Wire.Tools;
 using Xunit;
 
@@ -373,6 +374,10 @@ public class SbepToolTests
 
 	// ---- lift designer ----
 
+	static Entity Ply( FakeToolEnv env ) => GmodWorld.For( env.World ).Enter().Wrap( env.Player );
+	static void Con( FakeToolEnv env, string cmd, params string[] args ) => GmodWorld.For( env.World ).Enter().RunConCommand( Ply( env ), cmd, args );
+	static SbepLiftDesignerTool.LiftDesTable? Des( FakeToolEnv env ) => Ply( env )["LiftDes"] as SbepLiftDesignerTool.LiftDesTable;
+
 	[Fact]
 	public void LiftDesignerStartsASystemWithOnePart()
 	{
@@ -384,7 +389,7 @@ public class SbepToolTests
 		Assert.Equal( "sbep_elev_system", e.ClassName );
 		Assert.Equal( new Vec3( 0, 0, 14.65 ), e.Pos );
 		Assert.Equal( -90, e.Yaw );
-		var sys = t.System!;
+		var sys = SbepLiftDesignerTool.LiftSystemOf( Ply( env ) )!;
 		Assert.True( (bool)sys.SystemTable["UseHatches"]! );
 		Assert.False( (bool)sys.SystemTable["UseDoors"]! );
 		Assert.True( sys.Usable );
@@ -392,7 +397,7 @@ public class SbepToolTests
 		Assert.Equal( "S", sys.GetSystemSize() );
 		Assert.Single( sys.PartTable );
 		Assert.Equal( "M", sys.PartTable[0].GetPartType() );
-		Assert.Equal( 1, t.ActivePart );
+		Assert.Equal( 1, sys.GetNWInt( "ActivePart" ) );
 		Assert.Contains( "convar sbep_lift_designer_editing=1", env.Log );
 	}
 
@@ -407,99 +412,164 @@ public class SbepToolTests
 		Assert.False( env.Tool.Reload( new TraceResult() ) );
 	}
 
-	static (FakeToolEnv Env, SbepLiftDesignerTool T) Started( string size = "1" )
+	static (FakeToolEnv Env, SbepElevSystem Sys, List<string> Sent) Started( string size = "1" )
 	{
 		var env = Mk( "sbep_lift_designer" );
 		env.ConVars.Set( "size", size );
 		var t = (SbepLiftDesignerTool)env.Tool;
 		t.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) );
-		return (env, t);
+		var gw = GmodWorld.For( env.World ).Enter();
+		var sent = new List<string>();
+		gw.OnNet += ( name, to, args ) => sent.Add( name );
+		return (env, SbepLiftDesignerTool.LiftSystemOf( Ply( env ) )!, sent);
 	}
 
 	[Fact]
 	public void LiftDesignerBuildsAndFinishesASystem()
 	{
-		var (env, t) = Started();
+		var (env, sys, sent) = Started();
 		env.ConVars.Set( "type", "S" );
-		var info = t.ConstructPart( 2 );
-		Assert.NotNull( info );
-		Assert.Equal( 2, t.ActivePart );
-		Assert.Equal( 2, info!.Count );
-		Assert.Equal( "M", info.First );
-		Assert.Equal( "S", info.Second );
-		t.ConstructPart( 3 );
-		Assert.Equal( 3, t.System!.GetPartCount() );
-		t.Finish();
+		Con( env, "SBEP_LiftConstructPart_ser", "2" );
+		Assert.Equal( 2, sys.GetNWInt( "ActivePart" ) );
+		Assert.Equal( 2, sys.GetPartCount() );
+		Assert.Equal( "M", sys.PartTable[0].GetPartType() );
+		Assert.Equal( "S", sys.PartTable[1].GetPartType() );
+		Assert.Contains( "SBEPDisableButtons_cl", sent );
+		Con( env, "SBEP_LiftConstructPart_ser", "3" );
+		Assert.Equal( 3, sys.GetPartCount() );
+		Con( env, "SBEP_LiftFinishSystem_ser" );
+		Assert.Contains( "SBEP_CloseLiftDesignMenu_cl", sent );
 		Assert.Contains( "convar sbep_lift_designer_editing=0", env.Log );
-		Assert.Equal( 2, t.System.GetPartCount() ); // the cap part is dropped
+		Assert.Equal( 2, sys.GetPartCount() ); // the cap part is dropped
 	}
 
 	[Fact]
 	public void LiftDesignerFinishWithOnePartRemovesTheSystem()
 	{
-		var (env, t) = Started();
-		t.Finish();
-		Assert.False( t.System!.IsValid() );
+		var (env, sys, _) = Started();
+		Con( env, "SBEP_LiftFinishSystem_ser" );
+		Assert.False( sys.IsValid() );
 		Assert.Contains( "convar sbep_lift_designer_editing=0", env.Log );
 	}
 
 	[Fact]
 	public void LiftDesignerCancelRemovesTheSystem()
 	{
-		var (env, t) = Started();
-		t.Cancel();
-		Assert.False( t.System!.IsValid() );
+		var (env, sys, _) = Started();
+		Con( env, "SBEP_LiftCancelMenu_ser" );
+		Assert.False( sys.IsValid() );
 		Assert.Contains( "convar sbep_lift_designer_editing=0", env.Log );
 	}
 
 	[Fact]
 	public void LiftDesignerChangesTypeInvertsAndRotates()
 	{
-		var (env, t) = Started();
-		t.ConstructPart( 2 );
-		var info = t.SetPartType( "ME" );
-		Assert.Equal( "ME", t.System!.PartTable[1].GetPartType() );
+		var (env, sys, _) = Started();
+		Con( env, "SBEP_LiftConstructPart_ser", "2" );
+		Con( env, "SBEP_LiftSys_SetLiftPartType_ser", "ME" );
+		Assert.Equal( "ME", sys.PartTable[1].GetPartType() );
 		Assert.Contains( "convar sbep_lift_designer_type=ME", env.Log );
-		Assert.Equal( "ME", info!.Second );
-		var inv = t.System.PartTable[1].PartData.GetValueOrDefault( "Inv" );
-		t.InvertPart();
-		Assert.NotEqual( inv, t.System.PartTable[1].PartData.GetValueOrDefault( "Inv" ) );
-		var yaw = t.System.PartTable[1].PartData["Yaw"];
-		t.RotatePartYaw( 90 );
-		Assert.Equal( ((double)yaw! + 90) % 360, (double)t.System.PartTable[1].PartData["Yaw"]!, 3 );
+		var inv = sys.PartTable[1].PartData.GetValueOrDefault( "Inv" );
+		Con( env, "SBEP_LiftSys_InvertLiftPart_ser" );
+		Assert.NotEqual( inv, sys.PartTable[1].PartData.GetValueOrDefault( "Inv" ) );
+		var yaw = sys.PartTable[1].PartData["Yaw"];
+		Con( env, "SBEP_LiftSys_SetLiftPartYaw_ser", "90" );
+		Assert.Equal( ((double)yaw! + 90) % 360, (double)sys.PartTable[1].PartData["Yaw"]!, 3 );
 	}
 
 	[Fact]
 	public void LiftDesignerDeletesPartsAndKeepsEndsNextToShaftCaps()
 	{
-		var (env, t) = Started();
+		var (env, sys, _) = Started();
 		env.ConVars.Set( "type", "S" );
-		t.ConstructPart( 2 );
-		t.GetCamHeight( 1 );
-		Assert.Null( t.DeletePart() ); // part 2 is an S cap: part 1 stays
-		Assert.Equal( 2, t.System!.GetPartCount() );
+		Con( env, "SBEP_LiftConstructPart_ser", "2" );
+		Con( env, "SBEP_LiftGetCamHeight_ser", "1" );
+		Con( env, "SBEP_LiftDeletePart_ser" ); // part 2 is an S cap: part 1 stays
+		Assert.Equal( 2, sys.GetPartCount() );
 		env.ConVars.Set( "type", "MX" );
-		t.ConstructPart( 2 );
-		var info = t.DeletePart();
-		Assert.Equal( 2, t.System.GetPartCount() );
-		Assert.Equal( 2, t.ActivePart );
-		Assert.NotNull( info );
-		t.GetCamHeight( 2 );
-		t.DeletePart();
-		Assert.Equal( 1, t.System.GetPartCount() );
-		Assert.Equal( 1, t.ActivePart );
+		Con( env, "SBEP_LiftConstructPart_ser", "2" );
+		Con( env, "SBEP_LiftDeletePart_ser" );
+		Assert.Equal( 2, sys.GetPartCount() );
+		Assert.Equal( 2, sys.GetNWInt( "ActivePart" ) );
+		Con( env, "SBEP_LiftGetCamHeight_ser", "2" );
+		Con( env, "SBEP_LiftDeletePart_ser" );
+		Assert.Equal( 1, sys.GetPartCount() );
+		Assert.Equal( 1, sys.GetNWInt( "ActivePart" ) );
 	}
 
 	[Fact]
 	public void LiftDesignerCamHeightSelectsAPartAndRejectsBadOnes()
 	{
-		var (env, t) = Started();
-		t.ConstructPart( 2 );
-		var info = t.GetCamHeight( 1 )!;
-		Assert.Equal( 1, info.Active );
-		Assert.Equal( 2, info.Count );
-		Assert.Equal( (double)t.System!.PartTable[0].PartData["HO"]!, info.HeightOffset );
-		Assert.False( info.CanDown );
-		Assert.Null( t.GetCamHeight( 9 ) );
+		var (env, sys, sent) = Started();
+		Con( env, "SBEP_LiftConstructPart_ser", "2" );
+		sent.Clear();
+		Con( env, "SBEP_LiftGetCamHeight_ser", "1" );
+		Assert.Equal( 1, sys.GetNWInt( "ActivePart" ) );
+		Assert.Equal( new[] { "SBEP_SetPHOffsetLiftDesignMenu_cl", "SBEP_ReCalcViewAngles_LiftDesignMenu_cl", "SBEPDisableButtons_cl" }, sent );
+		Assert.False( Lua.Truthy( sys["CanDown"] ) );
+		// a part that does not exist is an error of the Lua (PartTable[n] is nil)
+		Assert.Throws<System.InvalidOperationException>( () => Con( env, "SBEP_LiftGetCamHeight_ser", "9" ) );
+	}
+
+	// ---- lift designer, client ----
+
+	[Fact]
+	public void LiftDesignerMenuOpensForTheOwnerAndFollowsTheServer()
+	{
+		var env = Mk( "sbep_lift_designer" );
+		var t = (SbepLiftDesignerTool)env.Tool;
+		var gw = GmodWorld.For( env.World ).Enter();
+		t.Ensure();
+		gw.LocalPlayerProvider = () => gw.Wrap( env.Player );
+		gw.OnNet += ( name, to, args ) => gw.ReceiveNetClient( name, args.ToArray() );
+		gw.ConVars["sbep_lift_designer_size"] = new ConVar( "1" );
+		env.World.SetTime( 0 );
+		Assert.True( t.LeftClick( FakeToolEnv.Hit( null, Vec3.Zero, Up ) ) );
+		env.World.SetTime( 1 );
+		env.World.Timers.Run( ( n, ex ) => throw ex );
+		var d = Des( env )!;
+		Assert.NotNull( d.SBEPLDDM );
+		Assert.True( Lua.Truthy( d.SBEPLDDM!.Frame["visible"] ) );
+		Assert.Equal( 45, d.MVYaw );
+		Assert.Equal( 20, d.MVPitch );
+		Assert.Equal( 2.35, d.MVRange );
+		Assert.Equal( 8, d.SBEPLDDM.PButtons.Part.Count );
+		Assert.Equal( 9, d.SBEPLDDM.CButtons.Count );
+		// SBEP_LiftGetCamHeight_ser answered: one part
+		Assert.Equal( 1, d.PC );
+		Assert.True( d.SBEPLDDM.BButtons["Delete"].Disabled );
+		Assert.False( d.SBEPLDDM.BButtons["Construct"].Disabled );
+		Assert.True( d.SBEPLDDM.SButtons["finish"].Disabled );
+		// the construct button builds the next part and the menu follows
+		d.SBEPLDDM.BButtons["Construct"].DoClick!( d.SBEPLDDM.BButtons["Construct"] );
+		Assert.Equal( 2, SbepLiftDesignerTool.LiftSystemOf( Ply( env ) )!.GetPartCount() );
+		Assert.Equal( 2, d.PC );
+		// camera buttons hold: Think repeats DoClick while pressed
+		var up = d.SBEPLDDM.CButtons["up"];
+		up.OnMousePressed( 107 );
+		t.Think();
+		Assert.Equal( 20.1, d.MVPitch!.Value, 6 );
+		up.OnMouseReleased( 107 );
+		t.Think();
+		Assert.Equal( 20.1, d.MVPitch!.Value, 6 );
+		// CalcView approaches the wanted angles
+		var view = (Wire.Cap.Weapons.CalcViewTable)hook.Call( "CalcView", Ply( env ), Vec3.Zero, new Ang( 0, 0, 0 ), 90d )!;
+		Assert.NotNull( view );
+		// close
+		d.SBEPLDDM.SButtons["finish"].DoClick!( d.SBEPLDDM.SButtons["finish"] );
+		Assert.Contains( "convar sbep_lift_designer_editing=0", env.Log );
+	}
+
+	[Fact]
+	public void LiftDesignerNetMessageOfTheMenuNeverOpensIt()
+	{
+		// net.Receive passes the length of the message to LD.SBEP_OpenLiftDesignMenu, which is not an entity: it only resets CL.LiftDes
+		var env = Mk( "sbep_lift_designer" );
+		var t = (SbepLiftDesignerTool)env.Tool;
+		var gw = GmodWorld.For( env.World ).Enter();
+		t.Ensure();
+		gw.LocalPlayerProvider = () => gw.Wrap( env.Player );
+		gw.ReceiveNetClient( "SBEP_OpenLiftDesignMenu_cl" );
+		Assert.Null( Des( env )!.SBEPLDDM );
 	}
 }

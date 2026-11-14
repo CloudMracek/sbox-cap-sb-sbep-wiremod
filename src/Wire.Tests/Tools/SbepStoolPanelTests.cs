@@ -116,4 +116,25 @@ public class SbepStoolPanelTests
 		Assert.Equal( "Basic Instructions3", p.Controls[2].Data["Description"] );
 		Assert.Contains( "Credit goes to", (string)p.Controls[2].Data["Text"]! );
 	}
+
+	[Fact]
+	public void LiftDesignerPanelHasTheThreeListsTheCheckBoxAndTheResetButton()
+	{
+		var (env, p) = Build( "sbep_lift_designer" );
+		Assert.Equal( "SBEP Lift System Designer", p.Name );
+		Assert.Equal( 10, p.Spacing );
+		var lists = p.Items.Where( c => c.Class == "DListView" ).ToList();
+		Assert.Equal( new[] { 5, 3, 2 }, lists.Select( l => l.Lines.Count ) );
+		Assert.All( lists, l => Assert.True( l.Lines[0].Selected ) );
+		Assert.Equal( "1", GmodWorld.Current.ClientConVarDefaults["sbep_lift_designer_size"] );
+		lists[0].OnClickLine!( lists[0], lists[0].Lines[3], false );
+		Assert.Equal( "3", GmodWorld.Current.ClientConVarDefaults["sbep_lift_designer_skin"] );
+		lists[1].OnClickLine!( lists[1], lists[1].Lines[2], false );
+		Assert.Equal( "3", GmodWorld.Current.ClientConVarDefaults["sbep_lift_designer_doors"] );
+		var box = Assert.Single( p.Items, c => c.Class == "DCheckBoxLabel" );
+		Assert.Equal( "sbep_lift_designer_enableuse", box.ConVarName );
+		var reset = Assert.Single( p.Items, c => c.Class == "DButton" );
+		reset.DoClick!( reset );
+		Assert.Equal( "0", GmodWorld.Current.ClientConVarDefaults["sbep_lift_designer_editing"] );
+	}
 }

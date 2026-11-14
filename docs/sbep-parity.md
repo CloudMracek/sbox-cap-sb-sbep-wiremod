@@ -53,7 +53,7 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | weapons/gmod_tool/stools/gyropod_advanced.lua | 187 | Tools/Sbep/GyropodAdvancedStool.cs | translated whole (ents.Create / table.Merge / AddCount are GAPs of the toolgun host, see SbepTool) |
 | weapons/gmod_tool/stools/sbep_docking_clamp.lua | 204 | Tools/Sbep/SbepDockingClampStool.cs | translated whole (BuildCPanel on the vgui shim; ents.Create / undo are GAPs of the toolgun host, see SbepTool) |
 | weapons/gmod_tool/stools/sbep_door.lua | 173 | Tools/Sbep/SbepDoorStool.cs | translated whole (BuildCPanel on the vgui shim; umsg error reaches usermessage.Hook through SbepTool.BridgeUserMessages) |
-| weapons/gmod_tool/stools/sbep_lift_designer.lua | 873 | Tools/SbepTools.cs (SbepLiftDesignerTool: the server side 1:1 on the shim entities; the client menu, camera and BuildCPanel are missing) | partial |
+| weapons/gmod_tool/stools/sbep_lift_designer.lua | 873 | Tools/Sbep/SbepLiftDesignerStool.cs (client menu, camera hooks, net receivers, Think, the SBEP_Lift*_ser console commands, MakeLift, BuildCPanel; the convar sets of ply:ConCommand go through the toolgun host, the client RunConsoleCommand reaches the server commands through a tool helper, net.BytesWritten is approximated) | translated whole |
 | weapons/gmod_tool/stools/sbep_part_assembler.lua | 461 | Tools/Sbep/SbepPartAssemblerStool.cs | translated whole |
 | weapons/gmod_tool/stools/sbep_part_spawner.lua | 196 | Tools/Sbep/SbepPartSpawnerStool.cs | translated whole |
 | weapons/gmod_tool/stools/sbep_smb_skin_selector.lua | 116 | Tools/Sbep/SbepSmbSkinSelectorStool.cs | translated whole |

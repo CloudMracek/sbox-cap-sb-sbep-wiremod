@@ -90,8 +90,8 @@ Plan (dependency order):
 | entities/base_climate_control/init.lua | 430 | ClimateControl/ClimateEnv (Entities/SpaceEnvironment.cs) |  | written-by-reading |
 | entities/base_climate_control/shared.lua | 5 | ClimateControl/ClimateEnv (Entities/SpaceEnvironment.cs) | folded into the class (fields only) | written-by-reading |
 | entities/base_cube_environment/cl_init.lua | 1 | - | empty / include only | n/a |
-| entities/base_cube_environment/init.lua | 370 | SbCubeEnvironment/CubeEnv |  | written-by-reading |
-| entities/base_cube_environment/shared.lua | 3 | SbCubeEnvironment/CubeEnv | folded into the class (fields only) | written-by-reading |
+| entities/base_cube_environment/init.lua | 370 | Space/Sb/BaseCubeEnvironment.cs | Lua quirks (nil globals) reproduced as thrown errors | translated 1:1 |
+| entities/base_cube_environment/shared.lua | 3 | Space/Sb/BaseCubeEnvironment.cs | shared.lua folded into the same class; old SbPlanet/SbStar/SbEnv by-reading classes still serve old consumers until step 7 | translated 1:1 |
 | entities/base_gravity_control/cl_init.lua | 1 | - | empty / include only | n/a |
 | entities/base_gravity_control/init.lua | 257 | GravityControl/GravityEnv (Entities/SpaceEnvironment.cs) |  | written-by-reading |
 | entities/base_gravity_control/shared.lua | 5 | GravityControl/GravityEnv (Entities/SpaceEnvironment.cs) | folded into the class (fields only) | written-by-reading |
@@ -99,20 +99,20 @@ Plan (dependency order):
 | entities/base_rd3_entity/init.lua | 217 | RdDevice (Entities/RdDevice.cs), Rd3Entity |  | written-by-reading |
 | entities/base_rd3_entity/shared.lua | 13 | RdDevice (Entities/RdDevice.cs), Rd3Entity | folded into the class (fields only) | written-by-reading |
 | entities/base_sb_environment/cl_init.lua | 229 | client part of SbEnvironmentEntity/EnvDevice, | overlay/draw not translated | missing |
-| entities/base_sb_environment/init.lua | 989 | SbEnvironmentEntity/EnvDevice, SbEnv (Entities/SpaceEnvironment.cs, Space/SbSystem.cs) |  | written-by-reading |
-| entities/base_sb_environment/shared.lua | 13 | SbEnvironmentEntity/EnvDevice, SbEnv (Entities/SpaceEnvironment.cs, Space/SbSystem.cs) | folded into the class (fields only) | written-by-reading |
+| entities/base_sb_environment/init.lua | 989 | Space/Sb/BaseSbEnvironment.cs | Lua quirks (nil globals) reproduced as thrown errors | translated 1:1 |
+| entities/base_sb_environment/shared.lua | 13 | Space/Sb/BaseSbEnvironment.cs | shared.lua folded into the same class; old SbPlanet/SbStar/SbEnv by-reading classes still serve old consumers until step 7 | translated 1:1 |
 | entities/base_sb_planet1/cl_init.lua | 1 | - | empty / include only | n/a |
-| entities/base_sb_planet1/init.lua | 334 | SbPlanet1 |  | written-by-reading |
-| entities/base_sb_planet1/shared.lua | 3 | SbPlanet1 | folded into the class (fields only) | written-by-reading |
+| entities/base_sb_planet1/init.lua | 334 | Space/Sb/BaseSbPlanet1.cs | Lua quirks (nil globals) reproduced as thrown errors | translated 1:1 |
+| entities/base_sb_planet1/shared.lua | 3 | Space/Sb/BaseSbPlanet1.cs | shared.lua folded into the same class; old SbPlanet/SbStar/SbEnv by-reading classes still serve old consumers until step 7 | translated 1:1 |
 | entities/base_sb_planet2/cl_init.lua | 1 | - | empty / include only | n/a |
-| entities/base_sb_planet2/init.lua | 310 | SbPlanet2 |  | written-by-reading |
-| entities/base_sb_planet2/shared.lua | 3 | SbPlanet2 | folded into the class (fields only) | written-by-reading |
+| entities/base_sb_planet2/init.lua | 310 | Space/Sb/BaseSbPlanet2.cs | Lua quirks (nil globals) reproduced as thrown errors | translated 1:1 |
+| entities/base_sb_planet2/shared.lua | 3 | Space/Sb/BaseSbPlanet2.cs | shared.lua folded into the same class; old SbPlanet/SbStar/SbEnv by-reading classes still serve old consumers until step 7 | translated 1:1 |
 | entities/base_sb_star1/cl_init.lua | 1 | - | empty / include only | n/a |
-| entities/base_sb_star1/init.lua | 108 | SbStar1 |  | written-by-reading |
-| entities/base_sb_star1/shared.lua | 3 | SbStar1 | folded into the class (fields only) | written-by-reading |
+| entities/base_sb_star1/init.lua | 108 | Space/Sb/BaseSbStar1.cs | Lua quirks (nil globals) reproduced as thrown errors | translated 1:1 |
+| entities/base_sb_star1/shared.lua | 3 | Space/Sb/BaseSbStar1.cs | shared.lua folded into the same class; old SbPlanet/SbStar/SbEnv by-reading classes still serve old consumers until step 7 | translated 1:1 |
 | entities/base_sb_star2/cl_init.lua | 1 | - | empty / include only | n/a |
-| entities/base_sb_star2/init.lua | 131 | SbStar2 |  | written-by-reading |
-| entities/base_sb_star2/shared.lua | 3 | SbStar2 | folded into the class (fields only) | written-by-reading |
+| entities/base_sb_star2/init.lua | 131 | Space/Sb/BaseSbStar2.cs | Lua quirks (nil globals) reproduced as thrown errors | translated 1:1 |
+| entities/base_sb_star2/shared.lua | 3 | Space/Sb/BaseSbStar2.cs | shared.lua folded into the same class; old SbPlanet/SbStar/SbEnv by-reading classes still serve old consumers until step 7 | translated 1:1 |
 | entities/base_temperature_exchanger/cl_init.lua | 1 | - | empty / include only | n/a |
 | entities/base_temperature_exchanger/init.lua | 233 | TemperatureExchanger (Entities/SpaceLife.cs) |  | written-by-reading |
 | entities/base_temperature_exchanger/shared.lua | 5 | TemperatureExchanger (Entities/SpaceLife.cs) | folded into the class (fields only) | written-by-reading |

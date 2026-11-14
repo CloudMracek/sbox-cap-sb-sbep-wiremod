@@ -32,6 +32,7 @@ public sealed class SB : CafAddon
 		var w = GmodWorld.Current.Wire;
 		var sb = new SB();
 		w.Globals[Key] = sb;
+		SbEntities.Register( GmodWorld.Current ); // the lua/entities/ folders of the addon
 		sb.Chunk( caf );
 	}
 

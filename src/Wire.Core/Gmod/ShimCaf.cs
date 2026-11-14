@@ -124,7 +124,28 @@ public static partial class Gmod
 	public static void print( params object?[] args ) => Msg( string.Join( "\t", Array.ConvertAll( args, a => a is double d ? Lua.Num( d ) : a?.ToString() ?? "nil" ) ) + "\n" );
 	public static void ErrorNoHalt( string text ) => Msg( text );
 	/// <summary>PrintTable(t): the keys and values of a table to the console.</summary>
-	public static void PrintTable( object? t ) => Msg( t?.ToString() ?? "nil" );
+	public static void PrintTable( object? t ) => PrintTable( t, 0, new HashSet<object>( ReferenceEqualityComparer.Instance ) );
+	/// <summary>PrintTable(t, indent, done) of lua/includes/util.lua: the keys sorted, a table value printed below its key indented two tabs further.</summary>
+	public static void PrintTable( object? t, int indent, HashSet<object> done )
+	{
+		var pairs = new List<KeyValuePair<object, object?>>();
+		if ( t is System.Collections.IDictionary d ) { foreach ( System.Collections.DictionaryEntry e in d ) pairs.Add( new( e.Key, e.Value ) ); }
+		else if ( t is System.Collections.IList l ) { for ( var i = 0; i < l.Count; i++ ) if ( l[i] != null ) pairs.Add( new( (double)(i + 1), l[i] ) ); }
+		else throw new InvalidOperationException( "bad argument #1 to 'GetKeys' (table expected, got " + Wire.Gmod.Gmod.type( t ) + ")" );
+		pairs.Sort( ( a, b ) => a.Key is double x && b.Key is double y ? x.CompareTo( y ) : string.CompareOrdinal( Lua.ToStr( a.Key ), Lua.ToStr( b.Key ) ) );
+		foreach ( var kv in pairs )
+		{
+			var tabs = new string( '\t', indent );
+			if ( kv.Value is System.Collections.IList or System.Collections.IDictionary && !done.Contains( kv.Value ) )
+			{
+				done.Add( kv.Value );
+				Msg( tabs + Lua.ToStr( kv.Key ) + ":\n" );
+				PrintTable( kv.Value, indent + 2, done );
+				done.Remove( kv.Value );
+			}
+			else Msg( tabs + Lua.ToStr( kv.Key ) + "\t=\t" + Lua.ToStr( kv.Value ) + "\n" );
+		}
+	}
 	/// <summary>os.clock().</summary>
 	public static double os_clock() => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
 	/// <summary>ent:EntIndex() of an entity the translated Spacebuild cores are handed: a shim Entity or a WireNode device (until the devices run on the shim).</summary>

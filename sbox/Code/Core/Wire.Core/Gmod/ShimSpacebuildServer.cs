@@ -110,3 +110,31 @@ public static partial class Gmod
 	/// <summary>SafeRemoveEntity(ent): removes it when it is valid.</summary>
 	public static void SafeRemoveEntity( Entity? ent ) { if ( ent != null && ent.IsValid() ) ent.Remove(); }
 }
+
+public partial class Entity
+{
+	/// <summary>Player:KeyDownLast(key): the key state of the player's previous tick (false for what is not a player of the engine).</summary>
+	public bool KeyDownLast( int key ) => AsPlayer?.KeyDownLast( key ) ?? false;
+}
+
+public sealed partial class TraceRes
+{
+	/// <summary>tr.grav_plate: GAP, the field the gravity plate entity of the Spacebuild tools puts on a trace result in the engine; none before those entities are translated.</summary>
+	public double? grav_plate;
+}
+
+public static partial class Gmod
+{
+	/// <summary>Wire_Remove(ent): the wire layer's removal of the wire links of an entity. GAP: the entities that call it (the Spacebuild ones) have no wire ports of the shim.</summary>
+	public static void Wire_Remove( Entity ent ) { }
+	/// <summary>Wire_Restored(ent): the wire layer's restore after a save load. GAP: see <see cref="Wire_Remove"/>.</summary>
+	public static void Wire_Restored( Entity ent ) { }
+	/// <summary>CDS_ShieldImpact(pos): the effect of the Combat Damage System shield; a global of that addon (nil without it, so the Lua errors when it is reached). GAP: no CDS here.</summary>
+	public static void CDS_ShieldImpact( Vec3 pos ) => throw new InvalidOperationException( "attempt to call global 'CDS_ShieldImpact' (a nil value)" );
+}
+
+public static partial class math
+{
+	/// <summary>math.random(): a float in [0, 1).</summary>
+	public static double random() => Random.Shared.NextDouble();
+}

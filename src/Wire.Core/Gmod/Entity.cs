@@ -75,7 +75,7 @@ public partial class Entity
 
 	public void Spawn() { World.Enter(); if ( Backing is IGamePlayer pl ) { pl.Respawn(); return; } /* Player:Spawn() */ Initialize(); World.Announce( this ); }
 	public void Activate() { }
-	public void Remove()
+	public virtual void Remove()
 	{
 		if ( removed || removing ) return;
 		World.Enter();
@@ -271,7 +271,11 @@ public partial class Entity
 	public PhysObj? GetPhysicsObjectNum( int i ) => Backing?.GetPhysicsObjectNum( i ) is { } p ? new PhysObj( this, p ) : i == 0 ? phys : null;
 	/// <summary>Entity:StartMotionController(): PhysicsSimulate is called every tick.</summary>
 	public void StartMotionController() { motionController = true; }
-	public void TakeDamage( double amount, Entity? attacker = null, Entity? inflictor = null ) => Backing?.TakeDamage( amount, attacker?.Backing, inflictor?.Backing );
+	public void TakeDamage( double amount, Entity? attacker = null, Entity? inflictor = null )
+	{
+		if ( Backing == null ) { OnTakeDamage( new DamageInfo { Damage = amount, Attacker = attacker, Inflictor = inflictor } ); return; } // a scripted entity takes the hit itself (the engine calls ENT:OnTakeDamage)
+		Backing.TakeDamage( amount, attacker?.Backing, inflictor?.Backing );
+	}
 	/// <summary>Entity:SetMoveType(MOVETYPE_NOCLIP) stand-in for the players of the engine: only the engine knows it.</summary>
 	public bool IsOnGround() => Backing?.IsOnGround() ?? true;
 

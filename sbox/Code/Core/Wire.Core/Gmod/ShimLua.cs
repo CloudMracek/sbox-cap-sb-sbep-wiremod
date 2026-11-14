@@ -59,6 +59,9 @@ public static class table
 		throw new System.InvalidOperationException( "bad argument #1 to 'for iterator' (table expected, got " + Gmod.type( t ) + ")" );
 	}
 
+	/// <summary>table.concat(t, sep): the values of the array joined by the separator.</summary>
+	public static string concat( object? t, string sep = "" ) => string.Join( sep, Values( t ).Select( v => v is double d ? Lua.Num( d ) : v?.ToString() ) );
+
 	/// <summary>table.Count(t): the number of pairs of the table.</summary>
 	public static int Count( object? t )
 	{

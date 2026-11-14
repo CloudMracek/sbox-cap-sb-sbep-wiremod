@@ -52,7 +52,7 @@ public static partial class Gmod
 {
 	/// <summary>CreateConVar(name, value, flags): the flags (FCVAR_*) are the engine's; the shim keeps the value.</summary>
 	public static ConVar CreateConVar( string name, string value, object? flags ) => CreateConVar( name, value );
-	public const int FCVAR_ARCHIVE = 128, FCVAR_CHEAT = 16384;
+	public const int FCVAR_ARCHIVE = 128, FCVAR_CHEAT = 16384, FCVAR_SERVER_CAN_EXECUTE = 268435456;
 }
 
 public partial class Entity

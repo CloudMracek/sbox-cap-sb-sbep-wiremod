@@ -116,6 +116,9 @@ public static class SbEntities
 		w.Register( "storage_liquid_water", () => new Ent.StorageLiquidWater() );
 		// The file level of the init.lua files (concommand.Add, hook.Add, duplicator.RegisterEntityModifier)
 		Caf.inputs.Load(); // autorun/inputs.lua
+		Sbep.SBEP.Load(); // sources/spacebuild_sbep autorun/sbep_global.lua
+		Sbep.SvSbepMenu.Load(); // autorun/server/sv_sbep_menu.lua
+		Sbep.SbepDupeFix.Load(); // autorun/client/sbep_dupe_fix.lua
 		Ent.BaseTerraformer.Load();
 		Ent.BaseTerraformer.LoadClient();
 		Ent.BaseRd3Entity.LoadClientRd3();

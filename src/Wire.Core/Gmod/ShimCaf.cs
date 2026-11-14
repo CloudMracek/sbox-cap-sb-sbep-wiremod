@@ -109,6 +109,49 @@ public static class gmfile
 	public static Action<string, string>? WriteFile;
 	public static string? Read( string path ) => ReadFile != null ? ReadFile( path ) : files.TryGetValue( path, out var s ) ? s : null;
 	public static void Write( string path, string content ) { if ( WriteFile != null ) WriteFile( path, content ); else files[path] = content; }
+
+	/// <summary>The engine layer's file.Read(path, pathId) (pathId "LUA", "GAME", "DATA"); null: the in-memory files answer for any pathId.</summary>
+	public static Func<string, string, string?>? ReadFileIn;
+	/// <summary>The engine layer's file.Exists(path, pathId); null: the in-memory files answer.</summary>
+	public static Func<string, string, bool>? ExistsIn;
+	/// <summary>The engine layer's file.Find(pattern, pathId): (files, directories); null: the in-memory files answer (no directories).</summary>
+	public static Func<string, string, (List<string> Files, List<string> Directories)>? FindIn;
+	/// <summary>file.Read(path, pathId).</summary>
+	public static string? Read( string path, string pathId ) => ReadFileIn != null ? ReadFileIn( path, pathId ) : Read( path );
+	/// <summary>file.Exists(path, pathId).</summary>
+	public static bool Exists( string path, string pathId ) => ExistsIn != null ? ExistsIn( path, pathId ) : Read( path ) != null;
+	/// <summary>file.Find(pattern, pathId): the files and the directories that match the pattern ("*" is any run of characters).</summary>
+	public static (List<string> Files, List<string> Directories) Find( string pattern, string pathId )
+	{
+		if ( FindIn != null ) return FindIn( pattern, pathId );
+		var rx = new System.Text.RegularExpressions.Regex( "^" + System.Text.RegularExpressions.Regex.Escape( pattern ).Replace( "\\*", "[^/]*" ) + "$" );
+		var found = new List<string>();
+		foreach ( var k in files.Keys ) if ( rx.IsMatch( k ) ) found.Add( System.IO.Path.GetFileName( k ) );
+		return (found, new List<string>());
+	}
+}
+
+/// <summary>string.* of GMod that the translated files call by name (C# reserves `string`).</summary>
+public static class gmstring
+{
+	/// <summary>string.Explode(separator, str): the pieces of the string between the separator (plain); an empty separator gives the characters.</summary>
+	public static List<object?> Explode( string separator, string str )
+	{
+		var ret = new List<object?>();
+		if ( separator == "" ) { foreach ( var c in str ) ret.Add( c.ToString() ); return ret; }
+		foreach ( var p in str.Split( separator ) ) ret.Add( p );
+		return ret;
+	}
+	/// <summary>string.Trim(s): the white space of both ends removed (GMod: pattern "^%s*(.-)%s*$").</summary>
+	public static string Trim( string s ) => LuaPattern.Match( s, "^%s*(.-)%s*$" ) is { } m ? (string)m[0] : s;
+	/// <summary>string.lower(s).</summary>
+	public static string lower( string s ) => s.ToLowerInvariant();
+	/// <summary>string.Replace(str, find, replace): every plain occurrence of find.</summary>
+	public static string Replace( string str, string find, string replace ) => find == "" ? str : str.Replace( find, replace );
+	/// <summary>string.match(s, pattern): the first match's captures (null: no match).</summary>
+	public static object[]? match( string s, string pattern ) => LuaPattern.Match( s, pattern );
+	/// <summary>string.gmatch(s, pattern).</summary>
+	public static IEnumerable<object[]> gmatch( string s, string pattern ) => LuaPattern.Gmatch( s, pattern );
 }
 
 /// <summary>saverestore.AddSaveHook / AddRestoreHook / WriteTable / ReadTable. GAP: the engine's save game does not exist here; the hooks are kept for the engine layer

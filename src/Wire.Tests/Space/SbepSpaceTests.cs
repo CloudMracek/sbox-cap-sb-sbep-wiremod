@@ -198,3 +198,33 @@ public class SbepSpaceTests
 		Assert.False( s.IsValid() );
 	}
 }
+
+/// <summary>sbep_global.lua, sv_sbep_menu.lua and sbep_dupe_fix.lua.</summary>
+public class SbepAutorunTests
+{
+	[Fact]
+	public void DupeFixReplacesTheRenamedModels()
+	{
+		var w = Sp.W();
+		var gw = Wire.Gmod.GmodWorld.For( w ).Enter();
+		Wire.Space.Sbep.SBEP.Load();
+		Wire.Space.Sbep.SbepDupeFix.Load();
+		Wire.Gmod.gmfile.Write( "data/sbep/smallbridge_filename_changes.lua", "-- header\r\nmodels/old/Part.mdl | models/new/part.mdl\r\n" );
+		Wire.Gmod.gmfile.Write( "adv_duplicator/a.txt", "{models/old/Part.mdl}" );
+		Wire.Space.Sbep.SbepDupeFix.SBEP_FixDupe( null, null, new[] { "adv_duplicator/a.txt" } );
+		Assert.Equal( "{models/new/part.mdl}", Wire.Gmod.gmfile.Read( "adv_duplicator/a.txt.new.txt" ) );
+		Assert.Equal( "\"1.1.0\"", Wire.Space.Sbep.SBEP.Version );
+	}
+
+	[Fact]
+	public void VersionRequestIsAnsweredThroughNet()
+	{
+		var w = Sp.W();
+		var gw = Wire.Gmod.GmodWorld.For( w ).Enter();
+		Wire.Space.Sbep.SvSbepMenu.Load();
+		var sent = new System.Collections.Generic.List<string>();
+		gw.OnNet += ( name, ply, values ) => sent.Add( name + ":" + values[0] );
+		gw.ReceiveNet( "Requesting SBEP Version Info", null!, new object?[0] );
+		Assert.Equal( new[] { "Send SV SBEP Info:\"1.1.0\"" }, sent );
+	}
+}

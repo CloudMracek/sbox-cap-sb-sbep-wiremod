@@ -32,12 +32,12 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/base_wire_entity.lua | 533 | Entities/WireDevice.cs | by-reading |
 | wire/client/cl_wirelib.lua | 295 | Wiremod/ClWirelib.cs | translated whole (Wire_Render and Wire_UpdateRenderBounds now set; gaps in Gmod/ShimWirelib.cs: PrintName provider, ITracerBeam for the entsTbl getters) |
 | wire/server/sents_registry.lua | 1328 | Entities/EntityRegistry.cs | by-reading |
-| wire/server/wirelib.lua | 1757 | WireLib.cs, WireNode.cs, Entities/WireDevice.cs | by-reading |
+| wire/server/wirelib.lua | 1757 | Wiremod/Wirelib.cs (head: DataType, PortComparator, TriggerInput, GetDefaultForType, ClearPorts, Remove, Wire_Unlink, Link_Clear), WireLib.cs, WireNode.cs, Entities/WireDevice.cs | partial: head translated on Entity overloads, the rest by-reading, families still on the typed layer |
 | wire/tool_loader.lua | 753 | Tools/WireTool.cs, Tools/ToolRegistry.cs | by-reading |
 | wire/wire_paths.lua | 111 | Wiremod/WirePaths.cs | translated whole |
 | wire/wiregates.lua | 57 | Gates/GateAction.cs, Gates/WireGate.cs | by-reading |
 | wire/wirenet.lua | 215 | Wiremod/WireNet.cs | translated whole (server and client Lua states are WireLib.Net and WireLib.NetClient; util.Compress / net streams are identity gaps in the shim) |
-| wire/wireshared.lua | 1626 | Wiremod/WireShared.cs (lines 1313-1396: RegisterPlayerTable, PlayerDisconnected cleanup, GetComputeIfEntityTransformDirty, NotifyBuilder), WireLib.cs, WireTypes.cs | partial, the rest by-reading |
+| wire/wireshared.lua | 1626 | Wiremod/WireShared.cs, Gmod/ShimWireshared.cs | translated whole (Lua-shaped Inputs/Outputs tables beside the typed WireTypes; WireLib.DT is the Lua-shaped parallel). Gaps: E2Lib.Function recognition in e2t_infer_tp, E2Lib.getOwner (GmodWorld.E2LibGetOwner until e2lib.lua is translated), the shim net is value-based so BytesWritten counts values, the Debugger field is nil until wire_debugger.lua |
 | entities/gmod_wire_addressbus.lua | 103 | Entities/DataDevices.cs | by-reading |
 | entities/gmod_wire_adv_emarker.lua | 161 | Entities/Markers.cs | by-reading |
 | entities/gmod_wire_adv_input.lua | 105 | Entities/NumpadDevices.cs | by-reading |

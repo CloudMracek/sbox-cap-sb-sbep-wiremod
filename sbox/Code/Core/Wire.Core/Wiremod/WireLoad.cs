@@ -14,7 +14,8 @@ public static class WireLoad
 	public static void Load()
 	{
 		// shared includes
-		WireLib.LoadShared(); // include("wire/wireshared.lua") (part)
+		WireLib.LoadShared(); // include("wire/wireshared.lua"), the SERVER half and the shared part
+		WireLib.LoadSharedClient(); // include("wire/wireshared.lua"), the CLIENT half
 		// include("wire/wirenet.lua"), the SERVER half and the CLIENT half
 		WireLib.LoadNet();
 		WireLib.LoadNetClient();

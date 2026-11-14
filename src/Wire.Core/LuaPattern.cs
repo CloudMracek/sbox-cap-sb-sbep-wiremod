@@ -301,6 +301,44 @@ public static class LuaPattern
 		return (b.ToString(), n);
 	}
 
+	/// <summary>
+	/// string.gsub(src, pattern, repl) with a function replacement (add_value of lstrlib): the function gets the captures (the whole match when there are
+	/// none); a string or number it returns replaces the match, nil or false keeps the match.
+	/// </summary>
+	public static (string Result, int Count) Gsub( string src, string pattern, Func<object[], object?> repl, int maxN = int.MaxValue )
+	{
+		var pat = PatternOf( pattern );
+		int p = 0;
+		bool anchor = pat.Length > 0 && pat[0] == '^';
+		if ( anchor ) p = 1;
+		var ms = new State { Src = src, Pat = pat };
+		var b = new StringBuilder();
+		int s = 0, n = 0;
+		while ( n < maxN )
+		{
+			ms.Level = 0; ms.Depth = 0;
+			int e = Match( ms, s, p );
+			if ( e != -1 )
+			{
+				n++;
+				int ncap = ms.Level == 0 ? 1 : ms.Level;
+				var caps = new object[ncap];
+				for ( int i = 0; i < ncap; i++ ) caps[i] = OneCapture( ms, i, s, e );
+				var r = repl( caps );
+				if ( r is null or false ) b.Append( src, s, e - s );
+				else if ( r is string rs ) b.Append( rs );
+				else if ( r is double rd ) b.Append( Lua.Num( rd ) );
+				else throw new WireException( "invalid replacement value (a " + Wire.Gmod.Gmod.type( r ) + ")" );
+			}
+			if ( e != -1 && e > s ) s = e;
+			else if ( s < src.Length ) b.Append( src[s++] );
+			else break;
+			if ( anchor ) break;
+		}
+		b.Append( src, s, src.Length - s );
+		return (b.ToString(), n);
+	}
+
 	/// <summary>string.match(src, pattern) ~= nil (str_find_aux without init): tries each start position, only the first when anchored.</summary>
 	public static bool Matches( string src, string pattern )
 	{

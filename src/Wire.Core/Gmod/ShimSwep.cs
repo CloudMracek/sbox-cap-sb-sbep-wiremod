@@ -374,5 +374,7 @@ public sealed class GamemodeTable
 	/// <summary>GAMEMODE:AddDeathNotice(attacker, team1, inflictor, victim, team2): GAP, the engine layer draws the kill feed.</summary>
 	public void AddDeathNotice( string attacker, int team1, string inflictor, string victim, int team2 )
 		=> ClientDraw.Log( $"GAMEMODE:AddDeathNotice({attacker},{team1},{inflictor},{victim},{team2})" );
+	/// <summary>GAMEMODE:AddNotify(text, type, length) of sandbox: notification.AddLegacy.</summary>
+	public void AddNotify( string text, int type, double length ) => notification.AddLegacy( text, type, length );
 	public void SetPlayerSpeed( Entity ply, double walk, double run ) { ply.AsPlayer?.SetWalkSpeed( walk ); ply.AsPlayer?.SetRunSpeed( run ); }
 }

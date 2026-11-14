@@ -135,7 +135,7 @@ public static class gmfile
 }
 
 /// <summary>string.* of GMod that the translated files call by name (C# reserves `string`).</summary>
-public static class gmstring
+public static partial class gmstring
 {
 	/// <summary>string.Explode(separator, str): the pieces of the string between the separator (plain); an empty separator gives the characters.</summary>
 	public static List<object?> Explode( string separator, string str )

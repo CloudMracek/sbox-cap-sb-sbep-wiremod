@@ -132,7 +132,7 @@ Shim additions: derive system (`SetDerive`, `DeriveOnSetColor`, `ShimDerive.cs`)
 
 Gaps:
 - The scripted Universe gate is not attached to the gates the player spawns: its colour has alpha 1 (invisible) and the ring, chevrons and 45 symbols are `prop_dynamic_override` children that the engine layer does not draw. The native `StargateSim`/`StargateHost` and `CapEntities` ("stargate_universe") still drive live gates; they are NOT replaced yet (see "Remaining" below).
-- `dhd_base` is not translated (`DhdBase` holds the members dhd_universe.lua sets); `CartersRampsDHD` is a stub.
+- `dhd_base` is translated (section "DHD scripted entities" below); dhd_universe derives from it.
 - `floorchevron:FloorChev` is a stub (`ShimUniverse.cs`).
 - `PlaySpVal` does not exist on the Universe gate, so the Lua entries with that `f` are dropped by RunActions (omitted).
 - `SymbolsLockGroup`/`SymbolsLockGalaxy` keys are strings; the Lua has numeric keys for `9`, `0`... (`tonumber(symbol) or symbol` is the same lookup), but `pairs` yields the number there, so the "Ring Symbol" wire gets the digit as text.
@@ -154,10 +154,21 @@ Gaps:
 - `StargateUniverse` overrides `HasShutdown`/`ShutdownGate` (the Lua tests `self.Shutdown`).
 - Properties menu labels/icons, `duplicator.RegisterEntityClass` and the context menu belong to the engine layer.
 
-### Remaining (in this order; nothing of it is started)
-1. `event_horizon` (shared 71, init 1697, cl_init 278, modules/teleport 463, bullets 136, collision 113 lines): class implementing `IGateEventHorizon`; `StargateBase.Open` already creates "event_horizon" and casts to the interface.
-2. `dhd_base` (shared 420, init 1097, cl_init 241) and dhd_sg1/atlantis/city/concept/infinity, implementing `IGateDhd`.
-3. Gate entities: stargate_sg1 (853), atlantis (450+207), infinity (845+43), movie (1077+160), orlin (489+148), supergate (342+39), tollan (260+43); stargate_iris and stargate_asuran derive from `base_anim`, not `stargate_base`. Each must override `TryGetSaveVar/TrySetSaveVar` for its own fields.
+## DHD scripted entities (dhd_base, dhd_sg1, atlantis, city, concept, infinity, universe)
+
+Translated 1:1 in `src/Wire.Core/Cap/Dhd/`: `DhdBaseShared.cs` (shared.lua: `DhdBaseCommon`, chevron position tables, `GetCurrentButton`, `Properties`), `DhdBaseInit.cs` (init.lua: `DhdBase : IGateDhd`), `DhdBaseCl.cs` (cl_init.lua: `DhdBaseCl`, Draw with cam.Start3D2D/draw.SimpleText), one file per variant (`DhdSg1`, `DhdAtlantis`, `DhdCity`, `DhdConcept`, `DhdInfinity`, each with its `...Cl` class); `DhdUniverse` now derives from the real base. `DhdClasses.Register` is the per-world file level registration (called from `UniverseClasses.Register`). Shim: `ShimDhd.cs` (ramp offset tables, `FindPlayer`, `FindIris`, `ents.GetByIndex`, `util.GetPlayerTrace`), `gui.ScreenToVector`. Tests: `Wire.Tests/Cap/DhdTests.cs`.
+Kept Lua quirks: button keys are strings (Lua `[1]` and `"1"` are one key); the random dial `"*"` raises the original `"DialRand"..self.EntIndex()` concatenation error; `dhd_city` SpawnFunction calls `SetAngles(ang)` with an undefined global (throws after spawning); `dhd_universe` LockSound false is null.
+Gaps:
+- The live DHDs are still the native `SgDhd` / `CapEntities`; the scripted DHDs are not attached to what the player spawns (cutover pending, see Remaining).
+- Gate members the DHD reads that exist only on the gate classes not yet translated (`Jamming`, `Stop`, `Gate`, `Ring`, `WireManualDial`) go through the dynamic `e["..."]` indexer; replace with typed members in item 3.
+- `FindGate` and the `stargate_*` lookups see only translated `StargateBase` entities, not native-sim gates.
+- PewPew support is not ported. Client halo hooks (`PreDrawHalos`, `GUIMousePressed`, `PreventScreenClicks`: vgui, properties.GetHovered, halo.Add, input) are recorded GAPs; `gui.ScreenToVector` falls back to the local player's aim vector; `duplicator.RegisterEntityClass` is the engine layer's.
+- Not observed in play: button models, skins, sounds, Draw glyphs.
+
+### Remaining (in this order)
+1. DONE: `event_horizon`.
+2. DONE: `dhd_base` and dhd_sg1/atlantis/city/concept/infinity (above).
+3. NOT STARTED: Gate entities: stargate_sg1 (853), atlantis (450+207), infinity (845+43), movie (1077+160), orlin (489+148), supergate (342+39), tollan (260+43); stargate_iris and stargate_asuran derive from `base_anim`, not `stargate_base`. Each must override `TryGetSaveVar/TrySetSaveVar` for its own fields.
 4. Cutover: replace `StargateSim`/`StargateHost`/`CapEntities` per gate class by the scripted entities (engine layer: `GmodWorld.StargateOf`, drawing of the child props, event horizon rendering, client classes). Never keep both paths once a class is switched; this cannot be verified without play mode.
 
 ## Verification limits

@@ -1872,7 +1872,7 @@ public abstract partial class StargateBase
 		return false;
 	}
 
-	public void DialFailSound()
+	public virtual void DialFailSound()
 	{
 		if ( !IsValid( this ) || Sounds == null ) return;
 		if ( Sounds.TryGetValue( "Fail_NC", out var nc ) && GetWire( "Chevron", 0, true ) == 0 )

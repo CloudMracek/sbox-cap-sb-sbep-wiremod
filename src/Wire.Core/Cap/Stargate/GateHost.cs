@@ -154,11 +154,28 @@ public sealed class GateHost
 	}
 
 	bool menuOpened;
+	int? menuType;
 
-	/// <summary>net.Start("StarGate.VGUI.Menu") of the DHD (the dial menu of the player who pressed the central button).</summary>
+	/// <summary>net.Start("StarGate.VGUI.Menu") of the DHD / gate (the menu of the player who pressed use: WriteEntity, WriteInt(type, 8)).</summary>
 	void OnNet( string name, Entity? ply, IReadOnlyList<object?> args )
 	{
-		if ( name == "StarGate.VGUI.Menu" ) menuOpened = true;
+		if ( name != "StarGate.VGUI.Menu" ) return;
+		menuOpened = true;
+		menuType = args.Count > 1 && args[1] is IConvertible c ? Convert.ToInt32( c ) : 0;
+	}
+
+	/// <summary>The gate a dial menu works on: the gate itself (stargate_base ENT:Use) or the one the DHD finds.</summary>
+	StargateBase? MenuGateOf( CapEntityDevice d ) => GateOf( d ) ?? DhdOf( d )?.FindGate();
+
+	/// <summary>ENT:Use(p) of a gate (stargate_base init.lua). The menu type the gate sent to the player (net.ReadInt(8) of "StarGate.VGUI.Menu": 0 menu, -1 alternate, 2 dial menu), null when it sent none.</summary>
+	public int? UseGate( CapEntityDevice gate, IGamePlayer? ply )
+	{
+		if ( GateOf( gate ) is not { } g || ply == null ) return null;
+		menuOpened = false; menuType = null;
+		gw.Enter();
+		g.Use( gw.Wrap( ply ) );
+		Publish();
+		return menuOpened ? menuType ?? 0 : null;
 	}
 
 	/// <summary>ENT:Use of a DHD with the player aiming at <paramref name="button"/> (null: at nothing) (the +use key). True when the DHD sent the dial menu to the player.</summary>
@@ -200,18 +217,18 @@ public sealed class GateHost
 	/// <summary>The dial menu's DIAL of a DHD: the console command "_StarGate.SetValue" "Dial" on the gate the DHD finds (fast is the checkbox: DHD-like dialling).</summary>
 	public bool DialFromPanel( CapEntityDevice dhd, IGamePlayer? ply, string address, bool fast )
 	{
-		if ( DhdOf( dhd ) is not { } d || d.FindGate() is not { } g || g.Active || g.IsOpen ) return false;
+		if ( MenuGateOf( dhd ) is not { } g || g.Active || g.IsOpen ) return false;
 		return OwnerOf( g ) is { } gd && SetValue( gd, ply, "Dial", fast ? "1" : "0", address );
 	}
 
 	/// <summary>The dial menu's abort button of a DHD: "_StarGate.SetValue" "AbortDialling" on the gate the DHD finds.</summary>
 	public bool AbortFromDhd( CapEntityDevice dhd, IGamePlayer? ply )
-		=> DhdOf( dhd ) is { } d && d.FindGate() is { } g && OwnerOf( g ) is { } gd && SetValue( gd, ply, "AbortDialling", "" );
+		=> MenuGateOf( dhd ) is { } g && OwnerOf( g ) is { } gd && SetValue( gd, ply, "AbortDialling", "" );
 
 	/// <summary>The address book of the dial menu (stargatemenus.lua SAddressSelect:AddGatesToList) of the gate the DHD finds.</summary>
 	public List<DhdMenuRow> MenuRows( CapEntityDevice dhd, string search )
 	{
-		if ( DhdOf( dhd )?.FindGate() is not { } g ) return new List<DhdMenuRow>();
+		if ( MenuGateOf( dhd ) is not { } g ) return new List<DhdMenuRow>();
 		gw.Enter();
 		return DhdMenu.Rows( scripted.Values.OfType<StargateBase>().Where( x => x.IsValid() ), g, search );
 	}

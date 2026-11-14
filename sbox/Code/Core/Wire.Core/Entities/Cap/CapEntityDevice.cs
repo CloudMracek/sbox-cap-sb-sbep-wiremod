@@ -181,6 +181,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( UseDisabled ) return;
 		if ( Kind == CapKind.RingPanel ) return; // the panel is used through RingsHost.PanelUse (3D aim) by the engine layer
 		if ( Kind == CapKind.Dhd && Scripted ) { Wire.Cap.Stargate.GateHost.For( World ).Use( this, activator, "DIAL" ); return; }
+		if ( Kind == CapKind.Gate && Scripted ) { Wire.Cap.Stargate.GateHost.For( World ).UseGate( this, activator ); return; } // stargate_base ENT:Use
 		if ( Kind is CapKind.Gate or CapKind.Dhd or CapKind.Rings ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) ) { Wire.Cap.Weapons.DroneHost.For( World ).Use( this ); return; }
 		if ( World.Game != null && Wire.Cap.Weapons.RailgunHost.Handles( this ) ) { Wire.Cap.Weapons.RailgunHost.For( World ).Use( this, activator ); return; }

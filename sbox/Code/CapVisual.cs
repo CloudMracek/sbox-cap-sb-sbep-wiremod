@@ -94,7 +94,7 @@ public sealed partial class CapVisual : Component
 	[Rpc.Host]
 	public void DialFromMenu( string address, bool fast )
 	{
-		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d ) return;
+		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd or CapKind.Gate } d ) return;
 		Wire.Cap.Stargate.GateHost.For( d.World ).DialFromPanel( d, CallerPlayer( d ), DhdMenu.DialString( address ), fast );
 	}
 
@@ -102,7 +102,7 @@ public sealed partial class CapVisual : Component
 	[Rpc.Host]
 	public void AbortFromMenu()
 	{
-		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d ) return;
+		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd or CapKind.Gate } d ) return;
 		Wire.Cap.Stargate.GateHost.For( d.World ).AbortFromDhd( d, CallerPlayer( d ) );
 	}
 
@@ -110,7 +110,7 @@ public sealed partial class CapVisual : Component
 	[Rpc.Host]
 	public void RequestMenuRows( string search )
 	{
-		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d || Rpc.Caller is not { } caller ) return;
+		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd or CapKind.Gate } d || Rpc.Caller is not { } caller ) return;
 		var rows = Wire.Cap.Stargate.GateHost.For( d.World ).MenuRows( d, search );
 		var text = string.Join( "\n", rows.Select( r => string.Join( "\t", r.Glyphs, r.Address, r.Group, r.Name, r.Blocked ? "1" : "0" ) ) );
 		using ( Rpc.FilterInclude( caller ) ) MenuRowsRpc( text, GroupSystem, (DhdFlags & 256) != 0 );

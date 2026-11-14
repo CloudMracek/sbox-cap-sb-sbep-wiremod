@@ -80,6 +80,9 @@ public sealed partial class CapVisual
 			using ( Rpc.FilterInclude( caller ) ) OpenMenuRpc();
 	}
 
+	/// <summary>net.Send(p) of "StarGate.VGUI.Menu": the dial menu opens on that machine only.</summary>
+	public void OpenMenuFor( Connection caller ) { using ( Rpc.FilterInclude( caller ) ) OpenMenuRpc(); }
+
 	[Rpc.Broadcast]
 	void OpenMenuRpc() => DhdDialPanel.Open( this );
 

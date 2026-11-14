@@ -81,3 +81,33 @@ public class LanguageVarsTests
 		Assert.Equal( "Esse Stool não está ativo", caf.LANGUAGE["pt-BR"]["caf_stool_disabled"] );
 	}
 }
+
+/// <summary>autorun/inputs.lua and autorun/resources_api.lua.</summary>
+public class AutorunInputsTests
+{
+	[Fact]
+	public void InputsRegisterRoutesTriggerInputToTheSetter()
+	{
+		var w = new WireWorld { Game = new FakeWorld(), TickInterval = 0.05 };
+		var gw = Wire.Gmod.GmodWorld.For( w ).Enter();
+		var ent = new Wire.Gmod.Entity();
+		object? got = null;
+		ent["setFoo"] = (System.Action<object?>)( v => got = v );
+		inputs.register( ent, new List<object?> { "foo" }, new List<object?>(), new List<object?>() );
+		Assert.True( (bool)ent["inputenabled"]! );
+		ent.Call( "TriggerInput", ent, "foo", "7" );
+		Assert.Equal( "7", got ); // the data of a sequential table is of the STRING type
+		inputs.register( ent, new Dictionary<string, object?> { ["foo"] = new Dictionary<string, object?> { ["name"] = "foo", ["type"] = inputs.types.NUMBER } }, new Dictionary<string, object?>(), new Dictionary<string, object?>() );
+		ent.Call( "TriggerInput", ent, "foo", "7" );
+		Assert.Equal( 7.0, got );
+	}
+
+	[Fact]
+	public void ResourcesApiKeepsTheNilGlobalsOfTheLua()
+	{
+		var w = new WireWorld { Game = new FakeWorld(), TickInterval = 0.05 };
+		Wire.Gmod.GmodWorld.For( w ).Enter();
+		var ex = Assert.Throws<System.InvalidOperationException>( () => RESOURCES.ToolRegister( "n", "d", null ) );
+		Assert.Contains( "Tools", ex.Message );
+	}
+}

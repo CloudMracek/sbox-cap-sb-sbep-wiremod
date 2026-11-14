@@ -68,6 +68,8 @@ public sealed class SpaceHost
 	{
 		if ( EntityOf( d ) is not { } e ) return;
 		gw.Enter();
+		// function ent:TriggerInput(iname, value) set on the instance (autorun/inputs.lua) answers before the class method
+		if ( e.Tbl.GetValueOrDefault( "TriggerInput" ) is Delegate f ) { f.DynamicInvoke( e, name, value ); return; }
 		e.TriggerInput( name, value );
 	}
 

@@ -51,6 +51,14 @@ public static class table
 		return false;
 	}
 
+	/// <summary>table.IsSequential(t) of GMod (<c>for key, value in pairs(t) do if t[i] == nil then return false end i = i + 1 end return true</c>); pairs(nil) is an error.</summary>
+	public static bool IsSequential( object? t )
+	{
+		if ( t is IList ) return true; // a list holds the keys 1..n
+		if ( t is IDictionary d ) return d.Count == 0; // the keys of a dictionary are names: t[1] is nil for the first pair
+		throw new System.InvalidOperationException( "bad argument #1 to 'for iterator' (table expected, got " + Gmod.type( t ) + ")" );
+	}
+
 	/// <summary>table.Count(t): the number of pairs of the table.</summary>
 	public static int Count( object? t )
 	{

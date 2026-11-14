@@ -18,7 +18,7 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | autorun/client/sbep_dupe_fix.lua | 120 | Space/Sbep/SbepDupeFix.cs | translated 1:1 |
 | autorun/sbep_global.lua | 37 | Space/Sbep/SbepGlobal.cs | translated 1:1 |
 | autorun/sbep_model_lists.lua | 715 | src/Wire.Core/Space/Sbep/SbepModelLists.cs | translated whole |
-| autorun/sbep_part_data.lua | 1909 | - | missing |
+| autorun/sbep_part_data.lua | 1909 | Space/Sbep/SbepPartData.cs | translated whole |
 | autorun/sbep_smallbridge_lists.lua | 950 | - | missing |
 | autorun/server/sv_sbep_menu.lua | 41 | Space/Sbep/SvSbepMenu.cs | translated 1:1 |
 | autorun/sh_sbep_vehicles.lua | 272 | - | missing |

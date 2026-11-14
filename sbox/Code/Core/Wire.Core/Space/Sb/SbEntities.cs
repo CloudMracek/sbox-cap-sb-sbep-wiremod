@@ -133,6 +133,7 @@ public static class SbEntities
 		Sbep.SBEP.Load(); // sources/spacebuild_sbep autorun/sbep_global.lua
 		Sbep.SvSbepMenu.Load(); // autorun/server/sv_sbep_menu.lua
 		Sbep.SbepModelLists.Load(); // autorun/sbep_model_lists.lua
+		Sbep.SbepPartData.Load(); // autorun/sbep_part_data.lua
 		Sbep.SbepBaseDoor.Load(); // entities/sbep_base_door/init.lua
 		Sbep.SbepBaseDoorController.Load(); // entities/sbep_base_door_controller/init.lua
 		Sbep.SbepBaseDockingClamp.Load(); // entities/sbep_base_docking_clamp/init.lua

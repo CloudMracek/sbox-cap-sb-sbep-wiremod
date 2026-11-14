@@ -34,7 +34,7 @@ public partial class ShieldCoreCl : Entity
 	}
 
 	/// <summary>ENT:Draw().</summary>
-	public void Draw()
+	public override void Draw()
 	{
 		if ( GetNetworkedBool( "ShouldClip", false ) ) UpdateClipping();
 		else SetRenderClipPlaneEnabled( false );

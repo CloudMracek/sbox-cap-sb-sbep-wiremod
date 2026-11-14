@@ -33,7 +33,7 @@ public sealed class EnergyMuzzle : EffectBase
 	public WireColor Color = GmodLib.Color( 255, 200, 120 );
 
 	Entity? Parent;
-	bool Draw;
+	new bool Draw;
 
 	public static void Load( GmodWorld w ) => w.RegisterEffect( "energy_muzzle", () => new EnergyMuzzle() );
 

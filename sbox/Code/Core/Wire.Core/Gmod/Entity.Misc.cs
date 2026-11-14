@@ -13,6 +13,9 @@ public partial class Entity
 	/// <summary>Local collision box of a scripted entity (Entity:OBBMins / OBBMaxs); an engine entity answers from its model.</summary>
 	public Vec3 ObbMins, ObbMaxs;
 
+	/// <summary>The keys SetKeyValue was given (what a client mirror of the entity is told: rendermode, solid ...).</summary>
+	public readonly Dictionary<string, string> KeyValues = new();
+
 	/// <summary>ENT:KeyValue(key, value): called by Entity:SetKeyValue on a scripted entity (and by the map for its keys).</summary>
 	public virtual void KeyValue( string key, string value ) { }
 
@@ -23,6 +26,7 @@ public partial class Entity
 	public void SetKeyValue( string key, object? value )
 	{
 		var v = value is double d ? Lua.Num( d ) : value is int i ? i.ToString() : value?.ToString() ?? "";
+		KeyValues[key] = v;
 		Backing?.SetKeyValue( key, v );
 		KeyValue( key, v );
 	}

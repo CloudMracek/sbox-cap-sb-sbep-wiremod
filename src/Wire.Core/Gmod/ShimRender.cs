@@ -161,6 +161,8 @@ public static partial class render
 
 public partial class Entity
 {
+	/// <summary>ENT:Draw(): every client frame for a visible entity; the base_anim default draws the model.</summary>
+	public virtual void Draw() => DrawModel();
 	/// <summary>Entity:DrawModel(): drawn by the engine layer with the material override of the moment.</summary>
 	public void DrawModel()
 	{

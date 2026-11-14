@@ -27,6 +27,10 @@ public partial class Entity
 	int skin;
 	WireColor color = new( 255, 255, 255, 255 );
 	readonly Dictionary<string, object?> nw = new();
+	/// <summary>The networked variables (what a client of this entity can read).</summary>
+	public IReadOnlyDictionary<string, object?> NWVars => nw;
+	/// <summary>The networked variables a client mirror is given; no event is raised.</summary>
+	public void SetNWRaw( string k, object? v ) => nw[k] = v;
 	PhysObj? phys;
 	bool motionController;
 	bool trigger;
@@ -93,11 +97,43 @@ public partial class Entity
 	public void NextThink( double t ) => NextThinkTime = t;
 
 	// ---- position ----
-	public Vec3 GetPos() => Backing != null ? Backing.GetPos() : pos;
-	public Ang GetAngles() => Backing != null ? Backing.GetAngles() : ang;
+	/// <summary>
+	/// A scripted entity that is parented follows its parent as in Source: the transform relative to the parent is what is stored (set from the world
+	/// pose at <see cref="SetParent"/>, SetPos and SetAngles stay world calls), the world pose is derived from the parent's every time.
+	/// </summary>
+	bool attached;
+	Vec3 localPos;
+	Ang localAng;
+	/// <summary>The angles the root of an engine entity reports while its scripted class spawns: the Lua entities spawn at the angles of ents.Create (zero) and
+	/// the SpawnFunction calls SetAngles after Spawn()/Activate(); an entity standing on a placed engine entity runs Spawn() with the same state.</summary>
+	public Ang? SpawnAngles;
+	/// <summary>The angle relative to the parent (the func_rotating adds its roll).</summary>
+	protected virtual Ang LocalAng() => localAng;
+	public Vec3 GetPos() => Backing != null ? Backing.GetPos() : attached && parent != null ? SourceMath.LocalToWorld( localPos, LocalAng(), parent.GetPos(), parent.GetAngles() ).Pos : pos;
+	public Ang GetAngles() => Backing != null ? SpawnAngles ?? Backing.GetAngles() : attached && parent != null ? SourceMath.LocalToWorld( localPos, LocalAng(), parent.GetPos(), parent.GetAngles() ).Ang : ang;
 	/// <summary>Entity:SetPos(pos); an engine entity moves its physics object with it (the engine otherwise snaps it back).</summary>
-	public void SetPos( Vec3 p ) { if ( Backing != null ) { Backing.SetPos( p ); Backing.GetPhysicsObject()?.SetPos( p ); } else pos = p; }
-	public void SetAngles( Ang a ) { if ( Backing != null ) Backing.SetAngles( a ); else ang = a; }
+	public void SetPos( Vec3 p )
+	{
+		if ( Backing != null ) { Backing.SetPos( p ); Backing.GetPhysicsObject()?.SetPos( p ); }
+		else if ( attached && parent != null ) localPos = SourceMath.WorldToLocal( p, GetAngles(), parent.GetPos(), parent.GetAngles() ).Pos;
+		else pos = p;
+	}
+	public void SetAngles( Ang a )
+	{
+		if ( Backing != null ) Backing.SetAngles( a );
+		else if ( attached && parent != null ) localAng = SourceMath.WorldToLocal( GetPos(), a, parent.GetPos(), parent.GetAngles() ).Ang;
+		else ang = a;
+	}
+	/// <summary>The pose relative to the parent of a parented scripted entity (what a client mirror of it is given).</summary>
+	public bool IsAttached => Backing == null && attached && parent != null;
+	public (Vec3 Pos, Ang Ang) LocalPose() => (localPos, localAng);
+	/// <summary>The turn a motor entity (func_rotating) adds about its x axis, degrees; sent apart from the pose because it changes every tick.</summary>
+	public virtual double MotorRoll { get => 0; set { } }
+	/// <summary>
+	/// The client mirror of a parented entity (GateClient): the transform relative to the parent the server entity has. GAP: a clientside copy of a
+	/// networked entity gets its parent from the engine's network tables, the shim has no such table, so the engine layer hands the pose in.
+	/// </summary>
+	public void SetLocalPose( Entity p, Vec3 lp, Ang la ) { parent = p; localPos = lp; localAng = la; attached = true; }
 	public Vec3 GetForward() => SourceMath.AngleVectors( GetAngles() ).Forward;
 	public Vec3 GetRight() => SourceMath.AngleVectors( GetAngles() ).Right;
 	public Vec3 GetUp() => SourceMath.AngleVectors( GetAngles() ).Up;
@@ -109,6 +145,16 @@ public partial class Entity
 	// ---- parent ----
 	public void SetParent( Entity? p = null )
 	{
+		if ( Backing == null )
+		{
+			// the world pose stays, the pose relative to the new parent is derived from it (SetParent(nil) leaves the entity where it is)
+			var wp = GetPos();
+			var wa = GetAngles();
+			parent = p;
+			if ( p != null ) { var l = SourceMath.WorldToLocal( wp, wa, p.GetPos(), p.GetAngles() ); localPos = l.Pos; localAng = l.Ang; attached = true; }
+			else { pos = wp; ang = wa; attached = false; }
+			return;
+		}
 		parent = p;
 		if ( Backing != null && (p == null || p.Backing != null) ) Backing.SetParent( p?.Backing ); // ent:SetParent() unparents
 	}

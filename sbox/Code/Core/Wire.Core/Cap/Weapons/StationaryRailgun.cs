@@ -674,7 +674,7 @@ public sealed class StationaryRailgunCl : Entity
 		Ammo = 1000;
 	}
 
-	public void Draw()
+	public override void Draw()
 	{
 		DrawModel();
 		if ( IsValid( Turn ) )

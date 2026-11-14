@@ -56,7 +56,7 @@ public sealed class EnergyPulseCl : Entity
 	}
 
 	//################### Draw the shot @aVoN
-	public void Draw()
+	public override void Draw()
 	{
 		StartPos ??= GetPos(); // Needed for several workarounds
 		var start = GetPos();

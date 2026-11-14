@@ -1,0 +1,150 @@
+using System.Linq;
+using Wire.Cap.Stargate;
+using Wire.Entities;
+using Wire.Gmod;
+using Xunit;
+
+namespace Wire.Tests.Cap;
+
+/// <summary>The client realm of the gates: the replicated state of the scripted entities becomes clientside entities that Think and Draw.</summary>
+public class GateClientTests
+{
+	static bool Is( string? model, string file ) => model != null && model.EndsWith( file, System.StringComparison.OrdinalIgnoreCase );
+
+	sealed class Rig
+	{
+		public FakeWorld Game = new();
+		public WireWorld W = new();
+		public CapEntityDevice A, Dhd;
+		public FakeEntity EA, ED;
+		public FakePlayer Ply = new( 1, "ply" ) { Pos = new Vec3( 400, 0, 0 ), Eye = new Vec3( 400, 0, 60 ), Aim = new Vec3( -1, 0, 0 ), HealthValue = 100 };
+		public GateHost Host;
+		public GateClient Client;
+		public double Now;
+		public Rig( string gate = "stargate_sg1", string dhd = "dhd_sg1" )
+		{
+			W.Game = Game; W.TickInterval = 0.05;
+			Host = GateHost.For( W );
+			A = (CapEntityDevice)EntityRegistry.Create( W, gate )!;
+			Dhd = (CapEntityDevice)EntityRegistry.Create( W, dhd )!;
+			EA = (FakeEntity)Game.EntityOf( A )!; ED = (FakeEntity)Game.EntityOf( Dhd )!;
+			EA.Pos = new Vec3( 0, 0, 0 ); ED.Pos = new Vec3( 150, 0, 0 );
+			Game.All.Add( EA ); Game.All.Add( ED ); Game.Players.Add( Ply ); Game.All.Add( Ply );
+			Run( 1 );
+			Client = new GateClient( Game, () => Ply );
+		}
+		public void Run( double seconds ) { for ( int i = 0; i < seconds / W.TickInterval; i++ ) W.Tick(); }
+		public void Sync( CapEntityDevice d, FakeEntity e )
+		{
+			var (parts, rolls) = Host.Snapshot( d );
+			Client.Apply( parts, rolls );
+			Client.SetRootPose( -( Host.EntityOf( d )!.EntIndex() + 1 ), e.Pos, new Ang( 0, e.Yaw, 0 ) );
+		}
+		public void Frame() { Now += 1.0 / 60; Client.Frame( Now, 1.0 / 60 ); }
+	}
+
+	[Fact]
+	public void TheSnapshotListsTheGateAndItsProps()
+	{
+		var r = new Rig();
+		var (parts, _) = r.Host.Snapshot( r.A );
+		var states = PartState.DecodeAll( parts );
+		Assert.True( states[0].Id < 0 );
+		Assert.Equal( "stargate_sg1", states[0].Class );
+		Assert.Contains( states, s => s.Class == "func_rotating" );
+		Assert.Equal( 9, states.Count( s => Is( s.Model, "chevron.mdl" ) ) );
+	}
+
+	[Fact]
+	public void StateRoundTripsThroughText()
+	{
+		var r = new Rig();
+		var (parts, _) = r.Host.Snapshot( r.A );
+		foreach ( var s in PartState.DecodeAll( parts ) ) Assert.Equal( s.Encode(), PartState.Decode( s.Encode() ).Encode() );
+	}
+
+	[Fact]
+	public void TheClientMakesTheClassesOfTheCl_initAndPlainProps()
+	{
+		var r = new Rig();
+		r.Sync( r.A, r.EA );
+		var root = r.Client.Entities.First( e => r.Client.IsRoot( e ) );
+		Assert.IsType<Wire.Cap.Sg1.StargateSg1Cl>( root );
+		Assert.Equal( 9, r.Client.Entities.Count( e => Is( e.GetModel(), "chevron.mdl" ) ) );
+	}
+
+	[Fact]
+	public void TheChevronPropsFollowTheGateAndTheLitSkinArrives()
+	{
+		var r = new Rig();
+		r.EA.Pos = new Vec3( 1000, 200, 30 ); r.EA.Yaw = 90;
+		var g = r.Host.GateOf( r.A )!;
+		g.ActivateChevron( 3, true );
+		r.Sync( r.A, r.EA );
+		var chev = r.Client.Entities.Where( e => Is( e.GetModel(), "chevron.mdl" ) ).ToList();
+		Assert.Equal( 1, chev.Count( c => c.GetSkin() == 1 ) );
+		// the props sit on the gate: the server and the client agree about where
+		foreach ( var s in g.Chevron.Where( c => c != null ) )
+			Assert.Contains( chev, c => (c.GetPos() - s!.GetPos()).Length < 0.01 );
+	}
+
+	[Fact]
+	public void TheLitChevronsDrawSpritesAndLightsAndTheModelsAreDrawn()
+	{
+		var r = new Rig();
+		r.Host.GateOf( r.A )!.ActivateChevron( 3, true );
+		r.Ply.Infos["cl_stargate_visualsmisc"] = "1"; r.Ply.Infos["cl_stargate_dynlights"] = "1"; // the client option (0 by default, as in the original menu)
+		r.Sync( r.A, r.EA );
+		r.Frame(); r.Frame();
+		var calls = r.Client.RenderCalls;
+		Assert.Contains( calls, c => c.Name == "DrawSprite" && c.Material?.Name == "effects/multi_purpose_noz" );
+		Assert.Contains( calls, c => c.Name == "DrawModel" && Is( c.Entity?.GetModel(), "chevron.mdl" ) );
+		Assert.NotEmpty( r.Client.DynamicLights );
+	}
+
+	[Fact]
+	public void TheRingTurnsWithTheMotorAndIsNotDrawnAsTheFuncRotating()
+	{
+		var r = new Rig();
+		var g = (Wire.Cap.Sg1.StargateSg1)r.Host.GateOf( r.A )!;
+		g.TriggerInput( "Rotate Ring", 1.0 );
+		r.Run( 2 );
+		r.Sync( r.A, r.EA );
+		var ring = r.Client.Entities.First( e => Is( e.GetModel(), "ring_sg1.mdl" ) && e.GetClass() != "func_rotating" );
+		Assert.True( g.GetRingAng() != 0 );
+		r.Frame();
+		Assert.Equal( 0, r.Client.RenderCalls.Count( c => c.Entity?.GetClass() == "func_rotating" ) );
+		Assert.Contains( r.Client.RenderCalls, c => c.Entity == ring );
+		Assert.True( ( ring.GetAngles().R - g.Ring!.GetAngles().R ) is var d && System.Math.Abs( d ) < 0.01 );
+	}
+
+	[Fact]
+	public void ADhdIsMirroredWithItsButtons()
+	{
+		var r = new Rig();
+		r.Sync( r.Dhd, r.ED );
+		Assert.Contains( r.Client.Entities, e => r.Client.IsRoot( e ) && e is Wire.Cap.Dhd.DhdSg1Cl );
+		Assert.True( r.Client.Entities.Count() > 30 );
+	}
+
+	[Fact]
+	public void TheOpenGateShowsItsEventHorizon()
+	{
+		var r = new Rig();
+		var b = (CapEntityDevice)EntityRegistry.Create( r.W, "stargate_sg1" )!;
+		var eb = (FakeEntity)r.Game.EntityOf( b )!; eb.Pos = new Vec3( 5000, 0, 0 ); eb.Yaw = 180; r.Game.All.Add( eb );
+		r.A.GateAddr = "ABCDEF"; b.GateAddr = "GHIJKL"; r.A.GateGrp = b.GateGrp = "g";
+		r.Run( 1 );
+		Assert.True( r.Host.DialFromPanel( r.Dhd, r.Ply, "GHIJKL#", true ) );
+		r.Run( 40 );
+		Assert.True( r.A.OpenFlag );
+		r.Sync( r.A, r.EA );
+		var eh = r.Client.Entities.OfType<Wire.Cap.Horizon.EventHorizonCl>().First();
+		Assert.True( eh.GetModel().Length > 0 );
+		r.Frame();
+		Assert.Contains( r.Client.RenderCalls, c => c.Name == "DrawModel" && c.Entity == eh );
+		// the horizon sits in the gate: the client and the server entity agree
+		var server = r.Host.PartsOf( r.A ).First( e => e.GetClass() == "event_horizon" );
+		Assert.True( ( eh.GetPos() - server.GetPos() ).Length < 0.01 );
+	}
+}

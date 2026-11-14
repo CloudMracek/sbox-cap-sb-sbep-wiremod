@@ -20,7 +20,7 @@ public partial class AtlantisTransporter
 	// include("shared.lua");
 
 	/// <summary>function ENT:Draw() self:DrawModel() end</summary>
-	public void Draw() { /* self:DrawModel(): the engine renders the model */ }
+	public override void Draw() { /* self:DrawModel(): the engine renders the model */ }
 
 	static double? start;
 	static double alpha = 0;

@@ -97,7 +97,7 @@ public abstract class DhdBaseCl : DhdBaseCommon
 	}
 
 	//################# Draw @aVoN
-	public void Draw()
+	public override void Draw()
 	{
 		if ( !IsValid( this ) ) return;
 		DrawModel();

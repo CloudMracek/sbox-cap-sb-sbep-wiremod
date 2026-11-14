@@ -170,8 +170,10 @@ public partial class StargateOrlin
 		var e = backing == null ? (StargateOrlin)ents.Create( "stargate_orlin" ) : GmodWorld.Current.Attach<StargateOrlin>( "stargate_orlin", backing ); // the engine entity of a spawned device stands for the scripted one
 		if ( backing == null ) e.SetPos( pos );
 		e.DrawShadow( true );
+		if ( backing != null ) e.SpawnAngles = new Ang( 0, 0, 0 ); // children are made at the identity pose and rotated with the parent afterwards
 		e.Spawn();
 		e.Activate();
+		e.SpawnAngles = null;
 		e.SetPrivate( true );
 		e.SetGateName( "Stargate Orlin" );
 		e.SetGateGroup( "M@" );

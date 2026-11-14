@@ -406,6 +406,27 @@ public sealed class GateHost
 			if ( e != root && e.IsValid() && e.Backing == null && IsDescendant( e, root ) ) yield return e;
 	}
 
+	/// <summary>
+	/// What every client is told of the device: the scripted entity itself (the first line, id <see cref="PartState.RootId"/>) and its <see cref="PartsOf"/>,
+	/// one line each (<see cref="PartState.Encode"/>), and the roll of the motors (func_rotating) apart, as it changes every tick.
+	/// </summary>
+	public (string Parts, string Rolls) Snapshot( CapEntityDevice d )
+	{
+		if ( !scripted.TryGetValue( d, out var root ) || !root.IsValid() ) return ("", "");
+		gw.Enter();
+		bool IsRoot( Entity e ) => owners.ContainsKey( e );
+		var lines = new List<string> { PartState.Of( root, PartState.RootId( root ), 0, IsRoot ).Encode() };
+		var rolls = new List<string>();
+		foreach ( var e in PartsOf( d ) )
+		{
+			var p = e.GetParent();
+			var parent = p == null ? 0 : p == root ? PartState.RootId( root ) : p.Backing == null ? p.EntIndex() : 0;
+			lines.Add( PartState.Of( e, e.EntIndex(), parent, IsRoot ).Encode() );
+			if ( e is FuncRotating m ) rolls.Add( e.EntIndex().ToString( System.Globalization.CultureInfo.InvariantCulture ) + ":" + m.MotorRoll.ToString( "R", System.Globalization.CultureInfo.InvariantCulture ) );
+		}
+		return (string.Join( "\n", lines ), string.Join( ";", rolls ));
+	}
+
 	static bool IsDescendant( Entity e, Entity root )
 	{
 		for ( var p = e.GetParent(); p != null; p = p.GetParent() )

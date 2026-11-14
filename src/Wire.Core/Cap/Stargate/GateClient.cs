@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Wire.Gmod;
+
+namespace Wire.Cap.Stargate;
+
+/// <summary>
+/// The client realm of the gates and DHDs on one machine. The scripted entities of the server (<see cref="GateHost"/>) are replicated as
+/// <see cref="PartState"/> text; this world makes the clientside entity of each (the class registered as "&lt;class&gt;#cl" when the Lua has a
+/// cl_init.lua, the plain entity otherwise: prop_dynamic_override, func_rotating), runs their Think every frame and calls ENT:Draw on the
+/// visible ones. What Draw / Think ask for (Entity:DrawModel, render.SetMaterial + render.DrawSprite, DynamicLight, EmitSound) is recorded
+/// by the shim (<see cref="GmodWorld.RenderCalls"/>, <see cref="GmodWorld.DynamicLights"/>); the engine layer replays it.
+/// </summary>
+public sealed class GateClient
+{
+	readonly WireWorld wire;
+	readonly GmodWorld gw;
+	readonly Dictionary<int, Entity> byId = new();
+	readonly Dictionary<int, string> applied = new();
+	readonly Dictionary<int, List<int>> deviceIds = new();
+	/// <summary>The networked entity references of each entity (key, id): resolved again whenever an entity appears or goes.</summary>
+	readonly Dictionary<int, List<(string Key, int Target)>> refs = new();
+	bool refsDirty;
+
+	public GateClient( IGameWorld? game, Func<IGameEntity?>? localPlayer = null )
+	{
+		wire = new WireWorld { Game = game };
+		gw = GateHost.RegisterAll( wire );
+		gw.Enter();
+		gw.EnableClientEffects();
+		if ( localPlayer != null ) gw.LocalPlayerProvider = () => gw.Wrap( localPlayer()! );
+		gw.OnEmitSound += ( e, path, level, pitch ) => Sound?.Invoke( e, path, level, pitch );
+	}
+
+	public GmodWorld World => gw;
+	/// <summary>Entity:EmitSound of a clientside entity: (entity, path, level, pitch).</summary>
+	public event Action<Entity, string, double, double>? Sound;
+
+	/// <summary>The clientside entity by the id of its <see cref="PartState"/>.</summary>
+	public Entity? Get( int id ) => byId.TryGetValue( id, out var e ) && e.IsValid() ? e : null;
+	public IEnumerable<Entity> Entities => byId.Values.Where( e => e.IsValid() );
+	public bool IsRoot( Entity e ) => e.EntIndex() is var i && byId.TryGetValue( -( i + 1 ), out var r ) && r == e;
+
+	/// <summary>The device is told its state again: entities that are new are made, the ones that changed take the new state, the ones that went are removed.</summary>
+	public void Apply( string parts, string rolls )
+	{
+		gw.Enter();
+		var states = PartState.DecodeAll( parts );
+		if ( states.Count == 0 ) return;
+		var key = states[0].Id;
+		var ids = deviceIds.TryGetValue( key, out var l ) ? l : deviceIds[key] = new List<int>();
+		// entities that went
+		foreach ( var id in ids.Where( id => states.All( s => s.Id != id ) ).ToArray() ) Drop( id, ids );
+		// entities that are new (first, so every parent and every networked reference can be found)
+		foreach ( var s in states )
+		{
+			if ( byId.ContainsKey( s.Id ) ) continue;
+			// the class of the cl_init.lua when there is one; the engine's own func_rotating; any other entity (prop_dynamic_override ...) is a plain model on the client
+			var e = gw.Create( gw.HasClass( s.Class + "#cl" ) ? s.Class + "#cl" : s.Class == "func_rotating" ? s.Class : "" );
+			e.ClassName = s.Class;
+			e.Index = s.Id < 0 ? -s.Id - 1 : s.Id;
+			byId[s.Id] = e;
+			ids.Add( s.Id );
+			refsDirty = true;
+		}
+		// the state of the ones that changed
+		var fresh = new List<Entity>();
+		foreach ( var s in states )
+		{
+			var line = s.Encode();
+			var isNew = !applied.ContainsKey( s.Id );
+			if ( !isNew && applied[s.Id] == line ) continue;
+			applied[s.Id] = line;
+			Update( byId[s.Id], s, isNew );
+			if ( isNew ) fresh.Add( byId[s.Id] );
+		}
+		ResolveRefs();
+		// ENT:Initialize of the new clientside entities (the parents first, as the server made them)
+		foreach ( var e in fresh ) e.Initialize();
+		SetRolls( rolls );
+	}
+
+	void Drop( int id, List<int> ids )
+	{
+		ids.Remove( id );
+		applied.Remove( id );
+		refs.Remove( id );
+		if ( byId.Remove( id, out var e ) ) e.Remove();
+		refsDirty = true;
+	}
+
+	/// <summary>The device is gone.</summary>
+	public void Remove( int rootId )
+	{
+		gw.Enter();
+		if ( !deviceIds.Remove( rootId, out var ids ) ) return;
+		foreach ( var id in ids.ToArray() ) Drop( id, ids );
+	}
+
+	void Update( Entity e, PartState s, bool isNew )
+	{
+		e.SetModel( s.Model );
+		e.SetSkin( s.Skin );
+		e.__SetColor( s.Color );
+		e.__SetMaterial( s.Material );
+		e.__SetRenderMode( s.RenderMode );
+		e.NoDraw = s.NoDraw;
+		e.KeyValues.Clear();
+		foreach ( var (k, v) in s.KeyValues ) e.KeyValues[k] = v;
+		var r = new List<(string, int)>();
+		foreach ( var (k, t) in s.Nw )
+		{
+			if ( t.Length > 0 && t[0] == 'e' ) { r.Add( (k, int.Parse( t.AsSpan( 1 ), NumberStyles.Integer, CultureInfo.InvariantCulture )) ); continue; }
+			e.SetNWRaw( k, PartState.DecodeNw( t, _ => null ) );
+		}
+		refs[s.Id] = r;
+		refsDirty = true;
+		if ( s.Parent != 0 && byId.TryGetValue( s.Parent, out var p ) ) e.SetLocalPose( p, s.Pos, s.Ang );
+		else if ( s.Parent == 0 && s.Id > 0 ) { e.SetPos( s.Pos ); e.SetAngles( s.Ang ); }
+	}
+
+	void ResolveRefs()
+	{
+		if ( !refsDirty ) return;
+		refsDirty = false;
+		foreach ( var (id, l) in refs )
+			if ( byId.TryGetValue( id, out var e ) )
+				foreach ( var (k, t) in l ) e.SetNWRaw( k, t != 0 && byId.TryGetValue( t, out var target ) ? target : null );
+	}
+
+	void SetRolls( string rolls )
+	{
+		foreach ( var item in rolls.Split( ';', StringSplitOptions.RemoveEmptyEntries ) )
+		{
+			var c = item.Split( ':' );
+			if ( int.TryParse( c[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var id ) && byId.TryGetValue( id, out var e ) )
+				e.MotorRoll = double.Parse( c[1], NumberStyles.Float, CultureInfo.InvariantCulture );
+		}
+	}
+
+	/// <summary>The engine places the device (its entity) on every machine.</summary>
+	public void SetRootPose( int rootId, Vec3 pos, Ang ang )
+	{
+		if ( !byId.TryGetValue( rootId, out var e ) ) return;
+		e.SetPos( pos );
+		e.SetAngles( ang );
+	}
+
+	static bool Visible( Entity e ) => e.IsValid() && !e.NoDraw && e.GetRenderMode() != 10 && !( e.KeyValues.TryGetValue( "rendermode", out var rm ) && rm == "10" ); // kRenderNone
+
+	/// <summary>
+	/// One client frame: the clock and the timers, ENT:Think of every clientside entity, the client effects, then ENT:Draw of the visible ones in the order they were made.
+	/// The calls the Lua made are in <see cref="GmodWorld.RenderCalls"/> and <see cref="GmodWorld.DynamicLights"/> until the next frame.
+	/// </summary>
+	public void Frame( double now, double frameTime )
+	{
+		gw.Enter();
+		gw.RenderCalls.Clear();
+		gw.DynamicLights.Clear();
+		wire.TickInterval = frameTime;
+		wire.SetTime( now );
+		wire.Tick(); // timers, then Think of the entities (the shim's own Think hook)
+		gw.RunEffects( frameTime );
+		foreach ( var e in byId.OrderBy( kv => kv.Key ).Select( kv => kv.Value ).ToArray() )
+		{
+			if ( !Visible( e ) ) continue;
+			try { e.Draw(); }
+			catch ( Exception ex ) { wire.Log?.Invoke( $"ENT:Draw of {e.ClassName} failed: {ex.Message}" ); }
+		}
+	}
+
+	public IReadOnlyList<RenderCall> RenderCalls => gw.RenderCalls;
+	public IReadOnlyList<DLight> DynamicLights => gw.DynamicLights;
+}

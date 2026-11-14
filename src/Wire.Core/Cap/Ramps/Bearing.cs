@@ -80,7 +80,7 @@ public sealed class BearingCl : Entity
 
 	double NextLight;
 
-	public void Draw()
+	public override void Draw()
 	{
 		DrawModel();
 		render.SetMaterial( BearingSprite );

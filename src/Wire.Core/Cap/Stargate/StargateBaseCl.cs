@@ -234,7 +234,7 @@ public abstract class StargateBaseCl : Entity
 	// It only works with RENDERGROUP_BOTH or RENDERGROUP_TRANLUSCENT
 	// But sadly then the ring sometimes clips (Strange behaviour).
 
-	public virtual void Draw()
+	public override void Draw()
 	{
 		if ( !IsValid( this ) ) return;
 		DrawModel();

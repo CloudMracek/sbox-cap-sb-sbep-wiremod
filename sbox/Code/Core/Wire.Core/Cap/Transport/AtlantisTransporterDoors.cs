@@ -45,7 +45,7 @@ public class AtlantisTransporterDoors : Entity
 	public bool RenderClipPlaneEnabled;
 
 	// function ENT:Draw() -- if (self.ClipEnabled) then ... self:SetRenderClipPlane(norm, norm:Dot(self:GetPos()-norm)); end self:DrawModel()
-	public void Draw()
+	public override void Draw()
 	{
 		if ( ClipEnabled )
 		{

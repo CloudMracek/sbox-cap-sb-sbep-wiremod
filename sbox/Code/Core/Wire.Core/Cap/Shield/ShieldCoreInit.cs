@@ -77,7 +77,8 @@ public partial class ShieldCore : ShieldParent, IShieldCoreTrueUse
 	/// <summary>self.Shield as the bubble it is (self.Shield.Enabled and friends).</summary>
 	public ShieldCoreBuble? Buble => Shield as ShieldCoreBuble;
 
-	public bool Immunity, Anim, Pressed, Draw, Atlantis;
+	public bool Immunity, Anim, Pressed, Atlantis;
+	public new bool Draw;
 	public double ThinkTime, RegTime, EngageEnergy, ConsumeMultiplier;
 	public double? ConsumeAmmount, ExtraConsume;
 	public string Mod = "", MenuData = "";

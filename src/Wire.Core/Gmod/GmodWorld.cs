@@ -96,6 +96,9 @@ public sealed partial class GmodWorld
 	/// <summary>scripted_ents.Register: the class an <c>ents.Create(class)</c> makes.</summary>
 	public void Register( string className, Func<Entity> factory ) => classes[className] = factory;
 
+	/// <summary>Whether scripted_ents.Register knows the class (the client classes are registered as "&lt;class&gt;#cl").</summary>
+	public bool HasClass( string className ) => classes.ContainsKey( className );
+
 	public Entity Create( string className )
 	{
 		if ( !classes.TryGetValue( className, out var make ) ) { make = () => new Entity(); }

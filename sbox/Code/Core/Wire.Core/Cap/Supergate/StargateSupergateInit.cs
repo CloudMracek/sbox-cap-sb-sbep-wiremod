@@ -171,8 +171,10 @@ public partial class StargateSupergate
 	{
 		var ent = backing == null ? (StargateSupergate)ents.Create( "stargate_supergate" ) : GmodWorld.Current.Attach<StargateSupergate>( "stargate_supergate", backing ); // the engine entity of a spawned device stands for the scripted one
 		if ( backing == null ) ent.SetPos( pos );
+		if ( backing != null ) ent.SpawnAngles = new Ang( 0, 0, 0 ); // children are made at the identity pose and rotated with the parent afterwards
 		ent.Spawn();
 		ent.Activate();
+		ent.SpawnAngles = null;
 		if ( backing == null ) ent.SetAngles( pAngles + Angle( 0, 180, 0 ) ); // the pose of an attached gate is its engine entity's
 		ent.SetWire( "Dialing Mode", -1 );
 		return ent;

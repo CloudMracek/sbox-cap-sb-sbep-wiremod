@@ -90,7 +90,7 @@ public sealed class EventHorizonCl : Entity
 	}
 
 	//################# Draw (for the EH being translucent from behind) @aVoN
-	public void Draw()
+	public override void Draw()
 	{
 		DrawModel(); // self.BaseClass.Draw(self)
 		var alpha = GetColor().A;

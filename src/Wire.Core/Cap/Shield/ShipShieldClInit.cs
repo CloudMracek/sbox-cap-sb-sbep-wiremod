@@ -17,7 +17,7 @@ public partial class ShipShield
 	public static bool ClientTraceCondition( Entity e, object?[] values, TraceRes trace, bool in_box ) => Shield.ClientTraceCondition( e, values, trace, in_box );
 
 	// function ENT:Draw() end -- Do not draw the shield
-	public void Draw() { }
+	public override void Draw() { }
 
 	//################# Retrieves the shield color @aVoN
 	public WireColor GetShieldColor()

@@ -42,5 +42,8 @@ public sealed class FuncRotating : Entity
 	/// <summary>The local roll (GetLocalAngles().r), degrees.</summary>
 	public double Roll;
 
+	public override double MotorRoll { get => Roll; set => Roll = value; }
 	public override Ang GetLocalAngles() => new( 0, 0, Roll );
+	/// <summary>The motor turns the entity about its x axis: the roll adds to the angles relative to the parent.</summary>
+	protected override Ang LocalAng() { var l = base.LocalAng(); return new Ang( l.P, l.Y, l.R + Roll ); }
 }

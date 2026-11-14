@@ -29,8 +29,10 @@ public sealed class Sg1Host
 		var e = backing == null ? (StargateSg1)ents.Create( "stargate_sg1" ) : gw.Attach<StargateSg1>( "stargate_sg1", backing ); // the engine entity of a spawned device stands for the scripted one
 		if ( backing == null ) e.SetPos( pos );
 		e.DrawShadow( false );
+		if ( backing != null ) e.SpawnAngles = new Ang( 0, 0, 0 ); // SpawnFunction runs SetAngles after Spawn: children are made at the identity pose and rotated with the parent afterwards
 		e.Spawn();
 		e.Activate();
+		e.SpawnAngles = null;
 		if ( backing == null ) e.SetAngles( ang ); // the pose of an attached gate is its engine entity's
 		e.SetGateGroup( "M@" );
 		e.SetLocale( true );

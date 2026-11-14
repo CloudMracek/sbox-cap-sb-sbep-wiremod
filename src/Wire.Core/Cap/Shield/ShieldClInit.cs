@@ -27,7 +27,7 @@ public partial class Shield
 	}
 
 	// function ENT:Draw() end -- Do not draw the shield
-	public void Draw() { }
+	public override void Draw() { }
 
 	//################# Retrieves the shield color @aVoN
 	public WireColor GetShieldColor()

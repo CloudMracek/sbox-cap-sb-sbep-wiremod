@@ -165,11 +165,24 @@ Gaps:
 - PewPew support is not ported. Client halo hooks (`PreDrawHalos`, `GUIMousePressed`, `PreventScreenClicks`: vgui, properties.GetHovered, halo.Add, input) are recorded GAPs; `gui.ScreenToVector` falls back to the local player's aim vector; `duplicator.RegisterEntityClass` is the engine layer's.
 - Not observed in play: button models, skins, sounds, Draw glyphs.
 
-### Remaining (in this order)
-1. DONE: `event_horizon`.
-2. DONE: `dhd_base` and dhd_sg1/atlantis/city/concept/infinity (above).
-3. NOT STARTED: Gate entities: stargate_sg1 (853), atlantis (450+207), infinity (845+43), movie (1077+160), orlin (489+148), supergate (342+39), tollan (260+43); stargate_iris and stargate_asuran derive from `base_anim`, not `stargate_base`. Each must override `TryGetSaveVar/TrySetSaveVar` for its own fields.
-4. Cutover: replace `StargateSim`/`StargateHost`/`CapEntities` per gate class by the scripted entities (engine layer: `GmodWorld.StargateOf`, drawing of the child props, event horizon rendering, client classes). Never keep both paths once a class is switched; this cannot be verified without play mode.
+## Gate entities (stargate_sg1, atlantis, infinity, movie, orlin, supergate, tollan)
+
+Translated 1:1, one C# file per Lua file, in `src/Wire.Core/Cap/<Gate>/` (`StargateXShared.cs`, `StargateXInit.cs`, `XDialling.cs` with a nested `XSequence : StargateSequence`, `XWireDial.cs` for sg1/atlantis/infinity/movie, `StargateXCl.cs` as `<class>#cl`, `XClasses.cs` registration, `XHost.cs` creates the gate like the Lua SpawnFunction tail). SaveVars are the `TryGetSaveVar/TrySetSaveVar` overrides (supergate and tollan have none of their own). Tests: `Wire.Tests/Cap/{Sg1,Atlantis,Infinity,Movie,Orlin,Supergate,Tollan}Tests.cs`.
+Gaps (all isolated in the shim or noted at the call):
+- `func_rotating` (the ring of sg1, infinity, movie, atlantis) is `FuncRotating` over `RingMotor` (documented gap, 1.13 s ramp).
+- RD (`HasRD`) is omitted; `duplicator.RegisterEntityClass`, the CPPI owner and the `Properties` labels/icons are the engine layer's.
+- Orlin: the Lua jams other gates by rebinding their functions to dummies; the base carries `Dummy*` flags (Close, Open, EmergencyShutdown, DeactivateStargate, ActivateStargate return early) and `GateBackups`. The AcceptInput dummy is omitted.
+- Atlantis `Ring` is a plain table. Supergate and Tollan client members the client never reads (`IsSuper`, `IsSupergate`, `StargateNoEHSelect`, `StargateTwoPoO`) are comments.
+- The Supergate/Tollan hosts do not call `CartersRamps` (it needs a trace). The supergate segment fields (`direction`, `alpha`) use the dynamic Entity indexer, as the Lua stores them on the prop.
+- Not observed in play: all of it (models, skins, sounds, dynamic lights).
+
+### Remaining
+1. DONE: `event_horizon`. 2. DONE: `dhd_base` and variants (typed gate members replaced the `e["..."]` accesses). 3. DONE: the seven gate entities above.
+4. NOT STARTED, nothing of it exists in code: the cutover. The translated entities are exercised only by the tests and the `XHost` helpers; every gate, DHD and event horizon the player spawns still runs the native path. What has to be done, per gate class (sg1 with dhd_sg1 first, as a gate and its DHD must move together):
+   - A `GateHost` in Wire.Core on the model of `RingsHost` (`gw.Attach<T>(class, device.GameEntity)`, `OnEmitSound/OnEffect/OnUmsg/OnSetWire/OnNetworked/OnSequence/OnAppearance/OnSoundPatch/OnBlastDamage` relayed to wire outputs and `CapFxBus`), tracked from `CapEntityDevice` (`Kind` Gate/Dhd) instead of `StargateHost`; wire inputs through `TriggerInput`, Dial/Abort/Press/Use through the entity methods, `Publish` of the synced device fields (ChevMask, RingAngle, GateAddr/Grp/Nm, Private/Locale/Blocked, DhdLit, DhdFlags).
+   - Engine side (cannot be verified without play mode): the child props (chevrons `prop_dynamic_override`, the ring, the event horizon entity, kawoosh_hurt) are scripted entities without a backing engine entity and must be drawn from their model/skin/parent/colour; Touch/StartTouch of the event horizon must be fed from the engine (teleport, `EventHorizonTeleport`); `CapVisual.cs`, `CapGateAnim.cs`, `CapHorizon.cs` and `CapDhd.cs` read `StargateHost.GateOf/UseButton/DialFromPanel/AbortFromDhd/MenuRows` and `SgGate` data and must move to the scripted entities; client classes (`<class>#cl`) are not instantiated by the engine yet; spawn through the `.sent`/prefab path and `CapSpawn` rules.
+   - Remove per class once switched (no dual path): the `CapStargateXxx`/`CapDhdXxx` classes in `CapEntities.cs`, their `GateData` kind in `SgTypes.cs`, then at the end `StargateSim.cs`, `StargateHost.cs`, `SgDhd.cs`, `DhdMenu.cs`, `RingMotor` users, the native `kawoosh_hurt` and `EventHorizonOf`/`GmodWorld.StargateOf` (used by `SwepHost`, `RampHost` GateApi, `ShimStargate.cs`, `UniverseHost`), and the tests that pin the native sim (`StargateSimTests`, `StargateHostTests`, `StargateGateTests`, parts of `CapEntityTests`, `CapToolTests`, `StargateLibTests`).
+   - Interop caveat: the translated `FindGate`/`stargate_*` lookups see only `StargateBase` entities and the native sim sees only its own gates, so a gate class switched alone cannot dial a gate of a class still native. All seven classes (and the DHDs, iris `stargate_iris`, which derives from `base_anim` and is an engine entity, and `stargate_asuran`) have to be cut over before dialling between classes works again.
 
 ## Verification limits
 Converted models are static (no animations), no refraction shader, many original sounds are not in sbox/Assets/capsounds.

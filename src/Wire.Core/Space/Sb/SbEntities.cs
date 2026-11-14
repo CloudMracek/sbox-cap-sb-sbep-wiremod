@@ -119,6 +119,7 @@ public static class SbEntities
 		Ent.OtherScreen.LoadClient();
 		Ent.RdPump.LoadClient();
 		Ent.ResourceNode.LoadClient();
+		Effects.WarpcoreBreach.Load( w ); // lua/effects/warpcore_breach/init.lua
 		Ent.OtherScreen.Load();
 		Ent.RdPump.Load();
 	}

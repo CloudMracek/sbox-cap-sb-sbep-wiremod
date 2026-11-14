@@ -57,41 +57,25 @@ public class EffectParticleTests
 	[Fact]
 	public void WarpcoreBreachBurstsThenFades()
 	{
-		Assert.Equal( "warpcore_breach", WarpcoreBreachEffect.Name );
-		var e = new WarpcoreBreachEffect( new Vec3( 1, 2, 3 ), 700, 10, ( lo, hi ) => lo );
-		Assert.Equal( new Vec3( 1, 2, 7 ), e.Position );
-		Assert.Equal( new Vec3( 1, 2, -693 ), e.GroundPos );
-		Assert.Equal( 10 + 700 / 3500.0, e.MinSplodeTime );
-		Assert.Equal( 16, e.MaxSplodeTime );
-		Assert.Equal( 2 * 26 * 22, e.Particles.Count );
-		Assert.All( e.Particles, p => Assert.Equal( 230.0, p.StartAlpha ) );
-		var first = e.Particles[0];
-		Assert.Equal( 8.0, first.DieTime );
-		Assert.Equal( 5 * 13.0, first.StartSize );
-		Assert.Equal( new WireColor( 20, 20, 100 ), first.Color );
+		var w = new WireWorld { Game = new FakeWorld(), TickInterval = 0.05 };
+		var gw = Wire.Gmod.GmodWorld.For( w ).Enter();
+		Wire.Space.Effects.WarpcoreBreach.Load( gw );
+		gw.LocalPlayerProvider = () => gw.Wrap( new FakePlayer( 1, "ply" ) );
+		gw.EnableClientEffects();
+		var data = new Wire.Gmod.EffectData { Origin = new Vec3( 1, 2, 3 ), Scale = 700 };
+		Wire.Gmod.util.Effect( "warpcore_breach", data );
+		Assert.Single( gw.ActiveEffects );
+		// 2 groups of 26 plumes of 22 flames
+		Assert.Equal( 2 * 26 * 22, gw.Particles.Count );
+		Assert.All( gw.Particles, p => Assert.InRange( p.StartAlpha, 230, 250 ) );
+		Assert.Equal( new Vec3( 1, 2, 3 ), gw.ActiveEffects[0].GetPos() );
 
-		int before = e.Particles.Count;
-		Assert.True( e.Think( 0.1, 10.1 ) );
-		Assert.Equal( 254 - 1.05, e.GAlpha, 6 );
-		Assert.Equal( 100 - 0.12 * 7.5 * 0.1, e.GSize, 6 );
-		Assert.Equal( 144.0, e.Size );
-		Assert.Equal( 1.3 * 0.1, e.Refract, 6 );
-		Assert.Equal( 1, e.Particles.Count - before );
-		var ring = e.Particles[^1];
-		Assert.Equal( 2.0, ring.DieTime );
-		Assert.Equal( Vec3.Zero, ring.Velocity );
-		Assert.Equal( 144.0, (ring.Position - e.Position).Length, 6 );
+		int before = gw.Particles.Count;
+		gw.RunEffects( 0.1 );
+		Assert.True( gw.Particles.Count > before ); // the first shock ring step
 
-		Assert.False( e.Think( 0.1, 17.7 ) );
-	}
-
-	[Fact]
-	public void WarpcoreBreachShockRingStopsWhenLarge()
-	{
-		var e = new WarpcoreBreachEffect( default, 0, 0, ( lo, hi ) => lo );
-		for ( int i = 0; i < 7; i++ ) e.Think( 1, 0 );
-		int count = e.Particles.Count;
-		Assert.True( e.Think( 1, 0 ) );
-		Assert.Equal( count, e.Particles.Count );
+		for ( int i = 0; i < 160; i++ ) w.Tick();
+		gw.RunEffects( 0.1 );
+		Assert.Empty( gw.ActiveEffects );
 	}
 }

@@ -95,7 +95,7 @@ public sealed partial class CAF2
 	/// <summary>The order the loops of the end of the file run: caf/core/server, caf/languagevars, caf/addons/server, each in file name order (file.Find).</summary>
 	sealed class IncludeOrder : IComparer<string>
 	{
-		static int Rank( string p ) => p.StartsWith( "caf/core/server/" ) ? 0 : p.StartsWith( "caf/languagevars/" ) ? 1 : 2;
+		static int Rank( string p ) => p.StartsWith( "caf/core/server/" ) || p.StartsWith( "caf/core/client/" ) ? 0 : p.StartsWith( "caf/languagevars/" ) ? 1 : 2;
 		public int Compare( string? a, string? b ) => Rank( a! ) != Rank( b! ) ? Rank( a! ).CompareTo( Rank( b! ) ) : string.CompareOrdinal( a, b );
 	}
 

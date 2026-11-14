@@ -198,6 +198,8 @@ public sealed class UserMessage
 	/// <summary>bf_read:ReadShort().</summary>
 	public int ReadShort() => Next() is int i ? i : 0;
 	public string ReadString() => Next() as string ?? "";
+	/// <summary>bf_read:ReadVector().</summary>
+	public Vec3 ReadVector() => Next() is Vec3 v ? v : Vec3.Zero;
 }
 
 public static class usermessage

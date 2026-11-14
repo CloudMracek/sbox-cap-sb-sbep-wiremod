@@ -180,4 +180,8 @@ public sealed class ToolPanel
 	/// <summary>Panel:TextEntry(label, command)</summary>
 	public ToolPanelControl TextEntry( string label, string command ) => AddControl( "TextEntry", label, command );
 	public ToolPanelControl Help( string text ) => AddControl( "Help", new() { ["Text"] = text } );
+	/// <summary>The vgui panels Panel:AddPanel(panel) put into the form, in order.</summary>
+	public readonly List<Wire.Gmod.Panel> Panels = new();
+	/// <summary>Panel:AddPanel(panel)</summary>
+	public void AddPanel( Wire.Gmod.Panel panel ) => Panels.Add( panel );
 }

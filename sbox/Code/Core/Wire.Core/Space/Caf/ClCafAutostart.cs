@@ -40,6 +40,8 @@ public sealed partial class CAF2
 	/// <summary>The files of caf/core/client and caf/addons/client (the client file.Find + include loops), by Lua path.</summary>
 	public static readonly SortedDictionary<string, Action<CAF2>> ClientIncludes = new( new IncludeOrder() )
 	{
+		["caf/core/client/cl_tab.lua"] = ClTab.Include,
+		["caf/core/client/module_loader.lua"] = ClModuleLoader.Include,
 		["caf/languagevars/defaults.lua"] = LanguageVarsDefaults.Include,
 		["caf/addons/client/lifesupport.lua"] = LifeSupportClient.Include,
 		["caf/addons/client/lifesupport1.lua"] = LifeSupport1Client.Include,
@@ -48,6 +50,7 @@ public sealed partial class CAF2
 		["caf/addons/client/resdistrib1.lua"] = ResDistrib1Client.Include,
 		["caf/addons/client/resdistrib2.lua"] = ResDistrib2Client.Include,
 		["caf/addons/client/resourcedistribution.lua"] = RdClient.Include,
+		["caf/addons/client/spacebuild.lua"] = SbClient.Include,
 	};
 
 	// local gmod_version_required = 145; (the shim is a GMod 13 client)

@@ -219,6 +219,9 @@ public static class derma
 public static class spawnmenu
 {
 	public static readonly List<(string Tab, string Category, string Class, string Name, string Command, string Config, Action<Panel> CPanel)> ToolMenuOptions = new();
+	/// <summary>The tabs of the tool menu: spawnmenu.AddToolTab(name, label, icon).</summary>
+	public static readonly List<(string Name, string Label, string? Icon)> ToolTabs = new();
+	public static void AddToolTab( string name, string label, string? icon = null ) => ToolTabs.Add( (name, label, icon) );
 	public static void AddToolMenuOption( string tab, string category, string cls, string name, string command, string config, Action<Panel> cpanel, Dictionary<string, object?>? table = null )
 		=> ToolMenuOptions.Add( (tab, category, cls, name, command, config, cpanel) );
 }
@@ -240,4 +243,63 @@ public static partial class Gmod
 	public static Action<Entity>? Wire_Render;
 	/// <summary>Wire_UpdateRenderBounds(ent) (cl_wirelib.lua): ent:SetRenderBounds(Wire_GetWireRenderBounds(ent)). GAP: nil like <see cref="Wire_Render"/>.</summary>
 	public static Action<Entity>? Wire_UpdateRenderBounds;
+}
+
+/// <summary>The result of Vector:ToScreen(): x, y and visible.</summary>
+public readonly record struct ScreenPos( double x, double y, bool visible );
+
+public static partial class Gmod
+{
+	/// <summary>EyeAngles() of the local player (the client global).</summary>
+	public static Ang EyeAngles() => LocalPlayer().EyeAngles();
+
+	/// <summary>Vector:ToScreen(). GAP: the engine layer owns the camera; <see cref="ToScreenProvider"/> answers, without one the point is off screen.</summary>
+	public static Func<Vec3, ScreenPos>? ToScreenProvider;
+	public static ScreenPos ToScreen( this Vec3 v ) => ToScreenProvider?.Invoke( v ) ?? new ScreenPos( 0, 0, false );
+
+	/// <summary>
+	/// DrawColorModify(tab): the colour modify screen-space effect. GAP: no post process stack in the shim, recorded for the engine layer.
+	/// </summary>
+	public static void DrawColorModify( Dictionary<string, double> tab ) => ClientDraw.Log( $"DrawColorModify({tab.Count})" );
+
+	/// <summary>DrawBloom(darken, multiply, sizex, sizey, passes, color, colr, colg, colb): GAP, see DrawColorModify.</summary>
+	public static void DrawBloom( double darken, double multiply, double sizex, double sizey, double passes, double color, double colr, double colg, double colb )
+		=> ClientDraw.Log( $"DrawBloom({darken},{multiply},{sizex},{sizey},{passes},{color},{colr},{colg},{colb})" );
+
+	/// <summary>DrawSunbeams(darken, multiply, sunsize, sunx, suny): GAP, see DrawColorModify.</summary>
+	public static void DrawSunbeams( double darken, double multiply, double sunsize, double sunx, double suny )
+		=> ClientDraw.Log( $"DrawSunbeams({darken},{multiply},{sunsize},{sunx},{suny})" );
+}
+
+public static partial class render
+{
+	/// <summary>render.SupportsPixelShaders_2_0(). GAP: the engine layer answers (S&amp;box always has pixel shaders).</summary>
+	public static bool SupportsPixelShaders_2_0() => true;
+}
+
+public static partial class render
+{
+	/// <summary>render.GetDXLevel(): GAP, S&amp;box has no DirectX level; the engine layer answers (95 is DX9).</summary>
+	public static int GetDXLevel() => 95;
+	/// <summary>render.UpdateRefractTexture(): GAP, recorded for the engine layer (the refraction texture of the frame).</summary>
+	public static void UpdateRefractTexture() => ClientDraw.Log( "render.UpdateRefractTexture()" );
+}
+
+public sealed partial class MaterialRef
+{
+	/// <summary>IMaterial:SetInt(key, value).</summary>
+	public readonly Dictionary<string, int> Ints = new();
+	public void SetInt( string k, int v ) => Ints[k] = v;
+}
+
+public static partial class Gmod
+{
+	/// <summary>Angle:Forward().</summary>
+	public static Vec3 Forward( this Ang a ) => SourceMath.AngleVectors( a ).Forward;
+	/// <summary>Angle:Right().</summary>
+	public static Vec3 Right( this Ang a ) => SourceMath.AngleVectors( a ).Right;
+	/// <summary>Angle:Up().</summary>
+	public static Vec3 Up( this Ang a ) => SourceMath.AngleVectors( a ).Up;
+	/// <summary>Angle:RotateAroundAxis(axis, degrees): the Lua rotates the angle in place; the value is returned, callers assign it back.</summary>
+	public static Ang RotateAroundAxis( this Ang a, Vec3 axis, double degrees ) => SourceMath.RotateAroundAxis( a, axis, degrees );
 }

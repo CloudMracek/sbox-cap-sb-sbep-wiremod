@@ -77,6 +77,7 @@ public sealed partial class CAF2
 		["caf/core/server/module_loader.lua"] = ModuleLoader.Include,
 		["caf/languagevars/defaults.lua"] = LanguageVarsDefaults.Include,
 		["caf/addons/server/resourcedistribution.lua"] = RD.Include,
+		["caf/addons/server/spacebuild.lua"] = SB.Include,
 	};
 
 	/// <summary>The order the loops of the end of the file run: caf/core/server, caf/languagevars, caf/addons/server, each in file name order (file.Find).</summary>

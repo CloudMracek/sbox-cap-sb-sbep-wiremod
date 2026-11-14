@@ -81,6 +81,13 @@ public static class table
 		return t;
 	}
 
+	/// <summary>table.Add(dest, source): the values of source are appended to dest.</summary>
+	public static List<object?> Add( List<object?> dest, IEnumerable<object?> source )
+	{
+		foreach ( var v in source ) dest.Add( v );
+		return dest;
+	}
+
 	/// <summary>table.insert(t, value): at the end.</summary>
 	public static void insert( List<object?> t, object? value ) { if ( value != null ) t.Add( value ); }
 

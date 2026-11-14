@@ -153,6 +153,8 @@ public static class umsg
 	public static void Entity( Entity e ) => args?.Add( e );
 	public static void Bool( bool b ) => args?.Add( b );
 	public static void Float( double f ) => args?.Add( f );
+	/// <summary>umsg.Vector(v).</summary>
+	public static void Vector( Vec3 v ) => args?.Add( v );
 	public static void Long( int i ) => args?.Add( i );
 	/// <summary>umsg.Short(n).</summary>
 	public static void Short( int i ) => args?.Add( i );

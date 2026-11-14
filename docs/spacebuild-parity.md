@@ -41,7 +41,7 @@ Plan (dependency order):
 | caf/addons/server/lifesupport.lua | 692 | Space/LifeSupport.cs |  | written-by-reading |
 | caf/addons/server/lsents.lua | 59 | Entities/SpaceLife.cs (overlay list) |  | written-by-reading |
 | caf/addons/server/resourcedistribution.lua | 1542 | Space/Rd/ResourceDistributionServer.cs (RD) | RdSystem.cs deleted; entities/tools/tests use the Lua names | translated 1:1 |
-| caf/addons/server/spacebuild.lua | 1297 | Space/SbSystem.cs (SbEnv, SpaceEnv, PlanetEnv ...) |  | written-by-reading |
+| caf/addons/server/spacebuild.lua | 1297 | Space/Sb/Spacebuild.cs (SB, SbSpace) | old Space/SbSystem.cs (SbEnv ...) still serves the by-reading entities until base_sb_environment is translated | translated 1:1 |
 | caf/addons/shared/resourcedistribution.lua | 54 | - | comment block only | n/a |
 | caf/core/client/cl_tab.lua | 25 | - | client / vgui / effect | missing |
 | caf/core/client/module_loader.lua | 6 | - | client / vgui / effect | missing |
@@ -260,3 +260,6 @@ Plan (dependency order):
 - RD helper modules: rdentitydata, rdnetwork, rdresource translated (Space/Rd). rdresource.lua declares module("RDNetwork"), so it shares the partial class RDNetwork; its Create(resource) is told from Create() by argument. Not referenced by any entity yet.
 - CAF module loader: module_loader.lua translated (Space/Caf/ModuleLoader.cs; Entity metatable methods getCustomArmor/setCustomArmor/WaterLevel2 as extension methods) with the modules it requires: ArrayList, HashMap, caf_util, Json, CustomArmor, CustomAttack. Shim gained `type`, `Truthy` and the `table` library (Gmod/ShimLua.cs). `CAF2.Includes` now runs in the Lua loop order (core/server, languagevars, addons/server). Quirks kept: HashMap custom key check never works (self.func vs self.keyfunc), ArrayList.AddAll without an index errors, `tmp` globals.
 - languagevars/defaults.lua translated (Space/Caf/LanguageVarsDefaults.cs, all four language tables in file order); registered in CAF2.Includes, GetLangVar now answers from it.
+- spacebuild.lua translated (Space/Sb/Spacebuild.cs, `SB : CafAddon`, registered in CAF2.Includes; `sb_space.Get()` is `SbSpace`). Environments are `object?` called by name (`SB.Call` / `SB.Has`: Entity.Call / Entity.HasMethod or SbSpace); the planet/star/cube entities that ents.Create makes will implement them with base_sb_environment. Shim gained player_manager, gamemode.Call, game.CleanUpMap (function value, original = GmodWorld.CleanUpMapEngine), game.GetMap, ents.FindByName, table.Add, CreateConVar with flags, Entity.GetKeyValues/SilentKill/IsSuperAdmin/HasMethod, PhysObj.EnableDrag (GAP: kept, no engine drag), resource.AddFile, umsg.Vector (Gmod/ShimSpacebuildServer.cs).
+  - Quirks kept: `Vector:Normalize()` returns nothing so SunAngle is nil when env_sun has a target; `pos` of FindVolume is a global; ipairs/pairs + table.remove skip the shifted entry; the `v.IsPlanet()` dot calls without self.
+  - Interim: Space/SbSystem.cs (SbSystem, SbEnv...) stays for the old entities/LifeSupport.cs/tests until step 6/4; SbSystem.Enabled is not the addon status yet.

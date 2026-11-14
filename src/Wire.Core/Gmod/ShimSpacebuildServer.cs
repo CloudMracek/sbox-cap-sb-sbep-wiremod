@@ -1,0 +1,84 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Wire.Gmod;
+
+// What lua/caf/addons/server/spacebuild.lua (and the Spacebuild files after it) call that the shim did not have yet: player_manager.AddValidModel,
+// hook.Remove, gamemode.Call, game.CleanUpMap (a function value the file replaces), ents.FindByName, table.Add, CreateConVar with flags,
+// Entity:GetKeyValues / SilentKill / IsSuperAdmin, PhysObj:EnableDrag.
+
+/// <summary>player_manager.AddValidModel(name, model): the model list of the player model menu.</summary>
+public static class player_manager
+{
+	public static readonly Dictionary<string, string> ValidModels = new();
+	public static void AddValidModel( string name, string model ) => ValidModels[name] = model;
+}
+
+/// <summary>gamemode.Call(name, ...): the hook (GAMEMODE functions are the hooks of the base gamemode, which the shim does not have).</summary>
+public static class gamemode
+{
+	public static object? Call( string name, params object?[] args ) => hook.Call( name, args );
+}
+
+public static partial class game
+{
+	/// <summary>
+	/// game.CleanUpMap(dontSendToClients, ExtraFilters): a function value, as in Lua, so a file can wrap it (`local originalCleanUpMap = game.CleanUpMap`).
+	/// The original is the engine layer's (GmodWorld.CleanUpMapEngine).
+	/// </summary>
+	public static Action<bool?, List<object?>?> CleanUpMap = ( dontSendToClients, ExtraFilters ) => GmodWorld.CurrentOrNull?.CleanUpMapEngine?.Invoke( dontSendToClients, ExtraFilters );
+	/// <summary>game.GetMap().</summary>
+	public static string GetMap() => GmodWorld.Current.Game.GetMap();
+}
+
+public sealed partial class GmodWorld
+{
+	/// <summary>The engine's game.CleanUpMap.</summary>
+	public Action<bool?, List<object?>?>? CleanUpMapEngine;
+	/// <summary>Player:IsSuperAdmin().</summary>
+	public Func<Entity, bool>? IsSuperAdmin;
+}
+
+public static partial class ents
+{
+	/// <summary>ents.FindByName(name): the entities with this targetname.</summary>
+	public static List<Entity> FindByName( string name ) => FindByClass( "*" ).Where( e => e.GetName() == name ).ToList();
+}
+
+public static partial class Gmod
+{
+	/// <summary>CreateConVar(name, value, flags): the flags (FCVAR_*) are the engine's; the shim keeps the value.</summary>
+	public static ConVar CreateConVar( string name, string value, object? flags ) => CreateConVar( name, value );
+	public const int FCVAR_ARCHIVE = 128, FCVAR_CHEAT = 16384;
+}
+
+public partial class Entity
+{
+	/// <summary>Entity:GetKeyValues(): the keyvalues of the engine entity (pairs order).</summary>
+	public List<KeyValuePair<string, object?>> GetKeyValues()
+		=> Backing == null ? new() : Backing.GetKeyValues().Select( kv => new KeyValuePair<string, object?>( kv.Key, kv.Value ) ).ToList();
+
+	/// <summary>`ent.Method` as a test for a function of the entity's class table (`if env.IsStar and env:IsStar()`): the classes that Lua calls by name override this together with Call.</summary>
+	public virtual bool HasMethod( string name ) => Tbl.TryGetValue( name, out var f ) && f is Delegate;
+
+	/// <summary>Player:SilentKill(): GAP, the host's KillSilent (a host without it kills with the notice).</summary>
+	public void SilentKill() { if ( Backing is IGamePlayer p ) p.KillSilent(); }
+
+	/// <summary>Player:IsSuperAdmin().</summary>
+	public bool IsSuperAdmin() => World.IsSuperAdmin?.Invoke( this ) ?? false;
+}
+
+public sealed partial class PhysObj
+{
+	internal bool DragEnabled = true;
+	/// <summary>PhysObj:EnableDrag(b). GAP: the engine layer has no drag switch; the value is kept.</summary>
+	public void EnableDrag( bool b ) { DragEnabled = b; }
+}
+
+/// <summary>resource.AddFile(path): the files the clients download (the host layer sends them).</summary>
+public static class resource
+{
+	public static readonly HashSet<string> Files = new();
+	public static void AddFile( string path ) => Files.Add( path );
+}

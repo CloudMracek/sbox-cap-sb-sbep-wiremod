@@ -15,12 +15,12 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | Lua file | lines | C# | status |
 |---|---:|---|---|
 | autorun/client/cl_spawnlist_gen.lua | 1129 | - | missing |
-| autorun/client/sbep_dupe_fix.lua | 120 | - | missing |
-| autorun/sbep_global.lua | 37 | - | missing |
+| autorun/client/sbep_dupe_fix.lua | 120 | Space/Sbep/SbepDupeFix.cs | translated 1:1 |
+| autorun/sbep_global.lua | 37 | Space/Sbep/SbepGlobal.cs | translated 1:1 |
 | autorun/sbep_model_lists.lua | 715 | - | missing |
 | autorun/sbep_part_data.lua | 1909 | - | missing |
 | autorun/sbep_smallbridge_lists.lua | 950 | - | missing |
-| autorun/server/sv_sbep_menu.lua | 41 | - | missing |
+| autorun/server/sv_sbep_menu.lua | 41 | Space/Sbep/SvSbepMenu.cs | translated 1:1 |
 | autorun/sh_sbep_vehicles.lua | 272 | - | missing |
 | data/sbep/smallbridge_filename_changes.lua | 588 | - | missing |
 | entities/gyropod_advanced/cl_init.lua | 7 | Entities/SbepGyropod.cs | written-by-reading |
@@ -38,9 +38,9 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | entities/sbep_base_door_controller/cl_init.lua | 10 | Entities/SbepDoors.cs (SbepDoorController) | written-by-reading |
 | entities/sbep_base_door_controller/init.lua | 164 | Entities/SbepDoors.cs (SbepDoorController) | written-by-reading |
 | entities/sbep_base_door_controller/shared.lua | 10 | Entities/SbepDoors.cs (SbepDoorController) | written-by-reading |
-| entities/sbep_base_sprite/cl_init.lua | 55 | Entities/SbepSpace.cs (SbepSprite) | written-by-reading |
-| entities/sbep_base_sprite/init.lua | 106 | Entities/SbepSpace.cs (SbepSprite) | written-by-reading |
-| entities/sbep_base_sprite/shared.lua | 7 | Entities/SbepSpace.cs (SbepSprite) | written-by-reading |
+| entities/sbep_base_sprite/cl_init.lua | 55 | Space/Sbep/SbepBaseSpriteClInit.cs | translated 1:1 |
+| entities/sbep_base_sprite/init.lua | 106 | Space/Sbep/SbepBaseSprite.cs | translated 1:1 |
+| entities/sbep_base_sprite/shared.lua | 7 | Space/Sbep/SbepBaseSprite.cs | translated 1:1 |
 | entities/sbep_elev_housing/cl_init.lua | 12 | Entities/SbepElevator.cs (SbepElevHousing), SbepLiftData.cs | written-by-reading |
 | entities/sbep_elev_housing/init.lua | 281 | Entities/SbepElevator.cs (SbepElevHousing), SbepLiftData.cs | written-by-reading |
 | entities/sbep_elev_housing/shared.lua | 10 | Entities/SbepElevator.cs (SbepElevHousing), SbepLiftData.cs | written-by-reading |

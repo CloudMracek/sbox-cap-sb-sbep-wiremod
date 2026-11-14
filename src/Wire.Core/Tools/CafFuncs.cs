@@ -14,7 +14,7 @@ public static class CafFuncs
 	public static Func<CafCtx, (double Mass, double Health)>? Get( string id ) => map.TryGetValue( id, out var f ) ? f : null;
 	public static IEnumerable<string> Ids => map.Keys;
 
-	static double R( double v ) => RdSystem.Round( v );
+	static double R( double v ) => Wire.Gmod.math.Round( v );
 	static double Ceil( double v ) => Math.Ceiling( v );
 
 	/// <summary>The tail every func shares: mass = Round(base_mass * mul), maxhealth likewise.</summary>

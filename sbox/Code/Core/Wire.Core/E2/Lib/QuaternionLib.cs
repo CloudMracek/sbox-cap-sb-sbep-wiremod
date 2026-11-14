@@ -232,7 +232,7 @@ public static class QuaternionLib
 			return Qexp( Q4( l[0] * n, l[1] * n, l[2] * n, l[3] * n ) );
 		} );
 
-		// this[math.Round(math.Clamp(index, 1, 4))]
+		// this[Wire.Gmod.math.Round(math.Clamp(index, 1, 4))]
 		r.RegisterOperator( "indexget", "qn", "n", ( s, a, t ) => Q( a[0] )[(int)G.Round( G.Clamp( N( a[1] ), 1, 4 ) ) - 1] );
 		r.RegisterOperator( "indexset", "qnn", "", ( s, a, t ) =>
 		{

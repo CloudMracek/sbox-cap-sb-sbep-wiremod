@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace Wire.Entities;
 
-/// <summary>Shared pieces of the two gyropods (SBEP): Lua math.Round and the vehicle-model rotation fix.</summary>
+/// <summary>Shared pieces of the two gyropods (SBEP): Lua Wire.Gmod.math.Round and the vehicle-model rotation fix.</summary>
 static class GyroMath
 {
 	public static double Round( double v ) => Math.Floor( v + 0.5 );

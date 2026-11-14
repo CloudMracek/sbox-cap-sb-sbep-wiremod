@@ -22,7 +22,7 @@ static class Sp
 
 	public static T On<T>( T d, ResourceNode n ) where T : RdDevice { d.LinkTo( n.NetId ); return d; }
 
-	public static double Net( ResourceNode n, string res ) => RdSystem.Of( n.World ).GetNetResourceAmount( n.NetId, res );
+	public static double Net( ResourceNode n, string res ) => RD.Of( n.World ).GetNetResourceAmount( n.NetId, res );
 
 	/// <summary>An earth-like planet around the origin.</summary>
 	public static SbPlanet2 Earth( WireWorld w, double radius = 1000 )

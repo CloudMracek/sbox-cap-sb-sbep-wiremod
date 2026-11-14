@@ -48,7 +48,7 @@ public sealed class LifeSupport
 
 	void Say( IGamePlayer p, string sound ) { Sounds.Add( (p, sound) ); p.EmitSound( sound, 70, null, null ); }
 
-	static double R( double v ) => RdSystem.Round( v );
+	static double R( double v ) => Wire.Gmod.math.Round( v );
 
 	IEnumerable<ExchangerBase> Active( IEnumerable<object> list, Vec3 pos )
 		=> list.OfType<ExchangerBase>().Where( v => v.IsValid && v.Active == 1 && SourceMath.Distance( pos, v.Pos ) < v.Range ).ToList();
@@ -64,7 +64,7 @@ public sealed class LifeSupport
 	{
 		if ( !ply.IsValid || !ply.Alive() || !Enabled ) return;
 		var sb = SbSystem.Of( w );
-		var rd = RdSystem.Of( w );
+		var rd = RD.Of( w );
 		var s = Suit( ply );
 		var pod = ply.GetParent();
 		var pos = ply.GetPos();
@@ -221,7 +221,7 @@ public sealed class LifeSupport
 	}
 
 	/// <summary>The "no breathable air" branch: pod oxygen, then an air exchanger, then the suit; false when the player died (suit reset).</summary>
-	bool Breathe( RdSystem rd, SbSystem sb, LsPlayer s, IGamePlayer ply, IGameEntity? pod, Vec3 pos )
+	bool Breathe( RD rd, SbSystem sb, LsPlayer s, IGamePlayer ply, IGameEntity? pod, Vec3 pos )
 	{
 		if ( pod != null )
 		{

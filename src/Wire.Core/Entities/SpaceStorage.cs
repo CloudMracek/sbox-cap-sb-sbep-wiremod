@@ -36,7 +36,7 @@ public abstract class StorageDevice : RdDevice
 
 	public void UpdateMass()
 	{
-		double div = RdSystem.Round( MaxResource > 0 ? GetNetworkCapacity( Res ) / MaxResource : 0 );
+		double div = Wire.Gmod.math.Round( MaxResource > 0 ? GetNetworkCapacity( Res ) / MaxResource : 0 );
 		if ( div == 0 ) return;
 		Mass = BaseMass + GetResourceAmount( Res ) * MassFactor / div;
 		var phys = GameEntity?.GetPhysicsObject();
@@ -105,7 +105,7 @@ public sealed class StorageGas : StorageDevice
 	protected override void Leak()
 	{
 		double air = GetResourceAmount( Resource );
-		double am = RdSystem.Round( MaxResource > 0 ? air / MaxResource * 1000 : 0 );
+		double am = Wire.Gmod.math.Round( MaxResource > 0 ? air / MaxResource * 1000 : 0 );
 		double moved = air >= am ? am : air;
 		ConsumeResource( Resource, moved );
 		if ( GasId != -2 ) Environment.Convert( Gas.Empty, GasId, moved );
@@ -198,7 +198,7 @@ public sealed class StorageGasSteam : StorageDevice
 	{
 		var env = Environment;
 		env.Convert( Gas.Empty, Gas.H, amount * 2 );
-		env.Convert( Gas.Empty, Gas.O2, RdSystem.Round( amount / 2 ) );
+		env.Convert( Gas.Empty, Gas.O2, Wire.Gmod.math.Round( amount / 2 ) );
 	}
 
 	protected override void Leak()
@@ -216,7 +216,7 @@ public sealed class StorageGasSteam : StorageDevice
 
 	void Condense( double dif )
 	{
-		double div = RdSystem.Round( MaxResource > 0 ? GetNetworkCapacity( "steam" ) / MaxResource : 0 );
+		double div = Wire.Gmod.math.Round( MaxResource > 0 ? GetNetworkCapacity( "steam" ) / MaxResource : 0 );
 		if ( div == 0 ) return;
 		double actual = Math.Ceiling( GetResourceAmount( "steam" ) / div );
 		double remove = Math.Ceiling( Math.Ceiling( 0.1 * actual ) * dif );

@@ -125,12 +125,12 @@ public class SpaceLifeTests
 		var (w, p, s) = Rig( false );
 		var pod = new FakeEntity( 3, "prop_vehicle_prisoner_pod" );
 		p.Parent = pod;
-		RdSystem.Of( w ).AddResource( pod, "oxygen", 100, 100 );
-		RdSystem.Of( w ).AddResource( pod, "energy", 100, 100 );
+		RD.Of( w ).AddResource( pod, "oxygen", 100, 100 );
+		RD.Of( w ).AddResource( pod, "energy", 100, 100 );
 		LifeSupport.Of( w ).Check( w, p );
-		Assert.Equal( 95, RdSystem.Of( w ).GetResourceAmount( pod, "oxygen" ) );
+		Assert.Equal( 95, RD.Of( w ).GetResourceAmount( pod, "oxygen" ) );
 		Assert.Equal( 200, s.Air );
-		Assert.True( RdSystem.Of( w ).GetResourceAmount( pod, "energy" ) < 100 );
+		Assert.True( RD.Of( w ).GetResourceAmount( pod, "energy" ) < 100 );
 	}
 
 	[Fact]

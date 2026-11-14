@@ -89,7 +89,7 @@ public class SpaceLinkToolTests
 		var (b, nb) = Node( env, new Vec3( 400, 0, 0 ), 512 );
 		env.Tool.LeftClick( Click( a ) );
 		Assert.True( env.Tool.LeftClick( Click( b ) ) );
-		Assert.Contains( nb.NetId, RdSystem.Of( env.World ).ConnectedNets( na.NetId ) );
+		Assert.Contains( nb.NetId, RD.Of( env.World ).getConnectedNets( na.NetId ) );
 	}
 
 	[Fact]
@@ -191,11 +191,11 @@ public class SpaceLinkToolTests
 		var env = Mk( "rd3_dev_link" );
 		var (a, na) = Node( env, new Vec3( 0, 0, 0 ) );
 		var (b, nb) = Node( env, new Vec3( 100, 0, 0 ) );
-		var rd = RdSystem.Of( env.World );
-		rd.LinkNodes( na.NetId, nb.NetId );
+		var rd = RD.Of( env.World );
+		rd.linkNodes( na.NetId, nb.NetId );
 		env.Tool.RightClick( Click( a ) );
 		env.Tool.RightClick( Click( b ) );
-		Assert.DoesNotContain( nb.NetId, rd.ConnectedNets( na.NetId ).Where( x => x != na.NetId ) );
+		Assert.DoesNotContain( nb.NetId, rd.getConnectedNets( na.NetId ).Where( x => x != na.NetId ) );
 	}
 
 	[Fact]
@@ -204,11 +204,11 @@ public class SpaceLinkToolTests
 		var env = Mk( "rd3_dev_link" );
 		var (a, na) = Node( env, new Vec3( 0, 0, 0 ) );
 		var (_, nb) = Node( env, new Vec3( 100, 0, 0 ) );
-		var rd = RdSystem.Of( env.World );
-		rd.LinkNodes( na.NetId, nb.NetId );
+		var rd = RD.Of( env.World );
+		rd.linkNodes( na.NetId, nb.NetId );
 		env.Tool.RightClick( Click( a ) );
 		env.Tool.RightClick( Click( a ) );
-		Assert.Empty( rd.Net( na.NetId )!.Cons );
+		Assert.Empty( rd.GetNetTable( na.NetId ).cons );
 	}
 
 	[Fact]
@@ -282,9 +282,9 @@ public class SpaceLinkToolTests
 
 		var (ne, na) = Node( env, new Vec3( 0, 0, 0 ) );
 		var (_, nb) = Node( env, new Vec3( 50, 0, 0 ) );
-		RdSystem.Of( env.World ).LinkNodes( na.NetId, nb.NetId );
+		RD.Of( env.World ).linkNodes( na.NetId, nb.NetId );
 		env.Tool.Reload( Click( ne ) );
-		Assert.Empty( RdSystem.Of( env.World ).Net( na.NetId )!.Cons );
+		Assert.Empty( RD.Of( env.World ).GetNetTable( na.NetId ).cons );
 
 		var nv = new RdNodeValve( env.World );
 		nv.SetNode1( n ); nv.SetNode2( nb );
@@ -481,7 +481,7 @@ public class SpaceLinkToolTests
 		env.Tool.LeftClick( Click( pe ) );
 		env.Tool.RightClick( Click( te ) );
 		Assert.Same( t, pump.Node );
-		Assert.Contains( t.NetId, RdSystem.Of( env.World ).ConnectedNets( a.NetId ) );
+		Assert.Contains( t.NetId, RD.Of( env.World ).getConnectedNets( a.NetId ) );
 
 		var (de, _) = Dev( env, new Vec3( 1, 0, 0 ) );
 		env.Tool.LeftClick( Click( de ) );
@@ -529,15 +529,17 @@ public class SpaceLinkToolTests
 	{
 		var env = Mk( "rd3_resdebug" );
 		var (de, d) = Dev( env, new Vec3( 0, 0, 0 ) );
+		var log = new List<string>();
+		env.World.Log = log.Add;
 		Assert.True( env.Tool.LeftClick( Click( de ) ) );
-		Assert.Contains( "energy", env.Player.Messages.Last().Text );
+		Assert.Contains( "energy", string.Join( "\n", log ) ); // RD.PrintDebug(ent): PrintTable of the entity table on the server console
+		log.Clear();
 		var (ne, n) = Node( env, new Vec3( 0, 0, 0 ) );
 		Assert.True( env.Tool.LeftClick( Click( ne ) ) );
-		Assert.Contains( "network " + n.NetId, env.Player.Messages.Last().Text );
-		Assert.Equal( 2, env.Player.Messages.Count );
+		Assert.NotEmpty( log ); // PrintTable(nettable)
+		Assert.Empty( env.Player.Messages ); // the original prints to the console only
 		Assert.True( env.Tool.RightClick( Click( de ) ) );
 		Assert.True( env.Tool.Reload( Click( de ) ) );
-		Assert.Equal( 2, env.Player.Messages.Count );
 		var dead = new FakeEntity( 999, "x" ) { IsValid = false };
 		Assert.False( env.Tool.LeftClick( Click( dead ) ) );
 		Assert.False( env.Tool.RightClick( Click( dead ) ) );

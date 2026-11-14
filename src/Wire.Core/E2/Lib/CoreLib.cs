@@ -11,7 +11,7 @@ public static class CoreLib
 	static double N( object? v ) => (double)v!;
 	static double B( bool b ) => b ? 1.0 : 0.0;
 
-	/// <summary>math.Round(x) with no decimals: floor(x + 0.5).</summary>
+	/// <summary>Wire.Gmod.math.Round(x) with no decimals: floor(x + 0.5).</summary>
 	static double Round( double x ) => Math.Floor( x + 0.5 );
 
 	static E2Context? ChipContext( object? ent ) =>

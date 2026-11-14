@@ -222,7 +222,7 @@ public static partial class StarGate
 		if ( ep.Value > epl / 2 && gate["overloader"] is Entity overloader && overloader.IsValid() )
 		{
 			// Make gate cause damage to nearby players due to extreme heat
-			var heatDamage = math.Round( 2 * ( ep.Value / epl ) );
+			var heatDamage = Wire.Gmod.math.Round( 2 * ( ep.Value / epl ) );
 			var heatRadius = 500 * ( ep.Value / epl );
 			var overloaderOwner = overloader.GetVar( "Owner", overloader.GetOwner() ) as Entity;
 

@@ -6,11 +6,13 @@ using Wire.Space;
 namespace Wire.Entities;
 
 /// <summary>resource_node: owns a network; entities and nodes that drift out of range are unlinked once a second.</summary>
-public sealed class ResourceNode : RdDevice
+public sealed class ResourceNode : RdDevice, IRdNode
 {
+	protected override bool RegistersWithRd => false;
 	public override string ClassName => "resource_node";
 	public override string PrintName => "Resource Distribution Entity";
 	public int NetId { get; }
+	int IRdNode.netid => NetId;
 	public double Range = 512;
 	public string NodeName = "";
 	public bool IsNode => true;
@@ -22,10 +24,10 @@ public sealed class ResourceNode : RdDevice
 
 	public override bool Think()
 	{
-		var net = Rd.Net( NetId );
-		if ( net != null )
+		var net = Rd.GetNetTable( NetId );
+		if ( net.exists )
 		{
-			foreach ( var e in net.Entities.ToArray() )
+			foreach ( var e in net.entities.ToArray() )
 			{
 				if ( e is RdDevice d && (!d.IsValid || Dist( d ) > Range) )
 				{
@@ -33,9 +35,9 @@ public sealed class ResourceNode : RdDevice
 					Sound( "physics/metal/metal_computer_impact_bullet1.wav" );
 				}
 			}
-			foreach ( var c in net.Cons.ToArray() )
+			foreach ( var c in net.cons.ToArray() )
 			{
-				if ( Rd.Net( c )?.Node is ResourceNode other )
+				if ( Rd.GetNetTable( c ).nodeent is ResourceNode other )
 				{
 					double dist = Dist( other );
 					if ( dist > Range && dist > other.Range ) Rd.UnlinkNodes( NetId, c );
@@ -48,7 +50,6 @@ public sealed class ResourceNode : RdDevice
 	protected override void OnRemove()
 	{
 		Rd.UnlinkAllFromNode( NetId );
-		Rd.RemoveNetwork( NetId );
 		base.OnRemove();
 	}
 }
@@ -56,6 +57,7 @@ public sealed class ResourceNode : RdDevice
 /// <summary>rd_pump: moves resources over to a paired pump's network.</summary>
 public sealed class RdPump : RdDevice
 {
+	protected override bool RegistersWithRd => false;
 	public override string ClassName => "rd_pump";
 	public override string PrintName => "RD Pump";
 	public int NetId;
@@ -163,6 +165,7 @@ public sealed class RdPump : RdDevice
 /// <summary>rd_ent_valve: links one resource entity to a node while open.</summary>
 public sealed class RdEntValve : RdDevice
 {
+	protected override bool RegistersWithRd => false;
 	public override string ClassName => "rd_ent_valve";
 	public override string PrintName => "Entity Valve";
 	public double Range = 512;
@@ -220,6 +223,7 @@ public sealed class RdEntValve : RdDevice
 /// <summary>Shared by the two node valves: two nodes whose networks it joins while open.</summary>
 public abstract class NodeValveBase : RdDevice
 {
+	protected override bool RegistersWithRd => false;
 	public ResourceNode? Node1, Node2;
 	public double Range = 512;
 	protected NodeValveBase( WireWorld w ) : base( w )
@@ -286,7 +290,7 @@ public sealed class RdNodeValve : NodeValveBase
 	public override string ClassName => "rd_node_valve";
 	public override string PrintName => "Resource Node (2-way) Valve";
 	public RdNodeValve( WireWorld w ) : base( w ) { }
-	protected override void Join( ResourceNode a, ResourceNode b ) => Rd.LinkNodes( a.NetId, b.NetId );
+	protected override void Join( ResourceNode a, ResourceNode b ) => Rd.linkNodes( a.NetId, b.NetId );
 	protected override void Split( ResourceNode a, ResourceNode b ) => Rd.UnlinkNodes( a.NetId, b.NetId );
 }
 
@@ -295,6 +299,12 @@ public sealed class RdOneWayValve : NodeValveBase
 	public override string ClassName => "rd_one_way_valve";
 	public override string PrintName => "One Way Valve";
 	public RdOneWayValve( WireWorld w ) : base( w ) { }
-	protected override void Join( ResourceNode a, ResourceNode b ) => Rd.LinkOneWay( a.NetId, b.NetId );
-	protected override void Split( ResourceNode a, ResourceNode b ) => Rd.UnlinkOneWay( a.NetId, b.NetId );
+	protected override void Join( ResourceNode a, ResourceNode b ) 
+	{ // table.insert(nettable.cons, node2.netid) of rd_one_way_valve
+		var t = Rd.GetNetTable( a.NetId ); t.cons.Add( b.NetId ); t.haschanged = true;
+	}
+	protected override void Split( ResourceNode a, ResourceNode b ) 
+	{ // the table.remove loop of rd_one_way_valve
+		var t = Rd.GetNetTable( a.NetId ); t.cons.RemoveAll( v => v == b.NetId ); t.haschanged = true;
+	}
 }

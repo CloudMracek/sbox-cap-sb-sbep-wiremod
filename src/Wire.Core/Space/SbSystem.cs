@@ -34,7 +34,7 @@ public class SbEnv
 
 	public double Volume => 4.0 / 3.0 * Math.PI * Size * Size;
 
-	static double R( double v ) => RdSystem.Round( v );
+	static double R( double v ) => Wire.Gmod.math.Round( v );
 
 	double Amount( double per ) => R( per * 5 * (Volume / 1000) * Atmosphere );
 	double MaxAir() => R( 100 * 5 * (Volume / 1000) * Atmosphere );

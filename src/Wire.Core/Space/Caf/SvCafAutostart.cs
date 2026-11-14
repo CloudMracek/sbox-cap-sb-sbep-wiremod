@@ -22,7 +22,9 @@ public sealed partial class CAF2
 		var g = GmodWorld.For( w );
 		var c = new CAF2();
 		w.Globals[GlobalKey] = c;
+		g.Enter();
 		c.sv_caf_autostart();
+		hook.Call( "InitPostEntity" ); // the map is up: CAF.Start (hook "CAF_Start"), after every file of the addons folder has been included
 		return c;
 	}
 
@@ -70,7 +72,10 @@ public sealed partial class CAF2
 	}
 
 	/// <summary>The file.Find + include of the end of the file: translated Lua files register themselves here by their Lua path (the host of the C# port is this registry).</summary>
-	public static readonly SortedDictionary<string, Action> Includes = new( StringComparer.Ordinal );
+	public static readonly SortedDictionary<string, Action<CAF2>> Includes = new( StringComparer.Ordinal )
+	{
+		["caf/addons/server/resourcedistribution.lua"] = RD.Include,
+	};
 
 	void sv_caf_autostart()
 	{
@@ -115,7 +120,7 @@ public sealed partial class CAF2
 		foreach ( var (path, include) in Includes.ToArray() )
 		{
 			Msg( "Loading: " + path + "..." );
-			try { include(); Msg( "Loaded: Successfully\n" ); }
+			try { include( this ); Msg( "Loaded: Successfully\n" ); }
 			catch ( Exception PCallError ) { ErrorOffStuff( PCallError.Message ); }
 		}
 	}

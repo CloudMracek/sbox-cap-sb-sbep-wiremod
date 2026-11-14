@@ -57,7 +57,7 @@ public sealed class GeneratorEnergyFusion : RdDevice
 		double water = GetResourceAmount( "water" );
 		if ( water < coolant )
 		{
-			DamageLS( RdSystem.Round( 15 - 15 * (water / coolant) ) );
+			DamageLS( Wire.Gmod.math.Round( 15 - 15 * (water / coolant) ) );
 			if ( Critical == 0 )
 			{
 				if ( Time > 3 ) { Sound( "common/warning.wav" ); Time = 0; } else Time++;
@@ -122,7 +122,7 @@ public sealed class GeneratorEnergyHydro : RdDevice
 	{
 		double wl = WaterLevel2;
 		wl = wl > 0 ? wl / 3 : 1.0 / 3;
-		double energy = RdSystem.Round( 100 * GetMultiplier() * wl );
+		double energy = Wire.Gmod.math.Round( 100 * GetMultiplier() * wl );
 		SupplyResource( "energy", energy );
 		Out( "Out", energy );
 	}
@@ -265,7 +265,7 @@ public sealed class GeneratorRamscoop : RdDevice
 		double inc = 0;
 		if ( Damaged == 0 )
 		{
-			inc = ScoopSpeed > 1 ? RdSystem.Round( Math.Clamp( ScoopSpeed * 0.1, 1, 200 ) ) : 1;
+			inc = ScoopSpeed > 1 ? Wire.Gmod.math.Round( Math.Clamp( ScoopSpeed * 0.1, 1, 200 ) ) : 1;
 			SupplyResource( Resource, inc );
 		}
 		Out( "Out", inc );

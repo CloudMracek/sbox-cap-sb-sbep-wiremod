@@ -162,8 +162,8 @@ public class SpaceCafToolTests
 		Assert.True( env.Tool.LeftClick( Floor() ) );
 		var e = env.Made[0];
 		double mul = 1000.0 / 2272;
-		Assert.Equal( RdSystem.Round( 10 * mul ), e.Phys!.GetMass() );
-		Assert.Equal( RdSystem.Round( 50 * mul ), e.MaxHealthValue );
+		Assert.Equal( Wire.Gmod.math.Round( 10 * mul ), e.Phys!.GetMass() );
+		Assert.Equal( Wire.Gmod.math.Round( 50 * mul ), e.MaxHealthValue );
 		Assert.Equal( e.MaxHealthValue, e.HealthValue );
 		Assert.Equal( e.MaxHealthValue, env.DeviceOf( e ).GetType().GetField( "MaxHealth" )!.GetValue( env.DeviceOf( e ) ) );
 	}
@@ -178,7 +178,7 @@ public class SpaceCafToolTests
 		Assert.True( noVol.Tool.LeftClick( Floor() ) );
 		var screen = (RdDevice)noVol.DeviceOf( noVol.Made[0] );
 		Assert.Equal( 1000.0 / 11829, screen.Multiplier, 9 );
-		Assert.Equal( RdSystem.Round( 20 * 1000.0 / 11829 ), noVol.Made[0].Phys!.GetMass() );
+		Assert.Equal( Wire.Gmod.math.Round( 20 * 1000.0 / 11829 ), noVol.Made[0].Phys!.GetMass() );
 	}
 
 	[Fact]
@@ -188,7 +188,7 @@ public class SpaceCafToolTests
 		Assert.True( env.Tool.LeftClick( Floor() ) );
 		Assert.Equal( "other_spotlight", env.Made[0].ClassName );
 		Assert.Equal( 1.0, ((RdDevice)env.DeviceOf( env.Made[0] )).Multiplier );
-		Assert.Equal( RdSystem.Round( 10 * 1000.0 / 11829 ), env.Made[0].MaxHealthValue );
+		Assert.Equal( Wire.Gmod.math.Round( 10 * 1000.0 / 11829 ), env.Made[0].MaxHealthValue );
 	}
 
 	[Fact]
@@ -266,8 +266,8 @@ public class SpaceCafToolTests
 		var env = Pick( "ls3_energysystems", "generator_liquid_hvywater", ((CafTool)Mk( "ls3_energysystems" ).Tool).Groups.Single( g => g.Type == "generator_liquid_hvywater" ).Devices[0].SubType );
 		Assert.True( env.Tool.LeftClick( Floor() ) );
 		double mul = 1000.0 / 284267;
-		Assert.Equal( RdSystem.Round( 500 * mul ), env.Made[0].Phys!.GetMass() );
-		Assert.Equal( RdSystem.Round( 800 * mul ), env.Made[0].MaxHealthValue );
+		Assert.Equal( Wire.Gmod.math.Round( 500 * mul ), env.Made[0].Phys!.GetMass() );
+		Assert.Equal( Wire.Gmod.math.Round( 800 * mul ), env.Made[0].MaxHealthValue );
 	}
 
 	[Fact]
@@ -282,7 +282,7 @@ public class SpaceCafToolTests
 		Assert.Equal( System.Math.Ceiling( mul * 0.92 * 45 ), d.GetUnitCapacity( "steam" ) );
 		Assert.Equal( System.Math.Ceiling( mul * 0.08 * 45 ), d.GetUnitCapacity( "water" ) );
 		Assert.Equal( mul, d.Multiplier, 12 );
-		Assert.Equal( RdSystem.Round( 1000 * mul ), env.Made[0].Phys!.GetMass() );
+		Assert.Equal( Wire.Gmod.math.Round( 1000 * mul ), env.Made[0].Phys!.GetMass() );
 
 		var solar = Pick( "ls3_energysystems", "generator_energy_solar", "small_phx" );
 		Assert.True( solar.Tool.LeftClick( Floor() ) );
@@ -298,9 +298,9 @@ public class SpaceCafToolTests
 		Assert.True( env.Tool.LeftClick( Floor() ) );
 		double mul = 1000.0 / 69897;
 		// Round(10 * mul) is 0 for this volume, so the mass is left alone; the 200 / 150 of the shadowed locals never apply
-		Assert.Equal( 0.0, RdSystem.Round( 10 * mul ) );
+		Assert.Equal( 0.0, Wire.Gmod.math.Round( 10 * mul ) );
 		Assert.Equal( 10.0, env.Made[0].Phys!.GetMass() );
-		Assert.Equal( RdSystem.Round( 50 * mul ), env.Made[0].MaxHealthValue );
+		Assert.Equal( Wire.Gmod.math.Round( 50 * mul ), env.Made[0].MaxHealthValue );
 	}
 
 	[Fact]
@@ -311,14 +311,14 @@ public class SpaceCafToolTests
 		var tank = Assert.IsType<StorageGas>( env.DeviceOf( env.Made[0] ) );
 		double mul = 1000.0 / 4084;
 		Assert.Equal( "carbon dioxide", tank.Resource );
-		Assert.Equal( RdSystem.Round( 4600 * mul ), tank.MaxResource );
+		Assert.Equal( Wire.Gmod.math.Round( 4600 * mul ), tank.MaxResource );
 		Assert.Equal( tank.MaxResource, tank.GetUnitCapacity( "carbon dioxide" ) );
-		Assert.Equal( RdSystem.Round( 10 * mul ), tank.BaseMass );
+		Assert.Equal( Wire.Gmod.math.Round( 10 * mul ), tank.BaseMass );
 		Assert.Equal( 3, env.Made[0].Skin );
 
 		var batt = Pick( "ls3_receptacles", "storage_energy", ((CafTool)Mk( "ls3_receptacles" ).Tool).Groups.Single( g => g.Type == "storage_energy" ).Devices[0].SubType );
 		Assert.True( batt.Tool.LeftClick( Floor() ) );
-		Assert.Equal( RdSystem.Round( 3600 * 1000.0 / 6021 ), ((RdDevice)batt.DeviceOf( batt.Made[0] )).GetUnitCapacity( "energy" ) );
+		Assert.Equal( Wire.Gmod.math.Round( 3600 * 1000.0 / 6021 ), ((RdDevice)batt.DeviceOf( batt.Made[0] )).GetUnitCapacity( "energy" ) );
 	}
 
 	[Fact]
@@ -329,19 +329,19 @@ public class SpaceCafToolTests
 		double mul = 1000.0 / 4084;
 		var water = Pick( "ls3_receptacles", "storage_liquid_water", First( "storage_liquid_water" ) );
 		Assert.True( water.Tool.LeftClick( Floor() ) );
-		Assert.Equal( RdSystem.Round( 3600 * mul ), ((RdDevice)water.DeviceOf( water.Made[0] )).GetUnitCapacity( "water" ) );
+		Assert.Equal( Wire.Gmod.math.Round( 3600 * mul ), ((RdDevice)water.DeviceOf( water.Made[0] )).GetUnitCapacity( "water" ) );
 		var hvy = Pick( "ls3_receptacles", "storage_liquid_hvywater", First( "storage_liquid_hvywater" ) );
 		Assert.True( hvy.Tool.LeftClick( Floor() ) );
-		Assert.Equal( RdSystem.Round( 3600 * mul ), ((RdDevice)hvy.DeviceOf( hvy.Made[0] )).GetUnitCapacity( "heavy water" ) );
+		Assert.Equal( Wire.Gmod.math.Round( 3600 * mul ), ((RdDevice)hvy.DeviceOf( hvy.Made[0] )).GetUnitCapacity( "heavy water" ) );
 		var ln = Pick( "ls3_receptacles", "storage_liquid_nitrogen", First( "storage_liquid_nitrogen" ) );
 		Assert.True( ln.Tool.LeftClick( Floor() ) );
-		Assert.Equal( RdSystem.Round( 3000 * mul ), ((RdDevice)ln.DeviceOf( ln.Made[0] )).GetUnitCapacity( "liquid nitrogen" ) );
+		Assert.Equal( Wire.Gmod.math.Round( 3000 * mul ), ((RdDevice)ln.DeviceOf( ln.Made[0] )).GetUnitCapacity( "liquid nitrogen" ) );
 		var cache = Pick( "ls3_receptacles", "storage_cache", First( "storage_cache" ) );
 		Assert.True( cache.Tool.LeftClick( Floor() ) );
 		var c = (RdDevice)cache.DeviceOf( cache.Made[0] );
-		Assert.Equal( RdSystem.Round( 6000 * mul ), c.GetUnitCapacity( "oxygen" ) );
-		Assert.Equal( RdSystem.Round( 360 * mul ), c.GetUnitCapacity( "heavy water" ) );
-		Assert.Equal( RdSystem.Round( 50 * mul ), cache.Made[0].Phys!.GetMass() );
+		Assert.Equal( Wire.Gmod.math.Round( 6000 * mul ), c.GetUnitCapacity( "oxygen" ) );
+		Assert.Equal( Wire.Gmod.math.Round( 360 * mul ), c.GetUnitCapacity( "heavy water" ) );
+		Assert.Equal( Wire.Gmod.math.Round( 50 * mul ), cache.Made[0].Phys!.GetMass() );
 	}
 
 	[Fact]
@@ -356,8 +356,8 @@ public class SpaceCafToolTests
 		Assert.True( large.Tool.LeftClick( Floor() ) );
 		Assert.Equal( 768.0, Assert.IsAssignableFrom<ExchangerBase>( large.DeviceOf( large.Made[0] ) ).Range );
 		double mul = 1000.0 / 4084;
-		Assert.Equal( RdSystem.Round( 100 * mul ), large.Made[0].Phys!.GetMass() );
-		Assert.Equal( RdSystem.Round( 500 * mul ), large.Made[0].MaxHealthValue );
+		Assert.Equal( Wire.Gmod.math.Round( 100 * mul ), large.Made[0].Phys!.GetMass() );
+		Assert.Equal( Wire.Gmod.math.Round( 500 * mul ), large.Made[0].MaxHealthValue );
 	}
 
 	[Fact]
@@ -376,7 +376,7 @@ public class SpaceCafToolTests
 	public void ResourceDistributionOffDisablesTheStools()
 	{
 		var env = Pick( "pumps", "rd_pump", "normal" );
-		RdSystem.Of( env.World ).Enabled = false;
+		RD.Of( env.World ).__Destruct(); // the addon is switched off (CAF_Addon_Destruct)
 		Assert.False( env.Tool.LeftClick( Floor() ) );
 		Assert.Contains( "This tool is disabled", env.Notes );
 	}
@@ -395,7 +395,7 @@ public class SpaceCafToolTests
 		Assert.Equal( 250.0, tree.Rate );
 		Assert.Contains( "limit sb_dev_plants", plants.Log );
 		double mul = 1000.0 / 4084;
-		Assert.Equal( RdSystem.Round( 200 * mul ), plants.Made[0].Phys!.GetMass() );
+		Assert.Equal( Wire.Gmod.math.Round( 200 * mul ), plants.Made[0].Phys!.GetMass() );
 
 		var terra = Pick( "sb_terraformer", "base_terraformer", "default" );
 		terra.Player.Admin = false;

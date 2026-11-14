@@ -211,7 +211,7 @@ public class WireRadio : WireDevice
 		SetOverlayText( sb.ToString() );
 	}
 
-	/// <summary>math.Round(x * 1000) / 1000 as a Lua number string.</summary>
+	/// <summary>Wire.Gmod.math.Round(x * 1000) / 1000 as a Lua number string.</summary>
 	static string Round3( double x ) => Lua.Num( Math.Floor( x * 1000 + 0.5 ) / 1000 );
 
 	public override bool WantsThink => true;

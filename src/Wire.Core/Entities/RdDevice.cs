@@ -15,7 +15,7 @@ public abstract class RdDevice : WireDevice
 	public override string PrintName => "Resource Distribution 3 Entity";
 	public override string WireDebugName => PrintName;
 
-	protected RdSystem Rd => RdSystem.Of( World );
+	protected RD Rd => RD.Of( World );
 	protected SbSystem Sb => SbSystem.Of( World );
 
 	public int Active, OOO;
@@ -35,7 +35,10 @@ public abstract class RdDevice : WireDevice
 	protected double ThinkInterval = 1;
 	public override bool Think() { NextThink( World.CurTime + ThinkInterval ); return true; }
 
-	protected RdDevice( WireWorld w ) : base( w ) { Rd.Register( this ); }
+	protected RdDevice( WireWorld w ) : base( w ) { if ( RegistersWithRd ) Rd.RegisterNonStorageDevice( this ); }
+
+	/// <summary>ENT.Base: base_rd3_entity registers its devices (ENT:RegisterNonStorageDevice); resource_node, the pumps and the valves are base_gmodentity.</summary>
+	protected virtual bool RegistersWithRd => true;
 
 	public Vec3 Pos => PosOverride ?? GameEntity?.GetPos() ?? Vec3.Zero;
 	public double WaterLevel => WaterOverride ?? GameEntity?.WaterLevel() ?? 0;
@@ -52,7 +55,7 @@ public abstract class RdDevice : WireDevice
 	protected void SetColour( WireColor c ) { Colour = c; GameEntity?.SetColor( c ); }
 
 	// ---- RD wrappers ----
-	public void AddResource( string res, double max, double def = 0 ) => Rd.AddResource( this, res, max, def );
+	public void AddResource( string res, double max, double def = 0 ) { Rd.AddResource( this, res, max, def ); }
 	public double ConsumeResource( string res, double amount ) => Rd.ConsumeResource( this, res, amount );
 	public double SupplyResource( string res, double amount ) => Rd.SupplyResource( this, res, amount );
 	public double GetResourceAmount( string res ) => Rd.GetResourceAmount( this, res );
@@ -60,7 +63,7 @@ public abstract class RdDevice : WireDevice
 	public double GetNetworkCapacity( string res ) => Rd.GetNetworkCapacity( this, res );
 	public void LinkTo( int netid ) => Rd.Link( this, netid );
 	public void UnlinkRd() => Rd.Unlink( this );
-	public int Network => Rd.NetworkOf( this );
+	public int Network => Rd.GetEntityTable( this ).network;
 
 	// ---- activation ----
 	public virtual void TurnOn() { }
@@ -101,7 +104,7 @@ public abstract class RdDevice : WireDevice
 	protected override void OnRemove()
 	{
 		Rd.Unlink( this );
-		Rd.RemoveEntity( this );
+		Rd.RemoveRDEntity( this );
 		Sb.RemoveAirRegulator( this );
 		Sb.RemoveTemperatureRegulator( this );
 	}

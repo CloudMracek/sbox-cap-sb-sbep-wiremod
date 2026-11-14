@@ -202,7 +202,7 @@ public class GravityControl : EnvDevice
 			double dif = 1;
 			var outer = Outer;
 			if ( outer != null ) dif = outer.GetGravity() < 0.1 ? env.Gravity / 0.1 : env.Gravity / outer.GetGravity();
-			double cost = RdSystem.Round( EnergyIncrement * GetMultiplier() + EnergyIncrement * dif * GetMultiplier() );
+			double cost = Wire.Gmod.math.Round( EnergyIncrement * GetMultiplier() + EnergyIncrement * dif * GetMultiplier() );
 			if ( GetResourceAmount( "energy" ) < cost ) { Sound( "common/warning.wav" ); TurnOff(); }
 			else ConsumeResource( "energy", cost );
 		}
@@ -218,7 +218,7 @@ public sealed class ClimateEnv : ArtificialEnv
 	public Func<SbEnv?> Outer = () => null;
 	public Func<string, double, double> Supply = ( _, v ) => v;
 
-	static double R( double v ) => RdSystem.Round( v );
+	static double R( double v ) => Wire.Gmod.math.Round( v );
 	double MaxFor() => R( 25 * (Volume / 1000) * Atmosphere );
 
 	public override void UpdateSize( double oldSize, double newSize )
@@ -332,7 +332,7 @@ public class ClimateControl : EnvDevice
 			else { if ( Active == 1 ) env.UpdateSize( env.Size, MaxSize ); CurrentSize = MaxSize; }
 		}
 		else if ( name == "Gravity" ) env.Gravity = v <= 0 ? 0 : v;
-		else if ( name == "Max O2 level" ) MaxO2Level = Math.Clamp( RdSystem.Round( v ), 0, 100 );
+		else if ( name == "Max O2 level" ) MaxO2Level = Math.Clamp( Wire.Gmod.math.Round( v ), 0, 100 );
 	}
 
 	public override void Damage()

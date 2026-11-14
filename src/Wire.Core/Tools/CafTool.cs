@@ -44,12 +44,12 @@ public sealed class CafCtx
 	public double? Volume()
 	{
 		var phys = Ent.GetPhysicsObject();
-		return phys is { IsValid: true } && phys.GetVolume() is { } v ? RdSystem.Round( v ) : null;
+		return phys is { IsValid: true } && phys.GetVolume() is { } v ? Wire.Gmod.math.Round( v ) : null;
 	}
 
 	/// <summary>volume / base_volume, 1 without a volume.</summary>
 	public double Mul( double baseVolume ) => Volume() is { } v ? v / baseVolume : 1;
-	public static double R( double v ) => RdSystem.Round( v );
+	public static double R( double v ) => Wire.Gmod.math.Round( v );
 }
 
 /// <summary>An extra DEVICEGROUP file of a CAF stool: its sub types are merged into the parent tool's group of the same type.</summary>
@@ -257,7 +257,7 @@ public abstract class CafTool : WireTool
 		return ent;
 	}
 
-	bool Enabled() => NeedsSpacebuild ? SbSystem.Of( Env.World ).Enabled : RdSystem.Of( Env.World ).Enabled;
+	bool Enabled() => NeedsSpacebuild ? SbSystem.Of( Env.World ).Enabled : Wire.Space.Caf.CAF2.Of( Env.World ).GetAddonStatus( "Resource Distribution" ) == true;
 
 	/// <summary>CAFTool.RightClick: Setup on the hit device with the Extra_Data.</summary>
 	public override bool RightClick( TraceResult trace )

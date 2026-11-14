@@ -128,11 +128,21 @@ public static partial class Gmod
 	/// <summary>os.clock().</summary>
 	public static double os_clock() => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
 	/// <summary>ent:EntIndex() of an entity the translated Spacebuild cores are handed: a shim Entity or a WireNode device (until the devices run on the shim).</summary>
-	public static int EntIndexOf( object? e ) => e switch { Entity s => s.EntIndex(), WireNode n => n.EntIndex, _ => 0 };
+	public static int EntIndexOf( object? e ) => e switch { Entity s => s.EntIndex(), IWireEntity n => n.EntIndex, _ => 0 };
 	/// <summary>IsValid(ent) of those.</summary>
-	public static bool IsValidEnt( object? e ) => e switch { Entity s => s.IsValid(), WireNode n => n.IsValid, _ => false };
+	public static bool IsValidEnt( object? e ) => e switch { Entity s => s.IsValid(), IWireEntity n => n.IsValid, _ => false };
 	/// <summary>ent:GetClass() of those.</summary>
-	public static string ClassOf( object? e ) => e switch { Entity s => s.GetClass(), WireNode n => n.ClassName, _ => "" };
+	public static string ClassOf( object? e ) => e switch { Entity s => s.GetClass(), IWireEntity n => n.ClassName, _ => "" };
+}
+
+public partial class Entity
+{
+	/// <summary>ent:Name(args): the dynamic method call of Lua. A delegate stored in the table answers; the classes that Lua code calls by name (valves, pumps) override this (S&box prohibits reflection).</summary>
+	public virtual object? Call( string name, params object?[] args )
+	{
+		if ( Tbl.TryGetValue( name, out var f ) && f is Delegate d ) return d.DynamicInvoke( args );
+		throw new InvalidOperationException( "attempt to call method '" + name + "' (a nil value)" );
+	}
 }
 
 public sealed partial class GmodWorld

@@ -42,7 +42,7 @@ public class LivableModule : EnvDevice
 		env.Parent = outer;
 		env.UpdateSize( env.Size, CurrentSize );
 		if ( outer != null && !outer.IsSpace )
-			env.O2 += outer.Convert( Gas.O2, Gas.Empty, RdSystem.Round( env.Max / 18 ) );
+			env.O2 += outer.Convert( Gas.O2, Gas.Empty, Wire.Gmod.math.Round( env.Max / 18 ) );
 		Out( "On", Active );
 		OOO = 1;
 	}
@@ -73,7 +73,7 @@ public class LivableModule : EnvDevice
 		double v = value is double d ? d : 0;
 		if ( name == "On" ) SetActive( v );
 		else if ( name == "Gravity" ) env.Gravity = v <= 0 ? 0 : v;
-		else if ( name == "Max O2 level" ) MaxO2Level = Math.Clamp( RdSystem.Round( v ), 0, 100 );
+		else if ( name == "Max O2 level" ) MaxO2Level = Math.Clamp( Wire.Gmod.math.Round( v ), 0, 100 );
 	}
 
 	public override void Damage()

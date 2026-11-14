@@ -124,7 +124,7 @@ public class AirExchanger : ExchangerBase
 			foreach ( var kv in Resources.ToArray() ) ConsumeResource( kv.Key, kv.Value );
 			return pressure - 25;
 		}
-		double tmp = RdSystem.Round( pressure / 25 );
+		double tmp = Wire.Gmod.math.Round( pressure / 25 );
 		foreach ( var kv in Resources.ToArray() ) ConsumeResource( kv.Key, kv.Value * tmp );
 		return 0;
 	}
@@ -410,7 +410,7 @@ public class OtherScreen : RdDevice
 		WireLib.CreateOutputs( this, new[] { "On" }, new[] { "NORMAL" } );
 	}
 
-	double Cost => RdSystem.Round( EnergyIncrement * GetMultiplier() );
+	double Cost => Wire.Gmod.math.Round( EnergyIncrement * GetMultiplier() );
 
 	public override void TurnOn()
 	{
@@ -516,7 +516,7 @@ public class NaturePlant : RdDevice
 
 		if ( Active == 1 )
 		{
-			double touse = RdSystem.Round( 3 * mul );
+			double touse = Wire.Gmod.math.Round( 3 * mul );
 			double left = env.Convert( Gas.Co2, Gas.O2, touse );
 			if ( left > 0 )
 			{

@@ -27,7 +27,7 @@ public abstract class RdLinkTool : WireTool
 	protected readonly List<ToolObject> Objects = new();
 	/// <summary>TOOL:NumObjects().</summary>
 	public int NumObjects => Objects.Count;
-	protected RdSystem Rd => RdSystem.Of( Env.World );
+	protected RD Rd => RD.Of( Env.World );
 	protected RdDevice? D( IGameEntity? e ) => e == null ? null : Env.LookupDevice( e ) as RdDevice;
 	protected void Note( string text ) => Env.Notify( text, 0, 7 );
 	protected void ClearObjects() { Objects.Clear(); Stage = 0; }
@@ -37,7 +37,7 @@ public abstract class RdLinkTool : WireTool
 	protected static bool IsValve( RdDevice? d ) => d is RdEntValve or NodeValveBase;
 	protected static bool IsPump( RdDevice? d ) => d is RdPump;
 	/// <summary>table.Count(RD.GetEntityTable(ent)) > 0.</summary>
-	protected bool HasTable( RdDevice? d ) => d != null && Rd.HasUnit( d );
+	protected bool HasTable( RdDevice? d ) => d != null && Rd.GetEntityTable( d ).ent != null;
 
 	protected static double Dist( Vec3 a, Vec3 b ) => SourceMath.Distance( a, b );
 
@@ -68,7 +68,7 @@ public abstract class RdLinkTool : WireTool
 		double length = Dist( o1.WPos, o2.WPos );
 		if ( d1 is ResourceNode n1 && d2 is ResourceNode n2 )
 		{
-			if ( length <= n1.Range || length <= n2.Range ) { Rd.LinkNodes( n1.NetId, n2.NetId ); return true; }
+			if ( length <= n1.Range || length <= n2.Range ) { Rd.linkNodes( n1.NetId, n2.NetId ); return true; }
 			Note( "These 2 Nodes are too far apart!" ); return false;
 		}
 		if ( d1 is ResourceNode a && HasTable( d2 ) )
@@ -137,8 +137,8 @@ public abstract class RdLinkTool : WireTool
 		if ( d2 is RdPump p2 && d1 is ResourceNode ) { p2.Node = null; p2.SetNetwork( 0 ); return; }
 		if ( d1 is RdEntValve v1 && HasTable( d2 ) ) { UnlinkValveEntity( v1, d2! ); return; }
 		if ( d2 is RdEntValve v2 && HasTable( d1 ) ) { UnlinkValveEntity( v2, d1! ); return; }
-		if ( d1 is ResourceNode n1 && HasTable( d2 ) && Rd.NetworkOf( d2! ) == n1.NetId ) { Rd.Unlink( d2! ); return; }
-		if ( d2 is ResourceNode n2 && HasTable( d1 ) && Rd.NetworkOf( d1! ) == n2.NetId ) { Rd.Unlink( d1! ); return; }
+		if ( d1 is ResourceNode n1 && HasTable( d2 ) && Rd.GetEntityTable( d2! ).network == n1.NetId ) { Rd.Unlink( d2! ); return; }
+		if ( d2 is ResourceNode n2 && HasTable( d1 ) && Rd.GetEntityTable( d1! ).network == n2.NetId ) { Rd.Unlink( d1! ); return; }
 		Note( "Invalid Combination!" );
 	}
 
@@ -288,7 +288,7 @@ public sealed class RdDevLink2Tool : RdLinkTool
 				o.Ent?.SetColor( new WireColor( 255, 255, 255, 255 ) );
 				if ( d1 is ResourceNode n1 )
 				{
-					if ( length <= n1.Range || length <= target.Range ) Rd.LinkNodes( n1.NetId, target.NetId );
+					if ( length <= n1.Range || length <= target.Range ) Rd.linkNodes( n1.NetId, target.NetId );
 					else Note( "The two Nodes are too far apart!" );
 				}
 				else if ( HasTable( d1 ) )
@@ -336,7 +336,7 @@ public sealed class RdDevLink3Tool : RdLinkTool
 				foreach ( var v in game.FindInSphere( e.GetPos(), node.Range * 2 ) )
 				{
 					var d = D( v );
-					if ( v.IsValid && HasTable( d ) && Rd.NetworkOf( d! ) == 0 && ReferenceEquals( v.GetPlayer(), e.GetPlayer() ) )
+					if ( v.IsValid && HasTable( d ) && Rd.GetEntityTable( d! ).network == 0 && ReferenceEquals( v.GetPlayer(), e.GetPlayer() ) )
 						Rd.Link( d!, node.NetId );
 				}
 		}
@@ -360,12 +360,9 @@ public sealed class RdResDebugTool : WireTool
 	public override bool LeftClick( TraceResult trace )
 	{
 		if ( trace.Entity is not { IsValid: true } e ) return false;
-		var rd = RdSystem.Of( Env.World );
+		var rd = RD.Of( Env.World );
 		var d = Env.LookupDevice( e );
-		string text = d is ResourceNode n && rd.Net( n.NetId ) is { } net
-			? $"network {n.NetId}: " + string.Join( ", ", net.Resources.Select( kv => $"{kv.Key}: {kv.Value.Value}/{kv.Value.Max}" ) )
-			: rd.DebugText( d ?? (object)e );
-		Owner.PrintMessage( 2, text );
+		rd.PrintDebug( d ?? (object)e ); // CAF.GetAddon("Resource Distribution").PrintDebug(trace.Entity)
 		return true;
 	}
 

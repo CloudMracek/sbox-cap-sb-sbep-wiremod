@@ -117,7 +117,7 @@ public abstract class OdGenerator : RdDevice
 	}
 
 	protected static double Ceil( double v ) => Math.Ceiling( v );
-	protected static double Rnd( double v ) => RdSystem.Round( v );
+	protected static double Rnd( double v ) => Wire.Gmod.math.Round( v );
 	protected double Od => Overdrive;
 }
 

@@ -188,7 +188,7 @@ public class WireDigitalScreen : InteractiveDevice, Wire.Gates.IWireMemory
 		return bytesRemaining;
 	}
 
-	/// <summary>math.Round(num, 2) of GMod: floor( num * 100 + 0.5 ) / 100.</summary>
+	/// <summary>Wire.Gmod.math.Round(num, 2) of GMod: floor( num * 100 + 0.5 ) / 100.</summary>
 	static double Round2( double v ) => Math.Floor( v * 100 + 0.5 ) / 100;
 
 	void CalcGlobalBandwidth()

@@ -228,7 +228,7 @@ static class G
 	/// <summary>GMod math.Clamp(v, lo, hi) = math.min(math.max(v, lo), hi), with LuaJIT NaN behaviour.</summary>
 	public static double Clamp( double v, double lo, double hi ) => Lua.Min( Lua.Max( v, lo ), hi );
 
-	/// <summary>GMod math.Round(x, idp) = math.floor(x * 10^idp + 0.5) / 10^idp.</summary>
+	/// <summary>GMod Wire.Gmod.math.Round(x, idp) = math.floor(x * 10^idp + 0.5) / 10^idp.</summary>
 	public static double Round( double x, double idp = 0 )
 	{
 		double mult = Math.Pow( 10, idp );

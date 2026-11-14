@@ -116,6 +116,7 @@ public static class net
 	public static void WriteUInt( double v, int bits ) => written?.Add( (int)v );
 	public static void WriteInt( int v, int bits ) => written?.Add( v );
 	public static void WriteBool( bool b ) => written?.Add( b );
+	public static void WriteVector( Vec3 v ) => written?.Add( v );
 	public static void WriteBit( bool b ) => written?.Add( b );
 	public static void WriteString( string s ) => written?.Add( s );
 	public static void WriteTable( object? t ) => written?.Add( t );
@@ -135,6 +136,7 @@ public static class net
 	public static Entity? ReadEntity() => Next() as Entity;
 	public static int ReadUInt( int bits ) => Next() is int i ? i : 0;
 	public static int ReadInt( int bits ) => Next() is int i ? i : 0;
+	public static Vec3 ReadVector() => Next() is Vec3 v ? v : Vec3.Zero;
 	public static bool ReadBool() => Next() is true;
 	public static bool ReadBit() => Next() is true;
 	public static string ReadString() => Next() as string ?? "";

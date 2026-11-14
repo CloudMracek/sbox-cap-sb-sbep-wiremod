@@ -113,7 +113,7 @@ public class ShieldIdentifier : Entity
 		return Frequency;
 	}
 
-	public void Toggle()
+	public override void Toggle()
 	{
 		if ( Enabled() )
 		{

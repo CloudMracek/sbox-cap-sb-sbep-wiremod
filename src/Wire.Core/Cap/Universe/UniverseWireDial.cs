@@ -14,7 +14,7 @@ public partial class UniverseSequence
 	*/
 
 	//################# Before first chevron sequence by AlexALX
-	public ActionList SeqFirstActivation()
+	public override ActionList SeqFirstActivation()
 	{
 		var action = New();
 		action.Add( Act.Of<bool>( Ent.BlockWire, 0, true ) ); // Block wire
@@ -28,7 +28,7 @@ public partial class UniverseSequence
 	}
 
 	//################# Encode chevron sequence by AlexALX
-	public ActionList SeqEncodeChevron( int dialchev, List<string> address )
+	public override ActionList SeqEncodeChevron( int dialchev, List<string> address )
 	{
 		var action = New();
 		var dialaddress = "";
@@ -60,7 +60,7 @@ public partial class UniverseSequence
 	}
 
 	//################# Chevron 7 lock sequence by AlexALX
-	public ActionList SeqChevron7Lock( int dialchev, List<string> address, bool fail = false, bool busy = false )
+	public override ActionList SeqChevron7Lock( int dialchev, List<string> address, bool fail = false, bool busy = false )
 	{
 		var action = New();
 		var dialaddress = "";

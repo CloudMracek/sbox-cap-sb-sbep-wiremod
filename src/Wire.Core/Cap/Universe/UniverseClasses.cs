@@ -17,8 +17,9 @@ public static class UniverseClasses
 		wire.Globals[Key] = true;
 		w.Enter();
 		// The ConVars of stargate_base that the Universe code reads (stargate_group_system, stargate_candial_groups_wire).
-		Gmod.Gmod.CreateConVar( "stargate_group_system", "1" );
-		Gmod.Gmod.CreateConVar( "stargate_candial_groups_wire", "1" );
+		StarGate.CreateSGConvars();
+		Wire.Cap.Stargate.StargateBase.RegisterEventHorizon();
+		Wire.Cap.Stargate.StargateBase.RegisterLib();
 		StargateUniverse.RegisterEventHorizon();
 		list.Set( "CAP.Entity", new StargateUniverse().PrintName, "stargate_universe" );
 		list.Set( "CAP.Entity", new DhdUniverse().PrintName, "dhd_universe" );

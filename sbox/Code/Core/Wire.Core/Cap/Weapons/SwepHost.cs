@@ -143,5 +143,7 @@ public sealed class SwepHost
 		public bool IsActivated => d.ActiveFlag;
 		public void Toggle() => d.IrisEntityToggle();
 		public bool IsBusy() => d.IrisBusy;
+		// GAP: the native iris has no hit effect call (stargate_iris ENT:HitIris plays the hit sound and effect).
+		public void HitIris( Entity e, Vec3 pos, Vec3 dir ) { }
 	}
 }

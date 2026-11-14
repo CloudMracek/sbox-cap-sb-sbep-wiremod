@@ -117,7 +117,7 @@ public class AtlantisTransporterDoors : Entity
 
 	public Entity GetSelf() => this;
 
-	public void Toggle()
+	public override void Toggle()
 	{
 		if ( CanDoAnim )
 		{

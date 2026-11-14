@@ -39,6 +39,8 @@ public interface IStargateApi
 	void Toggle();
 	/// <summary>iris:IsBusy().</summary>
 	bool IsBusy();
+	/// <summary>iris:HitIris(e, pos, dir).</summary>
+	void HitIris( Entity e, Vec3 pos, Vec3 dir );
 }
 
 public sealed partial class GmodWorld
@@ -51,6 +53,18 @@ public partial class Entity
 {
 	/// <summary>The stargate members of this entity (null when it is no gate or iris, or the engine layer does not answer).</summary>
 	public IStargateApi? Stargate => World.StargateOf?.Invoke( this );
+
+	// The members of the iris entity the gate Lua reads (the iris is an engine entity, stargate_iris, not a scripted one here).
+	/// <summary>ent.IsIris</summary>
+	public bool IsIris => this["IsIris"] is true || Stargate is { IsStargate: false };
+	/// <summary>iris.IsActivated</summary>
+	public bool IsActivated => this["IsActivated"] is true || Stargate?.IsActivated == true;
+	/// <summary>iris:Toggle()</summary>
+	public virtual void Toggle() => Stargate?.Toggle();
+	/// <summary>iris:HitIris(e, pos, dir)</summary>
+	public virtual void HitIris( Entity e, Vec3 pos, Vec3 dir ) => Stargate?.HitIris( e, pos, dir );
+	/// <summary>Entity:Ignite(length, radius)</summary>
+	public void Ignite( double length, double radius ) => Backing?.Ignite( length, radius );
 }
 
 public static partial class StarGate

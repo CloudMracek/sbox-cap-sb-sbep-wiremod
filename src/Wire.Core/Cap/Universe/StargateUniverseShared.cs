@@ -15,15 +15,15 @@ namespace Wire.Cap.Universe;
 public partial class StargateUniverse : StargateBase
 {
 	// ENT.PrintName = "Stargate (Universe)"
-	public string PrintName = "Stargate (Universe)";
-	public string Author = "Madman07, Llapp, Rafael De Jongh, TheSniper9, AlexALX";
-	public string Category = "Stargate Carter Addon Pack: Gates and Rings";
 
 	// list.Set("CAP.Entity", ENT.PrintName, ENT);  (UniverseClasses.Register)
-	public string WireDebugName = "Stargate Universe";
 
 	public StargateUniverse()
 	{
+		PrintName = "Stargate (Universe)";
+		Author = "Madman07, Llapp, Rafael De Jongh, TheSniper9, AlexALX";
+		Category = "Stargate Carter Addon Pack: Gates and Rings";
+		WireDebugName = "Stargate Universe";
 		IsNewSlowDial = true; // this gate use new slow dial (with chevron lock on symbol)
 		IsUniverseGate = true;
 
@@ -42,7 +42,7 @@ public partial class StargateUniverse : StargateBase
 	}
 
 	/// <summary>The file level StarGate.RegisterEventHorizon("universe", ...) call of shared.lua, made once by <see cref="UniverseClasses.Register"/>.</summary>
-	public static void RegisterEventHorizon()
+	public static new void RegisterEventHorizon()
 	{
 		StarGate.RegisterEventHorizon( "universe", new EventHorizonType
 		{
@@ -80,7 +80,7 @@ public partial class StargateUniverse : StargateBase
 	/// icon belong to the client: MenuLabel stargate_c_tool_10 / 10d / 12 / 12b / 12d, Order -200 / -199, MenuIcon icon16/plugin_disabled.png,
 	/// plugin.png, plugin_disabled.png, plugin.png, plugin_link.png).
 	/// </summary>
-	public static class Properties
+	public static new class Properties
 	{
 		static bool Common( Entity? ent, Entity? ply )
 			=> IsValid( ent ) && IsValid( ply ) && ent is StargateBase { IsStargate: true } && ent!.GetClass() == "stargate_universe" && !ent.GetNWBool( "GateSpawnerProtected", false );

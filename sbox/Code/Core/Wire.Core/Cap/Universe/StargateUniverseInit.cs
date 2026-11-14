@@ -172,7 +172,7 @@ public partial class StargateUniverse
 
 	// self.Gate / self.Chevron / self.Symbols ... : the fields of the gate
 	public Entity? Gate;
-	public Entity? Chevron;
+	public new Entity? Chevron; // self.Chevron is the single chevron entity here, the table of chevrons in stargate_base
 	public Entity?[] Symbols = new Entity?[46];
 	public double[] ColR = new double[46], ColG = new double[46], ColB = new double[46], ColA = new double[46];
 	public Ang AngGate;
@@ -181,7 +181,6 @@ public partial class StargateUniverse
 	public bool Stop, PlaySp, SpinBack, StopRollSP, WireSpinSpeed, ActSymSound, WireSpinDir;
 	public double Speroll;
 	public string DiallingSymbol = "";
-	public bool GateSpawnerSpawned;
 	public WireColor? BeforeCloakColor;
 	public CSoundPatch? ActivateSound, StopRollS, RollSound;
 	double tickRateRelation;
@@ -1274,6 +1273,9 @@ public partial class StargateUniverse
 		RemoveGateFromList();
 	}
 
+	// self.Shutdown exists (stargate_base events.lua / lib.lua test it); the extra arguments the sequences pass are ignored by the Lua
+	public override bool HasShutdown => true;
+	public override void ShutdownGate( bool a, bool b ) => Shutdown();
 	public void Shutdown() // It is called at the end of ENT:Close or ENT.Sequence:DialFail
 	{
 		DiallingSymbol = "";

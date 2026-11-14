@@ -32,6 +32,8 @@ public sealed class DamageInfo
 {
 	public double Damage;
 	public Entity? Attacker, Inflictor;
+	public int DamageType;
+	public int GetDamageType() => DamageType;
 	public Vec3 Position;
 	public Vec3 GetDamagePosition() => Position;
 	public double GetDamage() => Damage;
@@ -112,6 +114,8 @@ public partial class Entity
 		else d = output ? wireOutValue( name ) : wireIn.TryGetValue( name, out var v ) ? v : null;
 		return d switch { double x => x, int i => i, bool b => b ? 1 : 0, _ => def };
 	}
+	/// <summary>wire_rd GetWireString(key, default): the string input value, else default.</summary>
+	public string GetWireString( string name, string def ) => wireIn.TryGetValue( name, out var v ) && v is string str ? str : def;
 	object? wireOutValue( string n ) => GetWire( n );
 	public void SetOverlayText( string text ) => SetNetworkedString( "GModOverlayText", text );
 	public void UpdateTransmitState() { }
@@ -185,6 +189,8 @@ public static partial class StarGate
 		public static void PreEntityCopy( Entity self ) { }
 		public static void PostEntityPaste( Entity self, Entity? ply, Entity ent, object? created ) { }
 		public static void OnRemove( Entity self ) { }
+		/// <summary>StarGate.WireRD.Connected(ent) (wire_rd.lua): every RD branch is behind StarGate.HasResourceDistribution; without it the function ends in <c>return false</c>.</summary>
+		public static bool Connected( Entity? ent ) => false;
 	}
 }
 

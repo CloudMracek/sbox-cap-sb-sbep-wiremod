@@ -46,7 +46,7 @@ public partial class UniverseSequence : StargateSequence
 	//###################################################
 	//############# Recoded by Llapp ######################
 	//###################################################
-	public ActionList Dial( bool inbound, bool fast, bool fail, bool busy )
+	public override ActionList Dial( bool inbound, bool fast, bool fail, bool busy )
 	{
 		var action = New();
 		var DialAddress = "";
@@ -287,7 +287,7 @@ public partial class UniverseSequence : StargateSequence
 	}
 
 	//################# Instantly open sequence for new slow dial and on button press by AlexALX
-	public ActionList InstantOpen( ActionList? action, double delay, bool instant = false, bool inbound = false, bool slow = false, bool nox = false, bool fail = false )
+	public override ActionList InstantOpen( ActionList? action, double delay, bool instant = false, bool inbound = false, bool slow = false, bool nox = false, bool fail = false )
 	{
 		if ( action == null )
 			action = New();
@@ -342,7 +342,7 @@ public partial class UniverseSequence : StargateSequence
 
 	//################# On Button Chevron Press Feature @Madman07, Edited by AlexALX
 
-	public ActionList OnButtonDialFail( int chev, bool only_chev_wire = false )
+	public override ActionList OnButtonDialFail( int chev, bool only_chev_wire = false, bool busy = false )
 	{
 		var action = New();
 		if ( !only_chev_wire )
@@ -432,13 +432,4 @@ public partial class UniverseSequence : StargateSequence
 		}
 		return action;
 	}
-}
-
-/// <summary>The entry points of the base gate (stargate_base) that look into ENT.Sequence of this class.</summary>
-public partial class StargateUniverse
-{
-	protected override ActionList SeqFirstActivation() => Seq.SeqFirstActivation();
-	protected override ActionList SeqEncodeChevron( int dialchev, List<string> address ) => Seq.SeqEncodeChevron( dialchev, address );
-	protected override ActionList SeqChevron7Lock( int dialchev, List<string> address, bool fail = false, bool busy = false ) => Seq.SeqChevron7Lock( dialchev, address, fail, busy );
-	protected override ActionList OnButtonDialFail( int chev, bool only_chev_wire = false ) => Seq.OnButtonDialFail( chev, only_chev_wire );
 }

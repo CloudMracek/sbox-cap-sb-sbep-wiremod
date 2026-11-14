@@ -69,9 +69,4 @@ public static partial class StarGate
 	/// </summary>
 	public static void ReloadSystem( bool groupsystem ) { }
 
-	/// <summary>
-	/// StarGate.StopUpdateGateTemperatures(ent) / StarGate.UpdateGateTemperatures(ent) (lua/stargate/server/temperature.lua). GAP: the gate
-	/// temperature is not translated.
-	/// </summary>
-	public static void StopUpdateGateTemperatures( Entity ent ) { }
 }

@@ -71,6 +71,20 @@ public class SbepStoolPanelTests
 	}
 
 	[Fact]
+	public void PartSpawnerPanelHasSkinComboAndThreeCheckBoxes()
+	{
+		var (_, p) = Build( "sbep_part_spawner" );
+		Assert.Equal( "SBEP Part Spawner", p.Name );
+		var combo = Assert.Single( p.Children, c => c.Class == "DComboBox" );
+		Assert.Equal( new[] { "Advanced", "SlyBridge", "MedBridge2", "Jaanus", "Scrappers" }, combo.Choices );
+		Assert.Equal( "Advanced", combo.Text );
+		combo.OnSelect!( combo, 3, "MedBridge2" );
+		Assert.Equal( "3", GmodWorld.Current.ClientConVarDefaults["sbep_part_spawner_skin"] );
+		Assert.Equal( new[] { "Glass:", "Habitable Module:", "Weld:" }, p.Children.Where( c => c.Class == "DCheckBoxLabel" ).Select( c => c.Text ) );
+		// the SpawnIcons come from list SBEP_SmallBridgeModels (sbep_smallbridge_lists.lua)
+	}
+
+	[Fact]
 	public void LanguageStringsOfTheStoolFiles()
 	{
 		var t = (SbepTool)ToolRegistry.Create( "sbep_door" )!;

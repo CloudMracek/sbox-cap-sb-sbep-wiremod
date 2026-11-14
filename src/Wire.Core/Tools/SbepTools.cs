@@ -140,37 +140,6 @@ public sealed class WirelessGyropodTool : SbepTool
 	}
 }
 
-/// <summary>sbep_part_spawner: spawns a SmallBridge prop (or a livable module) with the chosen skin, optionally welded to what was clicked.</summary>
-public sealed class SbepPartSpawnerTool : SbepTool
-{
-	public override string ToolName => "sbep_part_spawner";
-	public override string DisplayName => "Part Spawner";
-	public override string? LeftHelp => "Left click to spawn a prop. Shift + Right click to toggle between Part Spawner and Part Assembler Tool.";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/smallbridge/hulls_sw/sbhulle1.mdl", ["skin"] = "0", ["glass"] = "0", ["hab_mod"] = "0", ["weld"] = "0",
-	};
-
-	public override bool LeftClick( TraceResult trace )
-	{
-		var model = Info( "model" );
-		var pos = trace.HitPos;
-		IGameEntity? ent = Num( "hab_mod" ) == 1
-			? Env.MakeWireEnt( "livable_module", pos, default, model, NoSettings2 )
-			: Env.World.GameOrEmpty.SpawnProp( Owner, pos, default, model, false );
-		if ( ent == null ) return false;
-		var skin = Num( "skin" );
-		ent.SetSkin( (int)(ent.SkinCount() > 5 ? skin * 2 + Num( "glass" ) : skin) );
-		Env.SetPos( ent, pos - new Vec3( 0, 0, Env.ObbMins( ent ).Z ) );
-		if ( Num( "weld" ) == 1 && Valid( trace.Entity ) ) Env.Weld( ent, trace.Entity, (int)trace.PhysicsBone, false );
-		Env.Undo( "SBEP Part", new List<object> { ent } );
-		return true;
-	}
-
-	/// <summary>The right click only asks the client to switch to the assembler on Shift.</summary>
-	public override bool RightClick( TraceResult trace ) => false;
-}
-
 /// <summary>What undo.AddFunction( MoveUndo, B, oldPos, oldAng ) restores.</summary>
 public sealed record PartMoveUndo( IGameEntity Entity, Vec3 Pos, Ang Angle );
 

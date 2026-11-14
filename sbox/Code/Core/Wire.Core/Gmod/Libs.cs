@@ -48,7 +48,7 @@ public static partial class timer
 /// <summary>ents.* of GMod.</summary>
 public static partial class ents
 {
-	public static Entity Create( string className ) => GmodWorld.Current.Create( className );
+	public static Entity Create( string className ) => (GmodWorld.Current.EntsCreate ?? GmodWorld.Current.Create)( className );
 
 	/// <summary>ents.FindByClass: a trailing "*" is a wildcard.</summary>
 	public static List<Entity> FindByClass( string pattern )
@@ -178,7 +178,7 @@ public static class StarGateCfg
 }
 
 /// <summary>duplicator.* of GMod: entity modifiers are stored on the entity and applied by the engine layer on a paste.</summary>
-public static class duplicator
+public static partial class duplicator
 {
 	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Action<Entity?, Entity, object?>> Modifiers = new();
 	public static void RegisterEntityModifier( string name, Action<Entity?, Entity, object?> fn ) => Modifiers[name] = fn;

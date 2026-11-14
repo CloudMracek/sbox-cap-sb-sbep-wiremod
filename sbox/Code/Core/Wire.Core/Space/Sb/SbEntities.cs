@@ -118,6 +118,7 @@ public static class SbEntities
 		Caf.inputs.Load(); // autorun/inputs.lua
 		Sbep.SBEP.Load(); // sources/spacebuild_sbep autorun/sbep_global.lua
 		Sbep.SvSbepMenu.Load(); // autorun/server/sv_sbep_menu.lua
+		Sbep.SbepModelLists.Load(); // autorun/sbep_model_lists.lua
 		Sbep.SbepDupeFix.Load(); // autorun/client/sbep_dupe_fix.lua
 		Ent.BaseTerraformer.Load();
 		Ent.BaseTerraformer.LoadClient();

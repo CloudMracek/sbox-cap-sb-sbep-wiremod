@@ -51,8 +51,8 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | entities/wireless_gyropod/init.lua | 439 | Space/Sbep/WirelessGyropod.cs | translated 1:1 |
 | entities/wireless_gyropod/shared.lua | 27 | Space/Sbep/WirelessGyropod.cs | translated 1:1 |
 | weapons/gmod_tool/stools/gyropod_advanced.lua | 187 | Tools/SbepTools.cs (one class per stool) | translated; client BuildCPanel text not yet |
-| weapons/gmod_tool/stools/sbep_docking_clamp.lua | 204 | Tools/SbepTools.cs (one class per stool) | engine layer on the shim clamp (BuildCPanel not yet translated) | partial |
-| weapons/gmod_tool/stools/sbep_door.lua | 173 | Tools/SbepTools.cs (one class per stool) | engine layer rewritten to the shim controller (the Lua is not yet translated whole) | partial |
+| weapons/gmod_tool/stools/sbep_docking_clamp.lua | 204 | Tools/Sbep/SbepDockingClampStool.cs | translated whole (BuildCPanel on the vgui shim; ents.Create / undo are GAPs of the toolgun host, see SbepTool) |
+| weapons/gmod_tool/stools/sbep_door.lua | 173 | Tools/Sbep/SbepDoorStool.cs | translated whole (BuildCPanel on the vgui shim; umsg error reaches usermessage.Hook through SbepTool.BridgeUserMessages) |
 | weapons/gmod_tool/stools/sbep_lift_designer.lua | 873 | Tools/SbepTools.cs (SbepLiftDesignerTool: the server side 1:1 on the shim entities; the client menu, camera and BuildCPanel are missing) | partial |
 | weapons/gmod_tool/stools/sbep_part_assembler.lua | 461 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
 | weapons/gmod_tool/stools/sbep_part_spawner.lua | 196 | Tools/SbepTools.cs (one class per stool) | written-by-reading |

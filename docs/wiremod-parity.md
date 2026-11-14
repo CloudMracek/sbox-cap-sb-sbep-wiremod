@@ -1,0 +1,492 @@
+# Wiremod parity (sources/wiremod_wire)
+
+Rule (CLAUDE.md, docs/PORTING.md): one C# file per Lua file, Lua names, order, constants, comments, on the GMod shim (src/Wire.Core/Gmod). Status words as in docs/spacebuild-parity.md and docs/sbep-parity.md: **translated whole**, **by-reading** (existing C#, written from the behaviour, a candidate for replacement), **missing** (nothing yet), n/a (not a port target). The table is regenerated from the source tree; the C# column names where the behaviour lives today.
+
+## Inventory
+
+464 Lua files, 137380 lines: by-reading 391 files / 107469 lines, missing 61 files / 28492 lines, n/a 12 files / 1419 lines.
+
+## State of the existing C#
+
+Wiremod was ported before the shim existed, by reading, in a different architecture: engine-free `WireNode` / `WireDevice` classes (src/Wire.Core/WireNode.cs, WireLib.cs, Entities/*.cs), `WireTool` stools (Tools/*.cs) and `Gate` tables (Gates/*.cs), with the E2 language as a C# compiler and runtime (src/Wire.Core/E2). Several entities live in one C# file (Entities/Buttons.cs etc.), not one file per Lua file. The CAP, Spacebuild and SBEP ports run on the shim (scripted `Entity`, `GmodWorld`); they reach wirelib through a handful of shim calls (Wire_CreateInputs / Wire_CreateOutputs / Wire_TriggerOutput, WireLib.TriggerOutput / CreateOutputs / CreateSpecialInputs on a shim entity) and the client globals Wire_Render / Wire_UpdateRenderBounds are nil (gap in Gmod/ShimClientRd.cs). WireLib.BuildDupeInfo / ApplyDupeInfo are open gaps in the SBEP elevator files.
+
+parity/wire.csv holds the older item matrix (entity / stool / gate / e2func rows, status tested: tested means the C# is exercised by Wire.Tests, not that it is a translation).
+
+## Decision: E2 internals
+
+The E2 compiler, parser, tokenizer, preprocessor and the E2 extension libraries (entities/gmod_wire_expression2/base and core, 56k Lua lines counting the libs) are an intentional engine-free reimplementation: E2 runs in Wire.Core against `IGameWorld` fakes, with 2069 e2func rows covered by Wire.Tests (including the corpus tests, parity/e2-corpus-coverage.txt). The Lua compiles E2 to Lua source and evals it; C# has no eval, so a 1:1 translation of base/compiler.lua is not possible and the compiler stays a C# compiler. The extension libs are registered by `e2function` declarations over the Lua runtime and are a plain translation target only after the entity layer (E2 chip, wirelink, entity/player libs) sits on the shim; until then they are left as they are. They are marked by-reading in the table so nothing hides, and are not scheduled.
+
+## Order of work
+
+1. wirelib core on the shim: wire_paths.lua, client/cl_wirelib.lua (Wire_Render, Wire_UpdateRenderBounds, Wire_GetWireRenderBounds), server/wirelib.lua, wireshared.lua, wirenet.lua, autorun/wire_load.lua.
+2. entities/base_wire_entity.lua (shared, init, cl_init halves) as the base of shim entities.
+3. entities, stools, gates in order of use (the ones CAP/Spacebuild/SBEP already call first), then the client files.
+
+## Per file (ordered: wirelib core, entities, gates and stools, ZVM, client, rest)
+
+| Lua file | lines | C# today | status |
+|---|---:|---|---|
+| autorun/wire_load.lua | 150 | - | missing |
+| entities/base_wire_entity.lua | 533 | Entities/WireDevice.cs | by-reading |
+| wire/client/cl_wirelib.lua | 295 | - | missing |
+| wire/server/sents_registry.lua | 1328 | Entities/EntityRegistry.cs | by-reading |
+| wire/server/wirelib.lua | 1757 | WireLib.cs, WireNode.cs, Entities/WireDevice.cs | by-reading |
+| wire/tool_loader.lua | 753 | Tools/WireTool.cs, Tools/ToolRegistry.cs | by-reading |
+| wire/wire_paths.lua | 111 | - | missing |
+| wire/wiregates.lua | 57 | Gates/GateAction.cs, Gates/WireGate.cs | by-reading |
+| wire/wirenet.lua | 215 | - | missing |
+| wire/wireshared.lua | 1626 | WireLib.cs, WireTypes.cs | by-reading |
+| entities/gmod_wire_addressbus.lua | 103 | Entities/DataDevices.cs | by-reading |
+| entities/gmod_wire_adv_emarker.lua | 161 | Entities/Markers.cs | by-reading |
+| entities/gmod_wire_adv_input.lua | 105 | Entities/NumpadDevices.cs | by-reading |
+| entities/gmod_wire_balloondeployer.lua | 148 | Entities/Linked.cs | by-reading |
+| entities/gmod_wire_buoyancy.lua | 153 | Entities/Linked.cs | by-reading |
+| entities/gmod_wire_button.lua | 184 | Entities/Buttons.cs | by-reading |
+| entities/gmod_wire_cameracontroller.lua | 1128 | Entities/Camera.cs | by-reading |
+| entities/gmod_wire_cd_disk.lua | 105 | Entities/Cd.cs | by-reading |
+| entities/gmod_wire_cd_lock.lua | 124 | Entities/Cd.cs | by-reading |
+| entities/gmod_wire_cd_ray.lua | 275 | Entities/Cd.cs | by-reading |
+| entities/gmod_wire_characterlcd/cl_init.lua | 669 | client half folded into Entities/Screens.cs | by-reading |
+| entities/gmod_wire_characterlcd/init.lua | 263 | Entities/Screens.cs | by-reading |
+| entities/gmod_wire_characterlcd/shared.lua | 10 | Entities/Screens.cs | by-reading |
+| entities/gmod_wire_clutch.lua | 290 | Entities/Linked.cs | by-reading |
+| entities/gmod_wire_colorer.lua | 188 | Entities/Tools.cs | by-reading |
+| entities/gmod_wire_consolescreen/cl_init.lua | 734 | client half folded into Entities/Screens.cs | by-reading |
+| entities/gmod_wire_consolescreen/init.lua | 296 | Entities/Screens.cs | by-reading |
+| entities/gmod_wire_consolescreen/shared.lua | 10 | Entities/Screens.cs | by-reading |
+| entities/gmod_wire_cpu.lua | 327 | Entities/ZvmDevices.cs | by-reading |
+| entities/gmod_wire_customprop/cl_init.lua | 159 | client half folded into Entities/CustomProp.cs | by-reading |
+| entities/gmod_wire_customprop/init.lua | 234 | Entities/CustomProp.cs | by-reading |
+| entities/gmod_wire_customprop/shared.lua | 104 | Entities/CustomProp.cs | by-reading |
+| entities/gmod_wire_damage_detector.lua | 296 | Entities/Mechanics.cs | by-reading |
+| entities/gmod_wire_data_satellitedish.lua | 50 | Entities/DataStorage.cs | by-reading |
+| entities/gmod_wire_data_store.lua | 15 | Entities/DataStorage.cs | by-reading |
+| entities/gmod_wire_data_transferer.lua | 144 | Entities/DataStorage.cs | by-reading |
+| entities/gmod_wire_dataplug.lua | 63 | Entities/PlugSocket.cs | by-reading |
+| entities/gmod_wire_dataport.lua | 66 | Entities/DataDevices.cs | by-reading |
+| entities/gmod_wire_datarate.lua | 90 | Entities/DataDevices.cs | by-reading |
+| entities/gmod_wire_datasocket.lua | 135 | Entities/PlugSocket.cs | by-reading |
+| entities/gmod_wire_detonator.lua | 67 | Entities/Mechanics.cs | by-reading |
+| entities/gmod_wire_dhdd.lua | 144 | Entities/Drives.cs | by-reading |
+| entities/gmod_wire_digitalscreen/cl_init.lua | 352 | client half folded into Entities/Screens.cs | by-reading |
+| entities/gmod_wire_digitalscreen/init.lua | 432 | Entities/Screens.cs | by-reading |
+| entities/gmod_wire_digitalscreen/shared.lua | 10 | Entities/Screens.cs | by-reading |
+| entities/gmod_wire_dual_input.lua | 92 | Entities/NumpadDevices.cs | by-reading |
+| entities/gmod_wire_dynamic_button.lua | 174 | Entities/Buttons.cs | by-reading |
+| entities/gmod_wire_egp/cl_init.lua | 54 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/init.lua | 52 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/egplib/framecontrol.lua | 31 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/egplib/materials.lua | 50 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/egplib/objects.lua | 470 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/egplib/parenting.lua | 280 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/egplib/queuesystem.lua | 143 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/egplib/textlayouter.lua | 335 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/egplib/transmitreceive.lua | 709 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/egplib/umsgsystem.lua | 70 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/egplib/usefulfunctions.lua | 519 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/init.lua | 47 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/3dtracker.lua | 112 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/box.lua | 45 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/boxoutline.lua | 68 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/circle.lua | 64 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/circleoutline.lua | 52 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/line.lua | 86 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/linestrip.lua | 14 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/poly.lua | 161 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/polyoutline.lua | 33 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/roundedbox.lua | 74 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/roundedboxoutline.lua | 30 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/text.lua | 118 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/textlayout.lua | 94 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/wedge.lua | 60 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/lib/objects/wedgeoutline.lua | 31 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp/shared.lua | 19 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp_emitter.lua | 178 | Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp_hud/cl_init.lua | 26 | client half folded into Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp_hud/huddraw.lua | 270 | Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp_hud/init.lua | 125 | Entities/Egp.cs | by-reading |
+| entities/gmod_wire_egp_hud/shared.lua | 16 | Entities/Egp.cs | by-reading |
+| entities/gmod_wire_emarker.lua | 83 | Entities/Markers.cs | by-reading |
+| entities/gmod_wire_exit_point.lua | 204 | Entities/Mechanics.cs | by-reading |
+| entities/gmod_wire_explosive.lua | 275 | Entities/Weapons.cs | by-reading |
+| entities/gmod_wire_extbus.lua | 204 | Entities/DataStorage.cs | by-reading |
+| entities/gmod_wire_eyepod.lua | 382 | Entities/Vehicles.cs | by-reading |
+| entities/gmod_wire_forcer.lua | 137 | Entities/Tools.cs | by-reading |
+| entities/gmod_wire_fpga/cl_init.lua | 392 | client half | missing |
+| entities/gmod_wire_fpga/init.lua | 985 | Entities/Fpga.cs, Fpga/FpgaGates.cs, Fpga/FpgaData.cs | by-reading |
+| entities/gmod_wire_fpga/shared.lua | 145 | Entities/Fpga.cs, Fpga/FpgaGates.cs, Fpga/FpgaData.cs | by-reading |
+| entities/gmod_wire_freezer.lua | 187 | Entities/Misc.cs | by-reading |
+| entities/gmod_wire_friendslist.lua | 244 | Entities/FriendsAndText.cs | by-reading |
+| entities/gmod_wire_fx_emitter.lua | 135 | Entities/Misc.cs | by-reading |
+| entities/gmod_wire_gate.lua | 233 | Gates/WireGate.cs | by-reading |
+| entities/gmod_wire_gimbal.lua | 139 | Entities/Misc.cs | by-reading |
+| entities/gmod_wire_gps.lua | 111 | Entities/Motion.cs | by-reading |
+| entities/gmod_wire_gpu/cl_gpuvm.lua | 2532 | client VM not ported | missing |
+| entities/gmod_wire_gpu/cl_init.lua | 498 | client VM not ported | missing |
+| entities/gmod_wire_gpu/init.lua | 408 | Entities/ZvmDevices.cs, Zvm/ (server half only) | by-reading |
+| entities/gmod_wire_gpu/shared.lua | 10 | Entities/ZvmDevices.cs, Zvm/ (server half only) | by-reading |
+| entities/gmod_wire_gpulib_controller.lua | 88 | Entities/Misc.cs | by-reading |
+| entities/gmod_wire_grabber.lua | 196 | Entities/Tools.cs | by-reading |
+| entities/gmod_wire_graphics_tablet.lua | 182 | Entities/Displays.cs | by-reading |
+| entities/gmod_wire_gyroscope.lua | 79 | Entities/Motion.cs | by-reading |
+| entities/gmod_wire_hdd.lua | 330 | Entities/Drives.cs | by-reading |
+| entities/gmod_wire_holoemitter.lua | 430 | Entities/Holo.cs | by-reading |
+| entities/gmod_wire_hologram.lua | 445 | Entities/Holo.cs | by-reading |
+| entities/gmod_wire_hologrid.lua | 74 | Entities/Markers.cs | by-reading |
+| entities/gmod_wire_hoverball.lua | 242 | Entities/Constrained.cs | by-reading |
+| entities/gmod_wire_hudindicator/cl_init.lua | 281 | client half folded into Entities/HudIndicator.cs | by-reading |
+| entities/gmod_wire_hudindicator/init.lua | 390 | Entities/HudIndicator.cs | by-reading |
+| entities/gmod_wire_hudindicator/shared.lua | 10 | Entities/HudIndicator.cs | by-reading |
+| entities/gmod_wire_hydraulic.lua | 228 | Entities/Constrained.cs | by-reading |
+| entities/gmod_wire_igniter.lua | 70 | Entities/Weapons.cs | by-reading |
+| entities/gmod_wire_indicator.lua | 240 | Entities/NumpadDevices.cs | by-reading |
+| entities/gmod_wire_input.lua | 100 | Entities/NumpadDevices.cs | by-reading |
+| entities/gmod_wire_interactiveprop.lua | 499 | Entities/Displays.cs | by-reading |
+| entities/gmod_wire_keyboard/cl_init.lua | 65 | client half folded into Entities/Keyboard.cs | by-reading |
+| entities/gmod_wire_keyboard/init.lua | 444 | Entities/Keyboard.cs | by-reading |
+| entities/gmod_wire_keyboard/remap.lua | 471 | Entities/Keyboard.cs | by-reading |
+| entities/gmod_wire_keyboard/shared.lua | 10 | Entities/Keyboard.cs | by-reading |
+| entities/gmod_wire_keypad.lua | 245 | Entities/Keypad.cs | by-reading |
+| entities/gmod_wire_lamp.lua | 209 | Entities/Lights.cs | by-reading |
+| entities/gmod_wire_las_receiver.lua | 62 | Entities/Cd.cs | by-reading |
+| entities/gmod_wire_latch.lua | 209 | Entities/Switches.cs | by-reading |
+| entities/gmod_wire_lever.lua | 270 | Entities/Switches.cs | by-reading |
+| entities/gmod_wire_light.lua | 282 | Entities/Lights.cs | by-reading |
+| entities/gmod_wire_locator.lua | 21 | Entities/Beacons.cs | by-reading |
+| entities/gmod_wire_materializer.lua | 57 | Entities/Tools.cs | by-reading |
+| entities/gmod_wire_motor.lua | 128 | Entities/Constrained.cs | by-reading |
+| entities/gmod_wire_nailer.lua | 110 | Entities/Tools.cs | by-reading |
+| entities/gmod_wire_numpad.lua | 125 | Entities/Switches.cs | by-reading |
+| entities/gmod_wire_oscilloscope.lua | 306 | Entities/Displays.cs | by-reading |
+| entities/gmod_wire_output.lua | 66 | Entities/NumpadDevices.cs | by-reading |
+| entities/gmod_wire_painter.lua | 43 | Entities/Tools.cs | by-reading |
+| entities/gmod_wire_pixel.lua | 63 | Entities/Displays.cs | by-reading |
+| entities/gmod_wire_plug.lua | 200 | Entities/PlugSocket.cs | by-reading |
+| entities/gmod_wire_pod.lua | 726 | Entities/Pod.cs | by-reading |
+| entities/gmod_wire_radio.lua | 210 | Entities/Radios.cs | by-reading |
+| entities/gmod_wire_ranger.lua | 344 | Entities/Ranger.cs | by-reading |
+| entities/gmod_wire_relay.lua | 163 | Entities/Switches.cs | by-reading |
+| entities/gmod_wire_rt_camera.lua | 224 | Entities/Media.cs | by-reading |
+| entities/gmod_wire_rt_screen.lua | 325 | Entities/Media.cs | by-reading |
+| entities/gmod_wire_screen.lua | 162 | Entities/Displays.cs | by-reading |
+| entities/gmod_wire_sensor.lua | 213 | Entities/Beacons.cs | by-reading |
+| entities/gmod_wire_simple_explosive.lua | 93 | Entities/Weapons.cs | by-reading |
+| entities/gmod_wire_socket.lua | 399 | Entities/PlugSocket.cs | by-reading |
+| entities/gmod_wire_soundemitter.lua | 206 | Entities/Media.cs | by-reading |
+| entities/gmod_wire_spawner.lua | 255 | Entities/Spawner.cs | by-reading |
+| entities/gmod_wire_speedometer.lua | 70 | Entities/Motion.cs | by-reading |
+| entities/gmod_wire_spu/cl_init.lua | 205 | client VM not ported | missing |
+| entities/gmod_wire_spu/cl_spuvm.lua | 466 | client VM not ported | missing |
+| entities/gmod_wire_spu/init.lua | 354 | Entities/ZvmDevices.cs, Zvm/ (server half only) | by-reading |
+| entities/gmod_wire_spu/shared.lua | 10 | Entities/ZvmDevices.cs, Zvm/ (server half only) | by-reading |
+| entities/gmod_wire_target_finder.lua | 518 | Entities/TargetFinder.cs | by-reading |
+| entities/gmod_wire_teleporter.lua | 338 | Entities/Teleporter.cs | by-reading |
+| entities/gmod_wire_textentry.lua | 300 | Entities/TextDevices.cs | by-reading |
+| entities/gmod_wire_textreceiver.lua | 160 | Entities/TextDevices.cs | by-reading |
+| entities/gmod_wire_textscreen.lua | 312 | Entities/FriendsAndText.cs | by-reading |
+| entities/gmod_wire_thruster.lua | 299 | Entities/Thrusters.cs | by-reading |
+| entities/gmod_wire_trail.lua | 49 | Entities/Media.cs | by-reading |
+| entities/gmod_wire_trigger.lua | 103 | Entities/Detectors.cs | by-reading |
+| entities/gmod_wire_trigger_entity.lua | 63 | Entities/Detectors.cs | by-reading |
+| entities/gmod_wire_turret.lua | 164 | Entities/Weapons.cs | by-reading |
+| entities/gmod_wire_twoway_radio.lua | 178 | Entities/Radios.cs | by-reading |
+| entities/gmod_wire_user.lua | 44 | Entities/Detectors.cs | by-reading |
+| entities/gmod_wire_value.lua | 153 | Entities/Constants.cs | by-reading |
+| entities/gmod_wire_vectorthruster.lua | 296 | Entities/Thrusters.cs | by-reading |
+| entities/gmod_wire_vehicle.lua | 83 | Entities/Vehicles.cs | by-reading |
+| entities/gmod_wire_watersensor.lua | 23 | Entities/Vehicles.cs | by-reading |
+| entities/gmod_wire_waypoint.lua | 103 | Entities/Beacons.cs | by-reading |
+| entities/gmod_wire_weight.lua | 37 | Entities/Mechanics.cs | by-reading |
+| entities/gmod_wire_wheel.lua | 191 | Entities/Constrained.cs | by-reading |
+| entities/info_wiremapinterface/convert.lua | 281 | Entities/MapInterface.cs | by-reading |
+| entities/info_wiremapinterface/entitycontrol.lua | 304 | Entities/MapInterface.cs | by-reading |
+| entities/info_wiremapinterface/entityoverride.lua | 868 | Entities/MapInterface.cs | by-reading |
+| entities/info_wiremapinterface/gmodoutputs.lua | 76 | Entities/MapInterface.cs | by-reading |
+| entities/info_wiremapinterface/init.lua | 654 | Entities/MapInterface.cs | by-reading |
+| entities/info_wiremapinterface/io.lua | 941 | Entities/MapInterface.cs | by-reading |
+| entities/info_wiremapinterface/networking.lua | 100 | Entities/MapInterface.cs | by-reading |
+| entities/info_wiremapinterface/savestate.lua | 308 | Entities/MapInterface.cs | by-reading |
+| entities/info_wiremapinterface_savestate/init.lua | 188 | Entities/MapInterface.cs | by-reading |
+| weapons/gmod_tool/stools/wire_adv.lua | 1358 | Tools/WireAdv.cs | by-reading |
+| weapons/gmod_tool/stools/wire_debugger.lua | 475 | Tools/WireDebuggerHud.cs | by-reading |
+| weapons/gmod_tool/stools/wire_namer.lua | 68 | Tools/Tools/GroupEWire.cs | by-reading |
+| weapons/laserpointer/cl_init.lua | 57 | - | missing |
+| weapons/laserpointer/init.lua | 38 | - | missing |
+| weapons/laserpointer/shared.lua | 75 | - | missing |
+| weapons/remotecontroller.lua | 130 | - | missing |
+| wire/cpu_gates/arithmetic.lua | 115 | CPU gate tables (cpugates.lua) not ported as Lua tables; ZVM opcodes cover the machine | missing |
+| wire/cpu_gates/bit_operations.lua | 45 | CPU gate tables (cpugates.lua) not ported as Lua tables; ZVM opcodes cover the machine | missing |
+| wire/cpu_gates/conversion.lua | 195 | CPU gate tables (cpugates.lua) not ported as Lua tables; ZVM opcodes cover the machine | missing |
+| wire/cpu_gates/logic.lua | 244 | CPU gate tables (cpugates.lua) not ported as Lua tables; ZVM opcodes cover the machine | missing |
+| wire/cpu_gates/memory.lua | 70 | CPU gate tables (cpugates.lua) not ported as Lua tables; ZVM opcodes cover the machine | missing |
+| wire/cpu_gates/selection.lua | 149 | CPU gate tables (cpugates.lua) not ported as Lua tables; ZVM opcodes cover the machine | missing |
+| wire/cpugates.lua | 38 | - | missing |
+| wire/cpulib.lua | 1637 | Zvm/ZvmChips.cs | by-reading |
+| wire/cpulib_example_extension.lua | 81 | - | missing |
+| wire/default_data_generator.lua | 38 | - | missing |
+| wire/flir.lua | 214 | - | missing |
+| wire/fpga_gates/constants.lua | 81 | Fpga/FpgaGates.cs | by-reading |
+| wire/fpga_gates/execution.lua | 311 | Fpga/FpgaGates.cs | by-reading |
+| wire/fpga_gates/io.lua | 183 | Fpga/FpgaGates.cs | by-reading |
+| wire/fpgagates.lua | 38 | Fpga/FpgaGates.cs | by-reading |
+| wire/fx_emitter_default.lua | 101 | - | missing |
+| wire/gates/angle.lua | 346 | Gates/AngleGates.cs | by-reading |
+| wire/gates/arithmetic.lua | 431 | Gates/ArithmeticGates.cs | by-reading |
+| wire/gates/array.lua | 153 | Gates/ArrayGates.cs | by-reading |
+| wire/gates/bitwise.lua | 73 | Gates/BitwiseGates.cs | by-reading |
+| wire/gates/comparison.lua | 113 | Gates/ComparisonGates.cs | by-reading |
+| wire/gates/entity.lua | 1277 | Gates/EntityGates.cs | by-reading |
+| wire/gates/find.lua | 145 | Gates/FindGates.cs | by-reading |
+| wire/gates/highspeed.lua | 44 | Gates/HighspeedGates.cs | by-reading |
+| wire/gates/logic.lua | 141 | Gates/LogicGates.cs | by-reading |
+| wire/gates/memory.lua | 453 | Gates/MemoryGates.cs | by-reading |
+| wire/gates/rangerdata.lua | 215 | Gates/RangerGates.cs | by-reading |
+| wire/gates/selection.lua | 157 | Gates/SelectionGates.cs | by-reading |
+| wire/gates/serverinfo.lua | 117 | Gates/ServerInfoGates.cs | by-reading |
+| wire/gates/string.lua | 423 | Gates/StringGates.cs | by-reading |
+| wire/gates/time.lua | 344 | Gates/TimeGates.cs | by-reading |
+| wire/gates/trig.lua | 208 | Gates/TrigGates.cs | by-reading |
+| wire/gates/unitconv.lua | 60 | Gates/UnitConvGates.cs | by-reading |
+| wire/gates/vector.lua | 718 | Gates/VectorGates.cs | by-reading |
+| wire/gpulib.lua | 869 | - | missing |
+| wire/server/debuggerlib.lua | 161 | Tools/WireDebuggerHud.cs | by-reading |
+| wire/server/wire_map_interface.lua | 63 | Entities/MapInterface.cs | by-reading |
+| wire/sh_modelplug.lua | 71 | Menu/ModelMap.cs | by-reading |
+| wire/stools/7seg.lua | 112 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/addressbus.lua | 72 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/adv_emarker.lua | 22 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/adv_input.lua | 53 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/balloondeployer.lua | 36 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/buoyancy.lua | 29 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/button.lua | 51 | Tools/ToolsGroupA.cs | by-reading |
+| wire/stools/cam.lua | 75 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/cd_disk.lua | 53 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/cd_ray.lua | 80 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/characterlcd.lua | 73 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/clutch.lua | 310 | Tools/GroupEPhysics.cs | by-reading |
+| wire/stools/colorer.lua | 33 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/consolescreen.lua | 32 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/cpu.lua | 498 | Tools/GroupEChips.cs | by-reading |
+| wire/stools/damage_detector.lua | 32 | Tools/GroupATools1.cs | by-reading |
+| wire/stools/data_satellitedish.lua | 18 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/data_store.lua | 21 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/data_transferer.lua | 39 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/dataplug.lua | 88 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/dataport.lua | 20 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/datarate.lua | 20 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/detonator.lua | 35 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/dhdd.lua | 24 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/digitalscreen.lua | 35 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/dual_input.lua | 59 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/dynamic_button.lua | 90 | Tools/GroupATools2.cs | by-reading |
+| wire/stools/egp.lua | 402 | Tools/GroupEChips.cs | by-reading |
+| wire/stools/emarker.lua | 22 | Tools/ToolsGroupB.cs | by-reading |
+| wire/stools/exit_point.lua | 21 | Tools/ToolsGroupB.cs | by-reading |
+| wire/stools/explosive.lua | 83 | Tools/ToolsGroupB.cs | by-reading |
+| wire/stools/expression2.lua | 1099 | Tools/GroupEChips.cs | by-reading |
+| wire/stools/extbus.lua | 16 | Tools/ToolsGroupB.cs | by-reading |
+| wire/stools/eyepod.lua | 160 | Tools/ToolsGroupB.cs | by-reading |
+| wire/stools/forcer.lua | 43 | Tools/ToolsGroupB.cs | by-reading |
+| wire/stools/fpga.lua | 370 | Tools/GroupEChips.cs | by-reading |
+| wire/stools/freezer.lua | 20 | Tools/ToolsGroupB.cs | by-reading |
+| wire/stools/friendslist.lua | 297 | Tools/GroupB2.cs | by-reading |
+| wire/stools/fx_emitter.lua | 41 | Tools/GroupB2.cs | by-reading |
+| wire/stools/gates.lua | 331 | Tools/GroupEPhysics.cs | by-reading |
+| wire/stools/gimbal.lua | 25 | Tools/GroupB2.cs | by-reading |
+| wire/stools/gps.lua | 22 | Tools/GroupB2.cs | by-reading |
+| wire/stools/gpu.lua | 244 | Tools/GroupEChips.cs | by-reading |
+| wire/stools/gpulib_switcher.lua | 23 | Tools/GroupB2.cs | by-reading |
+| wire/stools/grabber.lua | 42 | Tools/GroupB2.cs | by-reading |
+| wire/stools/graphics_tablet.lua | 48 | Tools/GroupB2.cs | by-reading |
+| wire/stools/gyroscope.lua | 27 | Tools/GroupB2.cs | by-reading |
+| wire/stools/hdd.lua | 315 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/holoemitter.lua | 71 | Tools/GroupB2.cs | by-reading |
+| wire/stools/hologrid.lua | 74 | Tools/GroupB2.cs | by-reading |
+| wire/stools/hoverball.lua | 46 | Tools/GroupB2.cs | by-reading |
+| wire/stools/hudindicator.lua | 394 | Tools/GroupEPhysics.cs | by-reading |
+| wire/stools/hydraulic.lua | 209 | Tools/GroupEPhysics.cs | by-reading |
+| wire/stools/igniter.lua | 36 | Tools/GroupB3.cs | by-reading |
+| wire/stools/indicator.lua | 121 | Tools/GroupB3.cs | by-reading |
+| wire/stools/input.lua | 44 | Tools/GroupB3.cs | by-reading |
+| wire/stools/interactiveprop.lua | 32 | Tools/GroupB3.cs | by-reading |
+| wire/stools/keyboard.lua | 59 | Tools/GroupB3.cs | by-reading |
+| wire/stools/keypad.lua | 53 | Tools/GroupB3.cs | by-reading |
+| wire/stools/lamp.lua | 153 | Tools/GroupCTools.cs | by-reading |
+| wire/stools/las_receiver.lua | 20 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/latch.lua | 103 | Tools/GroupCTools.cs | by-reading |
+| wire/stools/lever.lua | 34 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/light.lua | 142 | Tools/GroupCTools.cs | by-reading |
+| wire/stools/locator.lua | 20 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/materializer.lua | 59 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/motor.lua | 226 | Tools/GroupEPhysics.cs | by-reading |
+| wire/stools/nailer.lua | 31 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/numpad.lua | 37 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/oscilloscope.lua | 31 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/output.lua | 35 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/painter.lua | 77 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/pixel.lua | 21 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/plug.lua | 128 | Tools/GroupCTools.cs | by-reading |
+| wire/stools/pod.lua | 23 | Tools/GroupCTools.cs | by-reading |
+| wire/stools/radio.lua | 37 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/ranger.lua | 77 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/relay.lua | 107 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/rom.lua | 33 | Tools/GroupCTools.cs | by-reading |
+| wire/stools/rt_camera.lua | 75 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/rt_screen.lua | 46 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/screen.lua | 64 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/sensor.lua | 51 | Tools/GroupCTools.cs | by-reading |
+| wire/stools/simple_explosive.lua | 46 | Tools/ToolsGroupC.cs | by-reading |
+| wire/stools/soundemitter.lua | 96 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/spawner.lua | 78 | Tools/GroupDSpecial.cs | by-reading |
+| wire/stools/speedometer.lua | 31 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/spu.lua | 226 | Tools/GroupEChips.cs | by-reading |
+| wire/stools/target_finder.lua | 136 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/teleporter.lua | 43 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/textentry.lua | 38 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/textreceiver.lua | 112 | Tools/GroupDSpecial.cs | by-reading |
+| wire/stools/textscreen.lua | 146 | Tools/GroupDSpecial.cs | by-reading |
+| wire/stools/thruster.lua | 164 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/trail.lua | 28 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/trigger.lua | 134 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/turret.lua | 76 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/twoway_radio.lua | 19 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/user.lua | 30 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/value.lua | 465 | Tools/GroupDSpecial.cs | by-reading |
+| wire/stools/vehicle.lua | 19 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/vthruster.lua | 245 | Tools/GroupEPhysics.cs | by-reading |
+| wire/stools/watersensor.lua | 23 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/waypoint.lua | 96 | Tools/GroupDSpecial.cs | by-reading |
+| wire/stools/weight.lua | 30 | Tools/ToolsGroupD.cs | by-reading |
+| wire/stools/wheel.lua | 120 | Tools/GroupDSpecial.cs | by-reading |
+| wire/timedpairs.lua | 94 | WireTimers.cs | by-reading |
+| wire/von.lua | 822 | - | missing |
+| wire/wiremonitors.lua | 271 | Entities/Screens.cs | by-reading |
+| entities/gmod_wire_expression2/base/compiler.lua | 2127 | intentional engine-free reimplementation: E2/E2Compiler.cs (see decision below) | by-reading |
+| entities/gmod_wire_expression2/base/debug.lua | 106 | intentional engine-free reimplementation: E2/Debug.cs (see decision below) | by-reading |
+| entities/gmod_wire_expression2/base/parser.lua | 1116 | intentional engine-free reimplementation: E2/Parser.cs (see decision below) | by-reading |
+| entities/gmod_wire_expression2/base/preprocessor.lua | 664 | intentional engine-free reimplementation: E2/PreProcessor.cs (see decision below) | by-reading |
+| entities/gmod_wire_expression2/base/tokenizer.lua | 510 | intentional engine-free reimplementation: E2/Tokenizer.cs (see decision below) | by-reading |
+| entities/gmod_wire_expression2/cl_init.lua | 223 | Entities/E2Linkable.cs, E2/E2Chip.cs (the entity is WireDevice based) | by-reading |
+| entities/gmod_wire_expression2/core/angle.lua | 411 | intentional engine-free reimplementation: E2/Lib/AngleLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/array.lua | 596 | intentional engine-free reimplementation: E2/Lib/ArrayLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/bitwise.lua | 83 | intentional engine-free reimplementation: E2/Lib/BitwiseLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/bone.lua | 417 | intentional engine-free reimplementation: E2/Lib/BoneLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/chat.lua | 167 | intentional engine-free reimplementation: E2/Lib/ChatLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/cl_console.lua | 11 | intentional engine-free reimplementation: E2/Lib/ConsoleLib.cs | by-reading |
+| entities/gmod_wire_expression2/core/cl_debug.lua | 58 | intentional engine-free reimplementation: E2/Lib/DebugLib.cs | by-reading |
+| entities/gmod_wire_expression2/core/cl_files.lua | 105 | intentional engine-free reimplementation: E2/Lib/FilesLib.cs | by-reading |
+| entities/gmod_wire_expression2/core/cl_hologram.lua | 77 | intentional engine-free reimplementation: E2/Lib/HologramLib.cs | by-reading |
+| entities/gmod_wire_expression2/core/cl_player.lua | 13 | intentional engine-free reimplementation: E2/Lib/PlayerLib.cs | by-reading |
+| entities/gmod_wire_expression2/core/color.lua | 324 | intentional engine-free reimplementation: E2/Lib/ColorLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/compat.lua | 123 | intentional engine-free reimplementation: E2/Lib/CompatLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/complex.lua | 423 | intentional engine-free reimplementation: E2/Lib/ComplexLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/console.lua | 137 | intentional engine-free reimplementation: E2/Lib/ConsoleLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/constraint.lua | 322 | intentional engine-free reimplementation: E2/Lib/ConstraintLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/core.lua | 317 | intentional engine-free reimplementation: E2/Lib/CoreLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/custom.lua | 3 | E2/E2Registry.cs, E2/Registry.cs (registry and loader are C# attributes and static tables; intentional engine-free) | by-reading |
+| entities/gmod_wire_expression2/core/custom/cl_constraintcore.lua | 48 | intentional engine-free reimplementation: E2/Lib/ConstraintCoreLib.cs | by-reading |
+| entities/gmod_wire_expression2/core/custom/cl_prop.lua | 151 | intentional engine-free reimplementation: E2/Lib/PropLib.cs | by-reading |
+| entities/gmod_wire_expression2/core/custom/cl_remoteupload.lua | 9 | intentional engine-free reimplementation: E2/Lib/RemoteUploadLib.cs | by-reading |
+| entities/gmod_wire_expression2/core/custom/cl_wiring.lua | 7 | intentional engine-free reimplementation: E2/Lib/WiringLib.cs | by-reading |
+| entities/gmod_wire_expression2/core/custom/constraintcore.lua | 691 | intentional engine-free reimplementation: E2/Lib/ConstraintCoreLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/custom/effects.lua | 191 | intentional engine-free reimplementation: E2/Lib/EffectsLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/custom/prop.lua | 1911 | intentional engine-free reimplementation: E2/Lib/PropLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/custom/remoteupload.lua | 86 | intentional engine-free reimplementation: E2/Lib/RemoteUploadLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/custom/wiring.lua | 157 | intentional engine-free reimplementation: E2/Lib/WiringLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/damage.lua | 155 | intentional engine-free reimplementation: E2/Lib/DamageLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/datasignal.lua | 431 | intentional engine-free reimplementation: E2/Lib/DataSignalLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/debug.lua | 560 | intentional engine-free reimplementation: E2/Lib/DebugLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/e2doc.lua | 233 | E2/E2Registry.cs, E2/Registry.cs (registry and loader are C# attributes and static tables; intentional engine-free) | by-reading |
+| entities/gmod_wire_expression2/core/e2lib.lua | 1472 | E2/E2Registry.cs, E2/Registry.cs (registry and loader are C# attributes and static tables; intentional engine-free) | by-reading |
+| entities/gmod_wire_expression2/core/e2tests.lua | 105 | E2/E2Registry.cs, E2/Registry.cs (registry and loader are C# attributes and static tables; intentional engine-free) | by-reading |
+| entities/gmod_wire_expression2/core/easings.lua | 14 | E2/E2Registry.cs, E2/Registry.cs (registry and loader are C# attributes and static tables; intentional engine-free) | by-reading |
+| entities/gmod_wire_expression2/core/egpfunctions.lua | 1343 | - | missing |
+| entities/gmod_wire_expression2/core/egpobjects.lua | 869 | - | missing |
+| entities/gmod_wire_expression2/core/entity.lua | 1506 | intentional engine-free reimplementation: E2/Lib/EntityLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/extloader.lua | 190 | E2/E2Registry.cs, E2/Registry.cs (registry and loader are C# attributes and static tables; intentional engine-free) | by-reading |
+| entities/gmod_wire_expression2/core/extpp.lua | 311 | E2/E2Registry.cs, E2/Registry.cs (registry and loader are C# attributes and static tables; intentional engine-free) | by-reading |
+| entities/gmod_wire_expression2/core/files.lua | 492 | intentional engine-free reimplementation: E2/Lib/FilesLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/find.lua | 1070 | intentional engine-free reimplementation: E2/Lib/FindLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/functions.lua | 53 | intentional engine-free reimplementation: E2/Lib/FunctionsLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/gametick.lua | 45 | intentional engine-free reimplementation: E2/Lib/GameTickLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/globalvars.lua | 415 | intentional engine-free reimplementation: E2/Lib/GlobalVarsLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/hologram.lua | 1673 | intentional engine-free reimplementation: E2/Lib/HologramLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/http.lua | 146 | intentional engine-free reimplementation: E2/Lib/HttpLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/init.lua | 446 | E2/E2Registry.cs, E2/Registry.cs (registry and loader are C# attributes and static tables; intentional engine-free) | by-reading |
+| entities/gmod_wire_expression2/core/matrix.lua | 1437 | intentional engine-free reimplementation: E2/Lib/MatrixLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/npc.lua | 172 | intentional engine-free reimplementation: E2/Lib/NpcLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/number.lua | 614 | intentional engine-free reimplementation: E2/Lib/NumberLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/player.lua | 1125 | intentional engine-free reimplementation: E2/Lib/PlayerLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/quaternion.lua | 727 | intentional engine-free reimplementation: E2/Lib/QuaternionLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/ranger.lua | 606 | intentional engine-free reimplementation: E2/Lib/RangerLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/remote.lua | 30 | intentional engine-free reimplementation: E2/Lib/RemoteLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/selfaware.lua | 369 | intentional engine-free reimplementation: E2/Lib/SelfAwareLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/serialization.lua | 464 | intentional engine-free reimplementation: E2/Lib/SerializationLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/serverinfo.lua | 107 | intentional engine-free reimplementation: E2/Lib/ServerInfoLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/signal.lua | 273 | intentional engine-free reimplementation: E2/Lib/SignalLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/sound.lua | 339 | intentional engine-free reimplementation: E2/Lib/SoundLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/steamidconv.lua | 15 | intentional engine-free reimplementation: E2/Lib/SteamIdConvLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/string.lua | 557 | intentional engine-free reimplementation: E2/Lib/StringLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/table.lua | 1314 | intentional engine-free reimplementation: E2/Lib/TableLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/timer.lua | 467 | intentional engine-free reimplementation: E2/Lib/TimerLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/unitconv.lua | 31 | intentional engine-free reimplementation: E2/Lib/UnitConvLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/vector.lua | 744 | intentional engine-free reimplementation: E2/Lib/VectorLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/vector2.lua | 987 | intentional engine-free reimplementation: E2/Lib/Vector2Lib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/weapon.lua | 255 | intentional engine-free reimplementation: E2/Lib/WeaponLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/core/wirelink.lua | 668 | intentional engine-free reimplementation: E2/Lib/WirelinkLib.cs (E2 library, see decision below) | by-reading |
+| entities/gmod_wire_expression2/init.lua | 991 | Entities/E2Linkable.cs, E2/E2Chip.cs (the entity is WireDevice based) | by-reading |
+| entities/gmod_wire_expression2/shared.lua | 30 | Entities/E2Linkable.cs, E2/E2Chip.cs (the entity is WireDevice based) | by-reading |
+| autorun/netstream.lua | 434 | - | missing |
+| effects/jump_in.lua | 38 | - | missing |
+| effects/jump_out.lua | 39 | - | missing |
+| effects/thruster_ring.lua | 30 | - | missing |
+| wire/zvm/tests/benchmarks/benchmark_page_bios.lua | 601 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/benchmarks/benchmark_zasm_assembler.lua | 492 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/example.lua | 19 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/execute_from_iobus.lua | 35 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/file_example.lua | 30 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/ifdefs.lua | 115 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/includes.lua | 29 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/intentional_compile_error.lua | 11 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/intentional_failed_test.lua | 19 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/no_internal_mem.lua | 24 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/virtualiobus.lua | 24 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/tests/virtualmembus.lua | 20 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
+| wire/zvm/zvm_core.lua | 827 | Zvm/ZvmMachine.cs | by-reading |
+| wire/zvm/zvm_data.lua | 499 | Zvm/ZvmOpcodes.cs | by-reading |
+| wire/zvm/zvm_features.lua | 1148 | Zvm/ZvmExec.cs | by-reading |
+| wire/zvm/zvm_opcodes.lua | 1849 | Zvm/ZvmOpcodes.cs | by-reading |
+| wire/zvm/zvm_tests.lua | 532 | - | missing |
+| wire/client/cl_modelplug.lua | 741 | - | missing |
+| wire/client/cl_wire_map_interface.lua | 235 | - | missing |
+| wire/client/customspawnmenu.lua | 745 | - | missing |
+| wire/client/e2_extension_menu.lua | 56 | - | missing |
+| wire/client/e2_viewrequest_menu.lua | 139 | - | missing |
+| wire/client/e2descriptions.lua | 1907 | Editor/E2Descriptions.cs (generated by tools/gen-e2descriptions.py) | by-reading |
+| wire/client/e2helper.lua | 543 | Editor/E2Helper.cs | by-reading |
+| wire/client/gmod_tool_auto.lua | 211 | - | missing |
+| wire/client/hlzasm/hc_codetree.lua | 703 | - | missing |
+| wire/client/hlzasm/hc_compiler.lua | 913 | - | missing |
+| wire/client/hlzasm/hc_expression.lua | 1076 | - | missing |
+| wire/client/hlzasm/hc_opcodes.lua | 88 | - | missing |
+| wire/client/hlzasm/hc_optimize.lua | 136 | - | missing |
+| wire/client/hlzasm/hc_output.lua | 673 | - | missing |
+| wire/client/hlzasm/hc_preprocess.lua | 273 | - | missing |
+| wire/client/hlzasm/hc_syntax.lua | 1621 | - | missing |
+| wire/client/hlzasm/hc_tokenizer.lua | 654 | - | missing |
+| wire/client/node_editor/nodeeditor.lua | 2757 | - | missing |
+| wire/client/node_editor/wire_fpga_editor.lua | 1253 | - | missing |
+| wire/client/rendertarget_fix.lua | 118 | - | missing |
+| wire/client/sound_browser.lua | 1055 | - | missing |
+| wire/client/text_editor/issue_viewer.lua | 306 | - | missing |
+| wire/client/text_editor/modes/e2.lua | 723 | Editor/E2Syntax.cs | by-reading |
+| wire/client/text_editor/modes/zcpu.lua | 395 | - | missing |
+| wire/client/text_editor/texteditor.lua | 3157 | Editor/CodeBuffer.cs | by-reading |
+| wire/client/text_editor/wire_expression2_editor.lua | 2103 | Editor/E2Scripts.cs | by-reading |
+| wire/client/thrusterlib.lua | 836 | - | missing |
+| wire/client/wire_expression2_browser.lua | 409 | - | missing |
+| wire/client/wire_filebrowser.lua | 683 | - | missing |
+| wire/client/wire_listeditor.lua | 590 | - | missing |
+| wire/client/wire_soundpropertylist.lua | 239 | - | missing |
+| wire/client/wiredermaexts.lua | 107 | - | missing |
+| wire/client/wiremenus.lua | 50 | - | missing |

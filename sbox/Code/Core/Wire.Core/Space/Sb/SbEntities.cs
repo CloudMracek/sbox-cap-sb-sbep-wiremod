@@ -115,6 +115,7 @@ public static class SbEntities
 		// The file level of the init.lua files (concommand.Add, hook.Add, duplicator.RegisterEntityModifier)
 		Ent.BaseTerraformer.Load();
 		Ent.BaseTerraformer.LoadClient();
+		Ent.BaseRd3Entity.LoadClientRd3();
 		Ent.OtherScreen.Load();
 		Ent.RdPump.Load();
 	}

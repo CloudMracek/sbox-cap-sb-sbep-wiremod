@@ -214,3 +214,14 @@ public partial class Panel
 	public void ClearControls() => Controls.Clear();
 	public void AddControl( string type, Dictionary<string, object?> data ) => Controls.Add( (type, data) );
 }
+
+public static partial class Gmod
+{
+	/// <summary>
+	/// Wire_Render(ent) (wiremod lua/wire/client/cl_wirelib.lua): draws the wires of an entity. GAP: the client half of wirelib is not ported, the
+	/// global is nil, so the `if (Wire_Render) then Wire_Render(self) end` of the cl_init.lua files does not run. The engine layer sets it.
+	/// </summary>
+	public static Action<Entity>? Wire_Render;
+	/// <summary>Wire_UpdateRenderBounds(ent) (cl_wirelib.lua): ent:SetRenderBounds(Wire_GetWireRenderBounds(ent)). GAP: nil like <see cref="Wire_Render"/>.</summary>
+	public static Action<Entity>? Wire_UpdateRenderBounds;
+}

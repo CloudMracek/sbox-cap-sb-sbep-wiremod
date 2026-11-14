@@ -22,6 +22,9 @@ public partial class Panel
 	/// <summary>Panel:DockMargin(left, top, right, bottom).</summary>
 	public double MarginLeft, MarginTop, MarginRight, MarginBottom;
 	public void DockMargin( double left, double top, double right, double bottom ) { MarginLeft = left; MarginTop = top; MarginRight = right; MarginBottom = bottom; }
+	/// <summary>Panel:DockPadding(left, top, right, bottom).</summary>
+	public double PaddingLeft, PaddingTop, PaddingRight, PaddingBottom;
+	public void DockPadding( double left, double top, double right, double bottom ) { PaddingLeft = left; PaddingTop = top; PaddingRight = right; PaddingBottom = bottom; }
 	/// <summary>DGrid:SetColWide(w) / SetRowHeight(h).</summary>
 	public double ColWide, RowHeight;
 	public void SetColWide( double w ) => ColWide = w;
@@ -44,4 +47,39 @@ public partial class Panel
 	public Action<Panel, PanelLine, bool>? OnClickLine;
 	/// <summary>DListView:ClearSelection()</summary>
 	public void ClearSelection() { foreach ( var l in Lines ) l.Selected = false; }
+}
+
+public partial class Entity
+{
+	/// <summary>Entity:AlignAngles(from, to): the physics object's alignment (without one the target angles).</summary>
+	public Ang AlignAngles( Ang from, Ang to ) => Backing?.GetPhysicsObject()?.AlignAngles( from, to ) ?? to;
+	/// <summary>Player:EyePos().</summary>
+	public Vec3 EyePos() => GetShootPos();
+}
+
+public static class Vec3Rotate
+{
+	/// <summary>Vector:Rotate(ang): the Lua call turns the vector in place; the C# value is returned and assigned back.</summary>
+	public static Vec3 Rotate( this Vec3 v, Ang a ) => SourceMath.Rotate( v, a );
+}
+
+/// <summary>input.IsShiftDown(): GAP, the engine layer knows the keyboard of the local player.</summary>
+public static class input
+{
+	public static Func<bool>? ShiftDown;
+	public static bool IsShiftDown() => ShiftDown?.Invoke() ?? false;
+}
+
+public static partial class render
+{
+	/// <summary>render.DrawQuadEasy(pos, normal, width, height, color, rotation): GAP, the engine layer draws the quad of the current material.</summary>
+	public static void DrawQuadEasy( Vec3 pos, Vec3 normal, double width, double height, WireColor color, double rotation )
+		=> ClientDraw.Log( $"render.DrawQuadEasy({pos},{normal},{width},{height},{rotation})" );
+}
+
+public static partial class cam
+{
+	/// <summary>cam.Start3D(pos, ang) / cam.End3D(): GAP, the engine layer owns the camera.</summary>
+	public static void Start3D( Vec3 pos, Ang ang ) => ClientDraw.Log( $"cam.Start3D({pos},{ang})" );
+	public static void End3D() => ClientDraw.Log( "cam.End3D()" );
 }

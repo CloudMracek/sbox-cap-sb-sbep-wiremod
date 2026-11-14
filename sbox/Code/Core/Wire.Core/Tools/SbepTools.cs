@@ -145,65 +145,6 @@ public sealed class WirelessGyropodTool : SbepTool
 /// <summary>What undo.AddFunction( MoveUndo, B, oldPos, oldAng ) restores.</summary>
 public sealed record PartMoveUndo( IGameEntity Entity, Vec3 Pos, Ang Angle );
 
-/// <summary>
-/// sbep_part_assembler: the attachment points are picked on the client; the server tracks the stage and, on the client's merge message,
-/// aligns the second part onto the first, freezes both and optionally nocollides/welds them.
-/// </summary>
-public sealed class SbepPartAssemblerTool : SbepTool
-{
-	public override string ToolName => "sbep_part_assembler";
-	public override string DisplayName => "Part Assembler";
-	public override string? LeftHelp => "Left-click an attachment point. Right-click to show/hide attachment points. Reload to hide all attachment points.";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["skin"] = "0", ["mode"] = "1", ["nocollide"] = "0", ["weld"] = "0",
-	};
-
-	/// <summary>The stage each click was reported to the client at (the net messages SBEP_PA_*).</summary>
-	public readonly List<(string Message, int Stage)> Sent = new();
-
-	public override bool LeftClick( TraceResult trace ) { Sent.Add( ("SBEP_PA_LeftClick", Stage) ); return false; }
-	public override bool RightClick( TraceResult trace ) { Sent.Add( ("SBEP_PA_RightClick", Stage) ); return false; }
-	public override bool Reload( TraceResult trace )
-	{
-		Sent.Add( ("SBEP_PA_Reload", Stage) );
-		if ( Stage == 1 ) Stage = 0;
-		return false;
-	}
-	public void Holster() { Stage = 0; Sent.Add( ("SBEP_PA_Holster", 0) ); }
-	/// <summary>net SBEP_ClSelected.</summary>
-	public void Selected() => Stage = 1;
-	/// <summary>net SBEP_ClSelectionRemoved.</summary>
-	public void SelectionRemoved() => Stage = 0;
-
-	/// <summary>net SBEP_ClMerge: part B is moved so its attachment point meets part A's, facing it.</summary>
-	public void Merge( IGameEntity a, Vec3 aLocalPos, Ang aLocalAng, IGameEntity b, Vec3 bLocalPos, Ang bLocalAng )
-	{
-		Stage = 0;
-		var noCollide = Num( "nocollide" ) == 1;
-		var weld = Num( "weld" ) == 1;
-		var oldPos = b.GetPos();
-		var oldAng = b.GetAngles();
-
-		var from = b.LocalToWorldAngles( bLocalAng );
-		var facing = SourceMath.VectorAngles( -SourceMath.AngleVectors( aLocalAng ).Forward );
-		var to = a.LocalToWorldAngles( facing );
-		b.SetAngles( b.GetPhysicsObject()?.AlignAngles( from, to ) ?? to );
-
-		var aPos = SourceMath.Rotate( aLocalPos, a.GetAngles() ) + a.GetPos();
-		var bPos = SourceMath.Rotate( bLocalPos, b.GetAngles() ) + b.GetPos();
-		b.SetPos( b.GetPos() + (aPos - bPos) );
-
-		a.GetPhysicsObject()?.EnableMotion( false );
-		b.GetPhysicsObject()?.EnableMotion( false );
-
-		var undo = new List<object> { new PartMoveUndo( b, oldPos, oldAng ) };
-		if ( noCollide && Env.NoCollide( a, b, 0 ) is { } nc ) undo.Add( nc );
-		if ( weld && Env.Weld( a, b, 0, false ) is { } w ) undo.Add( w );
-		Env.Undo( "SBEP Part Assembly", undo );
-	}
-}
-
 /// <summary>What the lift designer menu is told after a part changes (the SBEPDisableButtons_cl and SBEP_ReCalcViewAngles_LiftDesignMenu_cl messages).</summary>
 public sealed record LiftCamInfo( int Active, int Count, double HeightOffset, double ViewRadius, bool CanDown, string? First, string? Second, string? SecondLast );
 

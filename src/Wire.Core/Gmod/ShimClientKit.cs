@@ -204,7 +204,7 @@ public static partial class render
 	public static void SuppressEngineLighting( bool b ) => ClientDraw.Log( $"render.SuppressEngineLighting({b})" );
 }
 
-public static class cam
+public static partial class cam
 {
 	public static void Start2D() => ClientDraw.Log( "cam.Start2D()" );
 	public static void End2D() => ClientDraw.Log( "cam.End2D()" );

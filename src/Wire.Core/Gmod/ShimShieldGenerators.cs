@@ -121,6 +121,8 @@ public static class net
 	public static void WriteInt( int v, int bits ) => written?.Add( v );
 	public static void WriteBool( bool b ) => written?.Add( b );
 	public static void WriteVector( Vec3 v ) => written?.Add( v );
+	/// <summary>net.WriteAngle(a).</summary>
+	public static void WriteAngle( Ang a ) => written?.Add( a );
 	public static void WriteBit( bool b ) => written?.Add( b );
 	public static void WriteString( string s ) => written?.Add( s );
 	/// <summary>net.WriteFloat(f).</summary>
@@ -143,6 +145,8 @@ public static class net
 	public static int ReadUInt( int bits ) => Next() is int i ? i : 0;
 	public static int ReadInt( int bits ) => Next() is int i ? i : 0;
 	public static Vec3 ReadVector() => Next() is Vec3 v ? v : Vec3.Zero;
+	/// <summary>net.ReadAngle().</summary>
+	public static Ang ReadAngle() => Next() is Ang a ? a : default;
 	public static bool ReadBool() => Next() is true;
 	public static bool ReadBit() => Next() is true;
 	public static string ReadString() => Next() as string ?? "";

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Wire.Entities;
+using Wire.Gmod;
 using Wire.Tools;
 using Xunit;
 
@@ -290,24 +291,37 @@ public class SbepToolTests
 
 	// ---- part assembler ----
 
+	/// <summary>The messages the server sends to the client (net.Send) and the shim world, as the host would route them.</summary>
+	static (GmodWorld Gw, List<(string Name, int Stage)> Sent) Net( FakeToolEnv env )
+	{
+		var gw = GmodWorld.For( env.World ).Enter();
+		var sent = new List<(string, int)>();
+		gw.OnNet += ( name, ply, args ) => sent.Add( (name, args.Count > 0 && args[0] is int i ? i : 0) );
+		return (gw, sent);
+	}
+
 	[Fact]
 	public void PartAssemblerTracksTheStageAndReportsClicks()
 	{
 		var env = Mk( "sbep_part_assembler" );
 		var t = (SbepPartAssemblerTool)env.Tool;
+		var (gw, sent) = Net( env );
 		Assert.False( t.LeftClick( new TraceResult() ) );
 		Assert.False( t.RightClick( new TraceResult() ) );
-		t.Selected();
+		gw.ReceiveNet( "SBEP_ClSelected", null );
 		Assert.Equal( 1, t.Stage );
 		t.Reload( new TraceResult() );
 		Assert.Equal( 0, t.Stage );
-		t.Selected(); t.SelectionRemoved();
+		gw.ReceiveNet( "SBEP_ClSelected", null ); gw.ReceiveNet( "SBEP_ClSelectionRemoved", null );
 		Assert.Equal( 0, t.Stage );
-		t.Selected(); t.Holster();
+		gw.ReceiveNet( "SBEP_ClSelected", null ); t.Holster();
 		Assert.Equal( 0, t.Stage );
-		Assert.Equal( new[] { "SBEP_PA_LeftClick", "SBEP_PA_RightClick", "SBEP_PA_Reload", "SBEP_PA_Holster" }, t.Sent.Select( s => s.Message ) );
-		Assert.Equal( 1, t.Sent[2].Stage );
+		Assert.Equal( new[] { "SBEP_PA_LeftClick", "SBEP_PA_RightClick", "SBEP_PA_Reload", "SBEP_PA_Holster" }, sent.Select( s => s.Name ) );
+		Assert.Equal( 1, sent[2].Stage );
 	}
+
+	static void SendMerge( GmodWorld gw, FakeToolEnv env, IGameEntity a, Vec3 ap, Ang aa, IGameEntity b, Vec3 bp, Ang ba )
+		=> gw.ReceiveNet( "SBEP_ClMerge", null, gw.Wrap( a ), ap, aa, gw.Wrap( b ), bp, ba );
 
 	[Fact]
 	public void PartAssemblerMergeMovesPartBOntoPartA()
@@ -315,10 +329,12 @@ public class SbepToolTests
 		var env = Mk( "sbep_part_assembler" );
 		env.ConVars.Set( "weld", "1" ); env.ConVars.Set( "nocollide", "1" );
 		var t = (SbepPartAssemblerTool)env.Tool;
+		var (gw, _) = Net( env );
+		t.LeftClick( new TraceResult() ); // the first use of the tool sets the net receivers up
 		var a = Prop( env, "prop_physics" ); a.Pos = Vec3.Zero;
 		var b = Prop( env, "prop_physics" ); b.Pos = new Vec3( 100, 0, 0 );
-		t.Selected();
-		t.Merge( a, new Vec3( 10, 0, 0 ), new Ang( 0, 0, 0 ), b, new Vec3( 10, 0, 0 ), new Ang( 0, 0, 0 ) );
+		gw.ReceiveNet( "SBEP_ClSelected", null );
+		SendMerge( gw, env, a, new Vec3( 10, 0, 0 ), new Ang( 0, 0, 0 ), b, new Vec3( 10, 0, 0 ), new Ang( 0, 0, 0 ) );
 		Assert.Equal( 0, t.Stage );
 		Assert.Equal( 20, b.Pos.X, 3 );
 		Assert.Equal( 0, b.Pos.Y, 3 );
@@ -335,11 +351,23 @@ public class SbepToolTests
 	{
 		var env = Mk( "sbep_part_assembler" );
 		var t = (SbepPartAssemblerTool)env.Tool;
+		var (gw, _) = Net( env );
+		t.LeftClick( new TraceResult() );
 		var a = Prop( env, "prop_physics" ); var b = Prop( env, "prop_physics" );
 		b.Pos = new Vec3( 0, 50, 0 );
-		t.Merge( a, Vec3.Zero, new Ang( 0, 90, 0 ), b, Vec3.Zero, default );
+		SendMerge( gw, env, a, Vec3.Zero, new Ang( 0, 90, 0 ), b, Vec3.Zero, default );
 		Assert.Equal( ("SBEP Part Assembly", 1), env.Undos.Single() );
 		Assert.Equal( Vec3.Zero, b.Pos );
+	}
+
+	[Fact]
+	public void PartAssemblerPanelAndLanguage()
+	{
+		var t = (SbepTool)ToolRegistry.Create( "sbep_part_assembler" )!;
+		Assert.Equal( "Part Assembly Tool", t.DisplayName );
+		var p = new Panel();
+		t.BuildCPanel( p );
+		Assert.Equal( new[] { "No Collide Parts", "Weld Parts" }, p.Children.Select( c => c.Text ) );
 	}
 
 	// ---- lift designer ----

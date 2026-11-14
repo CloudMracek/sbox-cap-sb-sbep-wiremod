@@ -22,6 +22,9 @@ public sealed class PartState
 	public string Class = "", Model = "", Material = "";
 	public int Skin, RenderMode;
 	public bool NoDraw;
+	/// <summary>Fire("SetAnimation", name) of the prop: the sequence and the count of starts.</summary>
+	public string Anim = "";
+	public int AnimSeq;
 	public WireColor Color = new( 255, 255, 255, 255 );
 	/// <summary>The pose relative to the parent (the world pose of a part without one).</summary>
 	public Vec3 Pos;
@@ -42,7 +45,7 @@ public sealed class PartState
 
 	public static PartState Of( Entity e, int id, int parent, Func<Entity, bool> isRoot )
 	{
-		var s = new PartState { Id = id, Parent = parent, Class = e.GetClass(), Model = e.GetModel(), Material = e.GetMaterial(), Skin = e.GetSkin(), RenderMode = e.GetRenderMode(), NoDraw = e.NoDraw, Color = e.GetColor() };
+		var s = new PartState { Id = id, Parent = parent, Class = e.GetClass(), Model = e.GetModel(), Material = e.GetMaterial(), Skin = e.GetSkin(), RenderMode = e.GetRenderMode(), NoDraw = e.NoDraw, Color = e.GetColor(), Anim = e.AnimName, AnimSeq = e.AnimSeq };
 		// the engine entity of a device is placed by the engine on every machine: its pose is not part of the state
 		if ( e.Backing != null ) { s.Pos = Vec3.Zero; s.Ang = new Ang( 0, 0, 0 ); }
 		else if ( parent != 0 ) { var l = e.LocalPose(); s.Pos = l.Pos; s.Ang = l.Ang; }
@@ -97,7 +100,8 @@ public sealed class PartState
 		F( D( Color.R ) + "," + D( Color.G ) + "," + D( Color.B ) + "," + D( Color.A ) );
 		F( D( Pos.X ) + "," + D( Pos.Y ) + "," + D( Pos.Z ) ); F( D( Ang.P ) + "," + D( Ang.Y ) + "," + D( Ang.R ) );
 		sb.Append( string.Join( "\u0001", KeyValues.Select( kv => Esc( kv.Key ) + "\u0002" + Esc( kv.Value ) ) ) ).Append( '\t' );
-		sb.Append( string.Join( "\u0001", Nw.Select( kv => Esc( kv.Key ) + "\u0002" + Esc( kv.Value ) ) ) );
+		sb.Append( string.Join( "\u0001", Nw.Select( kv => Esc( kv.Key ) + "\u0002" + Esc( kv.Value ) ) ) ).Append( '\t' );
+		F( Anim ); sb.Append( AnimSeq.ToString( CultureInfo.InvariantCulture ) );
 		return sb.ToString();
 	}
 
@@ -109,6 +113,7 @@ public sealed class PartState
 		{
 			Id = int.Parse( f[0], CultureInfo.InvariantCulture ), Parent = int.Parse( f[1], CultureInfo.InvariantCulture ), Class = Unesc( f[2] ), Model = Unesc( f[3] ), Material = Unesc( f[4] ),
 			Skin = int.Parse( f[5], CultureInfo.InvariantCulture ), RenderMode = int.Parse( f[6], CultureInfo.InvariantCulture ), NoDraw = f[7] == "1",
+			Anim = Unesc( f[13] ), AnimSeq = int.Parse( f[14], CultureInfo.InvariantCulture ),
 			Color = new WireColor( c[0], c[1], c[2], c[3] ), Pos = new Vec3( p[0], p[1], p[2] ), Ang = new Ang( a[0], a[1], a[2] ),
 		};
 		foreach ( var kv in f[11].Split( '\u0001', StringSplitOptions.RemoveEmptyEntries ) ) { var k = kv.Split( '\u0002' ); s.KeyValues[Unesc( k[0] )] = Unesc( k[1] ); }

@@ -34,6 +34,13 @@ public sealed partial class CapVisual : Component
 	/// <summary>The line of the stargate info HUD (HUDPaint ShowAddressAndGroupAndName): empty when the gate has no address; blocked gates draw it red.</summary>
 	[Sync] public string GateInfo { get; set; } = "";
 	[Sync] public bool GateBlockedFlag { get; set; }
+	/// <summary>GateHost.Snapshot: one PartState line per scripted entity of the device (the root first) and the roll of its func_rotating entities.</summary>
+	[Sync] public string PartsText { get; set; } = "";
+	[Sync] public string RollsText { get; set; } = "";
+	/// <summary>Set by GateClientSystem: the device shows the event_horizon entity of the Lua (the generated disc is not drawn then).</summary>
+	internal bool RealHorizon;
+	internal string AppliedParts = "";
+	internal int RootId;
 
 	DeviceEntity DeviceComp => GetComponent<DeviceEntity>();
 
@@ -50,11 +57,12 @@ public sealed partial class CapVisual : Component
 		IrisOn = d.IrisOn;
 		Busy = d.Busy;
 		Chevron = d.Chevron;
-		ChevMask = d.ChevMask; ChevTotal = d.ChevTotal; RingAng = (float)d.RingAngle; RingSpd = (float)d.RingSpeed;
 		Dialling = d.Dialling ?? "";
 		Entered = d.DialString ?? "";
 		DhdLit = d.DhdLit ?? ""; DhdFlags = d.DhdFlags;
 		HostFx( d );
+		// the scripted entities of the device (GateHost.PartsOf) as the clients rebuild them (GateClient)
+		( PartsText, RollsText ) = Wire.Cap.Stargate.GateHost.For( d.World ).Snapshot( d );
 		if ( d.Kind == CapKind.Gate && Wire.Cap.Stargate.GateHost.For( d.World ).GateOf( d ) is { } g )
 		{
 			// ENT.EventHorizonData of the translated gate (shared.lua) and the BoundingRadius the horizon is sized by
@@ -154,10 +162,9 @@ public sealed partial class CapVisual : Component
 			case nameof( CapKind.Rings ): RingsTick(); break;
 			case nameof( CapKind.RingPanel ): PanelTick(); break;
 		}
-				ExtraPartsTick();
+		ExtraPartsTick();
 		FxTick();
 		if ( Kind != nameof( CapKind.Gate ) ) return;
-		PartsTick();
 		HorizonTick();
 		IrisDiscTick();
 	}
@@ -238,22 +245,9 @@ public sealed partial class CapVisual : Component
 
 	void RingsTick() => RingsFx();
 
-	// ---- gate parts: the Lua gate is the base plus a rotating ring and nine chevron props (AddRing / AddChevron) ----
+	// ---- props of the classes that are not translated yet (turrets, staff weapon, railgun) ----
 
-	static readonly Dictionary<string, (string Ring, string Chev)> GateParts = new()
-	{
-		["stargate_sg1"] = ("models/madman07/stargate/ring_sg1.mdl", "models/madman07/stargate/chevron.mdl"),
-		["stargate_infinity"] = ("models/madman07/stargate/ring_sg1.mdl", "models/madman07/stargate/chevron.mdl"),
-		["stargate_movie"] = ("models/madman07/stargate/ring_sg1.mdl", "models/madman07/stargate/chevron.mdl"),
-		["stargate_atlantis"] = (null, "models/madman07/stargate/chevron.mdl"),
-		["stargate_tollan"] = (null, "models/alexalx/stargate_cebt/sgtchev.mdl"),
-	};
-
-	bool partsMade;
-	readonly GameObject[] chevParts = new GameObject[9];
-	GameObject ringPart;
-	float ringAngle;
-	Vector3 ringAxis = Vector3.Forward;
+	bool extraMade;
 
 	GameObject MakePart( string name, string source, Rotation rot )
 	{
@@ -281,32 +275,12 @@ public sealed partial class CapVisual : Component
 		}
 	}
 
-	void PartsTick()
-	{
-		if ( !partsMade && Class.Length > 0 )
-		{
-			partsMade = true;
-			// Only when the base is the converted model (a dev-shape stand-in scales by itself and has no places for the parts).
-			if ( GateParts.TryGetValue( Class, out var parts ) && GetComponent<ModelRenderer>()?.Model is { IsError: false } bm && bm.ResourcePath.Contains( "stargate" ) )
-			{
-				// The gate axis is the thin axis of the base model (the Lua rolls about the entity's forward; whatever axis the model
-				// import gives the ring plane, the parts turn about the axis perpendicular to it).
-				var sz = bm.Bounds.Size;
-				ringAxis = sz.x <= sz.y && sz.x <= sz.z ? Vector3.Forward : sz.y <= sz.z ? Vector3.Left : Vector3.Up;
-				if ( parts.Ring != null ) ringPart = MakePart( "ring", parts.Ring, Rotation.Identity );
-				// chevron i sits at -i*40 degrees around the gate axis (Lua: ang - Angle(Up * i * 40))
-				for ( int i = 1; i <= 9; i++ ) chevParts[i - 1] = MakePart( "chevron " + i, parts.Chev, Rotation.FromAxis( ringAxis, -i * 40 ) );
-			}
-		}
-		RingChevronAnim();
-	}
-
 	// ---- event horizon ----
 
 	static Texture glow;
 
 	/// <summary>A soft disc: bright core, blue body, ripples, a fading rim (the "puddle" look of the SG1 horizon).</summary>
-	static Texture Glow()
+	internal static Texture Glow()
 	{
 		if ( glow != null ) return glow;
 		const int n = 128;

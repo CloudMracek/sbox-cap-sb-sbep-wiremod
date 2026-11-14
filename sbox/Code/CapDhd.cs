@@ -8,22 +8,13 @@ using Wire.Entities;
 namespace Wire.Sbox;
 
 /// <summary>
-/// The DHD of dhd_base: one prop per button (the Lua SpawnChevron) whose skin lights up while the button is lit, the aimed button picked
+/// The DHD of dhd_base: the aimed button picked
 /// like ENT:GetCurrentButton (the angle between the local hit direction and the button table), the press sounds per class,
 /// and the glyph overlay of cl_init.lua.
 /// </summary>
 public sealed partial class CapVisual
 {
-	// SkinNumber / SkinBase of the dhd classes (init.lua of each class)
-	static (int Skin, int Base) DhdSkins( string cls ) => cls switch
-	{
-		"dhd_atlantis" => (2, 1),
-		"dhd_infinity" => (6, 3),
-		"dhd_universe" => (4, 2),
-		_ => (0, -1),
-	};
-
-	static string Group( int skin ) => skin <= 0 ? "default" : "skin" + skin;
+	internal static string Group( int skin ) => skin <= 0 ? "default" : "skin" + skin;
 
 	static Color DhdColor( string cls ) => cls switch
 	{
@@ -34,43 +25,11 @@ public sealed partial class CapVisual
 		_ => new Color( 200 / 255f, 65 / 255f, 0 ),
 	};
 
-	readonly List<ModelRenderer> dhdProps = new();
-	readonly Dictionary<ModelRenderer, string> dhdGroup = new();
-	bool dhdPartsMade, extraMade, dhdBaseSet;
-
 	void DhdTick()
 	{
 		if ( Class.Length == 0 ) return;
-		if ( !dhdPartsMade )
-		{
-			dhdPartsMade = true;
-			// SpawnChevron: one prop_dynamic per model at the DHD's own origin and angles
-			foreach ( var m in CapParts.DhdButtons( Class ) )
-			{
-				var go = MakePart( "button " + (dhdProps.Count + 1), m, Rotation.Identity );
-				dhdProps.Add( go?.GetComponent<ModelRenderer>() );
-			}
-		}
-		var (skin, baseSkin) = DhdSkins( Class );
-		if ( !dhdBaseSet && baseSkin >= 0 && GetComponent<ModelRenderer>() is { } br && br.Model is { IsError: false } bm && bm.ResourcePath.Contains( "gmod/models" ) )
-		{
-			dhdBaseSet = true;
-			br.MaterialGroup = Group( baseSkin );
-		}
-		var layout = DhdLayouts.For( Class );
-		{
-			var lit = new HashSet<int>();
-			foreach ( var b in DhdLit.Split( ',', StringSplitOptions.RemoveEmptyEntries ) )
-				if ( layout.Number.TryGetValue( b, out var n ) && n > 0 ) lit.Add( n );
-			for ( int i = 0; i < dhdProps.Count; i++ )
-			{
-				var mr = dhdProps[i];
-				if ( !mr.IsValid() ) continue;
-				var want = Group( lit.Contains( i + 1 ) ? skin + 1 : skin );
-				if ( !dhdGroup.TryGetValue( mr, out var cur ) || cur != want ) { mr.MaterialGroup = want; dhdGroup[mr] = want; }
-			}
-		}
-		DhdHudTick( layout );
+		// the buttons and their lit skins are the entities of the Lua (GateClientSystem draws them)
+		DhdHudTick( DhdLayouts.For( Class ) );
 	}
 
 	// ---- aim and use ----

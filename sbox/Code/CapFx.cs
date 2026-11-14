@@ -95,7 +95,6 @@ public sealed partial class CapVisual
 			case "sg_ringstop": RingSoundStop(); break;
 			case "sg_ringpitch": RingSoundPitch( f ); break;
 			case "sg_chev9": CapSound.Play( "stargate/universe/fail3.wav", WorldPosition, 1f, 1.08f ); break;
-			case "sg_c7": Chev7Anim( f, id == 1 ); break;
 			case "dhd_snd": DhdSound( id == 1 ); break;
 			case "sg_chev":
 				// ChevronSound: slow dial chevron / chevron2, DHD (fast) chevron_dhd, lock chevron_lock, inbound chevron_incoming; pitch 97..104

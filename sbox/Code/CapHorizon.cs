@@ -188,7 +188,8 @@ public sealed partial class CapVisual
 		var cam = Scene.Camera;
 		if ( cam != null && mainAlpha > 0 && Vector3.Dot( cam.WorldPosition - WorldPosition, WorldRotation.Forward ) < 0 )
 			ehSp.Color = new Color( 1, 1, 1, mainAlpha * 150f / 255f );
-		ehGo.Enabled = mainAlpha > 0;
+		// the event_horizon entity of the Lua draws the horizon itself when the device has one (GateClientSystem): the generated disc is only for devices without it
+		ehGo.Enabled = mainAlpha > 0 && !RealHorizon;
 
 		// ---- eventhorizon_open: reversed eh_closing frames, then the establish overlay ----
 		float effDelay = nn ? 0.76f : 0.16f, ovDelay = nn ? 1.26f : 0.5f;

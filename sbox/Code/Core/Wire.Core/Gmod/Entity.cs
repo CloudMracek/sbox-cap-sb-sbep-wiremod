@@ -193,9 +193,19 @@ public partial class Entity
 	{
 		var p = param is double d ? Lua.Num( d ) : param?.ToString() ?? "";
 		if ( input.ToLowerInvariant() == "skin" && int.TryParse( p, out var s ) ) SetSkin( s ); // the skin input of the engine entity: the model skin
-		if ( delay > 0 ) timer.Simple( delay, () => { if ( IsValid() ) AcceptInput( input, p ); } ); else AcceptInput( input, p );
+		void Run()
+		{
+			// Fire("SetAnimation", name): the prop plays the sequence (the engine layer plays it; AnimSeq counts the starts)
+			if ( input.ToLowerInvariant() == "setanimation" ) { AnimName = p; AnimSeq++; }
+			AcceptInput( input, p );
+		}
+		if ( delay > 0 ) timer.Simple( delay, () => { if ( IsValid() ) Run(); } ); else Run();
 		World.RaiseFire( this, input, p, delay );
 	}
+
+	/// <summary>The sequence the last Fire("SetAnimation", name) started on a prop, and how many were started.</summary>
+	public string AnimName = "";
+	public int AnimSeq;
 
 	/// <summary>Entity:EmitSound(path, level, pitch).</summary>
 	public void EmitSound( string path, double level = 75, double pitch = 100 ) => World.RaiseSound( this, path, level, pitch );

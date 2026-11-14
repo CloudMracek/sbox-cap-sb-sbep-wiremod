@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Sandbox;
+using Wire.Cap.Stargate;
+using Wire.Gmod;
+
+namespace Wire.Sbox;
+
+/// <summary>
+/// The client realm of the gates and DHDs on this machine. Every machine holds one <see cref="GateClient"/> (the translated cl_init.lua classes and
+/// the props the Lua made: chevrons, ring, event horizon, symbols, DHD buttons ...). The devices tell it their scripted entities
+/// (<see cref="CapVisual.PartsText"/>, synced from <see cref="GateHost.Snapshot"/>), the engine places the root entity of each device, and every
+/// frame the calls ENT:Draw / ENT:Think made are replayed here: Entity:DrawModel as a ModelRenderer of the model and skin of the entity,
+/// render.DrawSprite as a sprite, DynamicLight as a point light, Entity:EmitSound as a sound.
+/// GAPS (S&amp;box has no immediate mode drawing): render.MaterialOverride / Entity:SetMaterial are not applied to the model (the Lua's refraction
+/// materials have no S&amp;box shader); render.DrawBeam is not replayed (no gate Lua draws one); a resized device keeps the unscaled parts.
+/// </summary>
+public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
+{
+	GateClient client;
+	readonly Dictionary<int, CapVisual> known = new();
+	readonly Dictionary<int, HashSet<int>> idsOf = new();
+
+	public GateClientSystem( Scene scene ) : base( scene ) { Listen( Stage.FinishUpdate, 40, Tick, "GateClient" ); }
+
+	GateClient Make()
+	{
+		var c = new GateClient( Scene.GetSystem<WireSystem>()?.Game, () => LocalPlayer() );
+		c.Sound += ( e, path, level, pitch ) => CapSound.Play( path, SboxConvert.ToS( e.GetPos() ), 1f, (float)pitch / 100f );
+		return c;
+	}
+
+	IGameEntity LocalPlayer()
+	{
+		var p = Scene.GetAll<Player>().FirstOrDefault( x => !x.IsProxy );
+		return p == null ? null : Scene.GetSystem<WireSystem>()?.Game.Wrap( p.GameObject );
+	}
+
+	static int RootOf( string parts )
+	{
+		var tab = parts.IndexOf( '\t' );
+		return tab > 0 && int.TryParse( parts.AsSpan( 0, tab ), out var id ) ? id : 0;
+	}
+
+	void Tick()
+	{
+		var visuals = Scene.GetAll<CapVisual>().Where( v => v.PartsText.Length > 0 ).ToList();
+		if ( visuals.Count == 0 && client == null ) return;
+		client ??= Make();
+		foreach ( var root in known.Keys.ToArray() )
+			if ( !visuals.Any( v => v.RootId == root ) ) { client.Remove( root ); known.Remove( root ); idsOf.Remove( root ); }
+		foreach ( var v in visuals )
+		{
+			if ( v.AppliedParts != v.PartsText )
+			{
+				client.Apply( v.PartsText, v.RollsText );
+				v.AppliedParts = v.PartsText;
+				v.RootId = RootOf( v.PartsText );
+				known[v.RootId] = v;
+				idsOf[v.RootId] = new HashSet<int>( client.IdsOf( v.RootId ) );
+			}
+			else client.SetRolls( v.RollsText );
+			// the engine places the root entity of the device on every machine
+			var t = SboxConvert.Unscaled( v.GameObject );
+			client.SetRootPose( v.RootId, SboxConvert.ToW( t.Position ), SboxConvert.ToW( t.Rotation ) );
+		}
+		client.Frame( Time.Now, Time.Delta );
+		foreach ( var v in visuals ) Root( v );
+		Replay();
+	}
+
+	// ---- the root entity: the model the engine draws for the device takes the skin and colour of the Lua entity ----
+
+	void Root( CapVisual v )
+	{
+		var e = client.Get( v.RootId );
+		if ( e == null || v.GetComponent<ModelRenderer>() is not { } mr || mr.Model is not { IsError: false } m || !m.ResourcePath.Contains( "gmod/models" ) ) return;
+		var skin = e.GetSkin();
+		var group = CapVisual.Group( skin );
+		if ( mr.MaterialGroup != group && ( skin == 0 || skin < m.MaterialGroupCount ) ) mr.MaterialGroup = group;
+		var c = e.GetColor();
+		mr.Tint = new Color( (float)(c.R / 255), (float)(c.G / 255), (float)(c.B / 255), 1f );
+		// ENT:SetColor alpha 1 / SetNoDraw / RENDERMODE_NONE: the Lua entity does not show (a prop child draws the gate)
+		mr.Enabled = !( e.NoDraw || e.GetRenderMode() == 10 || c.A <= 1 );
+	}
+
+	// ---- replay of the render calls ----
+
+	sealed class ModelPart
+	{
+		public GameObject Go; public ModelRenderer Mr; public string Model = ""; public int Seq; public float Start = -100;
+	}
+	sealed class LightPart { public GameObject Go; public PointLight Light; public float Born, DieAt, Size, Decay; }
+
+	readonly Dictionary<Entity, ModelPart> models = new();
+	readonly List<SpriteRenderer> sprites = new();
+	readonly Dictionary<int, LightPart> lights = new();
+	readonly Dictionary<string, Texture> spriteTex = new();
+
+	GameObject NewGo( string name ) => new GameObject( true, name ) { Flags = GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked };
+
+	void Replay()
+	{
+		var shown = new HashSet<Entity>();
+		int sprite = 0;
+		foreach ( var c in client.RenderCalls )
+		{
+			switch ( c.Name )
+			{
+				case "DrawModel":
+					// the root is the entity the engine draws itself (Root above)
+					if ( c.Entity is { } e && !client.IsRoot( e ) && e.GetModel().Length > 0 && shown.Add( e ) ) ShowModel( e, c.Color );
+					break;
+				case "DrawSprite":
+					ShowSprite( sprite++, c );
+					break;
+			}
+		}
+		for ( int i = sprite; i < sprites.Count; i++ ) if ( sprites[i].IsValid() ) sprites[i].GameObject.Enabled = false;
+		foreach ( var (e, p) in models.ToArray() )
+			if ( !shown.Contains( e ) || !e.IsValid() ) { if ( p.Go.IsValid() ) p.Go.Destroy(); models.Remove( e ); }
+		foreach ( var (root, v) in known )
+			v.RealHorizon = idsOf.TryGetValue( root, out var ids ) && ids.Any( id => client.Get( id ) is { } p && p.GetClass() == "event_horizon" && models.TryGetValue( p, out var m ) && m.Mr.Model != null );
+		Lights();
+	}
+
+	void ShowModel( Entity e, WireColor color )
+	{
+		if ( !models.TryGetValue( e, out var p ) || !p.Go.IsValid() )
+		{
+			p = new ModelPart { Go = NewGo( e.GetClass() ) };
+			p.Mr = p.Go.AddComponent<ModelRenderer>();
+			models[e] = p;
+		}
+		var model = e.GetModel();
+		if ( p.Model != model )
+		{
+			p.Model = model;
+			var path = Wire.Menu.AssetManifest.Resolve( model );
+			var m = path != null ? Model.Load( path ) : null;
+			p.Mr.Model = m != null && !m.IsError ? m : null;
+		}
+		if ( p.Mr.Model == null ) { p.Go.Enabled = false; return; }
+		p.Go.Enabled = true;
+		var rot = SboxConvert.Rot( e.GetAngles() );
+		var pos = SboxConvert.ToS( e.GetPos() );
+		// Fire("SetAnimation", name): the bone curve of the chevron lock sequences (chevron.mdl LockUnlock / LockUnlockLong)
+		// GAP: the converted models carry no sequences; only the Z travel of ChevLight04 is known, applied along the chevron's own up
+		if ( p.Seq != e.AnimSeq ) { p.Seq = e.AnimSeq; p.Start = Time.Now; }
+		if ( e.AnimName is "LockUnlock" or "LockUnlockLong" )
+		{
+			var t = Time.Now - p.Start;
+			var len = e.AnimName == "LockUnlock" ? 1.033f : 1.433f;
+			if ( t >= 0 && t < len ) pos -= rot * Vector3.Up * ( CapVisual.Chev7Curve( t, e.AnimName == "LockUnlockLong" ) * 8f );
+		}
+		p.Go.WorldPosition = pos;
+		p.Go.WorldRotation = rot;
+		p.Mr.MaterialGroup = CapVisual.Group( e.GetSkin() );
+		p.Mr.Tint = new Color( (float)(color.R / 255), (float)(color.G / 255), (float)(color.B / 255), 1f );
+	}
+
+	/// <summary>
+	/// render.SetMaterial(Material(name)) of a sprite. GAP: the sprite materials (effects/multi_purpose_noz ...) are not converted (tools/assets/build.py
+	/// converts the materials models reference); the soft generated glow stands in for the texture until they are.
+	/// </summary>
+	Texture SpriteTexture( MaterialRef m )
+	{
+		var name = m?.Name ?? "";
+		if ( spriteTex.TryGetValue( name, out var t ) ) return t;
+		try
+		{
+			var tex = Texture.Load( FileSystem.Mounted, "gmod/materials/" + name + ".png", false );
+			t = tex != null && tex.IsValid() ? tex : null;
+		}
+		catch ( Exception ) { t = null; }
+		return spriteTex[name] = t ?? CapVisual.Glow();
+	}
+
+	void ShowSprite( int i, RenderCall c )
+	{
+		// render.SetMaterial(mat) + render.DrawSprite(pos, w, h, color)
+		while ( sprites.Count <= i )
+		{
+			var go = NewGo( "gate sprite" );
+			var s = go.AddComponent<SpriteRenderer>();
+			s.Lighting = false; s.Shadows = false; s.IsSorted = true; s.Additive = true; s.Billboard = SpriteRenderer.BillboardMode.Always;
+			sprites.Add( s );
+		}
+		var sp = sprites[i];
+		if ( !sp.IsValid() ) { sprites.RemoveAt( i ); ShowSprite( i, c ); return; }
+		sp.GameObject.Enabled = true;
+		sp.GameObject.WorldPosition = SboxConvert.ToS( c.A );
+		sp.Sprite = Sprite.FromTexture( SpriteTexture( c.Material ) );
+		sp.Size = new Vector2( (float)c.W, (float)c.H );
+		sp.Color = new Color( (float)( c.Color.R / 255 ), (float)( c.Color.G / 255 ), (float)( c.Color.B / 255 ), (float)( c.Color.A / 255 ) );
+	}
+
+	/// <summary>DynamicLight(index): a point light per index that lives to its DieTime and shrinks by Decay per second.</summary>
+	void Lights()
+	{
+		var now = Time.Now;
+		foreach ( var d in client.DynamicLights )
+		{
+			if ( !lights.TryGetValue( d.Index, out var l ) || !l.Go.IsValid() )
+			{
+				var go = NewGo( "gate light" );
+				l = new LightPart { Go = go, Light = go.AddComponent<PointLight>() };
+				l.Light.Attenuation = 1f;
+				lights[d.Index] = l;
+			}
+			l.Go.WorldPosition = SboxConvert.ToS( d.Pos );
+			l.Light.LightColor = new Color( (float)d.R / 255f, (float)d.G / 255f, (float)d.B / 255f ) * (float)d.Brightness;
+			l.Born = now; l.DieAt = (float)d.DieTime; l.Size = (float)d.Size; l.Decay = (float)d.Decay;
+		}
+		foreach ( var (k, l) in lights.ToArray() )
+		{
+			if ( !l.Go.IsValid() ) { lights.Remove( k ); continue; }
+			var radius = l.Size - l.Decay * ( now - l.Born );
+			var on = now <= l.DieAt && radius > 0;
+			l.Go.Enabled = on;
+			if ( on ) l.Light.Radius = radius;
+		}
+	}
+}

@@ -147,4 +147,14 @@ public class GateClientTests
 		var server = r.Host.PartsOf( r.A ).First( e => e.GetClass() == "event_horizon" );
 		Assert.True( ( eh.GetPos() - server.GetPos() ).Length < 0.01 );
 	}
+
+	[Fact]
+	public void PartStateCarriesTheAnimationOfTheProp()
+	{
+		var s = new PartState { Id = 5, Class = "prop_dynamic_override", Anim = "LockUnlock", AnimSeq = 3 };
+		var back = PartState.Decode( s.Encode() );
+		Assert.Equal( "LockUnlock", back.Anim );
+		Assert.Equal( 3, back.AnimSeq );
+		Assert.Equal( s.Encode(), back.Encode() );
+	}
 }

@@ -40,6 +40,8 @@ public sealed class GateClient
 
 	/// <summary>The clientside entity by the id of its <see cref="PartState"/>.</summary>
 	public Entity? Get( int id ) => byId.TryGetValue( id, out var e ) && e.IsValid() ? e : null;
+	/// <summary>The ids of the entities of the device (its root first).</summary>
+	public IReadOnlyList<int> IdsOf( int rootId ) => deviceIds.TryGetValue( rootId, out var l ) ? l : Array.Empty<int>();
 	public IEnumerable<Entity> Entities => byId.Values.Where( e => e.IsValid() );
 	public bool IsRoot( Entity e ) => e.EntIndex() is var i && byId.TryGetValue( -( i + 1 ), out var r ) && r == e;
 
@@ -107,6 +109,7 @@ public sealed class GateClient
 		e.__SetMaterial( s.Material );
 		e.__SetRenderMode( s.RenderMode );
 		e.NoDraw = s.NoDraw;
+		e.AnimName = s.Anim; e.AnimSeq = s.AnimSeq;
 		e.KeyValues.Clear();
 		foreach ( var (k, v) in s.KeyValues ) e.KeyValues[k] = v;
 		var r = new List<(string, int)>();
@@ -130,7 +133,8 @@ public sealed class GateClient
 				foreach ( var (k, t) in l ) e.SetNWRaw( k, t != 0 && byId.TryGetValue( t, out var target ) ? target : null );
 	}
 
-	void SetRolls( string rolls )
+	/// <summary>The roll of the func_rotating entities (the motor runs on the server).</summary>
+	public void SetRolls( string rolls )
 	{
 		foreach ( var item in rolls.Split( ';', StringSplitOptions.RemoveEmptyEntries ) )
 		{

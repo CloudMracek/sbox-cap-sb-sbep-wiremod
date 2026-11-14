@@ -53,7 +53,7 @@ public class GateIntegrationTests
 		public WireWorld W = new();
 		public CapEntityDevice A, B, Dhd;
 		public FakeEntity EA, EB, ED;
-		public FakePlayer Ply = new( 1, "ply" ) { Pos = new Vec3( 100, 0, 0 ), Eye = new Vec3( 100, 0, 60 ), Aim = new Vec3( 1, 0, 0 ), HealthValue = 100 };
+		public FakePlayer Ply = new( 1, "ply" ) { Pos = new Vec3( 100, 0, 0 ), Eye = new Vec3( 100, 0, 60 ), Aim = new Vec3( 1, 0, 0 ), HealthValue = 100, ObbMin = new Vec3( -16, -16, 0 ), ObbMax = new Vec3( 16, 16, 72 ) };
 		public GateHost Host;
 		public DeviceRig()
 		{

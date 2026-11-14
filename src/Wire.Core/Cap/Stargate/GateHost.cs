@@ -29,9 +29,6 @@ public sealed class GateHost
 	/// <summary>What the device held when the scripted gate was last synced (a different value on the device is an edit of the menu).</summary>
 	readonly Dictionary<CapEntityDevice, (string Addr, string Group, string Name, bool Private, bool Locale, bool Blocked, bool Galaxy)> last = new();
 
-	/// <summary>The radius of the disc the event horizon trigger covers, and the half thickness of it.</summary>
-	public const double EventHorizonRadius = 120, EventHorizonHalfThickness = 16;
-
 	GateHost( WireWorld w )
 	{
 		world = w;
@@ -48,7 +45,7 @@ public sealed class GateHost
 		gw.IsSinglePlayer ??= () => false;
 		// the shim's default probe (model radius) stays for the other classes; the event horizon is probed as the disc it is
 		var previous = gw.TouchProbe;
-		gw.TouchProbe = self => self.GetClass() == "event_horizon" ? TouchProbe( self ) : previous != null ? previous( self ) : Array.Empty<Entity>();
+		gw.TouchProbe = self => self.GetClass() == "event_horizon" ? TouchProbe( self, previous ) : previous != null ? previous( self ) : Array.Empty<Entity>();
 		// StarGate.IsIrisClosed(gate): gate:IsBlocked(true) of the translated gates; the other classes keep the previous answer
 		var wasBlocked = gw.IsBlocked;
 		gw.IsBlocked = e => e is StargateBase g ? g.IsBlocked( true ) : wasBlocked?.Invoke( e );
@@ -347,24 +344,41 @@ public sealed class GateHost
 	// ---- the engine side of the shim ----
 
 	/// <summary>
-	/// The engine side of StartTouch/Touch/EndTouch of the event horizon: the entities in the disc of its trigger. GAP: the real trigger is the vphysics
-	/// shape of models/zup/stargate/stargate_horizon.mdl (SOLID_VPHYSICS + SetTrigger); the engine layer does not answer the bounds of a scripted model,
-	/// so a disc of <see cref="EventHorizonRadius"/> and a half thickness of <see cref="EventHorizonHalfThickness"/> in the plane of the horizon stands for it.
+	/// The engine side of StartTouch/Touch/EndTouch of the event horizon: the entities whose collision box meets the vphysics shape of its model
+	/// (SOLID_VPHYSICS + SetTrigger), which is the convex piece(s) of the .phy file (<see cref="ModelHulls"/>), placed with the entity. Only players,
+	/// NPCs and entities with a physics object are touched.
+	/// GAP: the engine layer answers no shape of an engine entity, so what touches is its box (OBBMins / OBBMaxs, turned with the entity; a player's box
+	/// does not turn) and not its own convex pieces. A model without a .phy in <see cref="ModelHulls"/> keeps the previous probe.
 	/// </summary>
-	IEnumerable<Entity> TouchProbe( Entity self )
+	IEnumerable<Entity> TouchProbe( Entity self, Func<Entity, IEnumerable<Entity>>? previous )
 	{
 		if ( !Live ) yield break;
+		if ( !ModelHulls.Table.TryGetValue( self.GetModel(), out var pieces ) )
+		{
+			if ( previous != null ) foreach ( var e in previous( self ) ) yield return e;
+			yield break;
+		}
 		var center = self.GetPos();
-		var fwd = self.GetForward();
-		foreach ( var e in ents.FindInSphere( center, EventHorizonRadius + EventHorizonHalfThickness + 64 ) )
+		var radius = 0.0;
+		foreach ( var piece in pieces ) radius = Math.Max( radius, piece.Radius );
+		foreach ( var e in ents.FindInSphere( center, radius + 512 ) )
 		{
 			if ( e == self || !e.IsValid() || gw.IsNoCollide( self, e ) ) continue;
 			// only what the vphysics trigger can touch: players, NPCs and entities with a physics object (not the constraints, effects and unbacked props)
 			if ( !( e.IsPlayer() || e.IsNPC() || e.GetPhysicsObject() is { } po && po.IsValid() ) ) continue;
-			var rel = e.GetPos() - center;
-			var depth = Math.Abs( rel.X * fwd.X + rel.Y * fwd.Y + rel.Z * fwd.Z );
-			var plane = ( rel - fwd * ( rel.X * fwd.X + rel.Y * fwd.Y + rel.Z * fwd.Z ) ).Length;
-			if ( depth <= EventHorizonHalfThickness && plane <= EventHorizonRadius ) yield return e;
+			// the collision box of the entity in the frame of the horizon
+			var ang = e.IsPlayer() || e.IsNPC() ? new Ang( 0, 0, 0 ) : e.GetAngles();
+			var mins = e.OBBMins(); var maxs = e.OBBMaxs();
+			var corners = new Vec3[8];
+			for ( int i = 0; i < 8; i++ )
+			{
+				var local = new Vec3( ( i & 1 ) == 0 ? mins.X : maxs.X, ( i & 2 ) == 0 ? mins.Y : maxs.Y, ( i & 4 ) == 0 ? mins.Z : maxs.Z );
+				corners[i] = self.WorldToLocal( SourceMath.LocalToWorld( local, Ang.Zero, e.GetPos(), ang ).Pos );
+			}
+			var axes = new[] { corners[1] - corners[0], corners[2] - corners[0], corners[4] - corners[0] };
+			for ( int i = 0; i < 3; i++ ) { var l = axes[i].Length; if ( l > 0 ) axes[i] /= l; }
+			foreach ( var piece in pieces )
+				if ( piece.Intersects( corners, axes ) ) { yield return e; break; }
 		}
 	}
 

@@ -23,9 +23,9 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | autorun/server/sv_sbep_menu.lua | 41 | Space/Sbep/SvSbepMenu.cs | translated 1:1 |
 | autorun/sh_sbep_vehicles.lua | 272 | - | missing |
 | data/sbep/smallbridge_filename_changes.lua | 588 | - | missing |
-| entities/gyropod_advanced/cl_init.lua | 7 | Entities/SbepGyropod.cs | written-by-reading |
-| entities/gyropod_advanced/init.lua | 740 | Entities/SbepGyropod.cs | written-by-reading |
-| entities/gyropod_advanced/shared.lua | 27 | Entities/SbepGyropod.cs | written-by-reading |
+| entities/gyropod_advanced/cl_init.lua | 7 | Space/Sbep/GyropodAdvancedClInit.cs | translated 1:1 |
+| entities/gyropod_advanced/init.lua | 740 | Space/Sbep/GyropodAdvanced.cs | translated 1:1 |
+| entities/gyropod_advanced/shared.lua | 27 | Space/Sbep/GyropodAdvanced.cs | translated 1:1 |
 | entities/livable_module/cl_init.lua | 2 | Space/Ent/LivableModule.cs | translated 1:1 |
 | entities/livable_module/init.lua | 564 | Space/Ent/LivableModule.cs | translated 1:1 |
 | entities/livable_module/shared.lua | 8 | Space/Ent/LivableModule.cs | translated 1:1 |
@@ -47,14 +47,14 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | entities/sbep_elev_system/cl_init.lua | 20 | Space/Sbep/SbepElevSystemClInit.cs | translated 1:1 (WireLib.BuildDupeInfo / ApplyDupeInfo are GAPs) |
 | entities/sbep_elev_system/init.lua | 668 | Space/Sbep/SbepElevSystem.cs | translated 1:1 (WireLib.BuildDupeInfo / ApplyDupeInfo are GAPs) |
 | entities/sbep_elev_system/shared.lua | 20 | Space/Sbep/SbepElevSystem.cs | translated 1:1 (WireLib.BuildDupeInfo / ApplyDupeInfo are GAPs) |
-| entities/wireless_gyropod/cl_init.lua | 10 | Entities/SbepGyropod.cs | written-by-reading |
-| entities/wireless_gyropod/init.lua | 439 | Entities/SbepGyropod.cs | written-by-reading |
-| entities/wireless_gyropod/shared.lua | 27 | Entities/SbepGyropod.cs | written-by-reading |
-| weapons/gmod_tool/stools/gyropod_advanced.lua | 187 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| entities/wireless_gyropod/cl_init.lua | 10 | Space/Sbep/WirelessGyropodClInit.cs | translated 1:1 |
+| entities/wireless_gyropod/init.lua | 439 | Space/Sbep/WirelessGyropod.cs | translated 1:1 |
+| entities/wireless_gyropod/shared.lua | 27 | Space/Sbep/WirelessGyropod.cs | translated 1:1 |
+| weapons/gmod_tool/stools/gyropod_advanced.lua | 187 | Tools/SbepTools.cs (one class per stool) | translated; client BuildCPanel text not yet |
 | weapons/gmod_tool/stools/sbep_docking_clamp.lua | 204 | Tools/SbepTools.cs (one class per stool) | engine layer on the shim clamp (BuildCPanel not yet translated) | partial |
 | weapons/gmod_tool/stools/sbep_door.lua | 173 | Tools/SbepTools.cs (one class per stool) | engine layer rewritten to the shim controller (the Lua is not yet translated whole) | partial |
 | weapons/gmod_tool/stools/sbep_lift_designer.lua | 873 | Tools/SbepTools.cs (SbepLiftDesignerTool: the server side 1:1 on the shim entities; the client menu, camera and BuildCPanel are missing) | partial |
 | weapons/gmod_tool/stools/sbep_part_assembler.lua | 461 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
 | weapons/gmod_tool/stools/sbep_part_spawner.lua | 196 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
 | weapons/gmod_tool/stools/sbep_smb_skin_selector.lua | 116 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
-| weapons/gmod_tool/stools/wireless_gyropod.lua | 171 | Tools/SbepTools.cs (one class per stool) | written-by-reading |
+| weapons/gmod_tool/stools/wireless_gyropod.lua | 171 | Tools/SbepTools.cs (one class per stool) | translated; client BuildCPanel text not yet |

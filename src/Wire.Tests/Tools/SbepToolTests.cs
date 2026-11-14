@@ -93,7 +93,7 @@ public class SbepToolTests
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( seat, Vec3.Zero, Up ) ) );
 		Assert.Equal( 0, env.Tool.Stage );
 		Assert.Contains( "Vehicle linked to Gyro-Pod!", env.Notes );
-		Assert.Same( seat, ((GyropodAdvanced)env.Devices[pod]).Pod );
+		Assert.Same( Wire.Gmod.GmodWorld.For( env.World ).Wrap( seat ), ((Wire.Space.Sbep.GyropodAdvanced)((Wire.Space.SpaceDevice)env.Devices[pod]).Scripted!).Pod );
 	}
 
 	[Fact]
@@ -110,7 +110,7 @@ public class SbepToolTests
 		var seat = Prop( env, "prop_vehicle_jeep" ); seat.Vehicle = true;
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( seat, Vec3.Zero, Up ) ) );
 		Assert.Contains( "Link successful!", env.Notes );
-		Assert.Same( seat, ((WirelessGyropod)env.Devices[pod]).Pod );
+		Assert.Same( Wire.Gmod.GmodWorld.For( env.World ).Wrap( seat ), ((Wire.Space.Sbep.WirelessGyropod)((Wire.Space.SpaceDevice)env.Devices[pod]).Scripted!).Pod );
 		Assert.Equal( 0, env.Tool.Stage );
 	}
 

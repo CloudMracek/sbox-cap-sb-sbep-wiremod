@@ -33,6 +33,12 @@ public sealed class SpaceHost
 		gw.OnEmitSound += OnEmitSound;
 		gw.OnSetWire += OnSetWire;
 		gw.OnWirePorts += OnWirePorts;
+		// hook.Run( "KeyPress", ply, key ) / hook.Run( "KeyRelease", ply, key ): the engine layer's key events reach the hooks of the shim
+		w.Hooks.OnKey( Key, ( ply, inKey, down ) =>
+		{
+			gw.Enter();
+			hook.Call( down ? "KeyPress" : "KeyRelease", gw.Wrap( ply ), (double)inKey );
+		} );
 		w.AddThinkHook( Key, Sync );
 	}
 
@@ -133,6 +139,7 @@ public sealed class SpaceHost
 	void OnSetWire( Entity e, string name, object? value )
 	{
 		if ( !owners.TryGetValue( e, out var d ) || d.Outputs?.ContainsKey( name ) != true ) return;
+		if ( value is not (null or bool or IConvertible) ) { WireLib.TriggerOutput( d, name, value ); return; }
 		WireLib.TriggerOutput( d, name, value is bool b ? ( b ? 1.0 : 0.0 ) : Convert.ToDouble( value ?? 0.0 ) );
 	}
 }

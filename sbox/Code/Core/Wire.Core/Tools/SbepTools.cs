@@ -29,6 +29,10 @@ public abstract class SbepTool : WireTool
 
 	protected void Chat( string text ) => Env.Notify( text, 0, 7 );
 	protected WireDevice? Dev( IGameEntity? e ) => e == null ? null : Env.LookupDevice( e );
+	/// <summary>The scripted (shim) entity that stands on the engine entity: what the Lua of the stool holds as trace.Entity.</summary>
+	protected T? Scripted<T>( IGameEntity? e ) where T : Wire.Gmod.Entity => Dev( e ) is SpaceDevice sd ? sd.Scripted as T : null;
+	/// <summary>The shim entity of an engine entity.</summary>
+	protected Wire.Gmod.Entity Wrap( IGameEntity e ) => GmodWorld.For( Env.World ).Wrap( e );
 	protected static bool Valid( IGameEntity? e ) => e is { IsValid: true };
 	protected static bool IsClass( IGameEntity? e, string cls ) => e is { IsValid: true } && e.ClassName == cls;
 	protected IToolEnvSbep? HostSbep => Env as IToolEnvSbep;
@@ -63,18 +67,20 @@ public sealed class GyropodAdvancedTool : SbepTool
 	public override string? LeftHelp => "Left-Click to spawn.  Right click the Gyro-Pod to start linking a vehicle.";
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["model"] = "models/spacebuild/nova/drone2.mdl" };
 
-	GyropodAdvanced? gyro;
+	Wire.Space.Sbep.GyropodAdvanced? gyro; // self.AdvGyro
 	/// <summary>self.AdvGyro: the pod picked by the first right click.</summary>
-	public GyropodAdvanced? Pending => gyro;
+	public Wire.Space.Sbep.GyropodAdvanced? Pending => gyro;
 
 	public override bool LeftClick( TraceResult trace )
 	{
 		if ( !trace.Hit ) return false;
 		if ( trace.Entity is { IsValid: true } p && p.IsPlayer() ) return false;
-		if ( IsClass( trace.Entity, "gyropod_advanced" ) && trace.Entity!.GetPlayer() == Owner ) return true;
+		if ( Scripted<Wire.Space.Sbep.GyropodAdvanced>( trace.Entity ) is { } own1 && Equals( own1["pl"], Wrap( Owner ) ) ) return true;
 		if ( !Env.CheckLimit( "gyropod_advanceds" ) ) return false;
+		// MakeDataGPod( ply, Model, trace.HitPos, Ang ): ents.Create( "gyropod_advanced" ) ... :Spawn(), :SetPlayer( pl ), table.Merge( datagpod:GetTable(), { pl = pl } ), pl:AddCount
 		var ent = Env.MakeWireEnt( "gyropod_advanced", trace.HitPos, PodAngle( trace ), Info( "model" ), NoSettings2 );
 		if ( ent == null ) return false;
+		if ( Scripted<Wire.Space.Sbep.GyropodAdvanced>( ent ) is { } datagpod ) { datagpod.SetPlayer( Wrap( Owner ) ); datagpod["pl"] = Wrap( Owner ); }
 		Env.SetPos( ent, PodPos( ent, trace ) );
 		Env.Undo( "Gyro Pod Advanced", new List<object> { ent } );
 		Env.AddCleanup( "gyropod_advanceds", ent );
@@ -85,13 +91,13 @@ public sealed class GyropodAdvancedTool : SbepTool
 	{
 		if ( Stage == 0 && IsClass( trace.Entity, "gyropod_advanced" ) )
 		{
-			gyro = Dev( trace.Entity ) as GyropodAdvanced;
+			gyro = Scripted<Wire.Space.Sbep.GyropodAdvanced>( trace.Entity ); // self.AdvGyro = trace.Entity
 			Stage = 1;
 			return true;
 		}
 		if ( Stage == 1 && trace.Entity is { IsValid: true } v && v.IsVehicle() )
 		{
-			Chat( gyro != null && gyro.Link( v ) ? "Vehicle linked to Gyro-Pod!" : "Link failed!" );
+			Chat( gyro != null && gyro.Link( Wrap( v ) ) ? "Vehicle linked to Gyro-Pod!" : "Link failed!" );
 			Stage = 0;
 			gyro = null;
 			return true;
@@ -124,17 +130,19 @@ public sealed class WirelessGyropodTool : SbepTool
 	public override string? LeftHelp => "To Spawn: Left-Click. To Link: Right-Click the gyropod, then the vehicle.";
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["model"] = "models/spacebuild/nova/drone2.mdl" };
 
-	WirelessGyropod? gyro;
-	public WirelessGyropod? Pending => gyro;
+	Wire.Space.Sbep.WirelessGyropod? gyro; // self.gyro
+	public Wire.Space.Sbep.WirelessGyropod? Pending => gyro;
 
 	public override bool LeftClick( TraceResult trace )
 	{
 		if ( !trace.Hit ) return false;
 		if ( trace.Entity is { IsValid: true } p && p.IsPlayer() ) return false;
 		if ( !Env.CheckLimit( "wireless_gyropods" ) ) return false;
-		if ( IsClass( trace.Entity, "wireless_gyropod" ) && trace.Entity!.GetPlayer() == Owner ) return true;
+		if ( Scripted<Wire.Space.Sbep.WirelessGyropod>( trace.Entity ) is { } own2 && Equals( own2["owner"], Wrap( Owner ) ) ) return true;
+		// ConstructGyropod( owner, model, pos, ang ): ents.Create( "wireless_gyropod" ) ... :Spawn(), :SetPlayer( owner ), table.Add( gyropod:GetTable(), { owner = owner } ), owner:AddCount
 		var ent = Env.MakeWireEnt( "wireless_gyropod", trace.HitPos, PodAngle( trace ), Info( "model" ), NoSettings2 );
 		if ( ent == null ) return false;
+		if ( Scripted<Wire.Space.Sbep.WirelessGyropod>( ent ) is { } gyropod ) { gyropod.SetPlayer( Wrap( Owner ) ); gyropod["owner"] = Wrap( Owner ); }
 		Env.SetPos( ent, PodPos( ent, trace ) );
 		ent.GetPhysicsObject()?.EnableMotion( false );
 		Env.Undo( "wirelessgyropod", new List<object> { ent } );
@@ -148,7 +156,7 @@ public sealed class WirelessGyropodTool : SbepTool
 		{
 			if ( IsClass( trace.Entity, "wireless_gyropod" ) )
 			{
-				gyro = Dev( trace.Entity ) as WirelessGyropod;
+				gyro = Scripted<Wire.Space.Sbep.WirelessGyropod>( trace.Entity ); // self.gyro = trace.Entity
 				Stage = 1;
 				return true;
 			}
@@ -157,7 +165,7 @@ public sealed class WirelessGyropodTool : SbepTool
 		}
 		if ( trace.Entity is { IsValid: true } v && v.IsVehicle() )
 		{
-			Chat( gyro != null && gyro.Link( v ) ? "Link successful!" : "Link failed!" );
+			Chat( gyro != null && gyro.Link( Wrap( v ) ) ? "Link successful!" : "Link failed!" );
 			gyro = null;
 			Stage = 0;
 			return true;

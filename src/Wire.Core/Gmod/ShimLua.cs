@@ -32,7 +32,7 @@ public static partial class Gmod
 }
 
 /// <summary>table.* of GMod. (A class of the shim named like the Lua library: translated files that have a field `table` call it as Wire.Gmod.table.)</summary>
-public static class table
+public static partial class table
 {
 	/// <summary>The values of a table in pairs() order.</summary>
 	public static IEnumerable<object?> Values( object? t )

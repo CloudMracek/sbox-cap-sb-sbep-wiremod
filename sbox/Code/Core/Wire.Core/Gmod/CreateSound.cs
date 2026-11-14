@@ -21,6 +21,8 @@ public sealed class CSoundPatch
 	public void SetSoundLevel( double level ) { SoundLevel = level; Ent.World.RaiseSoundPatch( this, "level" ); }
 	public void ChangePitch( double pitch, double delta = 0 ) { Pitch = pitch; Ent.World.RaiseSoundPatch( this, "pitch" ); }
 	public void ChangeVolume( double volume, double delta = 0 ) { Volume = volume; Ent.World.RaiseSoundPatch( this, "volume" ); }
+	/// <summary>CSoundPatch:FadeOut(seconds): the sound fades out and stops. GAP: the patch reports the action "fadeout"; the engine layer fades the loop.</summary>
+	public void FadeOut( double seconds ) { Playing = false; Ent.World.RaiseSoundPatch( this, "fadeout" ); }
 	public bool IsPlaying() => Playing;
 }
 

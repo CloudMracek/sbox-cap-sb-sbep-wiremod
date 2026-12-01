@@ -230,6 +230,8 @@ public static partial class derma
 	/// <summary>derma.DefineControl(name, description, PANEL, base).</summary>
 	public static void DefineControl( string name, string description, Func<Panel> panel, string @base ) => vgui.Register( name, panel );
 	/// <summary>derma.SkinHook(strType, strName, panel, w, h): Skin[strType .. strName](Skin, panel, w, h) of the panel's skin.</summary>
+	/// <summary>derma.SkinHook(type, name, panel) with no size: w and h are nil (the Layout hooks; the default skin has none).</summary>
+	public static void SkinHook( string type, string name, Panel panel ) => SkinHook( type, name, panel, 0, 0 );
 	public static void SkinHook( string type, string name, Panel panel, double w, double h )
 	{
 		ClientDraw.Log( $"derma.SkinHook({type},{name},{panel.Class},{w},{h})" );

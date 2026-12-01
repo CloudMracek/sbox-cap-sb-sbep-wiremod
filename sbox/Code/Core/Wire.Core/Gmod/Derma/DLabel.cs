@@ -25,7 +25,7 @@ public class DLabel : Panel
 	// AccessorFunc( PANEL, "m_bDoubleClicking", "DoubleClickingEnabled", FORCE_BOOL )
 	// AccessorFunc( PANEL, "m_bAutoStretchVertical", "AutoStretchVertical", FORCE_BOOL )
 	// AccessorFunc( PANEL, "m_bIsMenuComponent", "IsMenu", FORCE_BOOL )
-	public bool m_bDoubleClicking, m_bAutoStretchVertical, m_bIsMenuComponent;
+	public bool m_bDoubleClicking, m_bAutoStretchVertical; // m_bIsMenuComponent: Panel.m_bIsMenuComponent
 
 	// AccessorFunc( PANEL, "m_bBackground", "PaintBackground", FORCE_BOOL ) -- Panel.m_bBackground
 	// AccessorFunc( PANEL, "m_bBackground", "DrawBackground", FORCE_BOOL ) -- deprecated, see line above
@@ -328,7 +328,15 @@ public class DLabel : Panel
 		Toggle();
 	}
 
-	public void CallDoRightClick() => DoRightClick?.Invoke( this );
+	/// <summary>self:DoRightClick(): the instance's DoRightClick when a script set one, PANEL:DoRightClick of the control otherwise (nil on DLabel).</summary>
+	public void CallDoRightClick()
+	{
+		if ( DoRightClick != null ) DoRightClick( this );
+		else PanelDoRightClick();
+	}
+
+	/// <summary>PANEL:DoRightClick() of the control: DLabel has none.</summary>
+	public virtual void PanelDoRightClick() { }
 
 	public void CallDoMiddleClick() => DoMiddleClickFn?.Invoke( this );
 

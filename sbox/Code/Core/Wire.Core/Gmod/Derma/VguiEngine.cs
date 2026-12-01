@@ -22,11 +22,14 @@ public static class VguiEngine
 	/// <summary>The panel the cursor is over (vgui.GetHoveredPanel()).</summary>
 	public static Panel? Hovered => hovered;
 
-	/// <summary>The roots bottom to top: the panels that are not popups, then the popups in the order they came to the front.</summary>
+	/// <summary>
+	/// The top level panels bottom to top: the roots that are not popups, then the popups (a popup with a parent too, see Panel.MakePopup) in the order
+	/// they came to the front, then the ones drawn on top (SetDrawOnTop).
+	/// </summary>
 	public static Panel[] DrawOrder()
 	{
 		var roots = vgui.LiveRoots();
-		return roots.Where( p => !p.Popup ).Concat( roots.Where( p => p.Popup ) ).ToArray();
+		return roots.Where( p => !p.DrawOnTop && !p.Popup ).Concat( roots.Where( p => !p.DrawOnTop && p.Popup ) ).Concat( roots.Where( p => p.DrawOnTop ) ).ToArray();
 	}
 
 	/// <summary>A popup with mouse input is visible: the cursor shows (gui.EnableScreenClicker of MakePopup).</summary>
@@ -64,7 +67,7 @@ public static class VguiEngine
 		p.AnimationThink?.Invoke( p );
 		if ( p.IsRemoved ) return; // SetTerm ran out
 		p.RunThink();
-		foreach ( var c in p.Children.ToArray() ) ThinkTree( c );
+		foreach ( var c in p.Children.ToArray() ) if ( !c.Popup ) ThinkTree( c ); // a popup child is a top level panel of its own
 	}
 
 	static void LayoutTree( Panel p )
@@ -76,7 +79,7 @@ public static class VguiEngine
 			Dock( p );
 			p.RunLayout();
 		}
-		foreach ( var c in p.Children.ToArray() ) LayoutTree( c );
+		foreach ( var c in p.Children.ToArray() ) if ( !c.Popup ) LayoutTree( c );
 	}
 
 	/// <summary>
@@ -133,6 +136,7 @@ public static class VguiEngine
 		for ( var i = p.Children.Count - 1; i >= 0; i-- )
 		{
 			var c = p.Children[i];
+			if ( c.Popup ) continue;
 			if ( IsWithinTraverse( c, x - c.X, y - c.Y ) is { } hit ) return hit;
 		}
 		return p.MouseInput ? p : null;
@@ -146,7 +150,7 @@ public static class VguiEngine
 
 	static Panel Root( Panel p )
 	{
-		while ( p.Parent != null ) p = p.Parent;
+		while ( p.Parent != null && !p.Popup ) p = p.Parent;
 		return p;
 	}
 

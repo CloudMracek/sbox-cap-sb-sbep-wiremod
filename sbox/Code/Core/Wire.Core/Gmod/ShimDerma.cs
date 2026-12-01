@@ -51,13 +51,13 @@ public partial class Panel
 	/// <summary>DFrame:SetSizable(b).</summary>
 	public void SetSizable( bool b ) => Sizable = b;
 	/// <summary>Panel:SetKeyBoardInputEnabled(b).</summary>
-	public void SetKeyBoardInputEnabled( bool b ) => KeyboardInput = b;
+	public void SetKeyBoardInputEnabled( bool b ) => SetKeyboardInputEnabled( b );
 	/// <summary>Panel:GetPos().</summary>
 	public (double X, double Y) GetPos() => GetPosFn != null ? GetPosFn( this ) : (X, Y);
 	/// <summary>Panel:LocalToScreen(x, y): the offsets of the parents added.</summary>
 	public (double X, double Y) LocalToScreen( double x, double y )
 	{
-		for ( var p = this; p != null; p = p.Parent ) { x += p.X; y += p.Y; }
+		for ( var p = this; p != null; p = p.Popup ? null : p.Parent ) { x += p.X; y += p.Y; } // a popup's position is on the screen (see MakePopup)
 		return (x, y);
 	}
 
@@ -164,51 +164,29 @@ public partial class Panel
 	}
 }
 
-/// <summary>The Derma menu of DermaMenu() (DMenu): AddOption(name, fn), Open(x, y), the options the engine layer shows and clicks.</summary>
-public class DMenu : Panel
-{
-	public readonly List<(string Text, Action Fn)> Options = new();
-	public double MinimumWidth;
-	public DMenu() { Class = "DMenu"; }
-	/// <summary>DMenu:AddOption(name, fn).</summary>
-	public Panel AddOption( string text, Action fn ) { Options.Add( (text, fn) ); var p = new Panel { Class = "DMenuOption", Text = text }; p.SetParent( this ); return p; }
-	/// <summary>DMenu:SetMinimumWidth(w).</summary>
-	public void SetMinimumWidth( double w ) => MinimumWidth = w;
-	/// <summary>DMenu:Open(x, y, skipanimation, ownerpanel): a root at the screen position.</summary>
-	public void Open( double x, double y, bool skipAnimation, Panel? owner ) { X = x; Y = y; Visible = true; vgui.AddRoot( this ); }
-	/// <summary>DMenu:ChildCount() / GetChild(num) (1 based, the canvas children) / ClearHighlights() / HighlightItem(item) / SetMaxHeight(h).</summary>
-	public int ChildCount() => Children.Count;
-	public Panel? GetChild( double num ) => num >= 1 && num <= Children.Count && num == Math.Floor( num ) ? Children[(int)num - 1] : null;
-	public Panel? Highlighted;
-	public void ClearHighlights() => Highlighted = null;
-	public void HighlightItem( Panel item ) => Highlighted = item;
-	public double MaxHeight;
-	public void SetMaxHeight( double h ) => MaxHeight = h;
-	/// <summary>The engine layer: the user picked option <paramref name="i"/> (0 based); DMenuOption:DoClick runs the function, then the menu closes.</summary>
-	public void UserChose( int i )
-	{
-		if ( i < 0 || i >= Options.Count ) return;
-		var fn = Options[i].Fn;
-		Remove();
-		fn();
-	}
-}
-
 public static partial class vgui
 {
-	[ThreadStatic] static Panel? keyboardFocus;
+	[ThreadStatic] static Panel? keyboardFocus, popupFocusRequest;
 	/// <summary>vgui.GetKeyboardFocus(). A text entry that loses it hears TextEntry::OnKillFocus (its Lua OnLoseFocus).</summary>
 	public static Panel? KeyboardFocus
 	{
-		get => keyboardFocus;
+		get
+		{
+			// the focus a popup asked for (MakePopup) goes to it if it still takes keyboard input
+			if ( popupFocusRequest is { } r ) { popupFocusRequest = null; if ( !r.Removed && r.KeyboardInput ) KeyboardFocus = r; }
+			return keyboardFocus;
+		}
 		set
 		{
+			popupFocusRequest = null;
 			var old = keyboardFocus;
 			keyboardFocus = value;
 			if ( old != value && old is DTextEntry te && !te.IsRemoved ) te.CallOnLoseFocus();
 		}
 	}
 	public static Panel? GetKeyboardFocus() => KeyboardFocus;
+	/// <summary>Panel:MakePopup() asks for the focus; settled on the next read of <see cref="KeyboardFocus"/>.</summary>
+	internal static void RequestPopupFocus( Panel p ) => popupFocusRequest = p;
 
 	/// <summary>The panels without a parent the engine layer draws (vgui.Create(cls) with no parent, DermaMenu, MakePopup), in creation order.</summary>
 	/// <summary>The root panels of this machine (the client world runs on its thread, as the engine layer's frame does).</summary>
@@ -249,14 +227,6 @@ public partial class Panel
 {
 	/// <summary>PANEL:Paint(w, h) with the Lua's return value (true: the skin does not paint). The default calls <see cref="DoPaint"/>.</summary>
 	public virtual bool PaintPanel( double w, double h ) { DoPaint( w, h ); return false; }
-}
-
-public static partial class Gmod
-{
-	/// <summary>DermaMenu(): a DMenu root.</summary>
-	public static DMenu DermaMenu() => new();
-	/// <summary>DermaMenu(keepOpen, parent). GAP: the stand-in DMenu is a root whatever the parent; dmenu.lua is not ported yet.</summary>
-	public static DMenu DermaMenu( bool keepOpen, Panel? parent ) => new();
 }
 
 // ---- DListView / DListView_Column / DListView_Line / DLabel bits of the stargate address list ----

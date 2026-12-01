@@ -53,8 +53,19 @@ public partial class Panel
 	public void SetVisible( bool b ) { if ( SetVisibleFn != null ) SetVisibleFn( this, b ); else Visible = b; }
 	public void SetDraggable( bool b ) => Draggable = b;
 	public virtual void ShowCloseButton( bool b ) => CloseButton = b;
-	/// <summary>Panel:MakePopup(): a popup; SetMouseInputEnabled(true) and SetKeyboardInputEnabled(true), and it takes the focus.</summary>
-	public void MakePopup() { Popup = true; MouseInput = true; KeyboardInput = true; RequestFocus(); }
+	/// <summary>
+	/// Panel:MakePopup(): a popup; SetMouseInputEnabled(true) and SetKeyboardInputEnabled(true), it comes to the front and asks for the focus. A popup is
+	/// its own top level panel even with a parent (DMenu:Open of a sub menu parented to its DMenuOption): it is a root entry, its X / Y are screen
+	/// coordinates. Inferred from DMenu:Open (it sets screen coordinates unless the parent is modal), not from the engine source. The focus request is
+	/// settled when the focus is next read (vgui2 works the key focus out once a frame): DMenu:Open turns the keyboard input off again right after, and
+	/// the text entry that had the focus never loses it (the autocomplete menu of DTextEntry).
+	/// </summary>
+	public void MakePopup()
+	{
+		Popup = true; MouseInput = true; KeyboardInput = true;
+		lock ( vgui.Roots ) { vgui.Roots.Remove( this ); vgui.Roots.Add( this ); }
+		vgui.RequestPopupFocus( this );
+	}
 	public void SetMouseInputEnabled( bool b ) => MouseInput = b;
 	/// <summary>
 	/// Panel:SetParent(parent): the panel leaves its old parent (or the roots) and goes last under the new one; the parent hears PANEL:OnChildAdded(child).
@@ -63,6 +74,7 @@ public partial class Panel
 	/// </summary>
 	public void SetParent( Panel p )
 	{
+		if ( Parent == p ) return; // vgui2 VPanel::SetParent: the same parent changes nothing (inferred)
 		if ( Parent != null ) Parent.Children.Remove( this );
 		else vgui.RemoveRoot( this );
 		Parent = p;
@@ -98,13 +110,13 @@ public partial class Panel
 	public void Remove()
 	{
 		if ( Removed ) return;
-		Removed = true;
 		CallOnRemove( this );
 		Parent?.Children.Remove( this );
 	}
 	/// <summary>The panel and the panels under it are deleted: PANEL:OnRemove of each.</summary>
 	static void CallOnRemove( Panel p )
 	{
+		p.Removed = true; // the children go with the panel (IsValid is false for them too)
 		p.OnRemove();
 		foreach ( var c in p.Children.ToArray() ) CallOnRemove( c );
 	}
@@ -132,6 +144,9 @@ public static partial class vgui
 		"DScrollBarGrip" => new DScrollBarGrip(),
 		"DVScrollBar" => new DVScrollBar(),
 		"DScrollPanel" => new DScrollPanel(),
+		"DMenu" => new DMenu(),
+		"DMenuOption" => new DMenuOption(),
+		"DMenuOptionCVar" => new DMenuOptionCVar(),
 		"DTextEntry" => new DTextEntry(),
 		"DFrame" => new DFrame(),
 		_ => new Panel(),

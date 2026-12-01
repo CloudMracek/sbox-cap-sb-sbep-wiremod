@@ -234,7 +234,7 @@ public class DMultiChoice : Panel
 		for ( var n = 0; n < Choices.Count; n++ )
 		{
 			var k = n + 1; var v = Choices[n];
-			Menu.AddOption( v, () => ChooseOption( v, k ) );
+			Menu.AddOption( v, _ => ChooseOption( v, k ) );
 		}
 
 		var (x, y) = LocalToScreen( 0, GetTall() );

@@ -40,6 +40,7 @@ public sealed class GateClient
 		gw.ForwardConCommand = ( cmd, args ) => ConCommandToServer?.Invoke( cmd, args );
 		gw.OnNet += ( name, target, args ) => { if ( target == null ) NetToServer?.Invoke( name, NetWire.Encode( args ) ); };
 		DTextEntry.Register(); // the file level of garrysmod/lua/vgui/dtextentry.lua (GMod loads its vgui folder before the addons)
+		Wire.Gmod.Gmod.RegisterDermaMenus(); // the file level of garrysmod/lua/derma/derma_menus.lua
 		StargateMenus.Load(); // the file level of lua/stargate/vgui/stargatemenus.lua (and vgui/init.lua)
 	}
 

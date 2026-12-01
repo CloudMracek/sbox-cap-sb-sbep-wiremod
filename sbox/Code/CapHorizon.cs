@@ -253,9 +253,7 @@ public sealed partial class CapVisual
 		if ( Open && t >= delay && !idleStarted )
 		{
 			idleStarted = true;
-			loop?.Stop( 0.2f );
-			loop = CapSound.Play( "stargate/wormhole_loop.wav", WorldPosition, 0.6f );
-			if ( loop.IsValid() ) { loop.Parent = GameObject; loop.FollowParent = true; }
+			// the idle loop is the CreateSound(e, Sounds.Idle) of the translated event_horizon (CapFx "loop:")
 			if ( !Inbound ) CapScreenFx.Shake( WorldPosition, 2f, 2.5f, 3f, 1000f );
 		}
 		bool lit = Open ? t >= delay : closeT < 2f;

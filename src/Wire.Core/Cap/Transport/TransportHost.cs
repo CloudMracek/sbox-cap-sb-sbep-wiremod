@@ -191,9 +191,12 @@ public sealed class TransportHost
 
 	void OnEmitSound( Entity e, string path, double level, double pitch )
 	{
-		// ENT:EmitSound(self.Sound, ...) of the Atlantis transporter at both ends: the energy flash and the sound of CapFx "atl_start".
-		if ( e is AtlantisTransporter && owners.TryGetValue( e, out var d ) && path.EndsWith( "atlantis_transport.wav", StringComparison.OrdinalIgnoreCase ) )
-			CapFxBus.For( world ).Raise( d, "atl_start", e.GetPos() );
+		// ENT:EmitSound of the Atlantis transporter: the sound with the path and pitch of the Lua ("snd:"), and at both ends of a transport the energy flash of CapFx "atl_start".
+		if ( e is AtlantisTransporter && owners.TryGetValue( e, out var d ) )
+		{
+			CapFxBus.For( world ).Raise( d, "snd:" + path, e.GetPos(), default, pitch / 100 );
+			if ( path.EndsWith( "atlantis_transport.wav", StringComparison.OrdinalIgnoreCase ) ) CapFxBus.For( world ).Raise( d, "atl_start", e.GetPos() );
+		}
 	}
 
 	Vec3? asgardFrom;

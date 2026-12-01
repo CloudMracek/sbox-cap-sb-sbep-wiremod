@@ -179,4 +179,26 @@ public class GateClientTests
 		Assert.Equal( 3, back.AnimSeq );
 		Assert.Equal( s.Encode(), back.Encode() );
 	}
+
+	[Fact]
+	public void TheDhdDrawsItsDialledGlyphsIn3D2D()
+	{
+		// dhd_base/cl_init.lua ENT:Draw: every symbol of ADDRESS is drawn with cam.Start3D2D + draw.SimpleText(v.button, "DHD_font", 0, 0, color, 1, 1)
+		var r = new Rig();
+		r.Ply.Infos["cl_dhd_letters"] = "1";
+		var dhd = r.Host.EntityOf( r.Dhd )!;
+		dhd.SetNetworkedString( "ADDRESS", "A,B,C" );
+		dhd.SetNetworkedInt( "DHD_LETTERS", 1 );
+		r.Sync( r.Dhd, r.ED );
+		r.Frame();
+		var calls = r.Client.RenderCalls;
+		var texts = calls.Where( c => c.Name == "SimpleText" ).Select( c => c.Text ).ToList();
+		Assert.Equal( new[] { "A", "B", "C" }, texts );
+		Assert.All( calls.Where( c => c.Name == "SimpleText" ), c => Assert.Equal( "DHD_font", c.Font ) );
+		var i = calls.ToList().FindIndex( c => c.Name == "SimpleText" );
+		Assert.Equal( "Start3D2D", calls[i - 1].Name );
+		Assert.Equal( 0.05, calls[i - 1].W );
+		Assert.Equal( "End3D2D", calls[i + 1].Name );
+		Assert.Equal( 60, calls[i].Color.A ); // a dialled button: Color(255,255,255,60)
+	}
 }

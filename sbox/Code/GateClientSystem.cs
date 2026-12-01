@@ -116,6 +116,11 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 				case "DrawSprite":
 					ShowSprite( sprite++, c );
 					break;
+				case "Start3D2D": plane = c; break;
+				case "End3D2D": plane = null; break;
+				case "SimpleText":
+					if ( plane != null ) Text3D2D( plane, c );
+					break;
 			}
 		}
 		for ( int i = sprite; i < sprites.Count; i++ ) if ( sprites[i].IsValid() ) sprites[i].GameObject.Enabled = false;
@@ -195,6 +200,29 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 		sp.Sprite = Sprite.FromTexture( SpriteTexture( c.Material ) );
 		sp.Size = new Vector2( (float)c.W, (float)c.H );
 		sp.Color = new Color( (float)( c.Color.R / 255 ), (float)( c.Color.G / 255 ), (float)( c.Color.B / 255 ), (float)( c.Color.A / 255 ) );
+	}
+
+	RenderCall plane;
+
+	/// <summary>
+	/// draw.SimpleText inside cam.Start3D2D(pos, ang, scale) (the DHD glyphs of dhd_base/cl_init.lua ENT:Draw): the text is drawn at its point of the plane
+	/// (x along ang:Forward, y along -ang:Right, both times scale), the font size times scale high.
+	/// GAP: S&amp;box has no 3D2D context; the text is a screen label at the projected point, facing the camera instead of lying on the plane, and
+	/// the additive flag of the font is not applied.
+	/// </summary>
+	void Text3D2D( RenderCall plane, RenderCall c )
+	{
+		if ( Scene.Camera is not { } cam ) return;
+		var rot = SboxConvert.Rot( new Ang( plane.B.X, plane.B.Y, plane.B.Z ) );
+		var scale = (float)plane.W;
+		var p = SboxConvert.ToS( plane.A ) + rot.Forward * (float)c.A.X * scale - rot.Right * (float)c.A.Y * scale;
+		var size = surface.Fonts.TryGetValue( c.Font ?? "", out var f ) && f.TryGetValue( "size", out var s ) && s is double d ? (float)d : 16f;
+		var sp = cam.PointToScreenPixels( p, out var behind );
+		var depth = Vector3.Dot( p - cam.WorldPosition, cam.WorldRotation.Forward );
+		if ( behind || depth <= 0 ) return;
+		float focal = Screen.Width / (2 * MathF.Tan( cam.FieldOfView * MathF.PI / 360f ));
+		var col = new Color( (float)( c.Color.R / 255 ), (float)( c.Color.G / 255 ), (float)( c.Color.B / 255 ), (float)( c.Color.A / 255 ) );
+		DhdGlyphHud.Add( (sp, size * scale * focal / depth), c.Text ?? "", col, false );
 	}
 
 	/// <summary>DynamicLight(index): a point light per index that lives to its DieTime and shrinks by Decay per second.</summary>

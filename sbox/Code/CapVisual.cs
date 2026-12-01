@@ -144,7 +144,6 @@ public sealed partial class CapVisual : Component
 		switch ( Kind )
 		{
 			case nameof( CapKind.Gate ): GateTick(); break;
-			case nameof( CapKind.Dhd ): DhdTick(); break;
 			case nameof( CapKind.Rings ): RingsTick(); break;
 			case nameof( CapKind.RingPanel ): PanelTick(); break;
 		}
@@ -158,25 +157,19 @@ public sealed partial class CapVisual : Component
 
 	void GateTick()
 	{
-		// the ring of sg1 / infinity / movie rolls with Sounds.Slow (sg_ring event); the other classes keep the generic roll
-		if ( Active && !wasActive && !Inbound ) { everOpened = false; if ( !RingClass ) Snd( "stargate/gate_roll.mp3" ); }
+		// the sounds of the gate (roll, open, close, fail) are the EmitSound / CreateSound calls of the translated stargate and event_horizon (CapFx "snd:" / "loop:")
 		lastChevron = Chevron;
 		if ( Open && !wasOpen )
 		{
-			Snd( "stargate/gate_open.mp3" );
 			sinceOpen = 0;
 			everOpened = true;
 			idleStarted = false; kawooshStarted = false; backStarted = false;
 		}
 		else if ( !Open && wasOpen )
 		{
-			Snd( "stargate/gate_close.mp3" );
 			sinceClose = 0;
 			collapseSeeded = false;
-			loop?.Stop( 0.3f );
-			loop = null;
 		}
-		if ( !Active && wasActive && !wasOpen && !everOpened && !Open ) Snd( RingClass ? "stargate/dial_fail_sg1.mp3" : "stargate/dial_fail.mp3" );
 		wasActive = Active; wasOpen = Open;
 	}
 

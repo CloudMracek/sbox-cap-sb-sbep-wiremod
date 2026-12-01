@@ -10,7 +10,8 @@ namespace Wire.Gmod;
 // <see cref="GmodWorld"/>); the engine layer draws what was recorded each frame. Nothing here pretends to draw.
 
 /// <summary>One immediate mode call (render.DrawBeam, render.DrawSprite, Entity:DrawModel) the engine layer replays.</summary>
-public sealed record RenderCall( string Name, MaterialRef? Material, MaterialRef? Override, Vec3 A, Vec3 B, double W, double H, double TexStart, double TexEnd, WireColor Color, Entity? Entity );
+/// <remarks>Text and Font are the string arguments of draw.SimpleText.</remarks>
+public sealed record RenderCall( string Name, MaterialRef? Material, MaterialRef? Override, Vec3 A, Vec3 B, double W, double H, double TexStart, double TexEnd, WireColor Color, Entity? Entity, string? Text = null, string? Font = null );
 
 /// <summary>DynamicLight(index): the light table (dlight.Pos, .r .g .b, .Brightness, .Decay, .Size, .DieTime).</summary>
 public sealed class DLight

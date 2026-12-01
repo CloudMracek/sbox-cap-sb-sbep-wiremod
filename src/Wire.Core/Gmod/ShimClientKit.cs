@@ -214,8 +214,17 @@ public static partial class cam
 {
 	public static void Start2D() => ClientDraw.Log( "cam.Start2D()" );
 	public static void End2D() => ClientDraw.Log( "cam.End2D()" );
-	public static void Start3D2D( Vec3 pos, Ang ang, double scale ) => ClientDraw.Log( $"cam.Start3D2D({pos},{ang},{scale})" );
-	public static void End3D2D() => ClientDraw.Log( "cam.End3D2D()" );
+	/// <summary>cam.Start3D2D(pos, ang, scale): recorded (A = pos, B = the angle as p y r, W = scale); the engine layer draws the 2D calls up to End3D2D on that plane.</summary>
+	public static void Start3D2D( Vec3 pos, Ang ang, double scale )
+	{
+		ClientDraw.Log( $"cam.Start3D2D({pos},{ang},{scale})" );
+		GmodWorld.CurrentOrNull?.RaiseRender( new RenderCall( "Start3D2D", null, null, pos, new Vec3( ang.P, ang.Y, ang.R ), scale, 0, 0, 0, new WireColor( 255, 255, 255, 255 ), null ) );
+	}
+	public static void End3D2D()
+	{
+		ClientDraw.Log( "cam.End3D2D()" );
+		GmodWorld.CurrentOrNull?.RaiseRender( new RenderCall( "End3D2D", null, null, Vec3.Zero, Vec3.Zero, 0, 0, 0, 0, new WireColor( 255, 255, 255, 255 ), null ) );
+	}
 }
 
 public static partial class surface

@@ -81,29 +81,11 @@ public sealed partial class CapVisual
 			case "bolt_shield": BoltEnd( id, a, true ); break;
 			case "tracer": Tracer( a, b ); break;
 			case "shield_hit": ShieldHitFx( a, b, f ); break;
-			case "shield_engage": CapSound.Play( "shields/shield_engage.mp3", WorldPosition, 0.9f, Rand( 0.9f, 1.1f ) ); break;
-			case "shield_disengage": CapSound.Play( "shields/shield_disengage.mp3", WorldPosition, 0.9f, Rand( 0.9f, 1.1f ) ); break;
-			case "shield_fail": CapSound.Play( "button/ring_button2.mp3", WorldPosition, 0.8f, 0.8f ); break;
-			case "shield_depleted": CapSound.Play( "shields/shield_disengage.mp3", WorldPosition, 1f, 0.7f ); break;
-			case "atl_start": CapSound.Play( "tech/atlantis_transport.wav", WorldPosition ); Flash( WorldPosition + Vector3.Up * 60, 160, new Color( 0.6f, 0.85f, 1f ), 1.4f ); break;
-			case "eh_tp": if ( Scene.Camera is { } cam && (cam.WorldPosition - a).Length < 250 ) CapScreenFx.Teleport(); break;
-			case "eh_enter": EnterEffect( a, f, id, b.x > 0 ); break;
-			case "sg_super": SuperSegments( 0 ); CapSound.Play( "stargate/supergate/supergate.wav", WorldPosition, 1f ); break;
-			case "sg_segment": SuperSegments( id ); break;
-			case "sg_ring": RingSound( f ); break;
-			case "sg_ringstop": RingSoundStop(); break;
-			case "sg_ringpitch": RingSoundPitch( f ); break;
-			case "sg_chev9": CapSound.Play( "stargate/universe/fail3.wav", WorldPosition, 1f, 1.08f ); break;
-			case "dhd_snd": DhdSound( id == 1 ); break;
-			case "sg_chev":
-				// ChevronSound: slow dial chevron / chevron2, DHD (fast) chevron_dhd, lock chevron_lock, inbound chevron_incoming; pitch 97..104
-				CapSound.Play( f switch { 1 => "stargate/chevron_dhd.mp3", 2 => "stargate/chevron_lock.mp3", 3 => "stargate/chevron_incoming.mp3", 5 => Game.Random.Int( 1, 2 ) == 1 ? "stargate/sgc_chevron.mp3" : "stargate/sgc_chevron2.mp3", 6 => Game.Random.Int( 1, 3 ) switch { 1 => "stargate/sg1/lock.mp3", 2 => "stargate/sg1/lock_2.mp3", _ => "stargate/sg1/lock_3.mp3" }, 4 => $"stargate/chevron/chev_usual_{Game.Random.Int( 1, 7 )}.wav", _ => Game.Random.Int( 1, 2 ) == 1 ? "stargate/chevron.mp3" : "stargate/chevron2.mp3" }, WorldPosition, 1f, Game.Random.Float( 0.97f, 1.04f ) );
-				break;
+			case "atl_start": Flash( WorldPosition + Vector3.Up * 60, 160, new Color( 0.6f, 0.85f, 1f ), 1.4f ); break;
 			case "asgard_tp": AsgardFx( a, b ); break;
 			// the sounds the translated Lua emits (Entity:EmitSound): "snd:<path>", f = pitch / 100
 			// CSoundPatch of the translated Lua (CreateSound): "loop:<action>:<path>", f = pitch / 100
-			// GAP: only the irises play them; the loops of the gates are still those of GateTick (hand written), playing both would double them
-			case var n when n.StartsWith( "loop:" ): if ( Kind == nameof( CapKind.Iris ) ) SoundPatch( n, f ); break;
+			case var n when n.StartsWith( "loop:" ): SoundPatch( n, f ); break;
 			case var n when n.StartsWith( "snd:" ): CapSound.Play( n.Substring( 4 ), WorldPosition, 1f, f ); break;
 			case "ring_core": Flash( a, 600, new Color( 244 / 255f, 247 / 255f, 172 / 255f ), 1.0f, 1f ); break; // util.Effect("transportcore")
 			case var n when n.StartsWith( "ringmat:" ): RingMaterial( n ); break; // ring_ring:ChangeMaterial

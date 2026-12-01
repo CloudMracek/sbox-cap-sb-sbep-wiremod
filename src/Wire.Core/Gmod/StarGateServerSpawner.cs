@@ -849,8 +849,8 @@ public static partial class StarGate
 
 		/// <summary>
 		/// The file level of spawner.lua (Init, the console commands and the net strings), run when the file loads.
-		/// GAP: the S&amp;box engine layer stands no device for an entity a script makes with ents.Create, so a spawned gate would exist only in
-		/// the shim (dialable, not drawn); nothing calls this in play until that layer does.
+		/// The engine layer stands a device on a spawned gate, DHD or iris (WireWorld.SpawnDevice, GateHost.AdoptScripted); WireSystem calls this on
+		/// the host. GAP: rings, ramps, transporters and the other classes the spawner makes have no engine entity yet (only gates, DHDs and irises).
 		/// </summary>
 		public static void Register()
 		{

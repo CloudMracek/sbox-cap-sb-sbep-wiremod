@@ -55,12 +55,23 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 		// Entity, ranger, find and server gates see the scene through this (host only, like the gates).
 		game = new SboxGameWorld( scene ) { Clock = () => World.CurTime };
 		World.Game = game;
+		World.SpawnDevice = ScriptedDevices.Stand;
 		Listen( Stage.StartFixedUpdate, 20, Tick, "WireTick" );
 	}
+
+	bool gateSpawnerLoaded;
 
 	void Tick()
 	{
 		if ( !Networking.IsHost ) return;
+		if ( !gateSpawnerLoaded )
+		{
+			// lua/stargate/server/spawner.lua is loaded with the map: the gates of the map file spawn two seconds later
+			gateSpawnerLoaded = true;
+			Wire.Cap.Stargate.GateHost.For( World );
+			Wire.Gmod.GmodWorld.For( World ).Enter();
+			Wire.Gmod.StarGate.GateSpawner.Register();
+		}
 		PollHolds();
 		PollPlayers();
 		PollWeapons();

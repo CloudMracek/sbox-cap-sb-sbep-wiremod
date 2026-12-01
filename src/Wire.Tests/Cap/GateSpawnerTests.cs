@@ -90,6 +90,32 @@ public class GateSpawnerTests
 	}
 
 	[Fact]
+	public void TheEngineStandsADeviceOnEachSpawnedGateAndTheLuaEntityKeepsItsChildren()
+	{
+		var r = new Rig();
+		var made = new System.Collections.Generic.List<Wire.Entities.CapEntityDevice>();
+		r.W.SpawnDevice = ( cls, pos, ang ) =>
+		{
+			var d = (Wire.Entities.CapEntityDevice)Wire.Entities.EntityRegistry.Create( r.W, cls )!;
+			var fe = (FakeEntity)r.Game.EntityOf( d )!;
+			fe.Pos = pos; fe.Yaw = ang.Y; r.Game.All.Add( fe );
+			made.Add( d );
+			return d;
+		};
+		StarGate.GateSpawner.InitialSpawn();
+		r.Run( 3 );
+		var gates = ents.FindByClass( "stargate_*" ).OfType<StargateBase>().ToList();
+		Assert.Equal( 3, gates.Count );
+		Assert.All( gates, g => Assert.NotNull( g.Backing ) );
+		Assert.Equal( 6, made.Count ); // three gates and three DHDs
+		var dark = gates.Single( g => g.GetGateAddress() == "DARKCH" );
+		var host = GateHost.For( r.W );
+		Assert.Same( dark, host.EntityOf( host.OwnerOf( dark )! ) );
+		Assert.Equal( "DARKCH", host.OwnerOf( dark )!.GateAddr ); // the device publishes what the Lua entity holds
+		Assert.True( dark.Chevron.Skip( 1 ).Any( c => c != null ) ); // the chevrons the Lua made are still its children
+	}
+
+	[Fact]
 	public void AutoRespawnBringsARemovedGateBack()
 	{
 		var r = new Rig();

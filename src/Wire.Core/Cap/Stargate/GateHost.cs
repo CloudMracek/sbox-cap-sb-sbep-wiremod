@@ -289,8 +289,34 @@ public sealed class GateHost
 	{
 		if ( !Live ) return;
 		gw.Enter();
+		AdoptScripted();
 		Sync();
 		Publish();
+	}
+
+	/// <summary>The classes a script's ents.Create makes that this host stands a device on (the SpawnFunction tail of Make is the spawn menu's, not theirs).</summary>
+	static readonly HashSet<string> Scripted = new()
+	{
+		"stargate_sg1", "stargate_atlantis", "stargate_infinity", "stargate_movie", "stargate_orlin", "stargate_supergate", "stargate_tollan", "stargate_universe",
+		"stargate_iris", "goauld_iris", "dhd_sg1", "dhd_atlantis", "dhd_city", "dhd_concept", "dhd_infinity", "dhd_universe",
+	};
+
+	/// <summary>
+	/// A gate, DHD or iris a script made with ents.Create (the gatespawner) has no engine entity: the engine layer stands one with a device at its pose
+	/// (<see cref="WireWorld.SpawnDevice"/>) and the scripted entity stays the one the Lua made, with its children and timers. GAP: without that hook
+	/// (no engine) it stays in the shim, dialable and not drawn.
+	/// </summary>
+	void AdoptScripted()
+	{
+		if ( world.SpawnDevice is not { } stand ) return;
+		foreach ( var e in gw.All.ToList() )
+		{
+			if ( e.Backing != null || !e.Spawned || !e.IsValid() || e.GetParent() != null || owners.ContainsKey( e ) || !Scripted.Contains( e.ClassName ) ) continue;
+			if ( stand( e.ClassName, e.GetPos(), e.GetAngles() ) is not CapEntityDevice d || d.GameEntity is not { IsValid: true } ge ) continue;
+			gw.Adopt( e, ge );
+			scripted[d] = e; owners[e] = d;
+			Track( d );
+		}
 	}
 
 	/// <summary>Stands the scripted entity on every device that has an engine entity yet; carries the menu edits of the device into it.</summary>

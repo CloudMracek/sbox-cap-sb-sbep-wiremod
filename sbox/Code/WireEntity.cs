@@ -42,7 +42,13 @@ public abstract class WireEntity : Component
 	protected override void OnStart()
 	{
 		if ( !Networking.IsHost ) return;
-		Rebuild();
+		EnsureNode();
+	}
+
+	/// <summary>The node exists once (a script that spawns a device needs it at once, OnStart would only make it a frame later).</summary>
+	public void EnsureNode()
+	{
+		if ( Node == null ) Rebuild();
 	}
 
 	/// <summary>Recreates the node (e.g. after a gate's action changed). Links are dropped, as Setup does in GMod.</summary>

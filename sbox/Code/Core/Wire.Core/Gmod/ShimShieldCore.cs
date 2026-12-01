@@ -106,11 +106,15 @@ public partial class Entity
 	/// <summary>Player:SetViewEntity(ent): GAP, the view belongs to the engine layer, which reads this.</summary>
 	public Entity? ViewEntity;
 	public void SetViewEntity( Entity? e ) { ViewEntity = e; AsPlayer?.SetViewEntity( e?.Backing ); }
-	/// <summary>Player:ConCommand(line): the console command runs on the server (concommand.Add of the entity).</summary>
+	/// <summary>
+	/// Player:ConCommand(line): the line is split as the console does (whitespace, a "quoted" argument is one, the quotes go). On a client world a
+	/// command the client registered runs there; any other goes to the server (<see cref="GmodWorld.ForwardConCommand"/>, the engine layer's channel).
+	/// </summary>
 	public void ConCommand( string line )
 	{
-		var parts = line.Split( ' ', StringSplitOptions.RemoveEmptyEntries );
-		if ( parts.Length == 0 ) return;
+		var parts = GmodWorld.SplitCommand( line );
+		if ( parts.Count == 0 ) return;
+		if ( World.IsClient && !World.ClientConCommands.Contains( parts[0] ) && World.ForwardConCommand is { } fwd ) { fwd( parts[0], parts.Skip( 1 ).ToArray() ); return; }
 		World.RunConCommand( this, parts[0], parts.Skip( 1 ).ToArray() );
 	}
 	readonly Dictionary<string, int> counts = new();

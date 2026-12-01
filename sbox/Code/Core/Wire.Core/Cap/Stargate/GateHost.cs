@@ -174,9 +174,41 @@ public sealed class GateHost
 	bool menuOpened;
 	int? menuType;
 
-	/// <summary>net.Start("StarGate.VGUI.Menu") of the DHD / gate (the menu of the player who pressed use: WriteEntity, WriteInt(type, 8)).</summary>
+	/// <summary>
+	/// The network channel of the server: (world, name, the player or null for every client, true for a usermessage, the values as <see cref="NetWire"/> text).
+	/// The engine layer sends it to the machines; <see cref="GateClient.ReceiveNet"/> / <see cref="GateClient.ReceiveUmsg"/> read it there.
+	/// </summary>
+	public static event Action<WireWorld, string, IGamePlayer?, bool, string>? ToClients;
+
+	void Send( string name, Entity? ply, bool umsg, IReadOnlyList<object?> args )
+	{
+		if ( ToClients == null ) return;
+		// a message for an entity that is no player reaches nobody (net.Send(NULL))
+		IGamePlayer? target = null;
+		if ( ply != null && ( target = ply.Backing as IGamePlayer ) == null ) return;
+		ToClients( world, name, target, umsg, NetWire.Encode( args ) );
+	}
+
+	/// <summary>Player:ConCommand of a client: the command runs here as that player.</summary>
+	public void ClientConCommand( IGamePlayer ply, string cmd, string[] args )
+	{
+		gw.Enter();
+		gw.RunConCommand( gw.Wrap( ply ), cmd, args );
+		Publish();
+	}
+
+	/// <summary>net.SendToServer of a client: the net.Receive handler runs here with that player.</summary>
+	public void ClientNet( IGamePlayer ply, string name, string payload )
+	{
+		gw.Enter();
+		gw.ReceiveNet( name, gw.Wrap( ply ), NetWire.Decode( payload, GmodGlobals.Entity ) );
+		Publish();
+	}
+
+	/// <summary>net.Send / net.Broadcast: to the clients; "StarGate.VGUI.Menu" of the DHD / gate (WriteEntity, WriteInt(type, 8)) is also kept for the caller.</summary>
 	void OnNet( string name, Entity? ply, IReadOnlyList<object?> args )
 	{
+		Send( name, ply, false, args );
 		if ( name != "StarGate.VGUI.Menu" ) return;
 		menuOpened = true;
 		menuType = args.Count > 1 && args[1] is IConvertible c ? Convert.ToInt32( c ) : 0;
@@ -196,18 +228,23 @@ public sealed class GateHost
 		return menuOpened ? menuType ?? 0 : null;
 	}
 
-	/// <summary>ENT:Use of a DHD with the player aiming at <paramref name="button"/> (null: at nothing) (the +use key). True when the DHD sent the dial menu to the player.</summary>
-	public bool Use( CapEntityDevice dhd, IGamePlayer? ply, string? button )
+	/// <summary>
+	/// ENT:Use of a DHD (the +use key) with the player's eye trace meeting the DHD at <paramref name="hitLocal"/> (its local space; null: the player's
+	/// own eye trace). The Lua picks the button from it (ENT:GetCurrentButton). True when the DHD sent the dial menu to the player.
+	/// </summary>
+	public bool Use( CapEntityDevice dhd, IGamePlayer? ply, Vec3? hitLocal )
 	{
 		if ( DhdOf( dhd ) is not { } d || ply == null ) return false;
 		menuOpened = false;
 		gw.Enter();
 		var pl = gw.Wrap( ply );
-		var tbl = GetConVar( "stargate_group_system" ).GetBool() ? d.ChevronPositionsGroup : d.ChevronPositionsGalaxy;
-		var pos = button != null && tbl.TryGetValue( button, out var local ) ? d.LocalToWorld( local ) : d.GetPos() + new Vec3( 0, 0, 100000 );
 		var old = gw.EyeTrace;
-		// Player:GetEyeTrace() of the one using: the engine layer answers with the button the client picked
-		gw.EyeTrace = who => who == pl ? new TraceRes { Hit = true, HitPos = pos, StartPos = pl.GetShootPos(), Entity = d } : null;
+		// Player:GetEyeTrace() of the one using: the engine layer answers with the point of the DHD the client's aim met
+		if ( hitLocal is { } local )
+		{
+			var pos = d.LocalToWorld( local );
+			gw.EyeTrace = who => who == pl ? new TraceRes { Hit = true, HitPos = pos, StartPos = pl.GetShootPos(), Entity = d } : old?.Invoke( who );
+		}
 		try { d.Use( pl ); }
 		finally { gw.EyeTrace = old; }
 		Publish();
@@ -447,6 +484,7 @@ public sealed class GateHost
 
 	void OnUmsg( string name, Entity? ply, IReadOnlyList<object> args )
 	{
+		Send( name, ply, true, args );
 		// usermessages to the client (StarGate.DialMenuDHDClose, the teleport view effects ...): the engine layer shows them
 		if ( ply != null && DeviceOf( ply ) is null && scripted.Count > 0 )
 			CapFxBus.For( world ).Raise( scripted.Keys.First(), "umsg:" + name, ply.GetPos() );

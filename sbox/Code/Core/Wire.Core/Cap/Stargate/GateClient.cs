@@ -36,6 +36,34 @@ public sealed class GateClient
 		gw.EnableClientEffects();
 		if ( localPlayer != null ) gw.LocalPlayerProvider = () => gw.Wrap( localPlayer()! );
 		gw.OnEmitSound += ( e, path, level, pitch ) => Sound?.Invoke( e, path, level, pitch );
+		// Player:ConCommand / net.SendToServer of the client go to the server (the engine layer's channel)
+		gw.ForwardConCommand = ( cmd, args ) => ConCommandToServer?.Invoke( cmd, args );
+		gw.OnNet += ( name, target, args ) => { if ( target == null ) NetToServer?.Invoke( name, NetWire.Encode( args ) ); };
+		StargateMenus.Load(); // the file level of lua/stargate/vgui/stargatemenus.lua (and vgui/init.lua)
+	}
+
+	/// <summary>A console command of this client for the server: (cmd, args).</summary>
+	public event Action<string, string[]>? ConCommandToServer;
+	/// <summary>net.SendToServer of this client: (name, the values as <see cref="NetWire"/> text).</summary>
+	public event Action<string, string>? NetToServer;
+
+	/// <summary>The entity of a server EntIndex on this client (NULL when it has none).</summary>
+	Entity? ByIndex( int index ) => byId.Values.FirstOrDefault( e => e.IsValid() && e.EntIndex() == index ) ?? GmodGlobals.Entity( index );
+
+	/// <summary>net.Send / net.Broadcast of the server reached this machine: the client net.Receive handler reads the values.</summary>
+	public void ReceiveNet( string name, string payload )
+	{
+		gw.Enter();
+		try { gw.ReceiveNetClient( name, NetWire.Decode( payload, ByIndex ) ); }
+		catch ( Exception ex ) { wire.Log?.Invoke( $"net.Receive {name} failed: {ex.Message}" ); }
+	}
+
+	/// <summary>A usermessage of the server reached this machine: the usermessage.Hook function reads the values.</summary>
+	public void ReceiveUmsg( string name, string payload )
+	{
+		gw.Enter();
+		try { gw.RunUserMessage( name, NetWire.Decode( payload, ByIndex )! ); }
+		catch ( Exception ex ) { wire.Log?.Invoke( $"usermessage {name} failed: {ex.Message}" ); }
 	}
 
 	public GmodWorld World => gw;

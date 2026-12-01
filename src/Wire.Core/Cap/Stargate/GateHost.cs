@@ -278,14 +278,6 @@ public sealed class GateHost
 	public bool AbortFromDhd( CapEntityDevice dhd, IGamePlayer? ply )
 		=> MenuGateOf( dhd ) is { } g && OwnerOf( g ) is { } gd && SetValue( gd, ply, "AbortDialling", "" );
 
-	/// <summary>The address book of the dial menu (stargatemenus.lua SAddressSelect:AddGatesToList) of the gate the DHD finds.</summary>
-	public List<DhdMenuRow> MenuRows( CapEntityDevice dhd, string search )
-	{
-		if ( MenuGateOf( dhd ) is not { } g ) return new List<DhdMenuRow>();
-		gw.Enter();
-		return DhdMenu.Rows( scripted.Values.OfType<StargateBase>().Where( x => x.IsValid() ), g, search );
-	}
-
 	/// <summary>ent:IsBlocked(1, 1) as the E2 lib reads it: the iris of the gate is up.</summary>
 	public bool IrisActive( CapEntityDevice d ) => GateOf( d ) is { } g && g.GetIris() is { } i && i.IsActivated;
 

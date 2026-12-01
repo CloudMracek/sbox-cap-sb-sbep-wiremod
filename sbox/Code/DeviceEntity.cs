@@ -52,11 +52,10 @@ public sealed class DeviceEntity : WireEntity, Component.IPressable
 	{
 		if ( Device is not { } dev || !presser.IsValid() ) return;
 		var ply = Scene.GetSystem<WireSystem>().Game.Wrap( presser.Root ) as IGamePlayer;
-		// stargate_base ENT:Use: the gate answers with net "StarGate.VGUI.Menu" to the pressing player (the dial menu opens on his machine)
-		if ( dev is Wire.Entities.CapEntityDevice { Kind: Wire.Entities.CapKind.Gate } gate && gate.World.Game != null && GameObject.Root.GetComponent<CapVisual>() is { } cv )
+		// stargate_base ENT:Use: the gate answers with net "StarGate.VGUI.Menu" to the pressing player (CapNet carries it; the menu opens on his machine)
+		if ( dev is Wire.Entities.CapEntityDevice { Kind: Wire.Entities.CapKind.Gate } gate && gate.World.Game != null )
 		{
-			if ( Wire.Cap.Stargate.GateHost.For( gate.World ).UseGate( gate, ply ) is not null && Rpc.Caller is { } caller )
-				cv.OpenMenuFor( caller );
+			Wire.Cap.Stargate.GateHost.For( gate.World ).UseGate( gate, ply );
 			return;
 		}
 		dev.Use( ply, null );

@@ -101,14 +101,6 @@ public class GateIntegrationTests
 	}
 
 	[Fact]
-	public void DhdMenuListsTheOtherGate()
-	{
-		var r = new DeviceRig();
-		var rows = r.Host.MenuRows( r.Dhd, "" );
-		Assert.NotEmpty( rows );
-	}
-
-	[Fact]
 	public void AnIrisAtTheTargetBlocksTheTeleport()
 	{
 		var r = new DeviceRig();
@@ -134,7 +126,6 @@ public class GateIntegrationTests
 		// stargate_base ENT:Use(p): net "StarGate.VGUI.Menu", menu type 0 (normal menu) to the pressing player
 		Assert.Equal( 0, r.Host.UseGate( r.A, r.Ply ) );
 		r.A.Use( r.Ply, null ); // the device's Use reaches the same ENT:Use
-		Assert.NotEmpty( r.Host.MenuRows( r.A, "" ) ); // the menu's address book works on a gate
 	}
 
 	[Fact]

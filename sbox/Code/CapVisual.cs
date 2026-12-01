@@ -75,50 +75,6 @@ public sealed partial class CapVisual : Component
 	static string GateInfoLine( CapEntityDevice d, Wire.Cap.Stargate.StargateBase g )
 		=> string.Join( "\t", g.IsGroupStargate ? "1" : "0", g.GetNWBool( "SG_GROUP_SYSTEM" ) ? "1" : "0", g.GetClass(), g.GetGateAddress(), g.GetGateGroup(), g.GetGateName(), g.GetGalaxy() ? "1" : "0" );
 
-	/// <summary>The player of the machine that sent the RPC, as the shim's player.</summary>
-	static IGamePlayer CallerPlayer( CapEntityDevice d )
-		=> ( (SboxGameWorld)d.World.Game! ).Wrap( Player.FindForConnection( Rpc.Caller )?.GameObject ) as IGamePlayer;
-
-	/// <summary>The dial menu's DIAL: the host dials the listed address on this DHD's gate (DHD-like fast dial when checked, else the slow dialling computer).</summary>
-	[Rpc.Host]
-	public void DialFromMenu( string address, bool fast )
-	{
-		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd or CapKind.Gate } d ) return;
-		Wire.Cap.Stargate.GateHost.For( d.World ).DialFromPanel( d, CallerPlayer( d ), DhdMenu.DialString( address ), fast );
-	}
-
-	/// <summary>The menu's abort button: stops the dialling or closes the gate.</summary>
-	[Rpc.Host]
-	public void AbortFromMenu()
-	{
-		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd or CapKind.Gate } d ) return;
-		Wire.Cap.Stargate.GateHost.For( d.World ).AbortFromDhd( d, CallerPlayer( d ) );
-	}
-
-	/// <summary>The address book of the DHD's gate (the host knows every gate); the answer goes to the asking machine only.</summary>
-	[Rpc.Host]
-	public void RequestMenuRows( string search )
-	{
-		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd or CapKind.Gate } d || Rpc.Caller is not { } caller ) return;
-		var rows = Wire.Cap.Stargate.GateHost.For( d.World ).MenuRows( d, search );
-		var text = string.Join( "\n", rows.Select( r => string.Join( "\t", r.Glyphs, r.Address, r.Group, r.Name, r.Blocked ? "1" : "0" ) ) );
-		using ( Rpc.FilterInclude( caller ) ) MenuRowsRpc( text, GroupSystem, (DhdFlags & 256) != 0 );
-	}
-
-	public event Action<List<DhdMenuRow>, bool, bool> MenuRows;
-
-	[Rpc.Broadcast]
-	void MenuRowsRpc( string text, bool groupSystem, bool local )
-	{
-		var rows = new List<DhdMenuRow>();
-		foreach ( var line in text.Split( '\n', StringSplitOptions.RemoveEmptyEntries ) )
-		{
-			var p = line.Split( '\t' );
-			if ( p.Length >= 5 ) rows.Add( new DhdMenuRow( p[0], p[1], p[2], p[3], p[4] == "1" ) );
-		}
-		MenuRows?.Invoke( rows, groupSystem, local );
-	}
-
 	// ---- every machine: sounds and visuals from the changes ----
 
 	bool seeded, wasActive, wasOpen, wasBusy;

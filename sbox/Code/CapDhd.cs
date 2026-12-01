@@ -66,15 +66,9 @@ public sealed partial class CapVisual
 	{
 		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d ) return;
 		var ply = ( (SboxGameWorld)d.World.Game! ).Wrap( Player.FindForConnection( Rpc.Caller )?.GameObject ) as IGamePlayer;
-		if ( GateHost.For( d.World ).Use( d, ply, new Vec3( hitLocal.x, hitLocal.y, hitLocal.z ) ) && Rpc.Caller is { } caller )
-			using ( Rpc.FilterInclude( caller ) ) OpenMenuRpc();
+		// the central button sends net "StarGate.VGUI.Menu" to the player: CapNet carries it to his machine, where stargatemenus.lua opens the menu
+		GateHost.For( d.World ).Use( d, ply, new Vec3( hitLocal.x, hitLocal.y, hitLocal.z ) );
 	}
-
-	/// <summary>net.Send(p) of "StarGate.VGUI.Menu": the dial menu opens on that machine only.</summary>
-	public void OpenMenuFor( Connection caller ) { using ( Rpc.FilterInclude( caller ) ) OpenMenuRpc(); }
-
-	[Rpc.Broadcast]
-	void OpenMenuRpc() => DhdDialPanel.Open( this );
 
 	// the glyph overlay is the translated ENT:Draw of dhd_base/cl_init.lua (DhdBaseCl.Draw), replayed by GateClientSystem
 }

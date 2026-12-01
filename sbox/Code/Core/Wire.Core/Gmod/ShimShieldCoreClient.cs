@@ -42,12 +42,13 @@ public partial class Panel
 	public void SetSize( double w, double h ) { W = w; H = h; }
 	public double GetWide() => W;
 	public double GetTall() => H;
-	public void SetTitle( string t ) => Title = t;
+	public virtual void SetTitle( string t ) => Title = t;
 	/// <summary>Panel:SetVisible(b): the function a script put in its place (self.SetVisible = ...) when there is one.</summary>
 	public void SetVisible( bool b ) { if ( SetVisibleFn != null ) SetVisibleFn( this, b ); else Visible = b; }
 	public void SetDraggable( bool b ) => Draggable = b;
-	public void ShowCloseButton( bool b ) => CloseButton = b;
-	public void MakePopup() => Popup = true;
+	public virtual void ShowCloseButton( bool b ) => CloseButton = b;
+	/// <summary>Panel:MakePopup(): a popup with mouse and keyboard input, and it takes the focus.</summary>
+	public void MakePopup() { Popup = true; MouseInput = true; RequestFocus(); }
 	public void SetMouseInputEnabled( bool b ) => MouseInput = b;
 	public void SetParent( Panel p ) { Parent = p; p.Children.Add( this ); }
 	public virtual void SetText( string t ) => Text = t;
@@ -60,7 +61,7 @@ public partial class Panel
 	public void SetDecimals( int d ) => Decimals = d;
 	public void SetToolTip( string t ) => ToolTip = t;
 	public virtual bool GetChecked() => Checked;
-	public void SizeToContents() { }
+	public virtual void SizeToContents() { }
 	public void SetColor( WireColor c ) => Color = c;
 	public WireColor GetColor() => Color;
 	/// <summary>DColorMixer:ConVarThink().</summary>
@@ -84,9 +85,20 @@ public static partial class vgui
 	static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Func<Panel>> controls = new();
 	/// <summary>derma.DefineControl(name, description, PANEL, base) / vgui.Register(name, PANEL, base): the table is a Panel subclass (Init, PerformLayout, Think, Paint, OnMousePressed are its virtuals).</summary>
 	public static void Register( string name, Func<Panel> factory ) => controls[name] = factory;
+	/// <summary>The GMod vgui controls ported as classes (garrysmod/lua/vgui/*.lua); the rest are the plain shim Panel.</summary>
+	static Panel Builtin( string cls ) => cls switch
+	{
+		"DCheckBoxLabel" => new DCheckBoxLabel(),
+		"DCheckBox" => new DCheckBox(),
+		"DLabel" => new DLabel(),
+		"DButton" => new DButton(),
+		"DImage" => new DImage(),
+		"DFrame" => new DFrame(),
+		_ => new Panel(),
+	};
 	public static Panel Create( string cls, Panel? parent = null )
 	{
-		var p = controls.TryGetValue( cls, out var make ) ? make() : cls == "DCheckBoxLabel" ? new DCheckBoxLabel() : cls == "DCheckBox" ? new DCheckBox() : new Panel();
+		var p = controls.TryGetValue( cls, out var make ) ? make() : Builtin( cls );
 		p.Class = cls;
 		if ( parent != null ) p.SetParent( parent );
 		else AddRoot( p ); // the panel is a child of the GMod world panel: the engine layer draws it
@@ -151,12 +163,12 @@ public static class draw
 }
 
 /// <summary>gui.MousePos(): the cursor of the open menus; (0, 0) when no panel has the mouse. The engine layer sets it.</summary>
-public static class gui
+public static partial class gui
 {
-	public static (double X, double Y) Mouse = (0, 0);
+	[ThreadStatic] public static (double X, double Y) Mouse;
 	public static (double X, double Y) MousePos() => Mouse;
 	/// <summary>gui.SetMousePos(x, y): moves the cursor. GAP: the engine layer moves the real cursor when it sees the request.</summary>
-	public static (double X, double Y)? MoveRequest;
+	[ThreadStatic] public static (double X, double Y)? MoveRequest;
 	public static void SetMousePos( double x, double y ) { Mouse = (x, y); MoveRequest = (x, y); }
 	/// <summary>gui.ScreenToVector(x, y): GAP, the engine layer owns the camera; it answers the direction under the cursor, the aim of the local player without one.</summary>
 	public static Func<double, double, Vec3>? ScreenToVectorProvider;

@@ -206,3 +206,13 @@ public static partial class Gmod
 	/// <summary>DisableClipping(disable): the old state. GAP: the engine layer does not clip a panel's paint to its bounds.</summary>
 	public static bool DisableClipping( bool disable ) { var was = clippingDisabled; clippingDisabled = disable; return was; }
 }
+
+public sealed partial class MaterialRef
+{
+	/// <summary>IMaterial:GetName() / GetShader() / GetString(key) / Width() / Height().</summary>
+	public string GetName() => Name;
+	public string GetShader() => Shader;
+	public string? GetString( string key ) => Params.TryGetValue( key, out var v ) ? v?.ToString() : null;
+	public int Width() => GetTexture( "$basetexture" ).Width();
+	public int Height() => GetTexture( "$basetexture" ).Height();
+}

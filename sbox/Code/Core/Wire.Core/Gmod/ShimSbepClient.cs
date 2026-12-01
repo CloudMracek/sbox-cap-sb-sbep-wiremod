@@ -70,6 +70,9 @@ public static partial class input
 	public static string? LookupKeyBinding( int button ) => GmodWorld.Current.KeyBindingProvider?.Invoke( button );
 	public static Func<bool>? ShiftDown;
 	public static bool IsShiftDown() => ShiftDown?.Invoke() ?? false;
+	/// <summary>input.IsControlDown(): GAP like <see cref="IsShiftDown"/>.</summary>
+	public static Func<bool>? ControlDown;
+	public static bool IsControlDown() => ControlDown?.Invoke() ?? false;
 }
 
 public static partial class render

@@ -286,7 +286,7 @@ public sealed class SControlePanelData
 /// What SControlePanelDHD takes from SControlePanel with local PANEL = table.Copy(PANEL): Images, Sounds and the functions it does not
 /// define again (OnOpen, OnClose, Paint). Both classes derive from it; each has its own PANEL.Data.
 /// </summary>
-public abstract class SControlePanelTable : Panel
+public abstract class SControlePanelTable : DFrame
 {
 	// Gmod.IsValid(ent): Panel.IsValid() hides the global of the same name
 	protected static bool IsValid( Entity? e ) => Wire.Gmod.Gmod.IsValid( e );
@@ -420,6 +420,7 @@ public class SControlePanel : SControlePanelTable
 
 	public override void Init()
 	{
+		base.Init(); // vgui.Create of a "DFrame" based panel: DFrame's Init ran first
 		SetPos( 10, 10 );
 	}
 
@@ -860,6 +861,7 @@ public class SControlePanelDHD : SControlePanelTable
 	//################# Init @aVoN
 	public override void Init()
 	{
+		base.Init(); // vgui.Create of a "DFrame" based panel: DFrame's Init ran first
 		SetPos( 10, 10 ); // No Center because I'm planing making it able to dial a DHD by just clicking with the mouse on it
 		// --self:Center();
 	}

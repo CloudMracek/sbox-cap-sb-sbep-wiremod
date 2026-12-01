@@ -158,7 +158,7 @@ public sealed class DermaHost : PanelComponent
 		foreach ( var c in calls ) Draw( n, c, p );
 		for ( var i = n.Used; i < n.Prims.Count; i++ ) n.Prims[i].Style.Display = DisplayMode.None;
 
-		var kids = p.Children.ToArray();
+		var kids = p.Children.Where( c => !c.Popup ).ToArray(); // a popup child is a top level panel, synced on the layer at its screen position
 		for ( var i = 0; i < kids.Length; i++ ) Sync( kids[i], n.Kids, i );
 		if ( !kids.SequenceEqual( n.KidOrder ) )
 		{
@@ -169,7 +169,7 @@ public sealed class DermaHost : PanelComponent
 
 	void MarkSeen( DPanel p )
 	{
-		foreach ( var c in p.Children ) if ( nodes.TryGetValue( c, out var n ) ) { n.Seen = true; MarkSeen( c ); }
+		foreach ( var c in p.Children ) if ( !c.Popup && nodes.TryGetValue( c, out var n ) ) { n.Seen = true; MarkSeen( c ); }
 	}
 
 	UIPanel Prim( Node n, bool label )

@@ -24,8 +24,15 @@ public partial class Panel
 	public bool PaintBackgroundEnabled = true, PaintBorderEnabled = true;
 	public void SetPaintBackgroundEnabled( bool b ) => PaintBackgroundEnabled = b;
 	public void SetPaintBorderEnabled( bool b ) => PaintBorderEnabled = b;
-	/// <summary>Panel:SetKeyboardInputEnabled(b) (the spelling of the newer controls).</summary>
-	public void SetKeyboardInputEnabled( bool b ) => KeyboardInput = b;
+	/// <summary>
+	/// Panel:SetKeyboardInputEnabled(b) (the spelling of the newer controls): the panel and the children it has now (vgui_controls Panel::SetKeyBoardInputEnabled
+	/// walks them; inferred from the Source SDK 2013 source as remembered, not measured in GMod). DMenu:Open relies on it: its options take no focus.
+	/// </summary>
+	public void SetKeyboardInputEnabled( bool b )
+	{
+		KeyboardInput = b;
+		foreach ( var c in Children ) c.SetKeyboardInputEnabled( b );
+	}
 
 	// ---- Label (the engine text of a DLabel) ----
 	/// <summary>Label:SetFontInternal(font) / SetFGColor(r, g, b, a): the font and the colour the engine draws the text with.</summary>
@@ -62,6 +69,18 @@ public partial class Panel
 	public virtual void OnChildAdded( Panel child ) { }
 	/// <summary>vgui.Create ran the panel's Init: from now on a child added hears OnChildAdded (see SetParent).</summary>
 	internal bool initDone;
+
+	/// <summary>m_bIsMenuComponent (the IsMenu AccessorFunc of DPanel / DLabel / DFrame, true on a DMenu): DermaDetectMenuFocus reads it on any panel (nil: false).</summary>
+	public bool m_bIsMenuComponent;
+	/// <summary>pnl.ParentMenu: the DMenu a panel was added to (DMenu:AddPanel).</summary>
+	public DMenu? ParentMenu;
+	/// <summary>Panel:SetDrawOnTop(b): the panel is drawn (and clicked) above all others, popups included (VguiEngine.DrawOrder).</summary>
+	public bool DrawOnTop;
+	public void SetDrawOnTop( bool b ) => DrawOnTop = b;
+	/// <summary>Panel:GetChildren(): the children in order (a new table, 1 based in the Lua; index 0 here).</summary>
+	public Panel[] GetChildren() => Children.ToArray();
+	/// <summary>The global IsValid(panel) inside a panel class (the instance IsValid() would hide it).</summary>
+	protected static bool IsValid( Panel? p ) => Gmod.IsValid( p );
 
 	/// <summary>Panel:CursorPos(): the cursor relative to the panel.</summary>
 	public (double X, double Y) CursorPos() => ScreenToLocal( gui.MouseX(), gui.MouseY() );
@@ -125,6 +144,10 @@ public static partial class Gmod
 	static readonly Stopwatch sysClock = Stopwatch.StartNew();
 	/// <summary>SysTime(): seconds of real time.</summary>
 	public static double SysTime() => sysClock.Elapsed.TotalSeconds;
+	/// <summary>RealTime(): the real time of the frame. GAP: the shim has no frame clock of real time; it is SysTime().</summary>
+	public static double RealTime() => SysTime();
+	/// <summary>IsValid(panel): the panel is not nil and not removed.</summary>
+	public static bool IsValid( Panel? p ) => p != null && p.IsValid();
 
 	/// <summary>Derma_DrawBackgroundBlur(panel, starttime) (derma_utils.lua): GAP, the blur of the screen behind; recorded as a "BackgroundBlur" paint call for the engine layer (TexStart = the start time).</summary>
 	public static void Derma_DrawBackgroundBlur( Panel panel, double starttime )

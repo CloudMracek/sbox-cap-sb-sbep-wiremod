@@ -13,7 +13,7 @@ public class DPanel : Panel
 	// AccessorFunc( PANEL, "m_bBackground",		"DrawBackground",	FORCE_BOOL ) -- deprecated
 	// AccessorFunc( PANEL, "m_bIsMenuComponent",	"IsMenu",			FORCE_BOOL )
 	// AccessorFunc( PANEL, "m_bDisableTabbing",	"TabbingDisabled",	FORCE_BOOL )
-	public bool m_bIsMenuComponent, m_bDisableTabbing;
+	public bool m_bDisableTabbing; // m_bIsMenuComponent: Panel.m_bIsMenuComponent
 	public void SetIsMenu( bool b ) => m_bIsMenuComponent = b;
 	public bool GetIsMenu() => m_bIsMenuComponent;
 	public void SetTabbingDisabled( bool b ) => m_bDisableTabbing = b;

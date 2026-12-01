@@ -282,7 +282,7 @@ public class DTextEntry : Panel
 
 		foreach ( var v in tab )
 		{
-			Menu.AddOption( v, () => { SetText( v ); SetCaretPos( v.Length ); RequestFocus(); } ); // utf8.len( v )
+			Menu.AddOption( v, _ => { SetText( v ); SetCaretPos( v.Length ); RequestFocus(); } ); // utf8.len( v )
 		}
 
 		var (x, y) = LocalToScreen( 0, GetTall() );
@@ -501,5 +501,4 @@ public class DTextEntry : Panel
 		}
 	}
 
-	static bool IsValid( Panel? p ) => p != null && p.IsValid() && !p.IsRemoved;
 }

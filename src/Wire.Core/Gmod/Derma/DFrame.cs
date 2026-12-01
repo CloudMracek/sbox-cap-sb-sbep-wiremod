@@ -19,7 +19,7 @@ public class DFrame : Panel
 	// AccessorFunc( PANEL, "m_bScreenLock", "ScreenLock", FORCE_BOOL )
 	// AccessorFunc( PANEL, "m_bDeleteOnClose", "DeleteOnClose", FORCE_BOOL ) -- Panel.DeleteOnClose
 	// AccessorFunc( PANEL, "m_bPaintShadow", "PaintShadow", FORCE_BOOL ) -- Panel.m_bPaintShadow
-	public bool m_bIsMenuComponent, m_bScreenLock;
+	public bool m_bScreenLock; // m_bIsMenuComponent: Panel.m_bIsMenuComponent
 	public void SetIsMenu( bool b ) => m_bIsMenuComponent = b;
 	public bool GetIsMenu() => m_bIsMenuComponent;
 	public bool GetDraggable() => Draggable;

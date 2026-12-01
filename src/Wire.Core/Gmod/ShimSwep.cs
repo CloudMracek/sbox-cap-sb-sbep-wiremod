@@ -15,7 +15,7 @@ public static partial class GmodConst
 	// ACT_DRIVE_AIRBOAT, ACT_HL2MP_SIT: the engine layer maps the activity by name; the numbers only tell them apart.
 	public const int ACT_DRIVE_AIRBOAT = 1950, ACT_HL2MP_SIT = 1951;
 	public const int NPC_STATE_NONE = 0, NPC_STATE_IDLE = 1;
-	public const int COLLISION_GROUP_DEBRIS = 1;
+	public const int COLLISION_GROUP_DEBRIS = 1, COLLISION_GROUP_PLAYER = 5;
 	public const int MAT_FLESH = 70, MAT_GLASS = 89, MAT_METAL = 77;
 	public const int DMG_BLAST = 64;
 	public const int RENDERGROUP_BOTH = 9, RENDERGROUP_OPAQUE = 7, RENDERGROUP_TRANSLUCENT = 8;

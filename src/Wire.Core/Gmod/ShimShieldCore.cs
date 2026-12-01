@@ -23,6 +23,8 @@ public sealed class CollisionData
 {
 	public Entity HitEntity = null!;
 	public Vec3 TheirOldVelocity, OurOldVelocity, HitNormal, HitPos;
+	public double DeltaTime, Speed;
+	public PhysObj HitObject = null!;
 }
 
 /// <summary>Entities whose Hit(e, pos, dmg, normal) has a return value the Lua reads (tokra_shield returns true).</summary>

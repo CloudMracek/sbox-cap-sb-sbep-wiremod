@@ -41,22 +41,23 @@ public partial class Panel
 	public double GetWide() => W;
 	public double GetTall() => H;
 	public void SetTitle( string t ) => Title = t;
-	public void SetVisible( bool b ) => Visible = b;
+	/// <summary>Panel:SetVisible(b): the function a script put in its place (self.SetVisible = ...) when there is one.</summary>
+	public void SetVisible( bool b ) { if ( SetVisibleFn != null ) SetVisibleFn( this, b ); else Visible = b; }
 	public void SetDraggable( bool b ) => Draggable = b;
 	public void ShowCloseButton( bool b ) => CloseButton = b;
 	public void MakePopup() => Popup = true;
 	public void SetMouseInputEnabled( bool b ) => MouseInput = b;
 	public void SetParent( Panel p ) { Parent = p; p.Children.Add( this ); }
-	public void SetText( string t ) => Text = t;
+	public virtual void SetText( string t ) => Text = t;
 	public void SetMin( double v ) => Min = v;
 	public void SetMax( double v ) => Max = v;
 	public void SetValue( double v ) { Value = v; Checked = v != 0; OnValueChanged?.Invoke( this, v ); }
-	public void SetValue( bool b ) { Checked = b; Value = b ? 1 : 0; }
+	public virtual void SetValue( bool b ) { Checked = b; Value = b ? 1 : 0; }
 	public void SetValue( string s ) { Value = Gmod.tonumber( s ) ?? 0; Text = s; }
 	public double GetValue() => Value;
 	public void SetDecimals( int d ) => Decimals = d;
 	public void SetToolTip( string t ) => ToolTip = t;
-	public bool GetChecked() => Checked;
+	public virtual bool GetChecked() => Checked;
 	public void SizeToContents() { }
 	public void SetColor( WireColor c ) => Color = c;
 	public WireColor GetColor() => Color;
@@ -83,9 +84,10 @@ public static partial class vgui
 	public static void Register( string name, Func<Panel> factory ) => controls[name] = factory;
 	public static Panel Create( string cls, Panel? parent = null )
 	{
-		var p = controls.TryGetValue( cls, out var make ) ? make() : new Panel();
+		var p = controls.TryGetValue( cls, out var make ) ? make() : cls == "DCheckBoxLabel" ? new DCheckBoxLabel() : cls == "DCheckBox" ? new DCheckBox() : new Panel();
 		p.Class = cls;
 		if ( parent != null ) p.SetParent( parent );
+		else AddRoot( p ); // the panel is a child of the GMod world panel: the engine layer draws it
 		p.Init();
 		if ( cls == "CtrlNumPad" ) p.NumPad1 = new Panel { Class = "DBinder", Parent = p };
 		if ( registered.TryGetValue( cls, out var init ) ) init( p );
@@ -137,7 +139,12 @@ public static class draw
 	}
 	/// <summary>draw.WordBox(bordersize, x, y, text, font, boxcolor, textcolor): GAP, recorded for the engine layer like the other draw calls.</summary>
 	public static void WordBox( double bordersize, double x, double y, string text, string font, WireColor boxcolor, WireColor textcolor ) => ClientDraw.Log( $"draw.WordBox({bordersize},{x},{y},{text},{font})" );
-	public static void RoundedBox( double r, double x, double y, double w, double h, WireColor c ) => ClientDraw.Log( $"draw.RoundedBox({r},{x},{y},{w},{h})" );
+	/// <summary>draw.RoundedBox(r, x, y, w, h, color): recorded; inside a PANEL:Paint the engine layer draws it on the panel (vgui.PaintCalls: A = x y, W H, B.X = the radius).</summary>
+	public static void RoundedBox( double r, double x, double y, double w, double h, WireColor c )
+	{
+		ClientDraw.Log( $"draw.RoundedBox({r},{x},{y},{w},{h})" );
+		vgui.PaintCalls?.Add( new RenderCall( "RoundedBox", null, null, new Vec3( x, y, 0 ), new Vec3( r, 0, 0 ), w, h, 0, 0, c, null ) );
+	}
 }
 
 /// <summary>gui.MousePos(): the cursor of the open menus; (0, 0) when no panel has the mouse. The engine layer sets it.</summary>
@@ -145,6 +152,9 @@ public static class gui
 {
 	public static (double X, double Y) Mouse = (0, 0);
 	public static (double X, double Y) MousePos() => Mouse;
+	/// <summary>gui.SetMousePos(x, y): moves the cursor. GAP: the engine layer moves the real cursor when it sees the request.</summary>
+	public static (double X, double Y)? MoveRequest;
+	public static void SetMousePos( double x, double y ) { Mouse = (x, y); MoveRequest = (x, y); }
 	/// <summary>gui.ScreenToVector(x, y): GAP, the engine layer owns the camera; it answers the direction under the cursor, the aim of the local player without one.</summary>
 	public static Func<double, double, Vec3>? ScreenToVectorProvider;
 	public static Vec3 ScreenToVector( double x, double y ) => ScreenToVectorProvider?.Invoke( x, y ) ?? Gmod.LocalPlayer().GetAimVector();

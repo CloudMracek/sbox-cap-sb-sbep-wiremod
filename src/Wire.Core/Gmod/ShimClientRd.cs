@@ -150,10 +150,18 @@ public partial class Panel
 	public void SetHTML( string html ) => Html = html;
 	public void AddSheet( string name, Panel sheet, string icon, bool a, bool b ) => AddSheet( name, sheet, icon, a, b, "" );
 
-	/// <summary>Panel:SetCookie(name, value) / GetCookieNumber(name, default): GAP, the cookie database of the Derma; kept per panel.</summary>
-	public readonly Dictionary<string, string> Cookies = new();
-	public void SetCookie( string name, string value ) => Cookies[name] = value;
-	public double GetCookieNumber( string name, double def ) => Cookies.TryGetValue( name, out var v ) ? Gmod.tonumber( v ) ?? def : def;
+	/// <summary>
+	/// Panel:SetCookie(name, value): without a cookie name nothing is stored; otherwise cookie.Set(cookiename.."."..name, value), and a nil value
+	/// deletes it (cookie.Delete). The value is stored as its Lua tostring.
+	/// </summary>
+	public void SetCookie( string name, object? value )
+	{
+		if ( CookieName == "" ) return;
+		if ( value == null ) cookie.Delete( CookieName + "." + name );
+		else cookie.Set( CookieName + "." + name, value is double d ? Lua.Num( d ) : value is bool b ? ( b ? "true" : "false" ) : value.ToString() ?? "" );
+	}
+	/// <summary>Panel:GetCookieNumber(name, default): cookie.GetNumber(cookiename.."."..name, default); the default without a cookie name.</summary>
+	public double GetCookieNumber( string name, double def ) => CookieName == "" ? def : Gmod.tonumber( cookie.GetString( CookieName + "." + name ) ?? "" ) ?? def;
 	/// <summary>DButton:ApplySchemeSettings(): GAP, the skin colors the text.</summary>
 	public virtual void ApplySchemeSettings() { }
 

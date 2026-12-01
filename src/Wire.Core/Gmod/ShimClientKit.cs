@@ -31,7 +31,16 @@ public partial class Panel
 	public int GetCaretPos() => CaretPos;
 	public void SetCaretPos( int p ) => CaretPos = p;
 	public void SetTextColor( WireColor c ) => TextColor = c;
-	public Panel AddColumn( string name ) { Columns.Add( name ); var c = new Panel { Class = "DListView_Column", Text = name, Parent = this }; ColumnPanels.Add( c ); return c; }
+	public Panel AddColumn( string name )
+	{
+		Columns.Add( name );
+		var c = new Panel { Class = "DListView_Column", Text = name, Parent = this };
+		ColumnPanels.Add( c );
+		c.ColumnID = ColumnPanels.Count;
+		// DListView_Column:DoClick(): self:GetParent():SortByColumn(self:GetColumnID(), self:GetDescending()); self:SetDescending(!self:GetDescending())
+		c.DoClick = col => { col.Parent!.SortByColumn( col.ColumnID, col.Descending ); col.Descending = !col.Descending; };
+		return c;
+	}
 	public PanelLine AddLine( params object?[] cols ) { var l = new PanelLine( cols.Select( c => c is double d ? Lua.Num( d ) : c?.ToString() ?? "" ).ToArray() ); Lines.Add( l ); l.ID = Lines.Count; return l; }
 	/// <summary>Panel:Clear(): the lines of a list view, the items and the children of the others (DTree, DPanel).</summary>
 	public void Clear()
@@ -66,15 +75,29 @@ public sealed class PanelCells
 	readonly List<Panel> cells;
 	public PanelCells( List<Panel> c ) { cells = c; }
 	public Panel this[int i] => cells[i - 1];
+	/// <summary>#Line.Columns.</summary>
+	public int Count => cells.Count;
+	internal void Add( Panel p ) => cells.Add( p );
 }
 
 /// <summary>A row of a DListView.</summary>
 public sealed class PanelLine
 {
-	readonly string[] cols;
+	/// <summary>Line.Data (1 based in the Lua): the text of each cell (DListView_Line:SetColumnText keeps it next to the label).</summary>
+	readonly List<string> cols;
 	/// <summary>Line.Columns[i] (1 based): the label of each cell.</summary>
 	public readonly PanelCells Columns;
-	public PanelLine( string[] c ) { cols = c; Columns = new PanelCells( c.Select( t => new Panel { Class = "DListViewLabel", Text = t } ).ToList() ); }
+	public PanelLine( string[] c ) { cols = c.ToList(); Columns = new PanelCells( c.Select( t => new Panel { Class = "DListViewLabel", Text = t } ).ToList() ); }
+	/// <summary>DListView_Line:SetColumnText(i, text): a label is made for a new column; self.Data[i] = text.</summary>
+	public void SetColumnText( int i, string text )
+	{
+		while ( cols.Count < i ) { cols.Add( "" ); Columns.Add( new Panel { Class = "DListViewLabel" } ); }
+		Columns[i].SetText( text );
+		cols[i - 1] = text;
+	}
+	/// <summary>DListView_Line:SetValue(i, text) is SetColumnText; GetValue(i) is self.Data[i] (nil past the cells).</summary>
+	public void SetValue( int i, string text ) => SetColumnText( i, text );
+	public string? GetValue( int i ) => i >= 1 && i <= cols.Count ? cols[i - 1] : null;
 	/// <summary>Line:GetColumnText(i): 1 based.</summary>
 	/// <summary>Line:GetID() (1 based, the order of AddLine) / Line:SetSelected(b) / Line.m_bSelected.</summary>
 	public int ID;
@@ -82,7 +105,7 @@ public sealed class PanelLine
 	public int GetID() => ID;
 	public void SetSelected( bool b ) => Selected = b;
 	public bool IsSelected() => Selected;
-	public string GetColumnText( int i ) => i >= 1 && i <= cols.Length ? cols[i - 1] : "";
+	public string GetColumnText( int i ) => i >= 1 && i <= cols.Count ? cols[i - 1] : "";
 	/// <summary>The Lua fields a script puts on a line (node.res = v).</summary>
 	public readonly Dictionary<string, object?> Fields = new();
 	public object? this[string key] { get => Fields.TryGetValue( key, out var v ) ? v : null; set => Fields[key] = value; }

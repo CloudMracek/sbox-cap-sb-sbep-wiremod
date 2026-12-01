@@ -20,6 +20,8 @@ public static partial class input
 	/// <summary>input.IsMouseDown(button). GAP: the engine layer reads the mouse.</summary>
 	public static Func<int, bool>? MouseDownProvider;
 	public static bool IsMouseDown( int button ) => MouseDownProvider?.Invoke( button ) ?? false;
+	/// <summary>input.IsButtonDown(button): a key or a mouse button (the MOUSE_ codes are 107..113). GAP: the engine layer reads both.</summary>
+	public static bool IsButtonDown( int button ) => button >= GmodConst.MOUSE_LEFT && button <= GmodConst.MOUSE_WHEEL_DOWN ? IsMouseDown( button ) : IsKeyDown( button );
 	/// <summary>input.LookupBinding(bind): the name of the key the bind is on, nil without one. GAP: the engine layer knows the bindings.</summary>
 	public static Func<string, string?>? BindingProvider;
 	public static string? LookupBinding( string bind ) => BindingProvider?.Invoke( bind );

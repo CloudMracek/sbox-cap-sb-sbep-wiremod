@@ -16,21 +16,8 @@ public static partial class table
 		else if ( t is List<object?> l ) l.Clear();
 	}
 
-	/// <summary>table.sort(t) without a comparison function: the values in the order of Lua's `&lt;` (numbers by value, strings in byte order).</summary>
-	public static void sort( List<object?> t )
-	{
-		var s = t.OrderBy( v => v, Comparer<object?>.Create( LessThan ) ).ToList();
-		t.Clear();
-		t.AddRange( s );
-	}
-
-	/// <summary>table.sort(t, comp): comp( a, b ) is true when a goes before b.</summary>
-	public static void sort( List<object?> t, Func<object?, object?, bool> comp )
-	{
-		var s = t.OrderBy( v => v, Comparer<object?>.Create( ( a, b ) => comp( a, b ) ? -1 : comp( b, a ) ? 1 : 0 ) ).ToList();
-		t.Clear();
-		t.AddRange( s );
-	}
+	/// <summary>table.sort(t) without a comparison function: LuaJIT's auxsort (ShimTableSort.cs) on Lua's `&lt;` (numbers by value, strings in byte order).</summary>
+	public static void sort( List<object?> t ) => sort( t, ( a, b ) => LessThan( a, b ) < 0 );
 
 	/// <summary>table.SortDesc(t) of GMod: table.sort( t, function( a, b ) return a &gt; b end ).</summary>
 	public static void SortDesc( List<object?> t ) => sort( t, ( a, b ) => LessThan( b, a ) < 0 );

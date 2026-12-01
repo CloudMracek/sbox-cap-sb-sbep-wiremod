@@ -168,7 +168,7 @@ public static partial class gmstring
 	/// <summary>string.Trim(s): the white space of both ends removed (GMod: pattern "^%s*(.-)%s*$").</summary>
 	public static string Trim( string s ) => LuaPattern.Match( s, "^%s*(.-)%s*$" ) is { } m ? (string)m[0] : s;
 	/// <summary>string.lower(s).</summary>
-	public static string lower( string s ) => s.ToLowerInvariant();
+	public static string lower( string s ) => Lua.Lower( s ); // C-locale tolower: only ASCII letters
 	/// <summary>string.Replace(str, find, replace): every plain occurrence of find.</summary>
 	public static string Replace( string str, string find, string replace ) => find == "" ? str : str.Replace( find, replace );
 	/// <summary>string.match(s, pattern): the first match's captures (null: no match).</summary>

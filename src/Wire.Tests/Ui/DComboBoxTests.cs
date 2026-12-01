@@ -1,3 +1,4 @@
+using System.Linq;
 using Wire.Gmod;
 using Xunit;
 using static Wire.Gmod.GmodConst;
@@ -80,6 +81,19 @@ public class DComboBoxTests
 		Assert.Equal( 1, cb.GetSelectedID() );
 		Assert.Equal( ("Zulu", (object?)"z"), cb.GetSelected() );
 		Assert.False( cb.IsMenuOpen() );
+	}
+
+	[Fact]
+	public void TheMenuSortsTheLabelsLowerCasedAsBytes()
+	{
+		var (_, cb) = Make();
+		cb.AddChoice( "beta" );
+		cb.AddChoice( "Charlie" );
+		cb.AddChoice( "_x" );
+		cb.AddChoice( "Alpha" );
+		cb.OpenMenu();
+		// SortedPairsByMemberValue compares label:lower(): "_" (0x5F) is before every lower case letter, but after "A" to "Z"
+		Assert.Equal( new[] { "_x", "Alpha", "beta", "Charlie" }, new[] { 1, 2, 3, 4 }.Select( i => cb.Menu!.GetChild( i )!.GetText() ) );
 	}
 
 	[Fact]

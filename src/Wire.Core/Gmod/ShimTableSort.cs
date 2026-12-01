@@ -74,4 +74,108 @@ public static partial class table
 			auxsort( t, j, i, sort_comp ); /* call recursively the smaller one */
 		} /* repeat the routine for the larger one */
 	}
+
+	// ---- garrysmod/lua/includes/extensions/table.lua: table.SortByMember and the sorted pairs functions ----
+	// GAP: toKeyValues / getKeys walk pairs( tbl ), whose order in LuaJIT is the hash layout; here it is the order the C# table enumerates
+	// (insertion order for a Dictionary). Only rows the comparison calls equal can end up differently.
+
+	/// <summary>table.SortByMember( tab, memberName, bAsc ): <paramref name="member"/> reads tab[i][memberName]; a null entry is !istable.</summary>
+	public static void SortByMember<T>( List<T> tab, Func<T, object?> member, bool bAsc = false )
+	{
+		bool TableMemberSort( T a, T b, bool bReverse )
+		{
+			// --
+			// -- All this error checking kind of sucks, but really is needed
+			// --
+			if ( a == null ) return !bReverse;
+			if ( b == null ) return bReverse;
+			var am = member( a );
+			var bm = member( b );
+			if ( am is null or false ) return !bReverse;
+			if ( bm is null or false ) return bReverse;
+
+			if ( am is string sa )
+			{
+				if ( bReverse )
+				{
+					return LessThan( gmstring.lower( sa ), gmstring.lower( LuaString( bm ) ) ) < 0;
+				}
+				else
+				{
+					return LessThan( gmstring.lower( LuaString( bm ) ), gmstring.lower( sa ) ) < 0;
+				}
+			}
+
+			if ( bReverse )
+			{
+				return LessThan( am, bm ) < 0;
+			}
+			else
+			{
+				return LessThan( bm, am ) < 0;
+			}
+		}
+
+		sort( tab, ( a, b ) => TableMemberSort( a, b, bAsc ) );
+	}
+
+	/// <summary>v:lower() on a value that is not a string: Lua's error (numbers have no string methods here).</summary>
+	static string LuaString( object? v ) => v as string ?? throw new LuaError( "attempt to index a " + Gmod.type( v ) + " value" );
+
+	static List<KeyValuePair<K, V>> toKeyValues<K, V>( IEnumerable<KeyValuePair<K, V>> tbl )
+	{
+		var result = new List<KeyValuePair<K, V>>();
+
+		foreach ( var kv in tbl )
+		{
+			result.Add( kv ); // table.insert( result, { key = k, val = v } )
+		}
+
+		return result;
+	}
+
+	/// <summary>SortedPairs( pTable, Desc ): the pairs in the order of the keys (Lua's &lt;; mixed key types are the Lua error).</summary>
+	public static List<KeyValuePair<K, V>> SortedPairs<K, V>( IEnumerable<KeyValuePair<K, V>> pTable, bool Desc = false )
+	{
+		var keys = toKeyValues( pTable ); // getKeys( pTable ), each key with its pTable[ key ]
+
+		if ( Desc )
+		{
+			sort( keys, ( a, b ) => LessThan( b.Key, a.Key ) < 0 ); // a > b
+		}
+		else
+		{
+			sort( keys, ( a, b ) => LessThan( a.Key, b.Key ) < 0 );
+		}
+
+		return keys;
+	}
+
+	/// <summary>SortedPairsByValue( pTable, Desc ).</summary>
+	public static List<KeyValuePair<K, V>> SortedPairsByValue<K, V>( IEnumerable<KeyValuePair<K, V>> pTable, bool Desc = false )
+	{
+		var sortedTbl = toKeyValues( pTable );
+
+		if ( Desc )
+		{
+			sort( sortedTbl, ( a, b ) => LessThan( b.Value, a.Value ) < 0 ); // a.val > b.val
+		}
+		else
+		{
+			sort( sortedTbl, ( a, b ) => LessThan( a.Value, b.Value ) < 0 );
+		}
+
+		return sortedTbl;
+	}
+
+	/// <summary>SortedPairsByMemberValue( pTable, pValueName, Desc ): <paramref name="member"/> reads v[ pValueName ].</summary>
+	public static List<KeyValuePair<K, V>> SortedPairsByMemberValue<K, V>( IEnumerable<KeyValuePair<K, V>> pTable, Func<V, object?> member, bool Desc = false )
+	{
+		var sortedTbl = toKeyValues( pTable );
+
+		// for k, v in pairs( sortedTbl ) do v.member = v.val[ pValueName ] end
+		SortByMember( sortedTbl, kv => member( kv.Value ), !Desc );
+
+		return sortedTbl;
+	}
 }

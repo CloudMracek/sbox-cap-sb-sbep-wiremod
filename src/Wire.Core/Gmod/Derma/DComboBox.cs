@@ -263,7 +263,7 @@ public class DComboBox : DButton
 				if ( val.Length > 1 && tonumber( val ) == null && val.StartsWith( "#" ) ) val = language.GetPhrase( val );
 				sorted.Add( (k, v, val) );
 			}
-			foreach ( var v in sorted.OrderBy( s => s.label, StringComparer.Ordinal ) ) // SortedPairsByMemberValue( sorted, "label" )
+			foreach ( var (_, v) in table.SortedPairsByMemberValue( sorted.Select( ( e, i ) => KeyValuePair.Create( i + 1, e ) ), e => e.label ) ) // SortedPairsByMemberValue( sorted, "label" )
 			{
 				var option = Menu.AddOption( v.data, _ => ChooseOption( v.data, v.id ) );
 				if ( ChoiceIcons.TryGetValue( v.id, out var icon ) )

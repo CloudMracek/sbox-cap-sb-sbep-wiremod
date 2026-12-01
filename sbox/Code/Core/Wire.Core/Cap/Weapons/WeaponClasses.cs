@@ -24,11 +24,13 @@ public static class WeaponClasses
 		w.Register( "weapon_zat", () => new WeaponZat() );
 		w.Register( "weapon_gdo", () => new WeaponGdo() );
 		w.Register( "weapon_malp_remote", () => new WeaponMalpRemote() );
+		w.Register( "personal_shield", () => new PersonalShield() );
 		WeaponStaff.Load( w, () => new WeaponStaff() );
 		OriStaffWeapon.Load( w, () => new OriStaffWeapon() );
 		WeaponZat.Load( w, () => new WeaponZat() );
 		WeaponGdo.Load( w, () => new WeaponGdo() );
 		WeaponMalpRemote.Load( w, () => new WeaponMalpRemote() );
+		PersonalShield.Load( w, () => new PersonalShield() );
 		Malp.Register( w );
 		MalpCl.Load( w );
 		// projectile and effects

@@ -245,7 +245,7 @@ cap:weapon:lucian_door_opener_wep,cap,weapon,lucian_door_opener_wep,lua/weapons/
 cap:weapon:minidrone_key,cap,weapon,minidrone_key,lua/weapons/minidrone_key.lua,tested,src/Wire.Core/Entities/Cap,
 cap:weapon:nox_hands,cap,weapon,nox_hands,lua/weapons/nox_hands.lua,tested,src/Wire.Core/Entities/Cap,
 cap:weapon:ori_staff_weapon,cap,weapon,ori_staff_weapon,lua/weapons/ori_staff_weapon.lua,tested,src/Wire.Core/Entities/Cap,
-cap:weapon:personal_shield,cap,weapon,personal_shield,lua/weapons/personal_shield.lua,tested,src/Wire.Core/Entities/Cap,
+cap:weapon:personal_shield,cap,weapon,personal_shield,lua/weapons/personal_shield.lua,tested,src/Wire.Core/Cap/Weapons/PersonalShield.cs,
 cap:weapon:sg_adrenaline,cap,weapon,sg_adrenaline,lua/weapons/sg_adrenaline.lua,tested,src/Wire.Core/Entities/Cap,
 cap:weapon:sg_medkit,cap,weapon,sg_medkit,lua/weapons/sg_medkit.lua,tested,src/Wire.Core/Entities/Cap,
 cap:weapon:sodan_cloak,cap,weapon,sodan_cloak,lua/weapons/sodan_cloak.lua,tested,src/Wire.Core/Entities/Cap,

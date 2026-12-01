@@ -1,3 +1,4 @@
+using System.Linq;
 using Wire.Gmod;
 using static Wire.Gmod.GmodConst;
 
@@ -52,4 +53,12 @@ public partial class Entity
 	/// <summary>Entity:AddFlags(flags).</summary>
 	public int Flags;
 	public void AddFlags( int flags ) { Flags |= flags; }
+}
+
+public partial class Entity
+{
+	/// <summary>Entity:GetNetworkedFloat(key, default): the old name of GetNWFloat.</summary>
+	public double GetNetworkedFloat( string k, double def = 0 ) => GetNWFloat( k, def );
+	/// <summary>Player:GetWeapon(class): the weapon of the player, nil without one.</summary>
+	public Entity? GetWeapon( string cls ) => GetWeapons().FirstOrDefault( w => w.GetClass() == cls );
 }

@@ -120,6 +120,11 @@ public sealed class WireWorld
 	public Func<DateTime> LocalTime { get; set; } = () => DateTime.Now;
 	/// <summary>The game around the wire nodes (entities, players, traces, server info); null without an engine.</summary>
 	public IGameWorld? Game { get; set; }
+	/// <summary>
+	/// The engine layer stands an engine entity and a device of the class at the pose (what the spawn stool does by class name); null without an engine.
+	/// A scripted entity that ents.Create made (the gatespawner) is given its device through it.
+	/// </summary>
+	public Func<string, Vec3, Ang, Entities.WireDevice?>? SpawnDevice { get; set; }
 	/// <summary><see cref="Game"/>, or <see cref="EmptyGameWorld"/> when there is none.</summary>
 	public IGameWorld GameOrEmpty => Game ?? EmptyGameWorld.Instance;
 	/// <summary>util.IsInWorld(pos): asks <see cref="Game"/> by default; without one every point counts as inside.</summary>

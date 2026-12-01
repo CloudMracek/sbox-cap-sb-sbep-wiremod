@@ -81,7 +81,9 @@ public partial class Entity
 	/// <summary>ENT:PhysicsSimulate(phys, deltatime).</summary>
 	public virtual void PhysicsSimulate( PhysObj phys, double deltatime ) { }
 
-	public void Spawn() { World.Enter(); if ( Backing is IGamePlayer pl ) { pl.Respawn(); return; } /* Player:Spawn() */ SetupDataTables(); Initialize(); World.Announce( this ); }
+	/// <summary>ENT:Spawn has run (the engine layer stands a device on a scripted entity only once it has).</summary>
+	public bool Spawned { get; private set; }
+	public void Spawn() { World.Enter(); if ( Backing is IGamePlayer pl ) { pl.Respawn(); return; } /* Player:Spawn() */ Spawned = true; SetupDataTables(); Initialize(); World.Announce( this ); }
 	public void Activate() { }
 	public virtual void Remove() => NativeRemove();
 	/// <summary>The engine's own Entity:Remove, which a scripted class that defines ENT:Remove (goauld_iris) overrides; the engine calls this when the entity goes away.</summary>

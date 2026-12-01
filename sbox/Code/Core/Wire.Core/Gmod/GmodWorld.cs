@@ -146,6 +146,16 @@ public sealed partial class GmodWorld
 		return e;
 	}
 
+	/// <summary>
+	/// A scripted entity made by ents.Create (no engine body) gets its engine entity afterwards: the entity keeps its table, children and timers,
+	/// and the engine entity answers for its pose from then on (the engine layer made it at the pose the entity has).
+	/// </summary>
+	public void Adopt( Entity e, IGameEntity backing )
+	{
+		e.Backing = backing;
+		wrapped[backing] = e;
+	}
+
 	internal IReadOnlyList<Entity> All => all;
 
 	internal void Forget( Entity e )

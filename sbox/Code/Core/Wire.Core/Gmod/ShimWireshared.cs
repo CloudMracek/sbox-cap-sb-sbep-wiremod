@@ -263,6 +263,8 @@ public static class cookie
 /// <summary>physenv.* of GMod.</summary>
 public static class physenv
 {
+	/// <summary>physenv.GetGravity(): the gravity vector (0, 0, -600) of the world.</summary>
+	public static Vec3 GetGravity() => GmodWorld.Current.Game.GetGravity();
 	/// <summary>The table physenv.GetPerformanceSettings() returns.</summary>
 	public sealed class PerformanceSettings
 	{

@@ -627,6 +627,8 @@ public interface IGamePlayer : IGameEntity
 	void DrawWorldModel( bool draw ) { }
 	/// <summary>Player:Spectate(OBS_MODE_*).</summary>
 	void Spectate( int mode ) { }
+	/// <summary>Player:SetObserverMode(OBS_MODE_*): GAP, the engine layer's observer mode.</summary>
+	void SetObserverMode( int mode ) { }
 	/// <summary>Player:UnSpectate().</summary>
 	void UnSpectate() { }
 	/// <summary>Player:SpectateEntity(ent).</summary>

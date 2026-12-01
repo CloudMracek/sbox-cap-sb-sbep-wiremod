@@ -21,10 +21,14 @@ public static class WeaponClasses
 		w.Register( "ori_staff_weapon", () => new OriStaffWeapon() );
 		w.Register( "weapon_zat", () => new WeaponZat() );
 		w.Register( "weapon_gdo", () => new WeaponGdo() );
+		w.Register( "weapon_malp_remote", () => new WeaponMalpRemote() );
 		WeaponStaff.Load( w, () => new WeaponStaff() );
 		OriStaffWeapon.Load( w, () => new OriStaffWeapon() );
 		WeaponZat.Load( w, () => new WeaponZat() );
 		WeaponGdo.Load( w, () => new WeaponGdo() );
+		WeaponMalpRemote.Load( w, () => new WeaponMalpRemote() );
+		Malp.Register( w );
+		MalpCl.Load( w );
 		// projectile and effects
 		EnergyPulse.Load( w );
 		EnergyBeam.Load( w );

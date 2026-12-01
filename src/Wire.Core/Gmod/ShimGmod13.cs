@@ -1,0 +1,55 @@
+using Wire.Gmod;
+using static Wire.Gmod.GmodConst;
+
+namespace Wire.Gmod;
+
+// What lua/autorun/a_gmod13.lua (SERVER) defines that malp.lua calls: UpdateRenderTarget(ent). The rest of the file is in the ledger (cap-line-ledger.md).
+// GAPS: the point_camera entity and its GlobalOverride render target are the engine layer's (the shim records the entity and the calls).
+
+public static partial class Gmod
+{
+	/// <summary>RenderTargetCamera: the point_camera UpdateRenderTarget made.</summary>
+	public static Entity? RenderTargetCamera;
+	/// <summary>RenderTargetCameraProp: the entity the point_camera follows.</summary>
+	public static Entity? RenderTargetCameraProp;
+
+	// if (SERVER) then
+	public static void UpdateRenderTarget( Entity? Ent )
+	{
+		if ( Ent == null || !Ent.IsValid() ) return;
+
+		if ( RenderTargetCamera == null || !RenderTargetCamera.IsValid() )
+		{
+			RenderTargetCamera = ents.Create( "point_camera" );
+			RenderTargetCamera.SetKeyValue( "GlobalOverride", 1 );
+			RenderTargetCamera.Spawn();
+			RenderTargetCamera.Activate();
+			RenderTargetCamera.Fire( "SetOn", "", 0.0 );
+		}
+		var Pos = Ent.LocalToWorld( new Vec3( 12, 0, 0 ) );
+		RenderTargetCamera.SetPos( Pos );
+		RenderTargetCamera.SetAngles( Ent.GetAngles() );
+		RenderTargetCamera.SetParent( Ent );
+
+		RenderTargetCameraProp = Ent;
+	}
+	// end
+}
+
+public static partial class GmodConst
+{
+	public const int OBS_MODE_FIXED = 4, FL_DONTTOUCH = 1 << 22;
+}
+
+public partial class Entity
+{
+	/// <summary>Player:SetObserverMode(OBS_MODE_*). GAP: the engine layer's observer mode of the player.</summary>
+	public void SetObserverMode( int mode ) => AsPlayer?.SetObserverMode( mode );
+	/// <summary>Player:GetFOV().</summary>
+	public double GetFOV() => AsPlayer?.GetFOV() ?? 75;
+	/// <summary>Player:SetFOV(fov, time).</summary>
+	public void SetFOV( double fov, double time = 0 ) => AsPlayer?.SetFOV( fov, time );
+	/// <summary>Entity:AddFlags(flags).</summary>
+	public int Flags;
+	public void AddFlags( int flags ) { Flags |= flags; }
+}

@@ -72,6 +72,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 			client.SetRootPose( v.RootId, SboxConvert.ToW( t.Position ), SboxConvert.ToW( t.Rotation ) );
 		}
 		client.Frame( Time.Now, Time.Delta );
+		DermaHost.Frame(); // the vgui panels of the client Lua, inside the client world client.Frame entered
 		foreach ( var v in visuals ) Root( v );
 		Replay();
 	}

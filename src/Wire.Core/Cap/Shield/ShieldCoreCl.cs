@@ -322,7 +322,7 @@ public static class ShieldCoreEntry
 
 		/////// MODEL
 
-		var Model_box = vgui.Create( "DComboBox", Sheet_Visual );
+		var Model_box = (DComboBox)vgui.Create( "DComboBox", Sheet_Visual );
 		Model_box.SetPos( 200, 20 );
 		Model_box.SetSize( 80, 30 );
 		//Model_box:SetMultiple( false )

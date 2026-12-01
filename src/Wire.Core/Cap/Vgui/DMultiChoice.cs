@@ -49,7 +49,7 @@ public class DMultiChoice : Panel
 	public DTextEntry TextEntry = null!;
 	public DMenu? Menu;
 	/// <summary>self.Choices / self.Data (1 based in the Lua: index i is Choices[i - 1]).</summary>
-	public new List<string> Choices = new();
+	public List<string> Choices = new();
 	public Dictionary<int, string> Data = new();
 
 	/*---------------------------------------------------------

@@ -80,7 +80,7 @@ public class SbepStoolPanelTests
 	{
 		var (_, p) = Build( "sbep_part_spawner" );
 		Assert.Equal( "SBEP Part Spawner", p.Name );
-		var combo = Assert.Single( p.Children, c => c.Class == "DComboBox" );
+		var combo = (DComboBox)Assert.Single( p.Children, c => c.Class == "DComboBox" );
 		Assert.Equal( new[] { "Advanced", "SlyBridge", "MedBridge2", "Jaanus", "Scrappers" }, combo.Choices );
 		Assert.Equal( "Advanced", combo.Text );
 		combo.OnSelect!( combo, 3, "MedBridge2" );

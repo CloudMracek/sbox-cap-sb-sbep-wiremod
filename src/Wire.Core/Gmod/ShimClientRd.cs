@@ -217,12 +217,24 @@ public static partial class Gmod
 	public static double Lerp( double delta, double from, double to ) => from + (to - from) * delta;
 }
 
-/// <summary>derma.*: GAP, the Derma skin; each call is recorded.</summary>
-public static class derma
+/// <summary>derma.* (garrysmod/lua/derma/derma.lua).</summary>
+public static partial class derma
 {
 	/// <summary>derma.DefineControl(name, description, PANEL, base).</summary>
 	public static void DefineControl( string name, string description, Func<Panel> panel, string @base ) => vgui.Register( name, panel );
-	public static void SkinHook( string type, string name, Panel panel, double w, double h ) => ClientDraw.Log( $"derma.SkinHook({type},{name},{panel.Class},{w},{h})" );
+	/// <summary>derma.SkinHook(strType, strName, panel, w, h): Skin[strType .. strName](Skin, panel, w, h) of the panel's skin.</summary>
+	public static void SkinHook( string type, string name, Panel panel, double w, double h )
+	{
+		ClientDraw.Log( $"derma.SkinHook({type},{name},{panel.Class},{w},{h})" );
+
+		var Skin = panel.GetSkin();
+		if ( Skin == null ) return;
+
+		var func = Skin.Function( type + name );
+		if ( func == null ) return;
+
+		func( panel, w, h );
+	}
 }
 
 /// <summary>spawnmenu.AddToolMenuOption(tab, category, class, name, command, config, cpanelfunction, table): the entries of the tool menu.</summary>

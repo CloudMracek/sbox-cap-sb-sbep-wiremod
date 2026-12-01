@@ -81,7 +81,7 @@ public sealed class PanelCells
 }
 
 /// <summary>A row of a DListView.</summary>
-public sealed class PanelLine
+public sealed partial class PanelLine
 {
 	/// <summary>Line.Data (1 based in the Lua): the text of each cell (DListView_Line:SetColumnText keeps it next to the label).</summary>
 	readonly List<string> cols;

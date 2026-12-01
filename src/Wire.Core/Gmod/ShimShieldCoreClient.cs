@@ -117,12 +117,13 @@ public static partial class surface
 {
 	public static int GetTextureID( string path ) => path.GetHashCode();
 	public static void SetTexture( int id ) => ClientDraw.Log( $"surface.SetTexture({id})" );
-	public static void SetMaterial( MaterialRef m ) => ClientDraw.Log( $"surface.SetMaterial({m.Name})" );
-	public static void SetDrawColor( WireColor c ) => ClientDraw.Log( $"surface.SetDrawColor({c.R},{c.G},{c.B},{c.A})" );
+	public static void SetMaterial( MaterialRef m ) { drawMaterial = m; ClientDraw.Log( $"surface.SetMaterial({m.Name})" ); }
+	public static void SetDrawColor( WireColor c ) { drawColor = c; ClientDraw.Log( $"surface.SetDrawColor({c.R},{c.G},{c.B},{c.A})" ); }
 	public static void SetDrawColor( double r, double g, double b, double a ) => SetDrawColor( new WireColor( r, g, b, a ) );
-	public static void DrawTexturedRect( double x, double y, double w, double h ) => ClientDraw.Log( $"surface.DrawTexturedRect({x},{y},{w},{h})" );
-	public static void DrawRect( double x, double y, double w, double h ) => ClientDraw.Log( $"surface.DrawRect({x},{y},{w},{h})" );
-	public static void DrawOutlinedRect( double x, double y, double w, double h ) => ClientDraw.Log( $"surface.DrawOutlinedRect({x},{y},{w},{h})" );
+	/// <summary>surface.DrawTexturedRect / DrawRect / DrawOutlinedRect: recorded; inside a PANEL:Paint the engine layer draws them (vgui.PaintCalls).</summary>
+	public static void DrawTexturedRect( double x, double y, double w, double h ) { ClientDraw.Log( $"surface.DrawTexturedRect({x},{y},{w},{h})" ); PaintCall( "TexturedRectUV", x, y, w, h, 0, 0, 1, 1, drawMaterial ); }
+	public static void DrawRect( double x, double y, double w, double h ) { ClientDraw.Log( $"surface.DrawRect({x},{y},{w},{h})" ); PaintCall( "DrawRect", x, y, w, h ); }
+	public static void DrawOutlinedRect( double x, double y, double w, double h ) { ClientDraw.Log( $"surface.DrawOutlinedRect({x},{y},{w},{h})" ); PaintCall( "DrawOutlinedRect", x, y, w, h ); }
 	public static void SetFont( string f ) => CurrentFont = f;
 	public static void SetTextColor( double r, double g, double b, double a ) => ClientDraw.Log( $"surface.SetTextColor({r},{g},{b},{a})" );
 	public static void PlaySound( string path ) => GmodWorld.Current.RaiseSoundAt( path, Vec3.Zero, 75, 100 );

@@ -11,7 +11,7 @@ namespace Wire.Gmod;
 
 /// <summary>One immediate mode call (render.DrawBeam, render.DrawSprite, Entity:DrawModel) the engine layer replays.</summary>
 /// <remarks>Text and Font are the string arguments of draw.SimpleText.</remarks>
-public sealed record RenderCall( string Name, MaterialRef? Material, MaterialRef? Override, Vec3 A, Vec3 B, double W, double H, double TexStart, double TexEnd, WireColor Color, Entity? Entity, string? Text = null, string? Font = null );
+public sealed record RenderCall( string Name, MaterialRef? Material, MaterialRef? Override, Vec3 A, Vec3 B, double W, double H, double TexStart, double TexEnd, WireColor Color, Entity? Entity, string? Text = null, string? Font = null, WireColor? Color2 = null, WireColor? Color3 = null );
 
 /// <summary>DynamicLight(index): the light table (dlight.Pos, .r .g .b, .Brightness, .Decay, .Size, .DieTime).</summary>
 public sealed class DLight
@@ -289,6 +289,8 @@ public static class language
 {
 	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Strings = new();
 	public static void Add( string key, string text ) => Strings[key] = text;
+	/// <summary>language.GetPhrase(phrase): the text added for the phrase, the phrase itself when there is none (GAP: GMod's own .properties phrases are not loaded).</summary>
+	public static string GetPhrase( string phrase ) => Strings.TryGetValue( phrase, out var t ) ? t : phrase;
 }
 
 /// <summary>killicon.Add(class, material, color): GAP, the engine layer draws the kill feed; the calls are kept here.</summary>

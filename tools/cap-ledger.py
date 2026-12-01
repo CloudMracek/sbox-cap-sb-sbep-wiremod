@@ -94,7 +94,7 @@ def main():
             elif nm in idents: found_in.add(nm + '*')   # found, but not in a citing file
             elif suffix(nm, cite_ids(cite)): found_in.add(nm)   # prefixed port name (BUFFER:EmptyBuffer -> BufferEmptyBuffer)
             else: absent.append(nm)
-        loose = [x for x in found_in if x.endswith('*')]
+        loose = [nm + '*' for nm in names if nm + '*' in found_in]   # in the Lua's order (a set's order changes with the hash seed)
         probable = []
         if not cite and names:
             # no C# file cites this Lua: the file(s) holding most of its function names are the probable translation

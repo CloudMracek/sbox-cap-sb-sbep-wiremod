@@ -38,6 +38,7 @@ public static class WeaponClasses
 		EnergyBeam.Load( w );
 		GateOverloader.Register( w );
 		Wire.Cap.Ships.PuddleJumper.Register( w );
+		Wire.Cap.Ships.PuddleJumperCl.Load( w );
 		EnergyPulseCl.Load( w );
 		EnergyMuzzle.Load( w );
 		ZatImpact.Load( w );

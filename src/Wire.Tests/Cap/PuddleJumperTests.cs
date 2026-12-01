@@ -38,4 +38,31 @@ public class PuddleJumperTests
 		Assert.True( new Vec3( 1, 1, 1 ).WithinAABox( new Vec3( 0, 0, 0 ), new Vec3( 1, 1, 1 ) ) );
 		Assert.False( new Vec3( 2, 1, 1 ).WithinAABox( new Vec3( 0, 0, 0 ), new Vec3( 1, 1, 1 ) ) );
 	}
+
+	[Fact]
+	public void ClientMirrorTakesTheJumperDataMessageAndFeedsTheHud()
+	{
+		var r = new Rig();
+		((FakeWorld)r.W.Game!).Players.Add( new FakePlayer( 1, "Pilot" ) );
+		var c = (PuddleJumperCl)r.Gw.Create( "puddle_jumper#cl" );
+		c.Initialize();
+		r.Gw.RunUserMessage( "jumperData", c, 4, true, false, false, true, true, 320, true, true );
+		c.Think();
+		Assert.Equal( 4, c.JDataSelf.Drones );
+		Assert.Equal( 320, c.JDataSelf.Health );
+		Assert.True( c.JDataSelf.Pods );
+		Assert.False( c.JDataSelf.CantCloak );
+	}
+
+	[Fact]
+	public void JumperHudDefaultsAndLsdStartHidden()
+	{
+		var hud = (JumperHUD)vgui.Create( "JumperHUD" );
+		Assert.Equal( 500, hud.Data.Health );
+		Assert.False( hud.Active );
+		hud.Activate();
+		Assert.True( hud.Active );
+		hud.Deactivate();
+		Assert.False( hud.Active );
+	}
 }

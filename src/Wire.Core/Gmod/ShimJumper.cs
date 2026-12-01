@@ -47,3 +47,40 @@ public static partial class StarGate
 	/// <summary>StarGate.RDThree() (stargate/server/wire_rd.lua): CAF and CAF.GetAddon("Resource Distribution"). GAP: the CAF addon table is not on the shim, so it is false as in a game without CAF.</summary>
 	public static bool RDThree() => isThree ??= false;
 }
+
+public static partial class surface
+{
+	/// <summary>surface.SetTextColor(Color).</summary>
+	public static void SetTextColor( WireColor c ) => SetTextColor( c.R, c.G, c.B, c.A );
+}
+
+public static partial class ents
+{
+	/// <summary>ents.FindInCone(start, normal, range, angle_cos): the entities within range whose direction from start is inside the cone. GAP: the engine's cone test is a dot product against the cosine of the angle; the shim does the same on the sphere result.</summary>
+	public static List<Entity> FindInCone( Vec3 start, Vec3 normal, double range, double angle )
+	{
+		var ret = new List<Entity>();
+		var n = normal.GetNormalized();
+		var c = Math.Cos( angle * Math.PI / 180 );
+		foreach ( var e in FindInSphere( start, range ) )
+		{
+			var d = e.GetPos() - start;
+			if ( d.Length < 1e-9 || d.GetNormalized().Dot( n ) >= c ) ret.Add( e );
+		}
+		return ret;
+	}
+}
+
+public static partial class StarGate
+{
+	/// <summary>StarGate.GroupSystem (lua/stargate/client/init.lua: StarGate.GroupSystem = StarGate.GroupSystem or 1; the server's net message sets it).</summary>
+	public static double GroupSystem = 1;
+
+	/// <summary>StarGate.VisualsShips(str) (lua/stargate/client/menu.lua).</summary>
+	public static bool VisualsShips( string str )
+	{
+		var lp = Gmod.LocalPlayer();
+		if ( lp != null && util.tobool( lp.GetInfo( "cl_stargate_visualsship" ) ) && util.tobool( lp.GetInfo( str ) ) ) return true;
+		return false;
+	}
+}

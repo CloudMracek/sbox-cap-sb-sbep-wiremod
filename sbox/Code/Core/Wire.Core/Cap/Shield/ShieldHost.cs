@@ -160,12 +160,11 @@ public sealed class ShieldHost
 		if ( src != null ) CapFxBus.For( world ).Raise( src, "shield_hit", ed.Origin, sh.GetPos(), ed.Scale );
 	}
 
-	/// <summary>Entity:EmitSound of the generator: the engine plays them through the bus (the path of the Lua picks the name).</summary>
+	/// <summary>Entity:EmitSound of the generator: the engine plays the path and pitch of the Lua through the bus ("snd:path", f = pitch / 100).</summary>
 	void OnSound( Entity e, string path, double level, double pitch )
 	{
 		if ( OwnerOf( e ) is not { } d ) return;
-		var name = path.Contains( "disengage" ) ? "shield_disengage" : path.Contains( "engage" ) ? "shield_engage" : path.Contains( "ring_button" ) ? "shield_fail" : null;
-		if ( name != null ) CapFxBus.For( world ).Raise( d, name, e.GetPos(), default, 0 );
+		CapFxBus.For( world ).Raise( d, "snd:" + path, e.GetPos(), default, pitch / 100 );
 	}
 
 	CapEntityDevice? SourceOf( Entity shield )

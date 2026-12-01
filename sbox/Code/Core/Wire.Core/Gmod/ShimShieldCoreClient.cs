@@ -131,7 +131,12 @@ public static partial class surface
 public static class draw
 {
 	public static void DrawText( string text, string font, double x, double y, WireColor c, int align ) => ClientDraw.Log( $"draw.DrawText({text},{font},{x},{y})" );
-	public static void SimpleText( string text, string font, double x, double y, WireColor c, int ax = 0, int ay = 0 ) => ClientDraw.Log( $"draw.SimpleText({text},{font},{x},{y})" );
+	/// <summary>draw.SimpleText(text, font, x, y, color, xalign, yalign): recorded (A = x y, W H = the aligns) for the engine layer; inside cam.Start3D2D it is drawn on that plane.</summary>
+	public static void SimpleText( string text, string font, double x, double y, WireColor c, int ax = 0, int ay = 0 )
+	{
+		ClientDraw.Log( $"draw.SimpleText({text},{font},{x},{y})" );
+		GmodWorld.CurrentOrNull?.RaiseRender( new RenderCall( "SimpleText", null, null, new Vec3( x, y, 0 ), Vec3.Zero, ax, ay, 0, 0, c, null, text, font ) );
+	}
 	/// <summary>draw.WordBox(bordersize, x, y, text, font, boxcolor, textcolor): GAP, recorded for the engine layer like the other draw calls.</summary>
 	public static void WordBox( double bordersize, double x, double y, string text, string font, WireColor boxcolor, WireColor textcolor ) => ClientDraw.Log( $"draw.WordBox({bordersize},{x},{y},{text},{font})" );
 	public static void RoundedBox( double r, double x, double y, double w, double h, WireColor c ) => ClientDraw.Log( $"draw.RoundedBox({r},{x},{y},{w},{h})" );

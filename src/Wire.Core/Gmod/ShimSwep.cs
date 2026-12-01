@@ -157,6 +157,8 @@ public partial class Entity
 	internal Vec3 BodyVelocity { get => scriptedVelocity; set => scriptedVelocity = value; }
 	/// <summary>ENT:PhysicsUpdate(phys) (called every tick for an entity with a vphysics body).</summary>
 	public virtual void PhysicsUpdate( PhysObj phys ) { }
+	/// <summary>The deltatime argument of ENT:PhysicsUpdate(phys, deltatime): the step of the call in progress.</summary>
+	public double PhysDeltaTime;
 
 	/// <summary>
 	/// GAP: vphysics. A scripted entity has no engine body; one whose PhysObj got a velocity (PhysObj:SetVelocity) flies straight (gravity if
@@ -175,6 +177,7 @@ public partial class Entity
 		if ( Owner != null ) filter.Add( Owner );
 		filter.AddRange( bodyPassed );
 		var tr = util.TraceLine( new Trace { start = start, endpos = end, filter = filter } );
+		PhysDeltaTime = dt;
 		PhysicsUpdate( phys );
 		if ( !IsValid() ) return;
 		if ( !tr.Hit ) { SetPos( end ); return; }

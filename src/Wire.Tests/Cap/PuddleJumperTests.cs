@@ -88,4 +88,29 @@ public class PuddleJumperTests
 		var r = new Rig();
 		Assert.NotNull( r.Gw.Create( "weapon_jumper_remote" ) );
 	}
+
+	[Fact]
+	public void DroneOfTheJumperIsTheScriptedClassAndGivesItsCountBackOnRemove()
+	{
+		var r = new Rig();
+		var j = r.Make();
+		var d = r.Gw.Create( "drone" );
+		d["Parent"] = j;
+		d.Spawn();
+		Assert.IsType<Drone>( d );
+		j.Drones[d] = true;
+		j.DroneCount = 1;
+		d.Remove();
+		Assert.Equal( 0, j.DroneCount );
+		Assert.False( j.Drones.ContainsKey( d ) );
+	}
+
+	[Fact]
+	public void CanTouchWaitsForTheDelayOfTheCannon()
+	{
+		var r = new Rig();
+		var t0 = Wire.Gmod.Gmod.CurTime();
+		Assert.False( StarGate.CanTouch( new Vec3( 0, 0, 200 ), new Vec3( 0, 0, 1 ), t0 + 1 ) );
+		Assert.True( StarGate.CanTouch( null, null, null ) );
+	}
 }

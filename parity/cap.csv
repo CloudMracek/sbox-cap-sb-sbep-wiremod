@@ -44,7 +44,7 @@ cap:entity:dhd_infinity,cap,entity,dhd_infinity,lua/entities/dhd_infinity.lua,te
 cap:entity:dhd_sg1,cap,entity,dhd_sg1,lua/entities/dhd_sg1.lua,tested,src/Wire.Core/Entities,
 cap:entity:dhd_universe,cap,entity,dhd_universe,lua/entities/dhd_universe.lua,tested,src/Wire.Core/Entities,
 cap:entity:directional_nuke,cap,entity,directional_nuke,lua/entities/directional_nuke.lua,tested,src/Wire.Core/Entities,
-cap:entity:drone,cap,entity,drone,lua/entities/drone.lua,tested,src/Wire.Core/Entities,
+cap:entity:drone,cap,entity,drone,lua/entities/drone.lua,tested,src/Wire.Core/Cap/Ships/Drone.cs,server and client class 1:1; trail and body are shim GAPs
 cap:entity:drone_launcher,cap,entity,drone_launcher,lua/entities/drone_launcher.lua,tested,src/Wire.Core/Entities,
 cap:entity:energy_beam,cap,entity,energy_beam,lua/entities/energy_beam.lua,todo,,
 cap:entity:energy_beam2,cap,entity,energy_beam2,lua/entities/energy_beam2.lua,tested,src/Wire.Core/Entities,
@@ -87,7 +87,7 @@ cap:entity:naquadah_bottle,cap,entity,naquadah_bottle,lua/entities/naquadah_bott
 cap:entity:naquadah_generator,cap,entity,naquadah_generator,lua/entities/naquadah_generator.lua,tested,src/Wire.Core/Entities,
 cap:entity:ori_beam_cannon,cap,entity,ori_beam_cannon,lua/entities/ori_beam_cannon.lua,tested,src/Wire.Core/Entities,
 cap:entity:ori_satellite,cap,entity,ori_satellite,lua/entities/ori_satellite.lua,tested,src/Wire.Core/Entities,
-cap:entity:puddle_jumper,cap,entity,puddle_jumper,lua/entities/puddle_jumper,tested,src/Wire.Core/Cap/Ships/PuddleJumper.cs,server (init/sv_*/shared) + client (cl_init and vgui/jumper) 1:1; cloaking and drone not ported
+cap:entity:puddle_jumper,cap,entity,puddle_jumper,lua/entities/puddle_jumper,tested,src/Wire.Core/Cap/Ships/PuddleJumper.cs,server (init/sv_*/shared) + client (cl_init and vgui/jumper) 1:1; cloaking not ported
 cap:entity:ramp,cap,entity,ramp,lua/entities/ramp.lua,tested,src/Wire.Core/Entities,
 cap:entity:ramp_2,cap,entity,ramp_2,lua/entities/ramp_2.lua,tested,src/Wire.Core/Entities,
 cap:entity:ring_base,cap,entity,ring_base,lua/entities/ring_base,tested,src/Wire.Core/Entities,

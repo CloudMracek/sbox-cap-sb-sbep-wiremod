@@ -17,7 +17,7 @@ namespace Wire.Cap.Ships;
 /// GAPS: the seats (prop_vehicle_prisoner_pod), the model sequences and their durations, the cloak (cloaking), the drone (drone), the doors (prop_physics) and the
 /// buttons (jumper_button) are the engine layer's entities: the shim keeps what the Lua sets on them. Resource Distribution does not exist (HasRD is false).
 /// </summary>
-public partial class PuddleJumper : Entity
+public partial class PuddleJumper : Entity, IDroneParent
 {
 	// Gmod.IsValid(ent): the instance Entity.IsValid() of the base class hides the global of the same name
 	static bool IsValid( Entity? e ) => Wire.Gmod.Gmod.IsValid( e );
@@ -105,6 +105,12 @@ public partial class PuddleJumper : Entity
 	public double DroneMaxSpeed, TrackTime;
 	public Dictionary<Entity, bool> Drones = new();
 	public int DroneCount, MaxDrones;
+	// IDroneParent: what drone.lua reads of self.Parent (the Lua table fields)
+	double IDroneParent.TrackTime => TrackTime;
+	bool IDroneParent.Track => Track;
+	Vec3 IDroneParent.Target => Target;
+	Dictionary<Entity, bool> IDroneParent.Drones => Drones;
+	int IDroneParent.DroneCount { get => DroneCount; set => DroneCount = value; }
 	public int On;
 	public JumperAccel Accel = new();
 	public double grav_plate;

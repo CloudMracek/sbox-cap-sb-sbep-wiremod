@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Wire.Gmod;
 using Wire.Tools;
@@ -22,6 +23,9 @@ public class SbepStoolPanelTests
 		return (env, panel);
 	}
 
+	/// <summary>The panels under p at any depth.</summary>
+	static IEnumerable<Panel> Descendants( Panel p ) => p.Children.SelectMany( c => Descendants( c ).Prepend( c ) );
+
 	[Fact]
 	public void DoorPanelHasTheTwoCheckBoxesAndOneCategoryPerGroup()
 	{
@@ -35,8 +39,9 @@ public class SbepStoolPanelTests
 		Assert.True( boxes[1].GetChecked() );
 		var cats = p.Children.Where( c => c.Class == "DCollapsibleCategory" ).ToList();
 		Assert.NotEmpty( cats );
-		var icons = p.Children.Where( c => c.Class == "SpawnIcon" ).ToList();
+		var icons = Descendants( p ).Where( c => c.Class == "SpawnIcon" ).ToList(); // grid:AddItem( icon ): item:SetParent( grid )
 		Assert.NotEmpty( icons );
+		Assert.All( icons, i => Assert.Equal( "DGrid", i.Parent!.Class ) );
 		Assert.All( icons, i => Assert.Equal( i.IconModel, i.ToolTip ) );
 		Assert.All( cats, c => Assert.Equal( GmodConst.TOP, c.DockMode ) );
 	}
@@ -48,7 +53,7 @@ public class SbepStoolPanelTests
 		Assert.Equal( "SBEP Docking Clamp", p.Name );
 		var box = Assert.Single( p.Children, c => c.Class == "DCheckBoxLabel" );
 		Assert.Equal( "sbep_docking_clamp_allowuse", box.Button!.ConVarName );
-		Assert.NotEmpty( p.Children.Where( c => c.Class == "SpawnIcon" ) );
+		Assert.Contains( Descendants( p ), c => c.Class == "SpawnIcon" && c.Parent!.Class == "DGrid" ); // grid:AddItem( icon ) moved it from the panel
 	}
 
 	[Fact]

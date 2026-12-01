@@ -11,7 +11,7 @@ public partial class Panel
 	public bool Hovered, Depressed;
 
 	/// <summary>Panel:SetEnabled(b) / IsEnabled(): DButton:SetDisabled(b) is SetEnabled(!b).</summary>
-	public void SetEnabled( bool b ) => SetDisabled( !b );
+	public virtual void SetEnabled( bool b ) => SetDisabled( !b );
 	public bool IsEnabled() => !Disabled;
 
 	/// <summary>panel.m_bBackground (SetPaintBackground / SetDrawBackground).</summary>

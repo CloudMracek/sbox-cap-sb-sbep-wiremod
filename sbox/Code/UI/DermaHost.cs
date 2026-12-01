@@ -17,7 +17,7 @@ namespace Wire.Sbox;
 /// entry text) and the recorded calls become S&amp;box UI boxes in screen pixels: a textured rect is a box showing its UV piece of the texture
 /// (background size and position), clipped to the panel as vgui clips a child to its parent.
 /// GAPS: the fonts are the S&amp;box fonts of the GMod family names (Tahoma for DermaDefault); text metrics of the shim are estimates; the background
-/// blur is the S&amp;box backdrop blur; the mouse wheel is not passed (no ported control reads OnMouseWheeled yet).
+/// blur is the S&amp;box backdrop blur; the wheel is one notch per event, its sign inferred (S&amp;box scrolls content down on a positive y).
 /// </summary>
 public sealed class DermaHost : PanelComponent
 {
@@ -61,6 +61,8 @@ public sealed class DermaHost : PanelComponent
 		public override void OnKeyTyped( char k ) => Host.events.Enqueue( () => VguiEngine.KeyTyped( k ) );
 		public override void OnButtonTyped( ButtonEvent e ) { var key = e.Button; Host.events.Enqueue( () => VguiEngine.KeyPressed( key ) ); }
 		public override void OnButtonEvent( ButtonEvent e ) { e.StopPropagation = true; }
+		/// <summary>The wheel: PANEL:OnMouseWheeled(delta), +1 a notch up (GMod), so a positive S&amp;box y (down) is -1.</summary>
+		public override void OnMouseWheel( Vector2 value ) { var d = -Math.Sign( value.y ); if ( d != 0 ) Host.events.Enqueue( () => VguiEngine.MouseWheeled( d ) ); }
 	}
 
 	// ---- the boxes of the panels ----

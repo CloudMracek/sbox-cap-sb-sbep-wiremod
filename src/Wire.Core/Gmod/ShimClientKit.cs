@@ -43,7 +43,7 @@ public partial class Panel
 	}
 	public PanelLine AddLine( params object?[] cols ) { var l = new PanelLine( cols.Select( c => c is double d ? Lua.Num( d ) : c?.ToString() ?? "" ).ToArray() ); Lines.Add( l ); l.ID = Lines.Count; return l; }
 	/// <summary>Panel:Clear(): the lines of a list view, the items and the children of the others (DTree, DPanel).</summary>
-	public void Clear()
+	public virtual void Clear()
 	{
 		Lines.Clear(); Items.Clear();
 		if ( Class != "DListView" ) foreach ( var c in Children.ToArray() ) c.Remove();

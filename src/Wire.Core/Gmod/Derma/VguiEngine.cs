@@ -33,18 +33,34 @@ public static class VguiEngine
 	/// <summary>A popup with keyboard input is visible: the keys go to the panels, not the game.</summary>
 	public static bool WantsKeyboard() => vgui.LiveRoots().Any( p => p.Popup && p.KeyboardInput && p.IsVisible() );
 
-	/// <summary>One vgui frame: the cursor, Think of every visible panel, then the layout pass, then the panel under the cursor.</summary>
+	/// <summary>
+	/// One vgui frame: the cursor (a move is OnCursorMoved of the captured or hovered panel), Think of every visible panel, then the layout pass, then
+	/// the panel under the cursor.
+	/// </summary>
 	public static void Frame( double mouseX, double mouseY )
 	{
+		var moved = gui.Mouse != (mouseX, mouseY);
 		gui.Mouse = (mouseX, mouseY);
+		if ( moved ) CursorMoved();
 		foreach ( var root in DrawOrder() ) ThinkTree( root );
 		foreach ( var root in DrawOrder() ) LayoutTree( root );
 		UpdateHover();
 	}
 
+	/// <summary>The cursor moved: PANEL:OnCursorMoved(x, y) of the panel the mouse events go to, in its own coordinates.</summary>
+	static void CursorMoved()
+	{
+		if ( MouseTarget() is not { } target ) return;
+		var (x, y) = target.CursorPos();
+		target.OnCursorMoved( x, y );
+	}
+
+	/// <summary>Each frame: self:AnimationThink() (animation.lua) when animations are on, then the Think.</summary>
 	static void ThinkTree( Panel p )
 	{
 		if ( !p.IsVisible() ) return;
+		p.AnimationThink?.Invoke( p );
+		if ( p.IsRemoved ) return; // SetTerm ran out
 		p.RunThink();
 		foreach ( var c in p.Children.ToArray() ) ThinkTree( c );
 	}
@@ -174,6 +190,14 @@ public static class VguiEngine
 		target.CallOnMouseReleased( mcode );
 		// GAP: a panel with a DoClick that is not a ported DButton (the controls not ported yet); its click is the press and release on the same panel
 		if ( target is not DLabel && mcode == MOUSE_LEFT && pressed == target && target == hovered && target.DoClick != null ) target.UserClicked();
+	}
+
+	/// <summary>The mouse wheel turned (delta: +1 a notch up, -1 down): PANEL:OnMouseWheeled of the panel under the cursor, then of its parents until one returns true.</summary>
+	public static void MouseWheeled( double delta )
+	{
+		UpdateHover();
+		for ( var p = MouseTarget(); p != null; p = p.Parent )
+			if ( p.OnMouseWheeled( delta ) ) return;
 	}
 
 	static bool IsTextEntry( Panel p ) => p is DTextEntry;

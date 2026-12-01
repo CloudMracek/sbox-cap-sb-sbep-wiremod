@@ -38,7 +38,11 @@ public partial class Panel
 	public Action<Panel, int, string>? OnSelect;
 	public Action<Panel>? PaintOver;
 
-	public void SetPos( double x, double y ) { X = x; Y = y; }
+	/// <summary>Panel:SetPos(x, y): self.SetPos when a script replaced it (LerpPositions), the engine's otherwise.</summary>
+	public void SetPos( double x, double y ) { if ( SetPosFn != null ) SetPosFn( this, x, y ); else { X = x; Y = y; } }
+	/// <summary>self.SetPos = function(self, x, y) / self.GetPos = function(self): the replacements on the instance (LerpPositions).</summary>
+	public Action<Panel, double, double>? SetPosFn;
+	public Func<Panel, (double X, double Y)>? GetPosFn;
 	public void SetSize( double w, double h ) { W = w; H = h; }
 	public double GetWide() => W;
 	public double GetTall() => H;
@@ -50,7 +54,19 @@ public partial class Panel
 	/// <summary>Panel:MakePopup(): a popup; SetMouseInputEnabled(true) and SetKeyboardInputEnabled(true), and it takes the focus.</summary>
 	public void MakePopup() { Popup = true; MouseInput = true; KeyboardInput = true; RequestFocus(); }
 	public void SetMouseInputEnabled( bool b ) => MouseInput = b;
-	public void SetParent( Panel p ) { Parent = p; p.Children.Add( this ); }
+	/// <summary>
+	/// Panel:SetParent(parent): the panel leaves its old parent (or the roots) and goes last under the new one; the parent hears PANEL:OnChildAdded(child).
+	/// Inferred, not measured: GMod does not call OnChildAdded for the children a panel makes in its own Init (DScrollPanel:Init makes its canvas and
+	/// VBar under itself, and its OnChildAdded would move them into the canvas that does not exist yet), so it is called once the parent's Init is done.
+	/// </summary>
+	public void SetParent( Panel p )
+	{
+		if ( Parent != null ) Parent.Children.Remove( this );
+		else vgui.RemoveRoot( this );
+		Parent = p;
+		p.Children.Add( this );
+		if ( p.initDone ) p.OnChildAdded( this );
+	}
 	public virtual void SetText( string t ) => Text = t;
 	public void SetMin( double v ) => Min = v;
 	public void SetMax( double v ) => Max = v;
@@ -71,8 +87,12 @@ public partial class Panel
 	public int AddChoice( string t ) { Choices.Add( t ); return Choices.Count; }
 	public void ChooseOption( string t, int i ) { Text = t; Chosen = i; }
 	public void AddSheet( string name, Panel sheet, string icon, bool a, bool b, string tip ) { Sheets.Add( (name, sheet, icon, tip) ); sheet.Parent = this; }
-	/// <summary>Panel:ScreenToLocal(x, y): GAP, the engine layer knows the panel's screen position; the panel's own origin is used.</summary>
-	public (double, double) ScreenToLocal( double x, double y ) => (x - X, y - Y);
+	/// <summary>Panel:ScreenToLocal(x, y): the screen point relative to the panel (the offsets of the panel and its parents taken off).</summary>
+	public (double X, double Y) ScreenToLocal( double x, double y )
+	{
+		var (sx, sy) = LocalToScreen( 0, 0 );
+		return (x - sx, y - sy);
+	}
 	public void Remove()
 	{
 		if ( Removed ) return;
@@ -107,6 +127,9 @@ public static partial class vgui
 		"DImage" => new DImage(),
 		"DImageButton" => new DImageButton(),
 		"DPanel" => new DPanel(),
+		"DScrollBarGrip" => new DScrollBarGrip(),
+		"DVScrollBar" => new DVScrollBar(),
+		"DScrollPanel" => new DScrollPanel(),
 		"DTextEntry" => new DTextEntry(),
 		"DFrame" => new DFrame(),
 		_ => new Panel(),
@@ -120,6 +143,7 @@ public static partial class vgui
 		p.Init();
 		if ( cls == "CtrlNumPad" ) p.NumPad1 = new Panel { Class = "DBinder", Parent = p };
 		if ( registered.TryGetValue( cls, out var init ) ) init( p );
+		p.initDone = true;
 		return p;
 	}
 }
@@ -138,7 +162,9 @@ public sealed partial class MaterialRef
 /// <summary>The immediate mode drawing calls (surface.*, draw.*, render.*) of a client script: GAP, recorded for the engine layer.</summary>
 public static class ClientDraw
 {
-	public static readonly List<string> Calls = new();
+	/// <summary>The calls of this thread (tests run in parallel; the engine draws on one thread).</summary>
+	public static List<string> Calls => calls ??= new();
+	[ThreadStatic] static List<string>? calls;
 	public static void Log( string call ) { Calls.Add( call ); if ( Calls.Count > 4096 ) Calls.RemoveRange( 0, 2048 ); }
 }
 

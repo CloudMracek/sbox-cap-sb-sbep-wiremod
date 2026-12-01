@@ -111,7 +111,7 @@ public partial class Panel
 	public void Setup( string label, Panel sheet, Panel panel, string? material ) { Text = label; TabPanel = panel; Image = material ?? ""; }
 	public Panel? GetPanel() => TabPanel;
 	public void SetSpacing( double s ) => Spacing = s;
-	public void AddItem( Panel p ) { Items.Add( p ); p.SetParent( this ); }
+	public virtual void AddItem( Panel p ) { Items.Add( p ); p.SetParent( this ); }
 
 	/// <summary>Panel:SetConVar(name) of a slider / checkbox: the convar the control writes.</summary>
 	public string ConVarName = "";
@@ -211,10 +211,15 @@ public static partial class Gmod
 {
 	/// <summary>Derma_Anim(name, panel, func).</summary>
 	public static DermaAnim Derma_Anim( string name, Panel panel, Action<DermaAnim, double, Dictionary<string, object?>>? fn ) => new( panel, fn );
-	/// <summary>Lerp(delta, from, to).</summary>
 	/// <summary>VGUIFrameTime().</summary>
 	public static double VGUIFrameTime() => CurTime();
-	public static double Lerp( double delta, double from, double to ) => from + (to - from) * delta;
+	/// <summary>Lerp(delta, from, to) (includes/util.lua): past 1 it is to, below 0 from.</summary>
+	public static double Lerp( double delta, double from, double to )
+	{
+		if ( delta > 1 ) return to;
+		if ( delta < 0 ) return from;
+		return from + ( to - from ) * delta;
+	}
 }
 
 /// <summary>derma.* (garrysmod/lua/derma/derma.lua).</summary>

@@ -11,7 +11,7 @@ public static partial class GmodConst
 	public const int SOLID_NONE = 0, SOLID_BBOX = 2, SOLID_VPHYSICS = 6;
 	public const int RENDERMODE_NORMAL = 0, RENDERMODE_GLOW = 9, RENDERMODE_NONE = 10;
 	public const int COLLISION_GROUP_NONE = 0, COLLISION_GROUP_WEAPON = 11;
-	public const int SIMPLE_USE = 3, TRANSMIT_ALWAYS = 0;
+	public const int SIMPLE_USE = 3, TRANSMIT_ALWAYS = 0, TRANSMIT_PVS = 1;
 	public const int EF_NODRAW = 32;
 	public const int RENDERMODE_TRANSALPHA = 4, COLLISION_GROUP_PROJECTILE = 13;
 }

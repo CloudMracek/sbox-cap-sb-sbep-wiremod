@@ -84,6 +84,12 @@ public sealed class EnergyBeamStart
 	static bool IsValid2( Entity? X ) => EnergyBeam.IsValid2( X );
 }
 
+/// <summary>An entity with an ENT:IsFiring() function (what energy_beam asks of its source: gate_overloader, ...).</summary>
+public interface IFiringSource
+{
+	bool IsFiring();
+}
+
 /// <summary>ENT.End of energy_beam: the info_target the laser aims at.</summary>
 public sealed class EnergyBeamEnd
 {
@@ -543,13 +549,13 @@ public sealed class EnergyBeam : Entity
 
 		if ( IsValid2( sourceEnt ) )
 		{
-			var canSourceFire = sourceEnt!["IsFiring"] != null;
+			var canSourceFire = sourceEnt is IFiringSource || sourceEnt!["IsFiring"] != null;
 			bool? isSourceFiring = null;
 
 			// If the source entity isn't firing, then it isn't valid
 			if ( canSourceFire )
 			{
-				isSourceFiring = ( (Func<bool>)sourceEnt["IsFiring"]! )();
+				isSourceFiring = sourceEnt is IFiringSource fs ? fs.IsFiring() : ( (Func<bool>)sourceEnt["IsFiring"]! )();
 
 				if ( isSourceFiring == false )
 				{

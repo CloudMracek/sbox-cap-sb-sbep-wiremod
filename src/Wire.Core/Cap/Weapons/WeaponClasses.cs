@@ -28,6 +28,7 @@ public static class WeaponClasses
 		// projectile and effects
 		EnergyPulse.Load( w );
 		EnergyBeam.Load( w );
+		GateOverloader.Register( w );
 		EnergyPulseCl.Load( w );
 		EnergyMuzzle.Load( w );
 		ZatImpact.Load( w );

@@ -401,6 +401,16 @@ public abstract partial class StargateBase
 	public void ActivateStargate( bool inbound = false, bool fast = false )
 	{
 		if ( DummyActivateStargate ) return; // gate.ActivateStargate = DummyFunction (stargate_orlin JammingGates)
+		if ( JamUnjamsOnActivate )
+		{
+			// localGate.ActivateStargate = function(inbound, fast) StarGate.UnJamGate(StarGate.GetRemoteStargate(localGate)); localGate:ActivateStargate(inbound, fast) end
+			// The function is defined without self but called with the colon, so inbound is the gate itself and fast is the inbound the caller passed;
+			// UnJamGate of the remote gate un-jams this gate too (it restores the function), so the second call reaches the real one.
+			StarGate.UnJamGate( StarGate.GetRemoteStargate( this ) );
+			if ( JamUnjamsOnActivate ) throw new LuaError( "stack overflow" ); // the remote gate was gone: in Lua the function calls itself without end
+			ActivateStargate( true, inbound );
+			return;
+		}
 		var e = Target; // Quick reference (keeps code shorter)
 		var fail = false;
 		var busy = false;

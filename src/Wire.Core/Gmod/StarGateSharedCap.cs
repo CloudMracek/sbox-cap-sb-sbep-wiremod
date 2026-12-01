@@ -14,6 +14,15 @@ public static partial class util
 /// <summary>lua/stargate/shared/cap.lua: a global library with bunch of usefull functions often used in entities on both sides. Copyright (C) 2011 Madman07</summary>
 public static partial class StarGate
 {
+	/// <summary>StarGate.IsStargateOutbound(gate) (shared/cap.lua): IsStargateOpen(gate) == true and (gate.outbound == true or gate.Outbound == true).</summary>
+	public static bool IsStargateOutbound( Entity gate ) => IsStargateOpen( gate ) == true && ( gate["outbound"] is true || gate["Outbound"] is true );
+
+	/// <summary>StarGate.IsStargateDialling(gate) (shared/cap.lua): gate.inuse == true or gate.Dialling == true.</summary>
+	public static bool IsStargateDialling( Entity gate ) => gate["inuse"] is true || gate["Dialling"] is true;
+
+	/// <summary>StarGate.IsProtectedByGateSpawner(entity) (shared/cap.lua).</summary>
+	public static bool IsProtectedByGateSpawner( Entity entity ) => entity.GetNetworkedBool( "GateSpawnerProtected", false ) || entity["GateSpawnerProtected"] is true;
+
 	public static Entity? GetMultipleOwnerClientSide( Entity ent ) // Ugly, no validation, but works :p
 	{
 		var own = ent;

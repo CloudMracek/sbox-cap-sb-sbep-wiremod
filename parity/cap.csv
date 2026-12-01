@@ -56,7 +56,7 @@ cap:entity:floorchevron,cap,entity,floorchevron,lua/entities/floorchevron.lua,te
 cap:entity:future_ramp,cap,entity,future_ramp,lua/entities/future_ramp.lua,tested,src/Wire.Core/Entities,
 cap:entity:gate_nuke,cap,entity,gate_nuke,lua/entities/gate_nuke.lua,tested,src/Wire.Core/Entities,
 cap:entity:gate_nuke_rings,cap,entity,gate_nuke_rings,lua/entities/gate_nuke_rings.lua,tested,src/Wire.Core/Entities,
-cap:entity:gate_overloader,cap,entity,gate_overloader,lua/entities/gate_overloader.lua,tested,src/Wire.Core/Entities,
+cap:entity:gate_overloader,cap,entity,gate_overloader,lua/entities/gate_overloader.lua,tested,src/Wire.Core/Cap/Weapons/GateOverloader.cs,
 cap:entity:gmod_wire_expression2,cap,entity,gmod_wire_expression2,lua/entities/gmod_wire_expression2,tested,src/Wire.Core/Entities,
 cap:entity:goauld_dhd_prop,cap,entity,goauld_dhd_prop,lua/entities/goauld_dhd_prop.lua,tested,src/Wire.Core/Entities,
 cap:entity:goauld_iris,cap,entity,goauld_iris,lua/entities/goauld_iris.lua,tested,src/Wire.Core/Entities,

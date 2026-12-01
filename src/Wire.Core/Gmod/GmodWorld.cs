@@ -104,6 +104,9 @@ public sealed partial class GmodWorld
 	/// <summary>Whether scripted_ents.Register knows the class (the client classes are registered as "&lt;class&gt;#cl").</summary>
 	public bool HasClass( string className ) => classes.ContainsKey( className );
 
+	/// <summary>Whether a class of this name is registered: ents.Create of a class that is not answers NULL in GMod (the shim makes a bare Entity).</summary>
+	public bool IsRegistered( string className ) => classes.ContainsKey( className );
+
 	public Entity Create( string className )
 	{
 		if ( !classes.TryGetValue( className, out var make ) ) { make = () => new Entity(); }

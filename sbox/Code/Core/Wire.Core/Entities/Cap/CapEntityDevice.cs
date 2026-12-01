@@ -38,6 +38,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( Wire.Cap.Weapons.WeaponHost.Handles( this ) ) Wire.Cap.Weapons.WeaponHost.For( w ).Track( this );
 		if ( Wire.Cap.Weapons.DroneHost.Handles( this ) ) Wire.Cap.Weapons.DroneHost.For( w ).Track( this );
 		if ( Wire.Cap.Weapons.RailgunHost.Handles( this ) ) Wire.Cap.Weapons.RailgunHost.For( w ).Track( this );
+		if ( Wire.Cap.Weapons.OverloaderHost.Handles( this ) ) Wire.Cap.Weapons.OverloaderHost.For( w ).Track( this );
 		if ( Wire.Cap.Ramps.RampHost.Handles( this ) ) Wire.Cap.Ramps.RampHost.For( w ).Track( this );
 		if ( Wire.Cap.Asuran.AsuranHost.Handles( this ) ) Wire.Cap.Asuran.AsuranHost.For( w ).Track( this );
 		if ( s.Kind == CapKind.Jammer ) Wire.Cap.Transport.TransportHost.For( w ).Track( this );
@@ -53,6 +54,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		Wire.Cap.Weapons.SwepHost.For( World ).Untrack( this );
 		Wire.Cap.Weapons.DroneHost.For( World ).Untrack( this );
 		Wire.Cap.Weapons.RailgunHost.For( World ).Untrack( this );
+		Wire.Cap.Weapons.OverloaderHost.For( World ).Untrack( this );
 		Wire.Cap.Ramps.RampHost.For( World ).Untrack( this );
 		Wire.Cap.Asuran.AsuranHost.For( World ).Untrack( this );
 	}
@@ -130,6 +132,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( World.Game != null && Wire.Cap.Weapons.WeaponHost.Handles( this ) && Wire.Cap.Weapons.WeaponHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) && Wire.Cap.Weapons.DroneHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.RailgunHost.Handles( this ) && Wire.Cap.Weapons.RailgunHost.For( World ).Input( this, name, value ) ) return;
+		if ( World.Game != null && Wire.Cap.Weapons.OverloaderHost.Handles( this ) && Wire.Cap.Weapons.OverloaderHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.SwepHost.Handles( this ) && Wire.Cap.Weapons.SwepHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Ramps.RampHost.Handles( this ) && Wire.Cap.Ramps.RampHost.For( World ).Input( this, name, value ) ) return;
 		if ( World.Game != null && Wire.Cap.Asuran.AsuranHost.Handles( this ) && Wire.Cap.Asuran.AsuranHost.For( World ).Input( this, name, value ) ) return;
@@ -178,6 +181,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( Kind is CapKind.Gate or CapKind.Dhd or CapKind.Rings ) return;
 		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) ) { Wire.Cap.Weapons.DroneHost.For( World ).Use( this ); return; }
 		if ( World.Game != null && Wire.Cap.Weapons.RailgunHost.Handles( this ) ) { Wire.Cap.Weapons.RailgunHost.For( World ).Use( this, activator ); return; }
+		if ( World.Game != null && Wire.Cap.Weapons.OverloaderHost.Handles( this ) ) { Wire.Cap.Weapons.OverloaderHost.For( World ).Use( this, activator ); return; }
 		if ( World.Game != null && ClassName == "shield_generator" ) { Wire.Cap.Shield.ShieldHost.For( World ).Toggle( this ); return; }
 		SetActive( !ActiveFlag );
 	}

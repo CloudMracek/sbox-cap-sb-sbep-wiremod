@@ -126,7 +126,20 @@ public abstract partial class StargateBase : Entity
 	/// A C# method cannot be rebound per instance, so each of these functions starts with the test of its flag (the flag is the rebinding, restoring the
 	/// backup is clearing it). gate.AcceptInput = DummyFunction has no flag: stargate_base defines no ENT:AcceptInput, so the dummy changes nothing.
 	/// </summary>
+	/// <summary>The fields of the entity table other scripts read off a gate (StarGate.IsStargateOpen, IsStargateOutbound, IsStargateDialling, UnJamGate ...).</summary>
+	protected override object? TblMember( string key ) => key switch
+	{
+		"IsOpen" => IsOpen,
+		"Outbound" => Outbound,
+		"Dialling" => Dialling,
+		"jammed" => jammed,
+		"irisclosed" => Tbl.TryGetValue( "irisclosed", out var ic ) ? ic : null,
+		"Target" => Target,
+		_ => null,
+	};
 	public bool DummyClose, DummyOpen, DummyEmergencyShutdown, DummyDeactivateStargate, DummyActivateStargate;
+	/// <summary>StarGate.JamRemoteGate: localGate.ActivateStargate = function(inbound, fast) un-jams the remote gate, then calls localGate:ActivateStargate(inbound, fast) (see ActivateStargate).</summary>
+	public bool JamUnjamsOnActivate;
 	/// <summary>self.auto_close (never read by stargate_base; stargate_orlin JammingGates saves and clears it)</summary>
 	public object? auto_close;
 	/// <summary>gate.backups of JammingGates / StarGate.JamRemoteGate (only auto_close is a value; the functions are the Dummy* flags)</summary>

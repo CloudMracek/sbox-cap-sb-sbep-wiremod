@@ -938,7 +938,7 @@ public class WireMapInterface : WireNode
 		}
 		var count = 0;
 		var sorted = new List<IGameEntity>();
-		foreach ( var item in wireEnts.Values.OrderBy( i => i.Cid ).ToArray() )
+		foreach ( var (_, item) in Wire.Gmod.table.SortedPairsByMemberValue( wireEnts.ToArray(), i => i.Cid, false ) ) // for id, item in SortedPairsByMemberValue(wireEnts, "cid", false) do
 		{
 			if ( CheckEntLimit( count, item.Ent ) ) { count++; sorted.Add( item.Ent ); }
 			else

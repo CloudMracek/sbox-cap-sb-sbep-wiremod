@@ -178,6 +178,26 @@ public static class CAFToolSetup
 
 	}
 
+	/// <summary>tree:CAFSort(asc) / node:CAFSort(asc): table.sort( ChildNodes:GetChildren(), ... ). GetChildren() hands back a new table, so the sort
+	/// runs (and can raise) on a copy and the children keep their order.</summary>
+	static void CAFSort( List<object?> children, bool asc )
+	{
+		if ( children.Count == 0 ) return; // if not self:HasChildren() then return end
+		Wire.Gmod.table.sort( new List<object?>( children ), ( a, b ) =>
+		{
+			if ( asc )
+			{
+				var ta = a;
+				var tb = b;
+				a = tb;
+				b = ta;
+			}
+			if ( a == null || ( (Tbl)a ).GetValueOrDefault( "caftext" ) == null ) return false;
+			if ( b == null || ( (Tbl)b ).GetValueOrDefault( "caftext" ) == null ) return true;
+			return Wire.Gmod.table.LessThan( ( (Tbl)b )["caftext"], ( (Tbl)a )["caftext"] ) < 0; // a.caftext > b.caftext
+		} );
+	}
+
 	public static void MakeFunc()
 	{
 		// if CLIENT then return end
@@ -260,7 +280,8 @@ public static class CAFToolSetup
 			if ( self.DevSelect && self.Devices != null )
 			{
 				// local tree = vgui.Create("DTree"); tree:SetTall(400); panel:AddPanel(tree)
-				// GAP: no DTree in the addon; the nodes are recorded as the "DTree" control: groups and their sub types sorted by name (CAFSort(true))
+				// GAP: no DTree in the addon; the nodes are recorded as the "DTree" control: groups and their sub types in the order they were added
+				// (CAFSort sorts the new table GetChildren() returns, so the tree keeps the pairs order)
 				var ccv_model = self.Mode + "_model";
 				var ccv_type = self.Mode + "_type";
 				var ccv_sub_type = self.Mode + "_sub_type";
@@ -295,11 +316,11 @@ public static class CAFToolSetup
 								( (List<object?>)node["children"]! ).Add( cnode );
 							}
 						}
-						( (List<object?>)node["children"]! ).Sort( ( a, b ) => string.CompareOrdinal( (string?)( (Tbl)a! )["caftext"], (string?)( (Tbl)b! )["caftext"] ) ); // node:CAFSort(true)
+						CAFSort( (List<object?>)node["children"]!, true ); // node:CAFSort(true)
 						nodes.Add( node );
 					}
 				}
-				nodes.Sort( ( a, b ) => string.CompareOrdinal( (string?)( (Tbl)a! )["caftext"], (string?)( (Tbl)b! )["caftext"] ) ); // tree:CAFSort(true)
+				CAFSort( nodes, true ); // tree:CAFSort(true)
 				panel.AddControl( "DTree", new Tbl { ["Height"] = 400d, ["Nodes"] = nodes } );
 			}
 

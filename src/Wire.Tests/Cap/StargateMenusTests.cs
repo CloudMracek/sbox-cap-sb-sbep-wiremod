@@ -51,16 +51,16 @@ public class StargateMenusTests
 		var sel = (SAddressSelect)vgui.Create( "SAddressSelect" );
 		sel.SetSettings( r.G, true, true );
 		Assert.False( sel.LocalGate );
-		var rows = sel.VGUI.AddressListView.Lines.Select( l => (l.GetColumnText( 1 ), l.GetColumnText( 2 ), l.GetColumnText( 4 )) ).OrderBy( t => t.Item2 ).ToList();
+		var rows = sel.VGUI.AddressListView.Lines.Values.Select( l => ((string)l.GetColumnText( 1 )!, (string)l.GetColumnText( 2 )!, (string)l.GetColumnText( 4 )!) ).OrderBy( t => t.Item2 ).ToList();
 		// SG_VGUI_GLYPHS 0: the address column gets a leading space (ss:SetValue(2," "..ss:GetValue(2)))
 		Assert.Equal( new[] { ("ABCDEF#", " ABCDEF", "Bravo"), ("GHIJKLP#", " GHIJKLP", "Charlie") }, rows );
-		Assert.Equal( 4, sel.VGUI.AddressListView.ColumnPanels.Count );
+		Assert.Equal( 4, sel.VGUI.AddressListView.Columns.Count );
 
 		// the delayed search: Think runs it 0.5 s after the last key
 		SAddressSelect.Data.LastSearchText = "char";
 		SAddressSelect.Data.LastSearchTyped = Wire.Gmod.Gmod.CurTime() - 1;
 		sel.OnThink();
-		Assert.Equal( "GHIJKLP", Assert.Single( sel.VGUI.AddressListView.Lines ).GetColumnText( 2 ).Trim() );
+		Assert.Equal( "GHIJKLP", ( (string)Assert.Single( sel.VGUI.AddressListView.Lines ).Value.GetColumnText( 2 )! ).Trim() );
 		Assert.Null( SAddressSelect.Data.LastSearchTyped );
 	}
 
@@ -94,13 +94,13 @@ public class StargateMenusTests
 		r.Gate( 900, "ABCDEF", "M@", "Bravo" );
 		var sel = (SAddressSelect)vgui.Create( "SAddressSelect" );
 		sel.SetSettings( r.G, true, true );
-		Assert.Equal( 1, sel.VGUI.AddressListView.SortColumn ); // no cookie: column 1
-		var col2 = sel.VGUI.AddressListView.ColumnPanels[1];
+		Assert.False( sel.VGUI.AddressListView.Columns[0].GetDescending() ); // no cookie: column 1 sorted descending, so it ascends next
+		var col2 = sel.VGUI.AddressListView.Columns[1];
 		col2.DoClick!( col2 );
 		Assert.Equal( "2", cookie.GetString( "StarGate.SAddressSelect.ColumnSort" ) );
 		Assert.NotNull( cookie.GetString( "StarGate.SAddressSelect.ColumnSortDesc" ) );
+		col2.SetDescending( false );
 		sel.SortColumns();
-		Assert.Equal( 2, sel.VGUI.AddressListView.SortColumn );
 		Assert.True( col2.GetDescending() ); // desc is false ("1" == 1 is false in Lua), so the column is set to descend next
 	}
 

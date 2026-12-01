@@ -27,10 +27,23 @@ public partial class Panel
 	public void SetPaintShadow( bool b ) => m_bPaintShadow = b;
 	public bool GetPaintShadow() => m_bPaintShadow;
 
-	/// <summary>DButton m_bSelected (SetSelected / IsSelected), m_bToggle (SetToggle / GetToggle).</summary>
-	public bool m_bSelected, m_bToggle;
-	public void SetSelected( bool b ) => m_bSelected = b;
-	public bool IsSelected() => m_bSelected;
+	/// <summary>m_bSelected / m_bSelectable (selections.lua) and DButton m_bToggle (SetToggle / GetToggle).</summary>
+	public bool m_bSelected, m_bSelectable, m_bToggle;
+	public void SetSelectable( bool bSet ) => m_bSelectable = bSet;
+	public bool IsSelectable() => m_bSelectable == true;
+	public virtual void SetSelected( bool bSet )
+	{
+		if ( m_bSelected == bSet ) return;
+
+		m_bSelected = bSet;
+
+		ApplySchemeSettings(); // if ( self.ApplySchemeSettings ) then -- the base Panel's is empty
+	}
+	public bool IsSelected()
+	{
+		if ( !IsSelectable() ) return false;
+		return m_bSelected == true;
+	}
 	public void SetToggle( bool b ) => m_bToggle = b;
 	public bool GetToggle() => m_bToggle;
 
@@ -111,13 +124,6 @@ public partial class Panel
 		if ( Parent != null ) return Parent.GetSkin();
 		return derma.GetDefaultSkin();
 	}
-}
-
-public sealed partial class PanelLine
-{
-	/// <summary>DListView_Line Hovered (the engine layer) / m_bAlt (SetAltLine).</summary>
-	public bool Hovered, m_bAlt;
-	public void SetAltLine( bool b ) => m_bAlt = b;
 }
 
 public static partial class derma

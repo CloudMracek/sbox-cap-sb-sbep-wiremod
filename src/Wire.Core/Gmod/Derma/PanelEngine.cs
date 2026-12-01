@@ -166,8 +166,7 @@ public partial class Panel
 	/// <summary>Panel:DragMousePress(mcode) / DragMouseRelease(mcode) (dragdrop.lua): GAP, no drag and drop; the release never was a drag.</summary>
 	public void DragMousePress( int mcode ) { }
 	public bool DragMouseRelease( int mcode ) => false;
-	/// <summary>Panel:IsSelectable() / GetSelectionCanvas() / StartBoxSelection() (selections.lua): GAP, no box selection; no panel is selectable.</summary>
-	public bool IsSelectable() => false;
+	/// <summary>Panel:GetSelectionCanvas() / StartBoxSelection() (selections.lua): GAP, no box selection.</summary>
 	public Panel? GetSelectionCanvas() => null;
 	public void StartBoxSelection() { }
 	public void UnselectAll() { }

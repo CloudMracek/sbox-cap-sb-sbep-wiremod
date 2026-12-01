@@ -38,7 +38,7 @@ public partial class OtherScreen
 		var RD = ClientRD();
 		if ( MainFrames.TryGetValue( ent.EntIndex(), out var frame ) && frame.IsVisible() )
 		{
-			var LeftTree = (Panel)MainFrames[ent.EntIndex()]["lefttree"]!;
+			var LeftTree = (DListView)MainFrames[ent.EntIndex()]["lefttree"]!;
 			LeftTree.Clear();
 			if ( table.Count( ent["resources"] ) > 0 )
 			{
@@ -80,7 +80,7 @@ public partial class OtherScreen
 		}
 
 		MainFrame["SelectedNode"] = null;
-		var LeftTree = vgui.Create( "DListView", MainFrame );
+		var LeftTree = (DListView)vgui.Create( "DListView", MainFrame );
 		LeftTree.SetMultiSelect( false );
 		LeftTree.SetSize( 180, 300 );
 		LeftTree.SetPos( 20, 25 );
@@ -88,7 +88,7 @@ public partial class OtherScreen
 		MainFrame["lefttree"] = LeftTree;
 		loadSelectedResourcesTree( ent );
 
-		var RightTree = vgui.Create( "DListView", MainFrame );
+		var RightTree = (DListView)vgui.Create( "DListView", MainFrame );
 		RightTree.SetMultiSelect( false );
 		RightTree.SetSize( 180, 300 );
 		RightTree.SetPos( 400, 25 );
@@ -122,7 +122,7 @@ public partial class OtherScreen
 		RButton2.SetText( "Remove Selected Resource" );
 		RButton2.DoClick = self =>
 		{
-			if ( MainFrame["SelectedNode"] is PanelLine sel && sel["res"] != null )
+			if ( MainFrame["SelectedNode"] is DListView_Line sel && sel["res"] != null )
 			{
 				RunConsoleCommand( "RemoveLSSCreenResource", Lua.Num( ent.EntIndex() ), Lua.ToStr( sel["res"] ) );
 			}
@@ -134,7 +134,7 @@ public partial class OtherScreen
 		RButton3.SetText( "Add Resource" );
 		RButton3.DoClick = self =>
 		{
-			if ( MainFrame["SelectedNode"] is PanelLine sel && sel["res"] != null )
+			if ( MainFrame["SelectedNode"] is DListView_Line sel && sel["res"] != null )
 			{
 				RunConsoleCommand( "AddLSSCreenResource", Lua.Num( ent.EntIndex() ), Lua.ToStr( sel["res"] ) );
 			}

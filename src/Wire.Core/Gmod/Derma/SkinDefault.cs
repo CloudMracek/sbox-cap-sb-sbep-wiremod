@@ -1330,7 +1330,7 @@ public sealed class SkinDefault
 		surface.DrawRect( 0, 0, w, h );
 	}
 
-	public void PaintListViewLine( PanelLine panel, double w, double h )
+	public void PaintListViewLine( Panel panel, double w, double h )
 	{
 		if ( panel.IsSelected() )
 		{
@@ -1340,7 +1340,7 @@ public sealed class SkinDefault
 		{
 			tex.Input.ListBox.Hovered( 0, 0, w, h );
 		}
-		else if ( panel.m_bAlt )
+		else if ( panel is DListView_Line { m_bAlt: true } )
 		{
 			tex.Input.ListBox.EvenLine( 0, 0, w, h );
 		}
@@ -1377,7 +1377,7 @@ public sealed class SkinDefault
 		"PaintNumberDown" => PaintNumberDown, "PaintTreeNode" => PaintTreeNode, "PaintTreeNodeButton" => PaintTreeNodeButton, "PaintSelection" => PaintSelection,
 		"PaintSliderKnob" => PaintSliderKnob, "PaintNumSlider" => PaintNumSlider, "PaintProgress" => PaintProgress, "PaintCollapsibleCategory" => PaintCollapsibleCategory,
 		"PaintCategoryList" => PaintCategoryList, "PaintCategoryButton" => PaintCategoryButton, "PaintListView" => PaintListView, "PaintTooltip" => PaintTooltip,
-		"PaintMenuBar" => PaintMenuBar,
+		"PaintMenuBar" => PaintMenuBar, "PaintListViewLine" => PaintListViewLine,
 		_ => null,
 	};
 

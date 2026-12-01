@@ -2552,12 +2552,12 @@ public class SAddressSelect : Panel
 
 		var glyphs = ent.GetNetworkedInt( "SG_VGUI_GLYPHS" );
 
-		for ( var i = 1; i <= mlist.Count; i++ )
+		for ( var i = 1; i <= mlist.Count; i++ ) // #mlist: the IDs run 1..n after Clear and AddLine
 		{
-			var ss = self.VGUI.AddressListView.GetLine( i );
+			var ss = self.VGUI.AddressListView.GetLine( i )!;
 			if ( glyphs <= 0 )
 			{
-				ss.SetValue( 2, " " + ss.GetValue( 2 ) );
+				ss.SetValue( 2, " " + Lua.ToStr( ss.GetValue( 2 ) ) );
 			}
 			object? blocked = ss.Columns[offset].GetValueString();
 			if ( !universe && block_address == 1 ) blocked = false;
@@ -2599,12 +2599,12 @@ public class SAddressSelect : Panel
 			}
 			var type = 0;
 			if ( atlantis ) type = 1; else if ( universe ) type = 2;
-			var siz = TextSize( ss.GetValue( 1 ) ?? "", type );
+			var siz = TextSize( (string)ss.GetValue( 1 )!, type );
 			if ( siz > sizeg )
 			{
 				sizeg = siz;
 			}
-			siz = TextSize( ss.GetValue( 2 ) ?? "", 3 );
+			siz = TextSize( (string)ss.GetValue( 2 )!, 3 );
 			if ( siz > sizea )
 			{
 				sizea = siz;
@@ -2617,18 +2617,18 @@ public class SAddressSelect : Panel
 
 		if ( glyphs == 2 )
 		{
-			self.VGUI.AddressListView.ColumnPanels[0].SetFixedWidth( sizeg );
-			self.VGUI.AddressListView.ColumnPanels[1].SetFixedWidth( sizea );
+			self.VGUI.AddressListView.Columns[0].SetFixedWidth( sizeg );
+			self.VGUI.AddressListView.Columns[1].SetFixedWidth( sizea );
 		}
 		else if ( glyphs == 1 )
 		{
-			self.VGUI.AddressListView.ColumnPanels[0].SetFixedWidth( sizeg );
-			self.VGUI.AddressListView.ColumnPanels[1].SetFixedWidth( 0 );
+			self.VGUI.AddressListView.Columns[0].SetFixedWidth( sizeg );
+			self.VGUI.AddressListView.Columns[1].SetFixedWidth( 0 );
 		}
 		else if ( glyphs <= 0 )
 		{
-			self.VGUI.AddressListView.ColumnPanels[0].SetFixedWidth( 0 );
-			self.VGUI.AddressListView.ColumnPanels[1].SetFixedWidth( sizea );
+			self.VGUI.AddressListView.Columns[0].SetFixedWidth( 0 );
+			self.VGUI.AddressListView.Columns[1].SetFixedWidth( sizea );
 		}
 	}
 
@@ -2637,9 +2637,9 @@ public class SAddressSelect : Panel
 	{
 		var mlist = self.VGUI.AddressListView.GetLines();
 		var ent = self.Entity;
-		for ( var i = 1; i <= mlist.Count; i++ )
+		for ( var i = 1; i <= mlist.Count; i++ ) // #mlist
 		{
-			var ss = self.VGUI.AddressListView.GetLine( i );
+			var ss = self.VGUI.AddressListView.GetLine( i )!;
 			var energy = ss.Columns[3].GetValueString();
 			var col = new WireColor( 0, 0, 0, 255 );
 			if ( energy == "false" )
@@ -2661,7 +2661,8 @@ public class SAddressSelect : Panel
 	/// <summary>self.VGUI.</summary>
 	public sealed class Elements
 	{
-		public Panel AddressListView = null!, AddressLabel = null!;
+		public DListView AddressListView = null!;
+		public Panel AddressLabel = null!;
 		public DMultiChoice AddressMultiChoice = null!;
 		public Panel DialTypeCheckbox = null!, DialImageButton = null!, AbortDialImageButton = null!, SearchLabel = null!, SearchTextEntry = null!, SearchImageButton = null!, RefreshImageButton = null!;
 		public double Width;
@@ -2694,7 +2695,7 @@ public class SAddressSelect : Panel
 		if ( !IsValid( entity ) || !entity.IsStargate ) Remove();
 		VGUI = new Elements
 		{
-			AddressListView = vgui.Create( "DListView", this ),
+			AddressListView = (DListView)vgui.Create( "DListView", this ),
 			AddressLabel = vgui.Create( "DLabel", this ),
 			AddressMultiChoice = (DMultiChoice)vgui.Create( "DMultiChoice", this ),
 			DialTypeCheckbox = vgui.Create( "DCheckBox", this ),
@@ -2785,9 +2786,9 @@ public class SAddressSelect : Panel
 		//self:SortColumns()
 		VGUI.AddressListView.OnRowSelected = ( ListView, Row, _ ) =>
 		{
-			var selected = ListView.GetSelectedLine()!.Value;
-			if ( ListView.GetLine( selected )["Blocked"] is true ) { ListView.GetLine( selected ).SetSelected( false ); LastSelected = 0; return; }
-			var address = ListView.GetLine( selected ).GetColumnText( AddressColumn ).ToUpperInvariant().Replace( " ", "" );
+			var selected = ListView.GetSelectedLine()!.Value.K;
+			if ( ListView.GetLine( selected )!["Blocked"] is true ) { ListView.GetLine( selected )!.SetSelected( false ); LastSelected = 0; return; }
+			var address = ( (string)ListView.GetLine( selected )!.GetColumnText( AddressColumn )! ).ToUpperInvariant().Replace( " ", "" );
 			VGUI.AddressMultiChoice.TextEntry.SetText( address );
 			if ( IsSuper )
 			{
@@ -2806,16 +2807,16 @@ public class SAddressSelect : Panel
 		};
 		VGUI.AddressListView.DoDoubleClick = ( ListView, id, List ) =>
 		{
-			DialGate( List.GetColumnText( AddressColumn ) );
+			DialGate( (string?)List.GetColumnText( AddressColumn ) );
 		};
-		for ( var i = 0; i < VGUI.AddressListView.ColumnPanels.Count; i++ )
+		for ( var i = 0; i < VGUI.AddressListView.Columns.Count; i++ )
 		{
 			var k = i + 1;
-			var v = VGUI.AddressListView.ColumnPanels[i];
-			var _DoClick = v.DoClick;
+			var v = VGUI.AddressListView.Columns[i];
+			var _DoClick = v.DoClick ?? ( _ => v.PanelDoClick() ); // v.DoClick: the instance's, else PANEL:DoClick of the column
 			v.DoClick = _ =>
 			{
-				_DoClick?.Invoke( v );
+				_DoClick( v );
 				SetCookie( "ColumnSort", (double)k );
 				SetCookie( "ColumnSortDesc", v.GetDescending() ? 0.0 : 1.0 );
 			};
@@ -3256,11 +3257,11 @@ public class SAddressSelect : Panel
 	{
 		if ( s == "" ) s = null;
 		// Get the last selected gate:
-		var line = VGUI.AddressListView.GetSelectedLine();
-		string? last_address = null;
+		var line = VGUI.AddressListView.GetSelectedLine()?.K;
+		object? last_address = null;
 		if ( line != null )
 		{
-			last_address = VGUI.AddressListView.GetLine( line.Value ).GetColumnText( 1 );
+			last_address = VGUI.AddressListView.GetLine( line.Value )!.GetColumnText( 1 );
 		}
 		// Clear old view
 		VGUI.AddressListView.Clear();
@@ -3421,9 +3422,9 @@ public class SAddressSelect : Panel
 		}
 		if ( last_address != null )
 		{
-			foreach ( var v in VGUI.AddressListView.Lines )
+			foreach ( var v in VGUI.AddressListView.Lines.Values ) // pairs( self.VGUI.AddressListView.Lines )
 			{
-				if ( v.GetColumnText( 1 ) == last_address )
+				if ( Lua.RawEq( v.GetColumnText( 1 ), last_address ) )
 				{
 					v.SetSelected( true );
 					break;
@@ -3443,12 +3444,12 @@ public class SAddressSelect : Panel
 		var desc = Lua.RawEq( GetCookie( "ColumnSortDesc", (object)1.0 ), 1.0 ) ? true : false;
 		var cs = GetCookie( "ColumnSort", (object)1.0 );
 		var col = (int)( cs is double cd ? cd : tonumber( cs as string ?? "" ) ?? 0 );
-		VGUI.AddressListView.SortByColumn( col, desc );
+		VGUI.AddressListView.CallSortByColumn( col, desc );
 		// fix for column click
-		for ( var i = 0; i < VGUI.AddressListView.ColumnPanels.Count; i++ )
+		for ( var i = 0; i < VGUI.AddressListView.Columns.Count; i++ )
 		{
 			var k = i + 1;
-			var v = VGUI.AddressListView.ColumnPanels[i];
+			var v = VGUI.AddressListView.Columns[i];
 			if ( k == col )
 			{
 				v.SetDescending( !desc );

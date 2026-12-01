@@ -11,16 +11,12 @@ namespace Wire.Gmod;
 public partial class Panel
 {
 	public string Image = "";
-	public bool AllowNonAscii, MultiSelect = true;
+	public bool AllowNonAscii;
 	public int CaretPos;
-	public int SortColumn;
-	public readonly List<string> Columns = new();
-	public readonly List<PanelLine> Lines = new();
 	/// <summary>DNumSlider.TextArea.</summary>
 	public Panel? TextArea;
 	public WireColor TextColor;
 	public Action<Panel>? OnTextChanged;
-	public Action<Panel, int, PanelLine>? OnRowSelected;
 
 	/// <summary>Panel:GetValue() of a text entry (C# cannot overload on the return type of <see cref="GetValue()"/>).</summary>
 	public string GetValueString() => Text;
@@ -31,32 +27,12 @@ public partial class Panel
 	public int GetCaretPos() => CaretPos;
 	public void SetCaretPos( int p ) => CaretPos = p;
 	public virtual void SetTextColor( WireColor c ) => TextColor = c;
-	public Panel AddColumn( string name )
-	{
-		Columns.Add( name );
-		var c = new Panel { Class = "DListView_Column", Text = name, Parent = this };
-		ColumnPanels.Add( c );
-		c.ColumnID = ColumnPanels.Count;
-		// DListView_Column:DoClick(): self:GetParent():SortByColumn(self:GetColumnID(), self:GetDescending()); self:SetDescending(!self:GetDescending())
-		c.DoClick = col => { col.Parent!.SortByColumn( col.ColumnID, col.Descending ); col.Descending = !col.Descending; };
-		return c;
-	}
-	public PanelLine AddLine( params object?[] cols ) { var l = new PanelLine( cols.Select( c => c is double d ? Lua.Num( d ) : c?.ToString() ?? "" ).ToArray() ); Lines.Add( l ); l.ID = Lines.Count; return l; }
-	/// <summary>Panel:Clear(): the lines of a list view, the items and the children of the others (DTree, DPanel).</summary>
+	/// <summary>Panel:Clear(): the items and the children (DTree, DPanel); DListView has its own (dlistview.lua).</summary>
 	public virtual void Clear()
 	{
-		Lines.Clear(); Items.Clear();
-		if ( Class != "DListView" ) foreach ( var c in Children.ToArray() ) c.Remove();
+		Items.Clear();
+		foreach ( var c in Children.ToArray() ) c.Remove();
 	}
-	public void SortByColumn( int column, bool desc = false )
-	{
-		if ( SortByColumnOverride != null ) { SortByColumnOverride(); return; } // mylist.SortByColumn = function() end
-		SortColumn = column;
-		var idx = Math.Max( 0, column - 1 );
-		var sorted = (desc ? Lines.OrderByDescending( l => l.GetColumnText( column ), StringComparer.Ordinal ) : Lines.OrderBy( l => l.GetColumnText( column ), StringComparer.Ordinal )).ToList();
-		Lines.Clear(); Lines.AddRange( sorted );
-	}
-	public void SetMultiSelect( bool b ) => MultiSelect = b;
 	/// <summary>DFrame:SetDeleteOnClose(b): the default argument is true as in GMod.</summary>
 	/// <summary>The Lua fields a script puts on a panel (button.turnOff = on).</summary>
 	public readonly Dictionary<string, object?> Fields = new();
@@ -67,48 +43,6 @@ public partial class Panel
 	public bool IsVisible() => Visible && !Removed;
 	/// <summary>DFrame:IsActive(): GAP, the engine layer knows the focus; a popup that is not removed is the active one.</summary>
 	public virtual bool IsActive() => Popup && !Removed;
-}
-
-/// <summary>The cells of a DListView line, indexed from 1 as the Lua table is.</summary>
-public sealed class PanelCells
-{
-	readonly List<Panel> cells;
-	public PanelCells( List<Panel> c ) { cells = c; }
-	public Panel this[int i] => cells[i - 1];
-	/// <summary>#Line.Columns.</summary>
-	public int Count => cells.Count;
-	internal void Add( Panel p ) => cells.Add( p );
-}
-
-/// <summary>A row of a DListView.</summary>
-public sealed partial class PanelLine
-{
-	/// <summary>Line.Data (1 based in the Lua): the text of each cell (DListView_Line:SetColumnText keeps it next to the label).</summary>
-	readonly List<string> cols;
-	/// <summary>Line.Columns[i] (1 based): the label of each cell.</summary>
-	public readonly PanelCells Columns;
-	public PanelLine( string[] c ) { cols = c.ToList(); Columns = new PanelCells( c.Select( t => new Panel { Class = "DListViewLabel", Text = t } ).ToList() ); }
-	/// <summary>DListView_Line:SetColumnText(i, text): a label is made for a new column; self.Data[i] = text.</summary>
-	public void SetColumnText( int i, string text )
-	{
-		while ( cols.Count < i ) { cols.Add( "" ); Columns.Add( new Panel { Class = "DListViewLabel" } ); }
-		Columns[i].SetText( text );
-		cols[i - 1] = text;
-	}
-	/// <summary>DListView_Line:SetValue(i, text) is SetColumnText; GetValue(i) is self.Data[i] (nil past the cells).</summary>
-	public void SetValue( int i, string text ) => SetColumnText( i, text );
-	public string? GetValue( int i ) => i >= 1 && i <= cols.Count ? cols[i - 1] : null;
-	/// <summary>Line:GetColumnText(i): 1 based.</summary>
-	/// <summary>Line:GetID() (1 based, the order of AddLine) / Line:SetSelected(b) / Line.m_bSelected.</summary>
-	public int ID;
-	public bool Selected;
-	public int GetID() => ID;
-	public void SetSelected( bool b ) => Selected = b;
-	public bool IsSelected() => Selected;
-	public string GetColumnText( int i ) => i >= 1 && i <= cols.Count ? cols[i - 1] : "";
-	/// <summary>The Lua fields a script puts on a line (node.res = v).</summary>
-	public readonly Dictionary<string, object?> Fields = new();
-	public object? this[string key] { get => Fields.TryGetValue( key, out var v ) ? v : null; set => Fields[key] = value; }
 }
 
 /// <summary>Matrix() with the Scale call the SWEP Construction Kit uses.</summary>

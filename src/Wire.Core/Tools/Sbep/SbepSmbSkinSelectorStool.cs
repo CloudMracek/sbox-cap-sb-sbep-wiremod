@@ -85,7 +85,7 @@ public sealed class SbepSmbSkinSelectorTool : SbepTool
 
 		var SkinTable = new[] { "Scrappers", "Advanced", "SlyBridge", "MedBridge2", "Jaanus" };
 
-		var SLV = vgui.Create( "DListView" );
+		var SLV = (DListView)vgui.Create( "DListView" );
 		SLV.SetSize( 100, 101 );
 		SLV.SetMultiSelect( false );
 		SLV.AddColumn( "Skin" );
@@ -102,7 +102,7 @@ public sealed class SbepSmbSkinSelectorTool : SbepTool
 
 		var GlassTable = new[] { "No Glass", "Glass" };
 
-		var SiLV = vgui.Create( "DListView" );
+		var SiLV = (DListView)vgui.Create( "DListView" );
 		SiLV.SetSize( 100, 50 );
 		SiLV.SetMultiSelect( false );
 		SiLV.AddColumn( "Size" );

@@ -24,8 +24,6 @@ public static partial class Gmod
 
 public partial class Panel
 {
-	/// <summary>DListView:GetLine(id): self.Lines[id], the line of that ID (the sorting reorders the drawn lines, not the IDs); nil without one.</summary>
-	public PanelLine GetLine( int i ) => Lines.FirstOrDefault( l => l.ID == i )!;
 	/// <summary>DFrame:SetBackgroundBlur(b): GAP, the blur of the scene behind the frame belongs to the engine layer, which reads it.</summary>
 	public bool BackgroundBlur;
 	public void SetBackgroundBlur( bool b ) => BackgroundBlur = b;

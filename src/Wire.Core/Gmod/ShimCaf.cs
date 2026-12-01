@@ -200,6 +200,8 @@ public static partial class Gmod
 	public static void MsgN( params object?[] args ) => Msg( string.Concat( Array.ConvertAll( args, a => a is double d ? Lua.Num( d ) : a?.ToString() ?? "nil" ) ) + "\n" );
 	public static void print( params object?[] args ) => Msg( string.Join( "\t", Array.ConvertAll( args, a => a is double d ? Lua.Num( d ) : a?.ToString() ?? "nil" ) ) + "\n" );
 	public static void ErrorNoHalt( string text ) => Msg( text );
+	/// <summary>ErrorNoHaltWithStack(...): the arguments (tostring, concatenated) to the console. GAP: no Lua stack trace follows them.</summary>
+	public static void ErrorNoHaltWithStack( params object?[] args ) => Msg( string.Concat( Array.ConvertAll( args, Lua.ToStr ) ) + "\n" );
 	/// <summary>MsgAll(text): the text to every console; the server console of the wire world is the only one (GAP: no per-player consoles).</summary>
 	public static void MsgAll( string text ) => Msg( text );
 	/// <summary>PrintTable(t): the keys and values of a table to the console.</summary>

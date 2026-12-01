@@ -65,13 +65,15 @@ public class SbepStoolPanelTests
 		Assert.Equal( "models/smallbridge/hulls_sw/sbhulle1.mdl", model.IconModel );
 		var skins = p.Items[1];
 		var glass = p.Items[2];
-		Assert.Equal( 5, skins.Lines.Count );
-		Assert.Equal( 2, glass.Lines.Count );
-		skins.OnClickLine!( skins, skins.Lines[2], false );
-		Assert.True( skins.Lines[2].Selected );
+		var skinList = (DListView)skins;
+		var glassList = (DListView)glass;
+		Assert.Equal( 5, skinList.Lines.Count );
+		Assert.Equal( 2, glassList.Lines.Count );
+		skinList.CallOnClickLine( skinList.Lines[3] );
+		Assert.True( skinList.Lines[3].IsLineSelected() );
 		Assert.Equal( 4, model.Entity!.Skin );
 		Assert.Equal( "2", GmodWorld.Current.ClientConVarDefaults["sbep_smb_skin_selector_skin"] );
-		glass.OnClickLine!( glass, glass.Lines[1], false );
+		glassList.CallOnClickLine( glassList.Lines[2] );
 		Assert.Equal( "1", GmodWorld.Current.ClientConVarDefaults["sbep_smb_skin_selector_glass"] );
 	}
 
@@ -128,13 +130,13 @@ public class SbepStoolPanelTests
 		var (env, p) = Build( "sbep_lift_designer" );
 		Assert.Equal( "SBEP Lift System Designer", p.Name );
 		Assert.Equal( 10, p.Spacing );
-		var lists = p.Items.Where( c => c.Class == "DListView" ).ToList();
+		var lists = p.Items.OfType<DListView>().ToList();
 		Assert.Equal( new[] { 5, 3, 2 }, lists.Select( l => l.Lines.Count ) );
-		Assert.All( lists, l => Assert.True( l.Lines[0].Selected ) );
+		Assert.All( lists, l => Assert.True( l.Lines[1].IsLineSelected() ) );
 		Assert.Equal( "1", GmodWorld.Current.ClientConVarDefaults["sbep_lift_designer_size"] );
-		lists[0].OnClickLine!( lists[0], lists[0].Lines[3], false );
+		lists[0].CallOnClickLine( lists[0].Lines[4] );
 		Assert.Equal( "3", GmodWorld.Current.ClientConVarDefaults["sbep_lift_designer_skin"] );
-		lists[1].OnClickLine!( lists[1], lists[1].Lines[2], false );
+		lists[1].CallOnClickLine( lists[1].Lines[3] );
 		Assert.Equal( "3", GmodWorld.Current.ClientConVarDefaults["sbep_lift_designer_doors"] );
 		var box = Assert.Single( p.Items, c => c.Class == "DCheckBoxLabel" );
 		Assert.Equal( "sbep_lift_designer_enableuse", box.Button!.ConVarName );

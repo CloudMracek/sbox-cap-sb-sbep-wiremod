@@ -25,13 +25,47 @@ public static partial class util
 /// <summary>concommand.Add(name, fn): the console commands scripts register; the engine layer runs them with <see cref="GmodWorld.RunConCommand"/>.</summary>
 public static class concommand
 {
-	public static void Add( string name, Action<Entity, string, string[]> fn ) => GmodWorld.Current.ConCommands[name] = fn;
+	public static void Add( string name, Action<Entity, string, string[]> fn )
+	{
+		var w = GmodWorld.Current;
+		w.ConCommands[name] = fn;
+		if ( w.IsClient ) w.ClientConCommands.Add( name );
+	}
 }
 
 public sealed partial class GmodWorld
 {
 	/// <summary>concommand.Add registrations: (player, command, args).</summary>
 	public readonly Dictionary<string, Action<Entity, string, string[]>> ConCommands = new();
+
+	/// <summary>The commands a CLIENT block registered (concommand.Add after the world became a client): they run on the client.</summary>
+	public readonly HashSet<string> ClientConCommands = new();
+	/// <summary>A client world's console command for the server (cmd, args): the engine layer sends it and runs it there as the player.</summary>
+	public Action<string, string[]>? ForwardConCommand;
+
+	/// <summary>The console's split of a command line: whitespace separates, a "quoted" part is one argument without its quotes.</summary>
+	public static List<string> SplitCommand( string line )
+	{
+		var parts = new List<string>();
+		var i = 0;
+		while ( i < line.Length )
+		{
+			if ( char.IsWhiteSpace( line[i] ) ) { i++; continue; }
+			if ( line[i] == '"' )
+			{
+				var end = line.IndexOf( '"', i + 1 );
+				if ( end < 0 ) end = line.Length;
+				parts.Add( line.Substring( i + 1, end - i - 1 ) );
+				i = end + 1;
+				continue;
+			}
+			var j = i;
+			while ( j < line.Length && !char.IsWhiteSpace( line[j] ) ) j++;
+			parts.Add( line.Substring( i, j - i ) );
+			i = j;
+		}
+		return parts;
+	}
 
 	/// <summary>A player ran a console command (ply:ConCommand): the registered function gets (ply, cmd, args). False when nobody listens.</summary>
 	public bool RunConCommand( Entity ply, string cmd, params string[] args )

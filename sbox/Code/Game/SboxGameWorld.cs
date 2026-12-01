@@ -102,6 +102,8 @@ public sealed partial class SboxGameWorld : IGameWorld
 	}
 
 	static GameObject Of( IGameEntity e ) => (e as SboxEntity)?.Go;
+	/// <summary>The connection that owns the player (null for a bot or a player of no machine).</summary>
+	internal static Connection ConnectionOf( IGameEntity e ) => Of( e )?.Network.Owner;
 
 	internal bool IsHeld( GameObject go )
 		=> scene.GetAll<Physgun>().Any( p => p._state.Active && p._state.GameObject.IsValid() && Canonical( p._state.GameObject ) == go );

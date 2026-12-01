@@ -52,22 +52,21 @@ public sealed partial class CapVisual
 	string AimedButton( Ray ray, float reach = 140 )
 		=> AimLocal( ray, reach ) is { } local ? DhdLayouts.Pick( DhdLayouts.For( Class ), GroupSystem, local, Class == "dhd_city" ) : null;
 
-	/// <summary>+use on the DHD: the aimed button is sent to the host; the central button with nothing entered opens the dial menu there.</summary>
+	/// <summary>+use on the DHD: the point the aim meets is sent to the host, where ENT:Use picks the button from it (the central button with nothing entered opens the dial menu).</summary>
 	public bool UseAt( Ray ray )
 	{
 		if ( Kind != nameof( CapKind.Dhd ) ) return false;
-		var btn = AimedButton( ray );
-		if ( btn == null ) return false;
-		UseButton( btn );
+		if ( AimedButton( ray ) == null || AimLocal( ray, 140 ) is not { } local ) return false;
+		UseButton( new Vector3( (float)local.X, (float)local.Y, (float)local.Z ) );
 		return true;
 	}
 
 	[Rpc.Host]
-	void UseButton( string button )
+	void UseButton( Vector3 hitLocal )
 	{
 		if ( DeviceComp?.Device is not CapEntityDevice { Kind: CapKind.Dhd } d ) return;
 		var ply = ( (SboxGameWorld)d.World.Game! ).Wrap( Player.FindForConnection( Rpc.Caller )?.GameObject ) as IGamePlayer;
-		if ( GateHost.For( d.World ).Use( d, ply, button ) && Rpc.Caller is { } caller )
+		if ( GateHost.For( d.World ).Use( d, ply, new Vec3( hitLocal.x, hitLocal.y, hitLocal.z ) ) && Rpc.Caller is { } caller )
 			using ( Rpc.FilterInclude( caller ) ) OpenMenuRpc();
 	}
 

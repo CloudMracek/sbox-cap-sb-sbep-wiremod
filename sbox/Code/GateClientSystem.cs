@@ -22,15 +22,20 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 	readonly Dictionary<int, CapVisual> known = new();
 	readonly Dictionary<int, HashSet<int>> idsOf = new();
 
-	public GateClientSystem( Scene scene ) : base( scene ) { Listen( Stage.FinishUpdate, 40, Tick, "GateClient" ); }
+	public GateClientSystem( Scene scene ) : base( scene ) { Listen( Stage.FinishUpdate, 40, Tick, "GateClient" ); CapNet.Install(); }
 
 	GateClient Make()
 	{
 		var c = new GateClient( Scene.GetSystem<WireSystem>()?.Game, () => LocalPlayer() );
 		GateInput.Install();
 		c.Sound += ( e, path, level, pitch ) => CapSound.Play( path, SboxConvert.ToS( e.GetPos() ), 1f, (float)pitch / 100f );
+		c.ConCommandToServer += CapNet.ConCommandToServer;
+		c.NetToServer += CapNet.NetToServer;
 		return c;
 	}
+
+	/// <summary>The client realm of this machine (made on first use: a net message may come before any gate is seen).</summary>
+	public GateClient Client => client ??= Make();
 
 	IGameEntity LocalPlayer()
 	{

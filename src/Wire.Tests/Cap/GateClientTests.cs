@@ -141,6 +141,56 @@ public class GateClientTests
 	}
 
 	[Fact]
+	public void TheDialMenuOfTheDhdTravelsToTheClientAndItsCommandsBack()
+	{
+		var r = new Rig();
+		var gate = (StargateBase)r.Host.EntityOf( r.A )!;
+		gate.SetGateAddress( "ABCDEF" ); gate.SetGateGroup( "M@" );
+		r.Run( 1 );
+		r.Sync( r.A, r.EA );
+		r.Sync( r.Dhd, r.ED );
+		var sent = new System.Collections.Generic.List<(string Name, IGamePlayer? Ply, bool Umsg, string Payload)>();
+		System.Action<WireWorld, string, IGamePlayer?, bool, string> grab = ( w, n, p, u, t ) => { if ( w == r.W ) sent.Add( (n, p, u, t) ); };
+		GateHost.ToClients += grab;
+		// the aim meets the DHD next to the centre of its DIAL button (ENT:GetCurrentButton: within 5 degrees)
+		var dial = ( (Wire.Cap.Dhd.DhdBase)r.Host.EntityOf( r.Dhd )! ).ChevronPositionsGroup["DIAL"] + new Vec3( 0, 0.5, 0 );
+		try { Assert.True( r.Host.Use( r.Dhd, r.Ply, dial ) ); }
+		finally { GateHost.ToClients -= grab; }
+		var menu = Assert.Single( sent, m => m.Name == "StarGate.VGUI.Menu" );
+		Assert.Same( r.Ply, menu.Ply );
+		Assert.False( menu.Umsg );
+
+		r.Client.ReceiveNet( menu.Name, menu.Payload );
+		var panel = Assert.IsType<SControlePanelDHD>( StargateMenus.VGUI );
+		Assert.True( panel.IsVisible() );
+		Assert.Equal( r.Host.EntityOf( r.A )!.EntIndex(), panel.Entity.EntIndex() );
+
+		// the client's ConCommand goes to the server split as the console splits it
+		var cmds = new System.Collections.Generic.List<(string, string[])>();
+		r.Client.ConCommandToServer += ( c, a ) => cmds.Add( (c, a) );
+		r.Client.World.Enter(); // the panel runs on the client
+		panel.Entity.SetGateName( "Abydos" );
+		var (cmd, args) = Assert.Single( cmds );
+		Assert.Equal( "_StarGate.SetValue", cmd );
+		Assert.Equal( new[] { r.Host.EntityOf( r.A )!.EntIndex().ToString(), "Name", "Abydos" }, args );
+		r.Host.ClientConCommand( r.Ply, cmd, args );
+		Assert.Equal( "Abydos", ( (StargateBase)r.Host.EntityOf( r.A )! ).GetGateName() );
+	}
+
+	[Fact]
+	public void NetWireCarriesTheValuesInOrder()
+	{
+		var vals = new object?[] { 5, "a;b:c", true, false, null, 1.25, new Vec3( 1, -2, 3.5 ), new Ang( 10, 20, 30 ),
+			new System.Collections.Generic.Dictionary<string, object?[]> { ["G@"] = new object?[] { "Group", true } } };
+		var back = NetWire.Decode( NetWire.Encode( vals ), _ => null );
+		Assert.Equal( vals[..8], back[..8] );
+		var t = Assert.IsType<System.Collections.Generic.Dictionary<object, object?>>( back[8] );
+		var g = Assert.IsType<System.Collections.Generic.Dictionary<object, object?>>( t["G@"] );
+		Assert.Equal( "Group", g[1.0] ); Assert.Equal( true, g[2.0] );
+		Assert.Equal( new[] { "a", "b c", "", "d" }, GmodWorld.SplitCommand( " a  \"b c\" \"\" d" ) );
+	}
+
+	[Fact]
 	public void ADhdIsMirroredWithItsButtons()
 	{
 		var r = new Rig();

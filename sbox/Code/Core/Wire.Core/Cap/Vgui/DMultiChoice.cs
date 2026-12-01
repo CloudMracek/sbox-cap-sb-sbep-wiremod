@@ -101,7 +101,7 @@ public class DMultiChoice : Panel
 
 	public bool GetDisabled() => false;
 
-	public bool IsMenuOpen()
+	public override bool IsMenuOpen()
 	{
 		return Menu != null && Menu.IsValid() && Menu.IsVisible();
 	}

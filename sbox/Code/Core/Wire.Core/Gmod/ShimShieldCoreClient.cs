@@ -21,7 +21,9 @@ public partial class Panel
 	public string Text = "", Title = "", ToolTip = "";
 	public double Min, Max, Value;
 	public int Decimals;
-	public bool Visible = true, Draggable = true, CloseButton = true, Popup, MouseInput, Checked;
+	public bool Visible = true, Draggable = true, CloseButton = true, Popup, Checked;
+	/// <summary>Panel:SetMouseInputEnabled(b): a vgui panel takes the mouse unless it is turned off (a Label turns it off).</summary>
+	public bool MouseInput = true;
 	public WireColor Color;
 	public readonly List<string> Choices = new();
 	public int Chosen;
@@ -47,8 +49,8 @@ public partial class Panel
 	public void SetVisible( bool b ) { if ( SetVisibleFn != null ) SetVisibleFn( this, b ); else Visible = b; }
 	public void SetDraggable( bool b ) => Draggable = b;
 	public virtual void ShowCloseButton( bool b ) => CloseButton = b;
-	/// <summary>Panel:MakePopup(): a popup with mouse and keyboard input, and it takes the focus.</summary>
-	public void MakePopup() { Popup = true; MouseInput = true; RequestFocus(); }
+	/// <summary>Panel:MakePopup(): a popup; SetMouseInputEnabled(true) and SetKeyboardInputEnabled(true), and it takes the focus.</summary>
+	public void MakePopup() { Popup = true; MouseInput = true; KeyboardInput = true; RequestFocus(); }
 	public void SetMouseInputEnabled( bool b ) => MouseInput = b;
 	public void SetParent( Panel p ) { Parent = p; p.Children.Add( this ); }
 	public virtual void SetText( string t ) => Text = t;
@@ -150,7 +152,10 @@ public static class draw
 	public static void SimpleText( string text, string font, double x, double y, WireColor c, int ax = 0, int ay = 0 )
 	{
 		ClientDraw.Log( $"draw.SimpleText({text},{font},{x},{y})" );
-		GmodWorld.CurrentOrNull?.RaiseRender( new RenderCall( "SimpleText", null, null, new Vec3( x, y, 0 ), Vec3.Zero, ax, ay, 0, 0, c, null, text, font ) );
+		var call = new RenderCall( "SimpleText", null, null, new Vec3( x, y, 0 ), Vec3.Zero, ax, ay, 0, 0, c, null, text, font );
+		// inside a PANEL:Paint the text is drawn on the panel
+		if ( vgui.PaintCalls != null ) vgui.PaintCalls.Add( call );
+		else GmodWorld.CurrentOrNull?.RaiseRender( call );
 	}
 	/// <summary>draw.WordBox(bordersize, x, y, text, font, boxcolor, textcolor): GAP, recorded for the engine layer like the other draw calls.</summary>
 	public static void WordBox( double bordersize, double x, double y, string text, string font, WireColor boxcolor, WireColor textcolor ) => ClientDraw.Log( $"draw.WordBox({bordersize},{x},{y},{text},{font})" );

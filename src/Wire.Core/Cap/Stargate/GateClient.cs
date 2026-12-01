@@ -37,6 +37,7 @@ public sealed class GateClient
 		// Player:ConCommand / net.SendToServer of the client go to the server (the engine layer's channel)
 		gw.ForwardConCommand = ( cmd, args ) => ConCommandToServer?.Invoke( cmd, args );
 		gw.OnNet += ( name, target, args ) => { if ( target == null ) NetToServer?.Invoke( name, NetWire.Encode( args ) ); };
+		DTextEntry.Register(); // the file level of garrysmod/lua/vgui/dtextentry.lua (GMod loads its vgui folder before the addons)
 		StargateMenus.Load(); // the file level of lua/stargate/vgui/stargatemenus.lua (and vgui/init.lua)
 	}
 

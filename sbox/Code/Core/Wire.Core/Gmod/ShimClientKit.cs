@@ -154,7 +154,8 @@ public sealed class ClientModel
 }
 
 /// <summary>A render target (GetRenderTarget(name, w, h)).</summary>
-public sealed class RenderTarget { public string Name = ""; public int W, H; }
+public sealed class RenderTarget { public string Name = ""; public int W, H; /// rt:GetName()
+	 public string GetName() => Name; }
 
 public sealed partial class GmodWorld
 {
@@ -199,6 +200,11 @@ public static partial class render
 {
 	public static RenderTarget? GetRenderTarget() => GmodWorld.Current.CurrentRenderTarget;
 	public static void SetRenderTarget( RenderTarget? rt ) { GmodWorld.Current.CurrentRenderTarget = rt; ClientDraw.Log( $"render.SetRenderTarget({rt?.Name})" ); }
+	static readonly Stack<RenderTarget?> targets = new();
+	/// <summary>render.PushRenderTarget(rt): the current target is kept and rt becomes the current one.</summary>
+	public static void PushRenderTarget( RenderTarget? rt ) { targets.Push( GmodWorld.Current.CurrentRenderTarget ); SetRenderTarget( rt ); }
+	/// <summary>render.PopRenderTarget(): the target before the push is current again.</summary>
+	public static void PopRenderTarget() { SetRenderTarget( targets.Count > 0 ? targets.Pop() : null ); }
 	public static void SetViewPort( double x, double y, double w, double h ) => ClientDraw.Log( $"render.SetViewPort({x},{y},{w},{h})" );
 	public static void Clear( double r, double g, double b, double a ) => ClientDraw.Log( $"render.Clear({r},{g},{b},{a})" );
 	public static void SetColorModulation( double r, double g, double b ) => ClientDraw.Log( $"render.SetColorModulation({r},{g},{b})" );

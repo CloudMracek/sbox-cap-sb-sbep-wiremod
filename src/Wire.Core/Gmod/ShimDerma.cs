@@ -197,7 +197,7 @@ public class DMenu : Panel
 public static partial class vgui
 {
 	/// <summary>vgui.GetKeyboardFocus().</summary>
-	public static Panel? KeyboardFocus;
+	[ThreadStatic] public static Panel? KeyboardFocus;
 	public static Panel? GetKeyboardFocus() => KeyboardFocus;
 
 	/// <summary>The panels without a parent the engine layer draws (vgui.Create(cls) with no parent, DermaMenu, MakePopup), in creation order.</summary>
@@ -223,6 +223,8 @@ public static partial class vgui
 			if ( p.PaintFunc != null ) p.PaintFunc( p, p.W, p.H );
 			else if ( p.Paint != null ) p.Paint();
 			else handled = p.PaintPanel( p.W, p.H );
+			// the engine Label under a DLabel draws its text after PANEL:Paint whatever Paint returned
+			if ( p is DLabel ) p.PaintLabelText();
 		}
 		finally { PaintCalls = old; }
 		return (calls, handled);
@@ -276,7 +278,7 @@ public partial class Panel
 	public void UserDoubleClickLine( PanelLine line ) => DoDoubleClick?.Invoke( this, line.GetID(), line );
 	/// <summary>DLabel:SetFont(name) / GetFont().</summary>
 	public string Font = "";
-	public void SetFont( string f ) => Font = f;
+	public virtual void SetFont( string f ) => Font = f;
 	/// <summary>DLabel:SizeToContentsX(): the width of the text in its font (surface.GetTextSize, GAP: the shim's text metrics).</summary>
 	public void SizeToContentsX()
 	{

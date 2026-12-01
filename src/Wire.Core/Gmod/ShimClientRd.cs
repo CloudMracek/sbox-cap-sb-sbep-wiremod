@@ -93,8 +93,8 @@ public partial class Panel
 	public void SetAlpha( double a ) => Alpha = a;
 	public void SetZPos( double z ) => ZPos = z;
 	/// <summary>Panel:CenterHorizontal() / CenterVertical() / AlignLeft(m) / AlignRight(m): relative to the parent.</summary>
-	public void CenterHorizontal() { if ( Parent != null ) X = (Parent.W - W) / 2; }
-	public void CenterVertical() { if ( Parent != null ) Y = (Parent.H - H) / 2; }
+	public void CenterHorizontal() => X = ( ( Parent?.W ?? Gmod.ScreenW ) - W ) / 2; // no parent: the GMod world panel (the screen)
+	public void CenterVertical() => Y = ( ( Parent?.H ?? Gmod.ScreenH ) - H ) / 2;
 	public void AlignLeft( double m ) => X = m;
 	public void AlignRight( double m ) { if ( Parent != null ) X = Parent.W - W - m; }
 	/// <summary>Panel:GetSize().</summary>
@@ -180,7 +180,7 @@ public partial class Panel
 	public bool InputAllowed = true, ShowIcons = true, Disabled;
 	public void AllowInput( bool b ) => InputAllowed = b;
 	public void SetShowIcons( bool b ) => ShowIcons = b;
-	public void SetDisabled( bool b ) => Disabled = b;
+	public virtual void SetDisabled( bool b ) => Disabled = b;
 	/// <summary>Panel:SetLabel(text) of a DCollapsibleCategory is <see cref="SetLabel1"/>; the Derma spelling of the others.</summary>
 	public void SetLabel( string t ) => Label1 = t;
 }

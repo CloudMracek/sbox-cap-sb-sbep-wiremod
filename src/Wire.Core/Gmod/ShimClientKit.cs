@@ -24,13 +24,13 @@ public partial class Panel
 
 	/// <summary>Panel:GetValue() of a text entry (C# cannot overload on the return type of <see cref="GetValue()"/>).</summary>
 	public string GetValueString() => Text;
-	public void Center() { X = (Gmod.ScreenW - W) / 2; Y = (Gmod.ScreenH - H) / 2; }
-	public void Close() => Remove();
-	public void SetImage( string path ) => Image = path;
+	public virtual void Center() { X = (Gmod.ScreenW - W) / 2; Y = (Gmod.ScreenH - H) / 2; }
+	public virtual void Close() => Remove();
+	public virtual void SetImage( string? path ) => Image = path ?? "";
 	public void SetAllowNonAsciiCharacters( bool b ) => AllowNonAscii = b;
 	public int GetCaretPos() => CaretPos;
 	public void SetCaretPos( int p ) => CaretPos = p;
-	public void SetTextColor( WireColor c ) => TextColor = c;
+	public virtual void SetTextColor( WireColor c ) => TextColor = c;
 	public Panel AddColumn( string name )
 	{
 		Columns.Add( name );
@@ -66,7 +66,7 @@ public partial class Panel
 	/// <summary>Panel:IsVisible().</summary>
 	public bool IsVisible() => Visible && !Removed;
 	/// <summary>DFrame:IsActive(): GAP, the engine layer knows the focus; a popup that is not removed is the active one.</summary>
-	public bool IsActive() => Popup && !Removed;
+	public virtual bool IsActive() => Popup && !Removed;
 }
 
 /// <summary>The cells of a DListView line, indexed from 1 as the Lua table is.</summary>

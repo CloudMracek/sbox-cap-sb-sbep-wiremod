@@ -130,7 +130,7 @@ public partial class Panel
 	public bool ParentInvalid;
 	public void InvalidateParent( bool layoutNow = false ) { ParentInvalid = true; if ( layoutNow ) Parent?.PerformLayout(); }
 	public bool LayoutInvalid;
-	public void InvalidateLayout( bool layoutNow = false ) { LayoutInvalid = true; if ( layoutNow ) { LayoutInvalid = false; PerformLayout(); } }
+	public void InvalidateLayout( bool layoutNow = false ) { LayoutInvalid = true; if ( layoutNow ) RunLayout(); }
 	public void SetWide( double w ) => W = w;
 	public void SetTall( double h ) => H = h;
 	public Panel? GetParent() => Parent;

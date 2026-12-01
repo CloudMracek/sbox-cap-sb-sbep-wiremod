@@ -201,7 +201,9 @@ public static partial class vgui
 	public static Panel? GetKeyboardFocus() => KeyboardFocus;
 
 	/// <summary>The panels without a parent the engine layer draws (vgui.Create(cls) with no parent, DermaMenu, MakePopup), in creation order.</summary>
-	public static readonly List<Panel> Roots = new();
+	/// <summary>The root panels of this machine (the client world runs on its thread, as the engine layer's frame does).</summary>
+	[ThreadStatic] static List<Panel>? roots;
+	public static List<Panel> Roots => roots ??= new();
 	internal static void AddRoot( Panel p ) { lock ( Roots ) if ( !Roots.Contains( p ) ) Roots.Add( p ); }
 	/// <summary>The roots that are alive (removed ones are dropped).</summary>
 	public static Panel[] LiveRoots() { lock ( Roots ) { Roots.RemoveAll( p => p.Removed ); return Roots.ToArray(); } }

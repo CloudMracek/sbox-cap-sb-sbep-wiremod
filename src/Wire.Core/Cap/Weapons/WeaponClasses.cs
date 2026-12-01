@@ -27,6 +27,7 @@ public static class WeaponClasses
 		WeaponGdo.Load( w, () => new WeaponGdo() );
 		// projectile and effects
 		EnergyPulse.Load( w );
+		EnergyBeam.Load( w );
 		EnergyPulseCl.Load( w );
 		EnergyMuzzle.Load( w );
 		ZatImpact.Load( w );

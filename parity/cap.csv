@@ -46,7 +46,7 @@ cap:entity:dhd_universe,cap,entity,dhd_universe,lua/entities/dhd_universe.lua,te
 cap:entity:directional_nuke,cap,entity,directional_nuke,lua/entities/directional_nuke.lua,tested,src/Wire.Core/Entities,
 cap:entity:drone,cap,entity,drone,lua/entities/drone.lua,tested,src/Wire.Core/Entities,
 cap:entity:drone_launcher,cap,entity,drone_launcher,lua/entities/drone_launcher.lua,tested,src/Wire.Core/Entities,
-cap:entity:energy_beam,cap,entity,energy_beam,lua/entities/energy_beam.lua,tested,src/Wire.Core/Entities,
+cap:entity:energy_beam,cap,entity,energy_beam,lua/entities/energy_beam.lua,todo,,
 cap:entity:energy_beam2,cap,entity,energy_beam2,lua/entities/energy_beam2.lua,tested,src/Wire.Core/Entities,
 cap:entity:energy_laser,cap,entity,energy_laser,lua/entities/energy_laser.lua,tested,src/Wire.Core/Entities,
 cap:entity:energy_pulse,cap,entity,energy_pulse,lua/entities/energy_pulse.lua,tested,src/Wire.Core/Entities,

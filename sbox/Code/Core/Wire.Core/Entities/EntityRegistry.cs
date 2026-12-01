@@ -166,7 +166,6 @@ public static class EntityRegistry
 		Add( w => new CapDirectionalNuke( w ) );
 		Add( w => new CapDrone( w ) );
 		Add( w => new CapDroneLauncher( w ) );
-		Add( w => new CapEnergyBeam( w ) );
 		Add( w => new CapEnergyBeam2( w ) );
 		Add( w => new CapEnergyLaser( w ) );
 		Add( w => new CapEnergyPulse( w ) );

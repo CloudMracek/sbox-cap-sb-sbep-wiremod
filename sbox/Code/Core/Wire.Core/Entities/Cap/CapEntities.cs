@@ -376,14 +376,6 @@ public sealed class CapDroneLauncher : CapEntityDevice
 	public CapDroneLauncher( WireWorld w ) : base( w ) { }
 }
 
-public sealed class CapEnergyBeam : CapEntityDevice
-{
-	static readonly CapSpec S = new( "Energy Beam", CapKind.Projectile, "base_entity", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
-	protected override CapSpec Spec => S;
-	public override string ClassName => "energy_beam";
-	public CapEnergyBeam( WireWorld w ) : base( w ) { }
-}
-
 public sealed class CapEnergyBeam2 : CapEntityDevice
 {
 	static readonly CapSpec S = new( "energy_beam2", CapKind.Projectile, "base_entity", "", System.Array.Empty<string>(), System.Array.Empty<string>() );

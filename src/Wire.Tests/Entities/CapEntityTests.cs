@@ -56,7 +56,6 @@ public partial class CapEntityTests
 	[InlineData( "directional_nuke", "Bomb", 0, 0 )]
 	[InlineData( "drone", "Projectile", 0, 0 )]
 	[InlineData( "drone_launcher", "Turret", 8, 3 )]
-	[InlineData( "energy_beam", "Projectile", 0, 0 )]
 	[InlineData( "energy_beam2", "Projectile", 0, 0 )]
 	[InlineData( "energy_laser", "Projectile", 0, 0 )]
 	[InlineData( "energy_pulse", "Projectile", 0, 0 )]

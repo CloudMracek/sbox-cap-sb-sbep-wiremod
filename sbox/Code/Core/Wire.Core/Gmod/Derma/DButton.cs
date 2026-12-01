@@ -67,7 +67,7 @@ public class DButton : DLabel
 	// PANEL.SetIcon = PANEL.SetImage
 	public void SetIcon( string? img ) => SetImage( img );
 
-	public void SetMaterial( MaterialRef? mat )
+	public virtual void SetMaterial( MaterialRef? mat )
 	{
 		if ( mat == null )
 		{

@@ -18,8 +18,22 @@ public partial class Panel
 
 	// ---- Panel:SetCookieName / SetCookie / GetCookie ----
 	public string CookieName = "";
-	/// <summary>Panel:SetCookieName(name).</summary>
-	public void SetCookieName( string name ) => CookieName = name;
+	/// <summary>Panel:SetCookieName(cookiename) (includes/extensions/client/panel.lua): the name, then LoadCookies and InvalidateLayout when the panel has a LoadCookies.</summary>
+	public virtual void SetCookieName( string name )
+	{
+		CookieName = name;
+
+		// -- If we have a loadcookies function, call it.
+		if ( HasLoadCookies )
+		{
+			LoadCookies();
+			InvalidateLayout();
+		}
+	}
+	/// <summary>PANEL:LoadCookies() of a control (none on the base Panel).</summary>
+	public virtual void LoadCookies() { }
+	/// <summary>self.LoadCookies ~= nil: true on a control that defines PANEL:LoadCookies (it overrides this with the method).</summary>
+	protected virtual bool HasLoadCookies => false;
 	/// <summary>Panel:GetCookie(name, default): cookie.GetString(cookiename.."."..name, default). The stored string, the default when there is none.</summary>
 	public object? GetCookie( string name, object? def )
 	{
@@ -123,55 +137,28 @@ public partial class Panel
 	public void UserPressed( int mcode )
 	{
 		vgui.RunMousePressed( this, mcode );
+		CallOnMousePressed( mcode );
+	}
+	/// <summary>self:OnMousePressed(mcode): the instance's replacement when a script set one (<see cref="OnMousePressedHook"/>, <see cref="OnMousePressedFn"/>), PANEL:OnMousePressed otherwise.</summary>
+	public void CallOnMousePressed( int mcode )
+	{
 		if ( OnMousePressedHook != null ) { OnMousePressedHook( this, mcode ); return; }
+		if ( OnMousePressedFn != null ) { OnMousePressedFn(); return; }
 		OnMousePressed( mcode );
+	}
+	/// <summary>self:OnMouseReleased(mcode): the instance's replacement when a script set one, PANEL:OnMouseReleased otherwise.</summary>
+	public void CallOnMouseReleased( int mcode )
+	{
+		if ( OnMouseReleasedFn != null ) { OnMouseReleasedFn(); return; }
+		OnMouseReleased( mcode );
 	}
 	/// <summary>self.OnMousePressed = function(button, mcode): the Lua replaces the method on the instance.</summary>
 	public Action<Panel, int>? OnMousePressedHook;
-	/// <summary>The engine layer: a click (press and release) on a DButton / DCheckBox / DImageButton.</summary>
+	/// <summary>The engine layer: a click (press and release) on a panel with a DoClick that is not a ported DButton (VguiEngine's legacy GAP).</summary>
 	public void UserClicked()
 	{
-		if ( Class == "DCheckBox" ) { Toggle(); return; }
 		DoClick?.Invoke( this );
 	}
-	/// <summary>DCheckBox:Toggle(): SetValue(not checked).</summary>
-	public void Toggle() => SetValue( !Checked );
-}
-
-/// <summary>DCheckBox (lua/vgui/dcheckbox.lua of GMod): SetValue sets the box, then OnChange and ConVarChanged.</summary>
-public class DCheckBox : Panel
-{
-	public DCheckBox() { Class = "DCheckBox"; W = 15; H = 15; }
-	/// <summary>DCheckBox:SetValue(val): self:SetChecked(val); self.m_bValue = val; self:OnChange(val); self:ConVarChanged(val).</summary>
-	public override void SetValue( bool b )
-	{
-		Checked = b; Value = b ? 1 : 0;
-		OnChange?.Invoke( this, b );
-		ConVarChanged?.Invoke( this );
-	}
-	/// <summary>DCheckBox:OnChange(val).</summary>
-	public Action<Panel, bool>? OnChange;
-}
-
-/// <summary>DCheckBoxLabel (lua/vgui/dcheckboxlabel.lua of GMod): a DCheckBox and a DLabel; the value and the text go to them.</summary>
-public class DCheckBoxLabel : Panel
-{
-	public DCheckBoxLabel()
-	{
-		Class = "DCheckBoxLabel";
-		Button = new DCheckBox();
-		Button.SetParent( this );
-		Label = new Panel { Class = "DLabel" };
-		Label.SetParent( this );
-		Label.X = 20;
-		H = 15;
-	}
-	/// <summary>DCheckBoxLabel:SetValue(val): self.Button:SetValue(val).</summary>
-	public override void SetValue( bool b ) { Checked = b; Value = b ? 1 : 0; Button!.SetValue( b ); }
-	/// <summary>DCheckBoxLabel:GetChecked(): self.Button:GetChecked().</summary>
-	public override bool GetChecked() => Button!.GetChecked();
-	/// <summary>DCheckBoxLabel:SetText(text): self.Label:SetText(text).</summary>
-	public override void SetText( string t ) { Text = t; Label!.SetText( t ); }
 }
 
 /// <summary>The Derma menu of DermaMenu() (DMenu): AddOption(name, fn), Open(x, y), the options the engine layer shows and clicks.</summary>
@@ -292,7 +279,7 @@ public partial class Panel
 		surface.CurrentFont = old;
 	}
 	/// <summary>DCheckBox:SetChecked(b): only the state (no OnChange, no ConVarChanged).</summary>
-	public void SetChecked( bool b ) => Checked = b;
+	public virtual void SetChecked( bool b ) => Checked = b;
 }
 
 public static partial class vgui

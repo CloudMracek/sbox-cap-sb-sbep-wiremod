@@ -139,7 +139,7 @@ public sealed class DCAFCategoryHeader : Panel
 			return;
 		}
 
-		GetParent()!.OnMousePressed( mcode );
+		GetParent()!.CallOnMousePressed( mcode );
 	}
 }
 
@@ -279,7 +279,7 @@ public sealed class DCAFCollapsibleCategory : Panel
 	public override void OnMousePressed( int mcode )
 	{
 		// if (not self:GetParent().OnMousePressed) then return end;  (every Panel has one)
-		GetParent()!.OnMousePressed( mcode );
+		GetParent()!.CallOnMousePressed( mcode );
 	}
 
 	/*---------------------------------------------------------
@@ -309,7 +309,8 @@ public sealed class DCAFCollapsibleCategory : Panel
 	/*---------------------------------------------------------
 		LoadCookies
 	---------------------------------------------------------*/
-	public void LoadCookies()
+	protected override bool HasLoadCookies => true;
+	public override void LoadCookies()
 	{
 		var Open = GetCookieNumber( "Open", 1 ) == 1;
 

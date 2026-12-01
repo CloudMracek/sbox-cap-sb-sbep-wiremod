@@ -117,7 +117,7 @@ public partial class Panel
 
 	/// <summary>Panel:SetConVar(name) of a slider / checkbox: the convar the control writes.</summary>
 	public string ConVarName = "";
-	public void SetConVar( string name ) => ConVarName = name;
+	public virtual void SetConVar( string name ) => ConVarName = name;
 
 	public int DockMode;
 	public double PadLeft, PadTop, PadRight, PadBottom;
@@ -175,7 +175,7 @@ public partial class Panel
 	/// <summary>PANEL:Paint(w, h).</summary>
 	public virtual void DoPaint( double w, double h ) { }
 	/// <summary>PANEL:OnMousePressed(mcode).</summary>
-	public virtual void OnMousePressed( int mcode ) => OnMousePressedFn?.Invoke();
+	public virtual void OnMousePressed( int mcode ) { }
 	/// <summary>panel.Paint = function(pnl, w, h): the Paint of a script that takes the arguments.</summary>
 	public Action<Panel, double, double>? PaintFunc;
 	/// <summary>DTextEntry:AllowInput(b) / DTree:SetShowIcons(b) / DButton:SetDisabled(b): the flags the panel keeps.</summary>

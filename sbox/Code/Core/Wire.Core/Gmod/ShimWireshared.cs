@@ -231,6 +231,7 @@ public static partial class math
 	public const double huge = double.PositiveInfinity;
 	/// <summary>math.min(a, b, c).</summary>
 	public static double min( double a, double b ) => Math.Min( a, b );
+	public static double max( double a, double b ) => Math.Max( a, b );
 	public static double min( double a, double b, double c ) => Math.Min( Math.Min( a, b ), c );
 }
 

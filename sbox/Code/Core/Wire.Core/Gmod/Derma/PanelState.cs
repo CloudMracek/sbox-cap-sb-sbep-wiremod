@@ -13,7 +13,7 @@ public partial class Panel
 	public bool Hovered, Depressed;
 
 	/// <summary>Panel:SetEnabled(b) / IsEnabled(): DButton:SetDisabled(b) is SetEnabled(!b).</summary>
-	public void SetEnabled( bool b ) => Disabled = !b;
+	public void SetEnabled( bool b ) => SetDisabled( !b );
 	public bool IsEnabled() => !Disabled;
 
 	/// <summary>panel.m_bBackground (SetPaintBackground / SetDrawBackground).</summary>
@@ -79,7 +79,7 @@ public partial class Panel
 	public double GetFraction() => m_fFraction;
 
 	/// <summary>DLabel / DTextEntry:GetText().</summary>
-	public string GetText() => Text;
+	public virtual string GetText() => Text;
 	/// <summary>DLabel:GetTextSize(): the size of the text in the label's font (GAP: the shim's text metrics, surface.GetTextSize).</summary>
 	public (double W, double H) GetTextSize() => surface.GetTextSize( Text );
 

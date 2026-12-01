@@ -34,5 +34,5 @@ public partial class Panel
 	/// <summary>panel.OnMousePressed = function() ... end / panel.OnMouseReleased = function() ... end: the replacements a script puts on a panel.</summary>
 	public Action? OnMousePressedFn, OnMouseReleasedFn;
 	/// <summary>PANEL:OnMouseReleased(mcode): the engine layer calls it when the mouse button goes up over the panel.</summary>
-	public virtual void OnMouseReleased( int mcode ) => OnMouseReleasedFn?.Invoke();
+	public virtual void OnMouseReleased( int mcode ) { }
 }

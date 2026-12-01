@@ -18,7 +18,8 @@ public static partial class Gmod
 		return c;
 	}
 	public static Vec3 Vector( double x, double y, double z ) => new( x, y, z );
-	public static bool tobool( object? v ) => v switch { null => false, bool b => b, double d => d != 0, int i => i != 0, string s => s != "" && s != "0", _ => true };
+	/// <summary>tobool(val): false for nil, false, 0, "0" and "false" (GMod util.lua); true for everything else, "" too.</summary>
+	public static bool tobool( object? v ) => v switch { null => false, bool b => b, double d => d != 0, int i => i != 0, string s => s != "0" && s != "false", _ => true };
 }
 
 public sealed class ConVar

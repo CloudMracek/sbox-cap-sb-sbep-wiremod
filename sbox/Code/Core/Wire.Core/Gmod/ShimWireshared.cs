@@ -255,6 +255,8 @@ public static class cookie
 	public static string? GetString( string name ) => GmodWorld.Current.Cookies.TryGetValue( name, out var v ) ? v : null;
 	/// <summary>cookie.Set(name, value).</summary>
 	public static void Set( string name, string value ) => GmodWorld.Current.Cookies[name] = value;
+	/// <summary>cookie.Delete(name).</summary>
+	public static void Delete( string name ) => GmodWorld.Current.Cookies.Remove( name );
 }
 
 /// <summary>physenv.* of GMod.</summary>

@@ -388,7 +388,7 @@ public abstract class StargateBaseCl : Entity
 	//##################################
 
 	/// <summary>v.IsGroupDHD / v.IsStargate / v.IsOpen / v.Dialling of an entity found by class: the client tables of the DHDs and gates (their cl classes) or the server entities.</summary>
-	static bool IsGroupDHD( Entity v ) => v["IsGroupDHD"] is true;
+	internal static bool IsGroupDHD( Entity v ) => v is Wire.Cap.Dhd.DhdBaseCommon d ? d.IsGroupDHD : v["IsGroupDHD"] is true; // ENT.IsGroupDHD of the dhd classes is a field of DhdBaseCommon
 
 	//################# Find's all DHD's which may call this gate @aVoN
 	public virtual List<Entity> FindDHD()

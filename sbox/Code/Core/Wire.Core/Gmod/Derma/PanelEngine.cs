@@ -56,6 +56,44 @@ public partial class Panel
 	/// <summary>Panel:OnCursorEntered() / OnCursorExited(): the engine layer calls them when <see cref="Hovered"/> changes.</summary>
 	public virtual void OnCursorEntered() { }
 	public virtual void OnCursorExited() { }
+	/// <summary>PANEL:OnCursorMoved(x, y): the cursor moved; x, y are local to the panel (VguiEngine.Frame sends it to the captured or hovered panel).</summary>
+	public virtual void OnCursorMoved( double x, double y ) { }
+	/// <summary>PANEL:OnMouseWheeled(delta): +1 a notch up, -1 down. Not true: the wheel goes on to the parent (VguiEngine.MouseWheeled).</summary>
+	public virtual bool OnMouseWheeled( double delta ) => false;
+	/// <summary>PANEL:OnChildAdded(child): a panel was parented to this one (Panel:SetParent).</summary>
+	public virtual void OnChildAdded( Panel child ) { }
+	/// <summary>vgui.Create ran the panel's Init: from now on a child added hears OnChildAdded (see SetParent).</summary>
+	internal bool initDone;
+
+	/// <summary>Panel:CursorPos(): the cursor relative to the panel.</summary>
+	public (double X, double Y) CursorPos() => ScreenToLocal( gui.MouseX(), gui.MouseY() );
+	/// <summary>Panel:GetDock(): the DOCK_ mode.</summary>
+	public int GetDock() => DockMode;
+	/// <summary>Panel:GetAlpha().</summary>
+	public double GetAlpha() => Alpha;
+	/// <summary>Panel:GetChildPosition(child): the position of a panel under this one, relative to this one (the offsets of the panels between added).</summary>
+	public (double X, double Y) GetChildPosition( Panel child )
+	{
+		double x = 0, y = 0;
+		for ( var p = child; p != null && p != this; p = p.Parent ) { x += p.X; y += p.Y; }
+		return (x, y);
+	}
+	/// <summary>
+	/// Panel:SizeToChildren(sizeW, sizeH): the width / height to the far edge of the visible children. Inferred from the GMod wiki, not the engine source:
+	/// the DockPadding of the panel and the DockMargin of the children are not added.
+	/// </summary>
+	public void SizeToChildren( bool sizeW = false, bool sizeH = false )
+	{
+		double w = 0, h = 0;
+		foreach ( var c in Children )
+		{
+			if ( !c.IsVisible() ) continue;
+			w = Math.Max( w, c.X + c.W );
+			h = Math.Max( h, c.Y + c.H );
+		}
+		if ( sizeW ) SetWide( w );
+		if ( sizeH ) SetTall( h );
+	}
 
 	/// <summary>The engine Label paints its text after PANEL:Paint when Paint did not return true: a "LabelText" paint call (Text, Font, Color = the FG colour, A = the inset, B.X = the alignment).</summary>
 	internal void PaintLabelText()

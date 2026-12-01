@@ -53,7 +53,7 @@ public partial class Panel
 	/// <summary>Panel:SetKeyBoardInputEnabled(b).</summary>
 	public void SetKeyBoardInputEnabled( bool b ) => KeyboardInput = b;
 	/// <summary>Panel:GetPos().</summary>
-	public (double X, double Y) GetPos() => (X, Y);
+	public (double X, double Y) GetPos() => GetPosFn != null ? GetPosFn( this ) : (X, Y);
 	/// <summary>Panel:LocalToScreen(x, y): the offsets of the parents added.</summary>
 	public (double X, double Y) LocalToScreen( double x, double y )
 	{
@@ -215,6 +215,8 @@ public static partial class vgui
 	[ThreadStatic] static List<Panel>? roots;
 	public static List<Panel> Roots => roots ??= new();
 	internal static void AddRoot( Panel p ) { lock ( Roots ) if ( !Roots.Contains( p ) ) Roots.Add( p ); }
+	/// <summary>A root panel got a parent: it is no longer a child of the world panel.</summary>
+	internal static void RemoveRoot( Panel p ) { lock ( Roots ) Roots.Remove( p ); }
 	/// <summary>The roots that are alive (removed ones are dropped).</summary>
 	public static Panel[] LiveRoots() { lock ( Roots ) { Roots.RemoveAll( p => p.Removed ); return Roots.ToArray(); } }
 

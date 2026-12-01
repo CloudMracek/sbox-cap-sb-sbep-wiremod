@@ -71,11 +71,27 @@ public static partial class ents
 		return ret;
 	}
 
+	/// <summary>
+	/// NamesMatch( pszQuery, nameToMatch ) of Source (baseentity.cpp), which CBaseEntity::ClassMatches runs: the names are compared ASCII case
+	/// insensitively up to the first difference, and a '*' in the query at that point matches the rest. So a trailing "*" is the prefix match,
+	/// and a query that starts with "*" ("*_iris") matches every class ("Right now, only thing supported is trailing *").
+	/// Inferred: GMod's ents.FindByClass is closed source; the Source SDK 2013 matcher is assumed to be the one it calls.
+	/// </summary>
 	static bool Match( string cls, string pattern )
 	{
-		cls = cls.ToLowerInvariant(); pattern = pattern.ToLowerInvariant();
-		if ( pattern.EndsWith( "*" ) ) return cls.StartsWith( pattern[..^1] );
-		return cls == pattern;
+		int i = 0;
+		while ( i < cls.Length && i < pattern.Length )
+		{
+			char cName = cls[i], cQuery = pattern[i];
+			// simple ascii case conversion
+			if ( cName == cQuery ) { }
+			else if ( cName >= 'A' && cName <= 'Z' && cName - 'A' + 'a' == cQuery ) { }
+			else if ( cName >= 'a' && cName <= 'z' && cName - 'a' + 'A' == cQuery ) { }
+			else break;
+			i++;
+		}
+		if ( i == pattern.Length && i == cls.Length ) return true;
+		return i < pattern.Length && pattern[i] == '*';
 	}
 }
 

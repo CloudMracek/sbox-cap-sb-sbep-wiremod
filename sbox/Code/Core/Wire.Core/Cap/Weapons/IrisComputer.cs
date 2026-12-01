@@ -693,7 +693,7 @@ public class IrisComputer : Entity
 		desc.SetText( "" );
 		desc.SetAllowNonAsciiCharacters( true );
 
-		Panel codeList = null!;
+		DListView codeList = null!;
 		Action updateCodes = () =>
 		{
 			codeList.Clear();
@@ -753,7 +753,7 @@ public class IrisComputer : Entity
 			}
 		};
 
-		codeList = vgui.Create( "DListView", DermaPanel );
+		codeList = (DListView)vgui.Create( "DListView", DermaPanel );
 		codeList.SetPos( 10, 75 );
 		codeList.SetSize( 380, 120 );
 		codeList.AddColumn( SGLanguage.GetMessage( "iriscomp_code" ) );
@@ -767,8 +767,8 @@ public class IrisComputer : Entity
 		{
 			var codeSs = selected.GetColumnText( 1 );
 			var descSs = selected.GetColumnText( 2 );
-			code.SetText( codeSs );
-			desc.SetText( descSs );
+			code.SetText( Lua.ToStr( codeSs ) );
+			desc.SetText( Lua.ToStr( descSs ) );
 		};
 
 		var closetime = vgui.Create( "DNumSlider", DermaPanel );

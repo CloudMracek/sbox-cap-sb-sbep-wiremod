@@ -705,7 +705,7 @@ public sealed partial class CAF2
 		//TODO Create it
 		var panel = vgui.Create( "DPanel", frame );
 		panel.StretchToParent( 6, 36, 6, 6 );
-		var mylist = vgui.Create( "DListView", panel );
+		var mylist = (DListView)vgui.Create( "DListView", panel );
 		mylist.SetMultiSelect( false );
 		mylist.SetPos( 1, 1 );
 		mylist.StretchToParent( 2, 2, 2, 2 ); //SetSize(panel:GetWide()- 2, panel:GetTall()-2)
@@ -735,7 +735,7 @@ public sealed partial class CAF2
 		var panel = vgui.Create( "DPanel", frame );
 		panel.StretchToParent( 6, 36, 6, 6 );
 		//
-		var mylist = vgui.Create( "DListView", panel );
+		var mylist = (DListView)vgui.Create( "DListView", panel );
 		mylist.SetMultiSelect( false );
 		mylist.SetPos( 1, 1 );
 		mylist.SetSize( panel.GetWide() - 2, panel.GetTall() - 2 );
@@ -743,7 +743,7 @@ public sealed partial class CAF2
 		//colum:SetFixedWidth(5)
 		var colum1 = mylist.AddColumn( "About" );
 		colum1.SetFixedWidth( mylist.GetWide() - 5 );
-		mylist.SortByColumnOverride = () =>
+		mylist.SortByColumnFn = ( _, _, _ ) =>
 		{
 		};
 		////////////

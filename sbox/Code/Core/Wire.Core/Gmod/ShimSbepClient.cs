@@ -43,10 +43,6 @@ public partial class Panel
 	public Vec3 CamPos, LookAt;
 	public void SetCamPos( Vec3 v ) => CamPos = v;
 	public void SetLookAt( Vec3 v ) => LookAt = v;
-	/// <summary>DListView.OnClickLine = function( parent, line, isselected ): called by the engine layer when a line is clicked.</summary>
-	public Action<Panel, PanelLine, bool>? OnClickLine;
-	/// <summary>DListView:ClearSelection()</summary>
-	public void ClearSelection() { foreach ( var l in Lines ) l.Selected = false; }
 }
 
 public partial class Entity
@@ -109,7 +105,7 @@ public static partial class spawnmenu
 
 public partial class Panel
 {
-	/// <summary>Panel:Clear(deleteChildren): the children go (DListView lines and items as <see cref="Clear()"/>).</summary>
+	/// <summary>Panel:Clear(deleteChildren): the children go (as <see cref="Clear()"/>).</summary>
 	public void Clear( bool deleteChildren ) => Clear();
 	/// <summary>The panel a ContentPanel shows (SpawnmenuContentPanel:SwitchPanel(panel)).</summary>
 	public Panel? CurrentPanel;

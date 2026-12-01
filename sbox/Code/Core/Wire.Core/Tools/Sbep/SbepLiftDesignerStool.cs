@@ -999,7 +999,7 @@ public sealed class SbepLiftDesignerTool : SbepTool
 			"Jaanus",
 		};
 
-		var SLV = vgui.Create( "DListView" );
+		var SLV = (DListView)vgui.Create( "DListView" );
 		SLV.SetSize( 100, 101 );
 		SLV.SetMultiSelect( false );
 		SLV.AddColumn( "Skin" );
@@ -1014,7 +1014,7 @@ public sealed class SbepLiftDesignerTool : SbepTool
 		{
 			SLV.AddLine( v );
 		}
-		SLV.GetLine( 1 ).SetSelected( true );
+		SLV.GetLine( 1 )!.SetSelected( true );
 		RunConsoleCommand( "sbep_lift_designer_skin", 0d );
 		panel.AddItem( SLV );
 
@@ -1025,7 +1025,7 @@ public sealed class SbepLiftDesignerTool : SbepTool
 			"Floor Doors",
 		};
 
-		var DLV = vgui.Create( "DListView" );
+		var DLV = (DListView)vgui.Create( "DListView" );
 		DLV.SetSize( 100, 67 );
 		DLV.SetMultiSelect( false );
 		DLV.AddColumn( "Doors and Hatches" );
@@ -1040,7 +1040,7 @@ public sealed class SbepLiftDesignerTool : SbepTool
 		{
 			DLV.AddLine( v );
 		}
-		DLV.GetLine( 1 ).SetSelected( true );
+		DLV.GetLine( 1 )!.SetSelected( true );
 		RunConsoleCommand( "sbep_lift_designer_doors", 1d );
 		panel.AddItem( DLV );
 
@@ -1050,7 +1050,7 @@ public sealed class SbepLiftDesignerTool : SbepTool
 			"Large",
 		};
 
-		var SiLV = vgui.Create( "DListView" );
+		var SiLV = (DListView)vgui.Create( "DListView" );
 		SiLV.SetSize( 100, 50 );
 		SiLV.SetMultiSelect( false );
 		SiLV.AddColumn( "Size" );
@@ -1065,7 +1065,7 @@ public sealed class SbepLiftDesignerTool : SbepTool
 		{
 			SiLV.AddLine( v );
 		}
-		SiLV.GetLine( 1 ).SetSelected( true );
+		SiLV.GetLine( 1 )!.SetSelected( true );
 		RunConsoleCommand( "sbep_lift_designer_size", 1d );
 		panel.AddItem( SiLV );
 

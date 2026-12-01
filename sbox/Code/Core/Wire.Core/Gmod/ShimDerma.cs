@@ -229,39 +229,9 @@ public partial class Panel
 	public virtual bool PaintPanel( double w, double h ) { DoPaint( w, h ); return false; }
 }
 
-// ---- DListView / DListView_Column / DListView_Line / DLabel bits of the stargate address list ----
+// ---- DLabel bits of the stargate address list ----
 public partial class Panel
 {
-	/// <summary>DListView_Column:GetColumnID() / m_bDesc (GetDescending / SetDescending).</summary>
-	public int ColumnID;
-	public bool Descending;
-	public int GetColumnID() => ColumnID;
-	public bool GetDescending() => Descending;
-	public void SetDescending( bool b ) => Descending = b;
-	/// <summary>DListView:GetLines(): self.Lines (indexed by the line ID).</summary>
-	public List<PanelLine> GetLines() => Lines;
-	/// <summary>DListView:GetSelectedLine(): the ID of the first selected line (pairs over self.Lines, ID order); nil without one.</summary>
-	public int? GetSelectedLine() => Lines.Where( l => l.Selected ).Select( l => (int?)l.ID ).OrderBy( i => i ).FirstOrDefault();
-	/// <summary>DListView:SetDataHeight(h): the height of a line.</summary>
-	public double DataHeight = 17;
-	public void SetDataHeight( double h ) => DataHeight = h;
-	/// <summary>DListView:DataLayout(): the lines are laid out to the columns. The engine layer lays them out when it draws (GAP).</summary>
-	public void DataLayout() { }
-	/// <summary>DListView:DoDoubleClick(lineID, line): for override.</summary>
-	public Action<Panel, int, PanelLine>? DoDoubleClick;
-	/// <summary>
-	/// Engine entry: a left click on a line. DListView_Line:OnMousePressed calls ListView:OnClickLine(line, true): the selection is cleared,
-	/// the line selected and OnRowSelected(line:GetID(), line) called. A script's OnClickLine replaces that.
-	/// </summary>
-	public void UserClickLine( PanelLine line )
-	{
-		if ( OnClickLine != null ) { OnClickLine( this, line, true ); return; }
-		ClearSelection();
-		line.SetSelected( true );
-		OnRowSelected?.Invoke( this, line.GetID(), line );
-	}
-	/// <summary>Engine entry: a double click on a line. DListView_Line:DoDoubleClick(): ListView:DoDoubleClick(self:GetID(), self).</summary>
-	public void UserDoubleClickLine( PanelLine line ) => DoDoubleClick?.Invoke( this, line.GetID(), line );
 	/// <summary>DLabel:SetFont(name) / GetFont().</summary>
 	public string Font = "";
 	public virtual void SetFont( string f ) => Font = f;

@@ -37,7 +37,8 @@ public static partial class table
 	/// <summary>table.SortDesc(t) of GMod: table.sort( t, function( a, b ) return a &gt; b end ).</summary>
 	public static void SortDesc( List<object?> t ) => sort( t, ( a, b ) => LessThan( b, a ) < 0 );
 
-	static int LessThan( object? a, object? b )
+	/// <summary>Lua's `a &lt; b` as a comparison: numbers by value, strings in byte order; any other pair is the Lua error.</summary>
+	internal static int LessThan( object? a, object? b )
 	{
 		if ( a is IConvertible && b is IConvertible && a is not string && b is not string )
 			return Convert.ToDouble( a ).CompareTo( Convert.ToDouble( b ) );

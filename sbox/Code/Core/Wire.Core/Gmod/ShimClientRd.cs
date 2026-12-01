@@ -71,15 +71,8 @@ public static partial class GmodConst
 	public const int MOUSE_RIGHT = 108, MOUSE_MIDDLE = 109, MOUSE_4 = 110, MOUSE_5 = 111, MOUSE_WHEEL_UP = 112, MOUSE_WHEEL_DOWN = 113;
 }
 
-/// <summary>A column of a DListView (Panel:AddColumn): SetFixedWidth.</summary>
 public partial class Panel
 {
-	public readonly List<Panel> ColumnPanels = new();
-	public double FixedWidth;
-	public void SetFixedWidth( double w ) => FixedWidth = w;
-	/// <summary>mylist.SortByColumn = function() end: a script replaces the sorting of a list view.</summary>
-	public Action? SortByColumnOverride;
-
 	/// <summary>The items of a DPanelList (Panel:AddItem), in order.</summary>
 	public readonly List<Panel> Items = new();
 	public bool Horizontal = true, VerticalScrollbar;
@@ -98,7 +91,7 @@ public partial class Panel
 	public void CenterHorizontal() => X = ( ( Parent?.W ?? Gmod.ScreenW ) - W ) / 2; // no parent: the GMod world panel (the screen)
 	public void CenterVertical() => Y = ( ( Parent?.H ?? Gmod.ScreenH ) - H ) / 2;
 	public void AlignLeft( double m ) => X = m;
-	public void AlignRight( double m ) { if ( Parent != null ) X = Parent.W - W - m; }
+	public void AlignRight( double m = 0 ) { if ( Parent != null ) X = Parent.W - W - m; }
 	/// <summary>Panel:GetSize().</summary>
 	public (double W, double H) GetSize() => (W, H);
 	/// <summary>Panel:IsValid().</summary>
@@ -129,12 +122,22 @@ public partial class Panel
 		if ( Parent == null ) return;
 		X = left; Y = top; W = Parent.W - left - right; H = Parent.H - top - bottom;
 	}
+	/// <summary>Panel:StretchToParent(left, top, right, bottom) with nil edges: a nil edge stays where it is (inferred from the GMod wiki: "only stretch in directions that aren't nil").</summary>
+	public void StretchToParent( double? left, double? top, double? right, double? bottom )
+	{
+		if ( Parent == null ) return;
+		double x0 = left ?? X, y0 = top ?? Y;
+		double x1 = right is { } r ? Parent.W - r : X + W, y1 = bottom is { } b ? Parent.H - b : Y + H;
+		X = x0; Y = y0; W = x1 - x0; H = y1 - y0;
+	}
 	public bool ParentInvalid;
 	public void InvalidateParent( bool layoutNow = false ) { ParentInvalid = true; if ( layoutNow ) Parent?.PerformLayout(); }
 	public bool LayoutInvalid;
 	public void InvalidateLayout( bool layoutNow = false ) { LayoutInvalid = true; if ( layoutNow ) RunLayout(); }
 	public void SetWide( double w ) => W = w;
 	public void SetTall( double h ) => H = h;
+	/// <summary>Panel:SetHeight(h): an alias of SetTall.</summary>
+	public void SetHeight( double h ) => SetTall( h );
 	public Panel? GetParent() => Parent;
 
 	/// <summary>DTree:AddNode(name) / DTree_Node:AddNode(name): a node the script puts a DoClick / DoRightClick on.</summary>

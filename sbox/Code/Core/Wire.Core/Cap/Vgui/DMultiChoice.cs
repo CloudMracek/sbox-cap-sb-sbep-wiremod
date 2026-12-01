@@ -48,7 +48,7 @@ public class DMultiChoice : Panel
 	}
 
 	public Panel DropButton = null!;
-	public Panel TextEntry = null!;
+	public DTextEntry TextEntry = null!;
 	public DMenu? Menu;
 	/// <summary>self.Choices / self.Data (1 based in the Lua: index i is Choices[i - 1]).</summary>
 	public new List<string> Choices = new();
@@ -70,7 +70,7 @@ public class DMultiChoice : Panel
 		// --self.DropButton:SetType( "down" )
 		// --self.DropButton.OnMousePressed = function( button, mcode ) self:OpenMenu( self.DropButton ) end
 
-		TextEntry = vgui.Create( "DTextEntry", this );
+		TextEntry = (DTextEntry)vgui.Create( "DTextEntry", this );
 		TextEntry.LoseFocusOnClickAway = false;
 		TextEntry.OnMousePressedHook = ( button, mcode ) => { TextEntry.OnGetFocus(); if ( Menu != null ) { Menu.Remove(); Menu = null; } };
 

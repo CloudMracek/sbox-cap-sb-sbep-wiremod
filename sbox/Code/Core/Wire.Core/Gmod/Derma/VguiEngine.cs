@@ -178,31 +178,53 @@ public static class VguiEngine
 		if ( target is not DLabel && mcode == MOUSE_LEFT && pressed == target && target == hovered && target.DoClick != null ) target.UserClicked();
 	}
 
-	static bool IsTextEntry( Panel p ) => p.Class == "DTextEntry";
+	static bool IsTextEntry( Panel p ) => p is DTextEntry;
 
-	/// <summary>A character typed: the focused text entry inserts it at the caret.</summary>
-	public static void KeyTyped( char c )
+	/// <summary>The focused text entry that takes keys (TextEntry with keyboard input; SetEditable(false) turns it off).</summary>
+	static DTextEntry? FocusedEntry() => vgui.KeyboardFocus is DTextEntry f && !f.IsRemoved && f.KeyboardInput ? f : null;
+
+	/// <summary>The C++ TextEntry changed the text: the text and caret are set, then self:OnTextChanged().</summary>
+	static void Changed( DTextEntry f, string text, int caret )
 	{
-		if ( vgui.KeyboardFocus is not { } f || !IsTextEntry( f ) || f.IsRemoved || char.IsControl( c ) ) return;
-		var caret = Math.Clamp( f.CaretPos, 0, f.Text.Length );
-		f.UserTyped( f.Text.Insert( caret, c.ToString() ), caret + 1 );
+		f.Text = text; f.CaretPos = caret;
+		f.CallOnTextChanged();
 	}
 
-	/// <summary>A key pressed (the S&amp;box key name): the editing keys of the focused text entry.</summary>
+	/// <summary>A character typed: the focused text entry asks self:AllowInput(char) (true blocks it), then inserts it at the caret.</summary>
+	public static void KeyTyped( char c )
+	{
+		if ( FocusedEntry() is not { } f || char.IsControl( c ) ) return;
+		if ( !f.AllowNonAscii && c > 127 ) return;
+		if ( f.AllowInput( c.ToString() ) == true ) return;
+		var caret = Math.Clamp( f.CaretPos, 0, f.Text.Length );
+		Changed( f, f.Text.Insert( caret, c.ToString() ), caret + 1 );
+	}
+
+	/// <summary>The KEY_* code of an S&amp;box key name (the keys a text entry hears).</summary>
+	static int KeyCode( string key ) => key switch
+	{
+		"enter" or "return" => KEY_ENTER, "backspace" => KEY_BACKSPACE, "tab" => KEY_TAB, "escape" => KEY_ESCAPE, "delete" => KEY_DELETE,
+		"home" => KEY_HOME, "end" => KEY_END, "up" => KEY_UP, "down" => KEY_DOWN, "left" => KEY_LEFT, "right" => KEY_RIGHT, "space" => KEY_SPACE,
+		_ => 0,
+	};
+
+	/// <summary>A key pressed (the S&amp;box key name): self:OnKeyCodeTyped(code) of the focused text entry (true: handled), then its editing keys.</summary>
 	public static void KeyPressed( string key )
 	{
-		if ( vgui.KeyboardFocus is not { } f || !IsTextEntry( f ) || f.IsRemoved ) return;
+		if ( FocusedEntry() is not { } f ) return;
+		var code = KeyCode( key );
+		if ( code != 0 && f.CallOnKeyCodeTyped( code ) == true ) return;
+		if ( f.IsRemoved || vgui.KeyboardFocus != f ) return; // Enter moved the focus on (FocusNext)
 		var t = f.Text;
 		var caret = Math.Clamp( f.CaretPos, 0, t.Length );
 		switch ( key )
 		{
-			case "backspace": if ( caret > 0 ) f.UserTyped( t.Remove( caret - 1, 1 ), caret - 1 ); break;
-			case "delete": if ( caret < t.Length ) f.UserTyped( t.Remove( caret, 1 ), caret ); break;
+			case "backspace": if ( caret > 0 ) Changed( f, t.Remove( caret - 1, 1 ), caret - 1 ); break;
+			case "delete": if ( caret < t.Length ) Changed( f, t.Remove( caret, 1 ), caret ); break;
 			case "left": f.CaretPos = Math.Max( 0, caret - 1 ); break;
 			case "right": f.CaretPos = Math.Min( t.Length, caret + 1 ); break;
 			case "home": f.CaretPos = 0; break;
 			case "end": f.CaretPos = t.Length; break;
-			// GAP: enter is DTextEntry:OnKeyCodeTyped(KEY_ENTER) -> OnEnter; dtextentry.lua is not ported yet
 		}
 	}
 

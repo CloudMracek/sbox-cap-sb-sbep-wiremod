@@ -75,7 +75,19 @@ public partial class Panel
 	public void AddSheet( string name, Panel sheet, string icon, bool a, bool b, string tip ) { Sheets.Add( (name, sheet, icon, tip) ); sheet.Parent = this; }
 	/// <summary>Panel:ScreenToLocal(x, y): GAP, the engine layer knows the panel's screen position; the panel's own origin is used.</summary>
 	public (double, double) ScreenToLocal( double x, double y ) => (x - X, y - Y);
-	public void Remove() { Removed = true; Parent?.Children.Remove( this ); }
+	public void Remove()
+	{
+		if ( Removed ) return;
+		Removed = true;
+		CallOnRemove( this );
+		Parent?.Children.Remove( this );
+	}
+	/// <summary>The panel and the panels under it are deleted: PANEL:OnRemove of each.</summary>
+	static void CallOnRemove( Panel p )
+	{
+		p.OnRemove();
+		foreach ( var c in p.Children.ToArray() ) CallOnRemove( c );
+	}
 }
 
 /// <summary>vgui.Create / vgui.Register.</summary>
@@ -97,6 +109,7 @@ public static partial class vgui
 		"DImage" => new DImage(),
 		"DImageButton" => new DImageButton(),
 		"DPanel" => new DPanel(),
+		"DTextEntry" => new DTextEntry(),
 		"DFrame" => new DFrame(),
 		_ => new Panel(),
 	};

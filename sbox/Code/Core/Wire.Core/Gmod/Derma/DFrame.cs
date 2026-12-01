@@ -12,6 +12,9 @@ namespace Wire.Gmod;
 /// <summary>DFrame: derma.DefineControl("DFrame", "A simple window", PANEL, "EditablePanel").</summary>
 public class DFrame : Panel
 {
+	/// <summary>A Lua table on EditablePanel.</summary>
+	public override string GetClassName() => "LuaEditablePanel";
+
 	// AccessorFunc( PANEL, "m_bIsMenuComponent", "IsMenu", FORCE_BOOL )
 	// AccessorFunc( PANEL, "m_bDraggable", "Draggable", FORCE_BOOL ) -- Panel.Draggable
 	// AccessorFunc( PANEL, "m_bSizable", "Sizable", FORCE_BOOL ) -- Panel.Sizable

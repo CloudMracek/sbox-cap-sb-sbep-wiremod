@@ -11,8 +11,9 @@ namespace Wire.Gmod;
 
 public static partial class GmodConst
 {
-	/// <summary>KEY_ENTER / KEY_BACKSPACE (the input enum of GMod).</summary>
-	public const int KEY_ENTER = 64, KEY_BACKSPACE = 66;
+	/// <summary>KEY_* (the input enum of GMod).</summary>
+	public const int KEY_ENTER = 64, KEY_SPACE = 65, KEY_BACKSPACE = 66, KEY_TAB = 67, KEY_ESCAPE = 70, KEY_INSERT = 72, KEY_DELETE = 73, KEY_HOME = 74, KEY_END = 75,
+		KEY_PAGEUP = 76, KEY_PAGEDOWN = 77, KEY_UP = 88, KEY_LEFT = 89, KEY_DOWN = 90, KEY_RIGHT = 91;
 }
 
 public static partial class StarGate

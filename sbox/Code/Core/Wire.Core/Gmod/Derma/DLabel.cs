@@ -14,6 +14,9 @@ namespace Wire.Gmod;
 /// <summary>DLabel: derma.DefineControl("DLabel", "A Label", PANEL, "Label").</summary>
 public class DLabel : Panel
 {
+	/// <summary>A Lua table on the C++ Label.</summary>
+	public override string GetClassName() => "Label";
+
 	// AccessorFunc( PANEL, "m_colText", "TextColor" ) -- TextColor (the default value is nil)
 	// AccessorFunc( PANEL, "m_colTextStyle", "TextStyleColor" )
 	public WireColor? m_colTextStyle;

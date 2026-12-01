@@ -105,16 +105,29 @@ public partial class Panel
 	public Action<Panel>? ConVarChanged;
 
 	// ---- DTextEntry / DButton / DImage ----
-	public bool Editable = true, DrawBackground = true, DrawBorder = true, LoseFocusOnClickAway = true;
-	/// <summary>DTextEntry:SetEditable(b).</summary>
-	public void SetEditable( bool b ) => Editable = b;
+	public bool DrawBackground = true, DrawBorder = true, LoseFocusOnClickAway = true;
 	/// <summary>DButton:SetDrawBackground(b) / SetDrawBorder(b).</summary>
 	public void SetDrawBackground( bool b ) => DrawBackground = b;
 	public void SetDrawBorder( bool b ) => DrawBorder = b;
-	/// <summary>DTextEntry:OnGetFocus() / Panel:KillFocus() / RequestFocus() / FocusNext(): the keyboard focus (vgui.GetKeyboardFocus).</summary>
-	public void OnGetFocus() => vgui.KeyboardFocus = this;
+	/// <summary>Panel:KillFocus() / RequestFocus() / FocusNext(): the keyboard focus (vgui.GetKeyboardFocus).</summary>
 	public void RequestFocus() => vgui.KeyboardFocus = this;
-	public void KillFocus() { if ( vgui.KeyboardFocus == this ) vgui.KeyboardFocus = null; }
+	/// <summary>Panel:KillFocus(): the focus leaves the panel; on an EditablePanel (a popup) it leaves whatever inside it holds it.</summary>
+	public void KillFocus() { if ( vgui.KeyboardFocus == this || IsOurChild( vgui.KeyboardFocus ) ) vgui.KeyboardFocus = null; }
+	/// <summary>Panel:IsOurChild(panel): the panel is somewhere below this one.</summary>
+	public bool IsOurChild( Panel? child )
+	{
+		for ( var p = child?.Parent; p != null; p = p.Parent ) if ( p == this ) return true;
+		return false;
+	}
+	/// <summary>Panel:IsModal(): DoModal was called on it. GAP: DoModal is not ported; no panel is modal.</summary>
+	public bool IsModal() => false;
+	/// <summary>
+	/// Panel:GetClassName(): the C++ class of the panel ("Panel", "Label", "TextEntry", "EditablePanel"; a Lua table based on EditablePanel is
+	/// "LuaEditablePanel"). The ported controls with another engine base override it.
+	/// </summary>
+	public virtual string GetClassName() => Base == "EditablePanel" ? "LuaEditablePanel" : Class == "EditablePanel" ? "EditablePanel" : "Panel";
+	/// <summary>PANEL:OnRemove(): the panel is being removed.</summary>
+	public virtual void OnRemove() { }
 	public void FocusNext() { if ( vgui.KeyboardFocus == this ) vgui.KeyboardFocus = null; }
 	/// <summary>Panel:ConVarChanged(value) of a DTextEntry (DMultiChoice:ChooseOption): writes the convar of SetConVar.</summary>
 	public void TextConVarChanged( string value )
@@ -122,16 +135,6 @@ public partial class Panel
 		if ( ConVarName != "" ) Gmod.RunConsoleCommand( ConVarName, value );
 	}
 
-	/// <summary>The engine layer: the user typed in a text entry. The text is set, then DTextEntry:OnTextChanged as GMod calls it.</summary>
-	public void UserTyped( string text, int caret )
-	{
-		if ( !Editable ) return;
-		Text = text; CaretPos = caret;
-		OnTextChanged?.Invoke( this );
-		OnTextChangedVirtual();
-	}
-	/// <summary>PANEL:OnTextChanged() of a vgui.Register'ed table (the field form is <see cref="OnTextChanged"/>).</summary>
-	public virtual void OnTextChangedVirtual() { }
 
 	/// <summary>The engine layer: a mouse press on the panel (the PANEL:OnMousePressed, then DoClick of a DButton on release).</summary>
 	public void UserPressed( int mcode )
@@ -173,6 +176,14 @@ public class DMenu : Panel
 	public void SetMinimumWidth( double w ) => MinimumWidth = w;
 	/// <summary>DMenu:Open(x, y, skipanimation, ownerpanel): a root at the screen position.</summary>
 	public void Open( double x, double y, bool skipAnimation, Panel? owner ) { X = x; Y = y; Visible = true; vgui.AddRoot( this ); }
+	/// <summary>DMenu:ChildCount() / GetChild(num) (1 based, the canvas children) / ClearHighlights() / HighlightItem(item) / SetMaxHeight(h).</summary>
+	public int ChildCount() => Children.Count;
+	public Panel? GetChild( double num ) => num >= 1 && num <= Children.Count && num == Math.Floor( num ) ? Children[(int)num - 1] : null;
+	public Panel? Highlighted;
+	public void ClearHighlights() => Highlighted = null;
+	public void HighlightItem( Panel item ) => Highlighted = item;
+	public double MaxHeight;
+	public void SetMaxHeight( double h ) => MaxHeight = h;
 	/// <summary>The engine layer: the user picked option <paramref name="i"/> (0 based); DMenuOption:DoClick runs the function, then the menu closes.</summary>
 	public void UserChose( int i )
 	{
@@ -185,8 +196,18 @@ public class DMenu : Panel
 
 public static partial class vgui
 {
-	/// <summary>vgui.GetKeyboardFocus().</summary>
-	[ThreadStatic] public static Panel? KeyboardFocus;
+	[ThreadStatic] static Panel? keyboardFocus;
+	/// <summary>vgui.GetKeyboardFocus(). A text entry that loses it hears TextEntry::OnKillFocus (its Lua OnLoseFocus).</summary>
+	public static Panel? KeyboardFocus
+	{
+		get => keyboardFocus;
+		set
+		{
+			var old = keyboardFocus;
+			keyboardFocus = value;
+			if ( old != value && old is DTextEntry te && !te.IsRemoved ) te.CallOnLoseFocus();
+		}
+	}
 	public static Panel? GetKeyboardFocus() => KeyboardFocus;
 
 	/// <summary>The panels without a parent the engine layer draws (vgui.Create(cls) with no parent, DermaMenu, MakePopup), in creation order.</summary>
@@ -232,6 +253,8 @@ public static partial class Gmod
 {
 	/// <summary>DermaMenu(): a DMenu root.</summary>
 	public static DMenu DermaMenu() => new();
+	/// <summary>DermaMenu(keepOpen, parent). GAP: the stand-in DMenu is a root whatever the parent; dmenu.lua is not ported yet.</summary>
+	public static DMenu DermaMenu( bool keepOpen, Panel? parent ) => new();
 }
 
 // ---- DListView / DListView_Column / DListView_Line / DLabel bits of the stargate address list ----

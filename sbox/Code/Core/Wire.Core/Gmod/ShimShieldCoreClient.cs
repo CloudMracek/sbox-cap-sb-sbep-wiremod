@@ -25,8 +25,6 @@ public partial class Panel
 	/// <summary>Panel:SetMouseInputEnabled(b): a vgui panel takes the mouse unless it is turned off (a Label turns it off).</summary>
 	public bool MouseInput = true;
 	public WireColor Color;
-	public readonly List<string> Choices = new();
-	public int Chosen;
 	public string Label1 = "";
 	/// <summary>Panel.NumPad1 of a CtrlNumPad.</summary>
 	public Panel? NumPad1;
@@ -98,8 +96,6 @@ public partial class Panel
 	public void ConVarThink() { }
 	public void LoadTGAImage( string path, string gamePath ) => TgaPath = path;
 	public void SetLabel1( string t ) => Label1 = t;
-	public int AddChoice( string t ) { Choices.Add( t ); return Choices.Count; }
-	public void ChooseOption( string t, int i ) { Text = t; Chosen = i; }
 	public void AddSheet( string name, Panel sheet, string icon, bool a, bool b, string tip ) { Sheets.Add( (name, sheet, icon, tip) ); sheet.Parent = this; }
 	/// <summary>Panel:ScreenToLocal(x, y): the screen point relative to the panel (the offsets of the panel and its parents taken off).</summary>
 	public (double X, double Y) ScreenToLocal( double x, double y )
@@ -145,6 +141,7 @@ public static partial class vgui
 		"DVScrollBar" => new DVScrollBar(),
 		"DScrollPanel" => new DScrollPanel(),
 		"DMenu" => new DMenu(),
+		"DComboBox" => new DComboBox(),
 		"DMenuOption" => new DMenuOption(),
 		"DMenuOptionCVar" => new DMenuOptionCVar(),
 		"DTextEntry" => new DTextEntry(),

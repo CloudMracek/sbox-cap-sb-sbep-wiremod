@@ -115,7 +115,7 @@ public sealed class SbepPartSpawnerTool : SbepTool
 			"Scrappers",
 		};
 
-		var SkinSelector = vgui.Create( "DComboBox", panel );
+		var SkinSelector = (DComboBox)vgui.Create( "DComboBox", panel );
 		SkinSelector.Dock( TOP );
 		SkinSelector.DockMargin( 2, 2, 2, 2 );
 		// SkinTable[GetConVar("sbep_part_spawner_skin"):GetInt()] or SkinTable[1]

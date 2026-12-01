@@ -489,7 +489,7 @@ public sealed partial class CAF2
 
 		x = x + lbl.GetWide() + 2;
 
-		var selection = vgui.Create( "DComboBox", panel );
+		var selection = (DComboBox)vgui.Create( "DComboBox", panel );
 		selection.SetPos( x, y );
 		foreach ( var k in LANGUAGE!.Keys )
 		{

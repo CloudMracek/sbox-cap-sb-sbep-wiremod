@@ -110,4 +110,9 @@ public partial class Panel
 	public Panel? GetSelectionCanvas() => null;
 	public void StartBoxSelection() { }
 	public void UnselectAll() { }
+	/// <summary>Panel:IsSelectionCanvas() / EndBoxSelection() (selections.lua): GAP, no box selection; nothing ended.</summary>
+	public bool IsSelectionCanvas() => false;
+	public bool EndBoxSelection() => false;
+	/// <summary>Panel:IsDraggable() (dragdrop.lua): GAP, no drag and drop (Droppable is never set).</summary>
+	public bool IsDraggable() => false;
 }

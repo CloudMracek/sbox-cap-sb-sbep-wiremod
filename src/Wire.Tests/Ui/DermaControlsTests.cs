@@ -108,10 +108,10 @@ public class DermaControlsTests
 	{
 		var f = Frame();
 		var skin = derma.GetDefaultSkin();
-		f.lblTitle.UpdateColours( skin );
+		f.lblTitle.CallUpdateColours( skin );
 		Assert.Equal( skin.Colours.Window.TitleInactive, f.lblTitle.m_colTextStyle );
 		f.MakePopup();
-		f.lblTitle.UpdateColours( skin );
+		f.lblTitle.CallUpdateColours( skin );
 		Assert.Equal( skin.Colours.Window.TitleActive, f.lblTitle.m_colTextStyle );
 		vgui.KeyboardFocus = null;
 	}

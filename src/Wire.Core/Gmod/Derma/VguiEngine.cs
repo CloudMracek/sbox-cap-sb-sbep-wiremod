@@ -171,9 +171,9 @@ public static class VguiEngine
 		var pressed = pressedLegacy;
 		pressedLegacy = null;
 		if ( target == null ) return;
-		target.OnMouseReleased( mcode );
-		// GAP: dcheckbox.lua / dimagebutton.lua are not ported as DButton classes yet; their click is the press and release on the same panel
-		if ( target is not DLabel && mcode == MOUSE_LEFT && pressed == target && target == hovered && ( target is DCheckBox || target.DoClick != null ) ) target.UserClicked();
+		target.CallOnMouseReleased( mcode );
+		// GAP: a panel with a DoClick that is not a ported DButton (the controls not ported yet); its click is the press and release on the same panel
+		if ( target is not DLabel && mcode == MOUSE_LEFT && pressed == target && target == hovered && target.DoClick != null ) target.UserClicked();
 	}
 
 	static bool IsTextEntry( Panel p ) => p.Class == "DTextEntry";

@@ -192,7 +192,7 @@ public static class saverestore
 public static partial class Gmod
 {
 		/// <summary>RunConsoleCommand(cmd, args): the engine layer's side; the shim keeps the string convar it is told (GetConVarString reads it back).</summary>
-	public static Action<string, string[]>? RunConsoleCommandHook;
+	[ThreadStatic] public static Action<string, string[]>? RunConsoleCommandHook;
 	public static void RunConsoleCommand( string cmd, params string[] args ) { if ( args.Length > 0 ) GmodWorld.Current.ClientConVarDefaults[cmd] = args[0]; RunConsoleCommandHook?.Invoke( cmd, args ); }
 	/// <summary>Msg(text) / print(...) / ErrorNoHalt(text): the console of the server (the log of the wire world).</summary>
 	public static void Msg( string text ) => GmodWorld.CurrentOrNull?.Wire.Log?.Invoke( text.TrimEnd( '\n' ) );

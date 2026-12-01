@@ -62,7 +62,7 @@ public partial class Panel
 	public void SetToolTip( string t ) => ToolTip = t;
 	public virtual bool GetChecked() => Checked;
 	public virtual void SizeToContents() { }
-	public void SetColor( WireColor c ) => Color = c;
+	public virtual void SetColor( WireColor c ) => Color = c;
 	public WireColor GetColor() => Color;
 	/// <summary>DColorMixer:ConVarThink().</summary>
 	public void ConVarThink() { }
@@ -93,6 +93,8 @@ public static partial class vgui
 		"DLabel" => new DLabel(),
 		"DButton" => new DButton(),
 		"DImage" => new DImage(),
+		"DImageButton" => new DImageButton(),
+		"DPanel" => new DPanel(),
 		"DFrame" => new DFrame(),
 		_ => new Panel(),
 	};

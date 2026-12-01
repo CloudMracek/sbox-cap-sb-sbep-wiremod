@@ -29,10 +29,10 @@ public class SbepStoolPanelTests
 		Assert.Equal( "SBEP Door", p.Name );
 		Assert.Equal( 10, p.Spacing );
 		var boxes = p.Children.Where( c => c.Class == "DCheckBoxLabel" ).ToList();
-		Assert.Equal( new[] { "Create Wire Inputs:", "Enable Use Key:" }, boxes.Select( b => b.Text ) );
-		Assert.Equal( "sbep_door_wire", boxes[0].ConVarName );
-		Assert.True( boxes[0].Checked );
-		Assert.True( boxes[1].Checked );
+		Assert.Equal( new[] { "Create Wire Inputs:", "Enable Use Key:" }, boxes.Select( b => b.GetText() ) );
+		Assert.Equal( "sbep_door_wire", boxes[0].Button!.ConVarName );
+		Assert.True( boxes[0].GetChecked() );
+		Assert.True( boxes[1].GetChecked() );
 		var cats = p.Children.Where( c => c.Class == "DCollapsibleCategory" ).ToList();
 		Assert.NotEmpty( cats );
 		var icons = p.Children.Where( c => c.Class == "SpawnIcon" ).ToList();
@@ -47,7 +47,7 @@ public class SbepStoolPanelTests
 		var (_, p) = Build( "sbep_docking_clamp" );
 		Assert.Equal( "SBEP Docking Clamp", p.Name );
 		var box = Assert.Single( p.Children, c => c.Class == "DCheckBoxLabel" );
-		Assert.Equal( "sbep_docking_clamp_allowuse", box.ConVarName );
+		Assert.Equal( "sbep_docking_clamp_allowuse", box.Button!.ConVarName );
 		Assert.NotEmpty( p.Children.Where( c => c.Class == "SpawnIcon" ) );
 	}
 
@@ -80,7 +80,7 @@ public class SbepStoolPanelTests
 		Assert.Equal( "Advanced", combo.Text );
 		combo.OnSelect!( combo, 3, "MedBridge2" );
 		Assert.Equal( "3", GmodWorld.Current.ClientConVarDefaults["sbep_part_spawner_skin"] );
-		Assert.Equal( new[] { "Glass:", "Habitable Module:", "Weld:" }, p.Children.Where( c => c.Class == "DCheckBoxLabel" ).Select( c => c.Text ) );
+		Assert.Equal( new[] { "Glass:", "Habitable Module:", "Weld:" }, p.Children.Where( c => c.Class == "DCheckBoxLabel" ).Select( c => c.GetText() ) );
 		// the SpawnIcons come from list SBEP_SmallBridgeModels (sbep_smallbridge_lists.lua)
 	}
 
@@ -132,7 +132,7 @@ public class SbepStoolPanelTests
 		lists[1].OnClickLine!( lists[1], lists[1].Lines[2], false );
 		Assert.Equal( "3", GmodWorld.Current.ClientConVarDefaults["sbep_lift_designer_doors"] );
 		var box = Assert.Single( p.Items, c => c.Class == "DCheckBoxLabel" );
-		Assert.Equal( "sbep_lift_designer_enableuse", box.ConVarName );
+		Assert.Equal( "sbep_lift_designer_enableuse", box.Button!.ConVarName );
 		var reset = Assert.Single( p.Items, c => c.Class == "DButton" );
 		reset.DoClick!( reset );
 		Assert.Equal( "0", GmodWorld.Current.ClientConVarDefaults["sbep_lift_designer_editing"] );

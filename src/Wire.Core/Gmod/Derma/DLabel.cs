@@ -95,6 +95,7 @@ public class DLabel : Panel
 		UpdateFGColor();
 	}
 	// PANEL.SetColor = PANEL.SetTextColor
+	public override void SetColor( WireColor clr ) => SetTextColor( clr );
 
 	/// <summary>DLabel:GetColor(): self.m_colText || self.m_colTextStyle.</summary>
 	public new WireColor? GetColor() => GetTextColorField() ?? m_colTextStyle;
@@ -313,7 +314,13 @@ public class DLabel : Panel
 	public void CallDoClick()
 	{
 		if ( DoClick != null ) DoClick( this );
-		else Toggle();
+		else PanelDoClick();
+	}
+
+	/// <summary>PANEL:DoClick() of the control: DLabel's toggles.</summary>
+	public virtual void PanelDoClick()
+	{
+		Toggle();
 	}
 
 	public void CallDoRightClick() => DoRightClick?.Invoke( this );

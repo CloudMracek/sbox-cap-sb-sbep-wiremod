@@ -369,7 +369,7 @@ public class SbepToolTests
 		Assert.Equal( "Part Assembly Tool", t.DisplayName );
 		var p = new Panel();
 		t.BuildCPanel( p );
-		Assert.Equal( new[] { "No Collide Parts", "Weld Parts" }, p.Children.Select( c => c.Text ) );
+		Assert.Equal( new[] { "No Collide Parts", "Weld Parts" }, p.Children.Select( c => c.GetText() ) );
 	}
 
 	// ---- lift designer ----
@@ -546,10 +546,10 @@ public class SbepToolTests
 		Assert.Equal( 2, d.PC );
 		// camera buttons hold: Think repeats DoClick while pressed
 		var up = d.SBEPLDDM.CButtons["up"];
-		up.OnMousePressed( 107 );
+		up.CallOnMousePressed( 107 );
 		t.Think();
 		Assert.Equal( 20.1, d.MVPitch!.Value, 6 );
-		up.OnMouseReleased( 107 );
+		up.CallOnMouseReleased( 107 );
 		t.Think();
 		Assert.Equal( 20.1, d.MVPitch!.Value, 6 );
 		// CalcView approaches the wanted angles

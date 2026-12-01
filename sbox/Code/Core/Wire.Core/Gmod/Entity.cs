@@ -190,6 +190,13 @@ public partial class Entity
 	/// <summary>Entity:__SetRenderMode: the engine's SetRenderMode.</summary>
 	public void __SetRenderMode( int mode ) { renderMode = mode; Backing?.SetRenderMode( mode ); }
 	int renderMode;
+	/// <summary>
+	/// Entity:SetRenderFX(fx) / Entity:GetRenderFX(): the kRenderFx* value is stored and read back. GAP: S&amp;box has no render effects
+	/// (kRenderFxPulseSlow, kRenderFxHologram ...); nothing draws it.
+	/// </summary>
+	public void SetRenderFX( int fx ) { renderFX = fx; }
+	public int GetRenderFX() => renderFX;
+	int renderFX;
 	public void SetUseType( int t ) { }
 	public void SetTrigger( bool b ) { trigger = b; }
 	public void SetSolid( int s ) { solid = s; }

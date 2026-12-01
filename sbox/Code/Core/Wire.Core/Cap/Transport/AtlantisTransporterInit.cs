@@ -228,7 +228,7 @@ public partial class AtlantisTransporter
 		if ( Gmod.IsValid( ply ) ) b.CPPISetOwner( ply );
 		if ( spawner )
 		{
-			b["GateSpawnerSpawned"] = true;
+			b.GateSpawnerSpawned = true;
 			b.SetNetworkedBool( "GateSpawnerSpawned", true );
 			b.GateSpawnerProtected = protect;
 			b.SetNetworkedBool( "GateSpawnerProtected", protect );
@@ -253,7 +253,7 @@ public partial class AtlantisTransporter
 		if ( Gmod.IsValid( ply ) ) b2.CPPISetOwner( ply );
 		if ( spawner )
 		{
-			b2["GateSpawnerSpawned"] = true;
+			b2.GateSpawnerSpawned = true;
 			b2.SetNetworkedBool( "GateSpawnerSpawned", true );
 			b2.GateSpawnerProtected = protect;
 			b2.SetNetworkedBool( "GateSpawnerProtected", protect );

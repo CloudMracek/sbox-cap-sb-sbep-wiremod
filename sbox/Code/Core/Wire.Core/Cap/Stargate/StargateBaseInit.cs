@@ -120,7 +120,6 @@ public abstract partial class StargateBase : Entity
 	public StargateSequence Sequence = null!;
 	/// <summary>self.Chevron[i]: the chevron entities of the gates that have nine (the Universe gate has one, which hides this).</summary>
 	public Entity?[] Chevron = new Entity?[10];
-	public new bool GateSpawnerSpawned;
 	public bool Cooldown, jammed;
 	/// <summary>
 	/// GAP: stargate_orlin JammingGates (and StarGate.JamRemoteGate) rebind instance functions in Lua (gate.Close = DummyFunction, gate.backups.Close = the old one).

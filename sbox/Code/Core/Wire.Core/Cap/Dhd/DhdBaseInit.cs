@@ -151,7 +151,6 @@ public abstract class DhdBase : DhdBaseCommon, IGateDhd
 	public bool DisableBtns, DisableMainBut;
 	public bool WireNoIris;
 	public bool Light;
-	public bool GateSpawnerSpawned;
 	public bool Outbound, Dialling;
 	public StargateBase? Target { get; set; }
 	public StargateBase? LockedGate { get; set; }

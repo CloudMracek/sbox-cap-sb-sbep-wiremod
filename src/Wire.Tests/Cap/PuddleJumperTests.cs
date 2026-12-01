@@ -113,4 +113,29 @@ public class PuddleJumperTests
 		Assert.False( StarGate.CanTouch( new Vec3( 0, 0, 200 ), new Vec3( 0, 0, 1 ), t0 + 1 ) );
 		Assert.True( StarGate.CanTouch( null, null, null ) );
 	}
+
+	[Fact]
+	public void CloakingFieldCloaksTheEntityInsideAndUncloaksOnRemove()
+	{
+		var r = new Rig();
+		var j = r.Make();
+		var prop = r.Gw.Create( "prop_physics" );
+		prop.SetPos( new Vec3( 10, 0, 0 ) );
+		prop["CAP_ForceCloak"] = true; // a scripted placeholder has no vphysics body
+		var c = r.Gw.Create( "cloaking" );
+		c["Size"] = 100.0;
+		c.SetParent( j );
+		c.Spawn();
+		Assert.IsType<Cloaking>( c );
+		var cl = (Cloaking)c;
+		Assert.True( cl.nocollide.ContainsKey( game.GetWorld() ) );
+		for ( var i = 0; i < 5; i++ ) r.W.Tick(); // the Lua refuses a cloak event within 0.1 s of CurTime() 0
+		r.Gw.Enter();
+		cl.Cloak( prop, true );
+		Assert.Same( c, prop["IsCloaked"] );
+		for ( var i = 0; i < 5; i++ ) r.W.Tick(); // 0.1 s between two cloak events of one entity
+		r.Gw.Enter();
+		c.Remove();
+		Assert.Null( prop["IsCloaked"] );
+	}
 }

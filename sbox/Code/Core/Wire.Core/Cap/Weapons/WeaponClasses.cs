@@ -42,6 +42,7 @@ public static class WeaponClasses
 		Wire.Cap.Ships.PuddleJumper.Register( w );
 		Wire.Cap.Ships.PuddleJumperCl.Load( w );
 		Wire.Cap.Ships.Drone.Register( w );
+		Wire.Cap.Ships.Cloaking.Register( w );
 		Wire.Cap.Ships.JumperButton.Register( w );
 		EnergyPulseCl.Load( w );
 		EnergyMuzzle.Load( w );

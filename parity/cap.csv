@@ -23,7 +23,7 @@ cap:entity:cap_doors,cap,entity,cap_doors,lua/entities/cap_doors.lua,tested,src/
 cap:entity:cap_doors_contr,cap,entity,cap_doors_contr,lua/entities/cap_doors_contr.lua,tested,src/Wire.Core/Entities,
 cap:entity:cap_doors_frame,cap,entity,cap_doors_frame,lua/entities/cap_doors_frame.lua,tested,src/Wire.Core/Entities,
 cap:entity:chair_drone,cap,entity,chair_drone,lua/entities/chair_drone.lua,tested,src/Wire.Core/Entities,
-cap:entity:cloaking,cap,entity,cloaking,lua/entities/cloaking.lua,tested,src/Wire.Core/Entities,
+cap:entity:cloaking,cap,entity,cloaking,lua/entities/cloaking.lua,tested,src/Wire.Core/Cap/Ships/Cloaking.cs,server and client class 1:1; CPPI friends and the cloaking effect are GAPs
 cap:entity:cloaking_generator,cap,entity,cloaking_generator,lua/entities/cloaking_generator.lua,tested,src/Wire.Core/Entities,
 cap:entity:comstones_stone,cap,entity,comstones_stone,lua/entities/comstones_stone.lua,tested,src/Wire.Core/Entities,
 cap:entity:comstones_tablet,cap,entity,comstones_tablet,lua/entities/comstones_tablet.lua,tested,src/Wire.Core/Entities,
@@ -87,7 +87,7 @@ cap:entity:naquadah_bottle,cap,entity,naquadah_bottle,lua/entities/naquadah_bott
 cap:entity:naquadah_generator,cap,entity,naquadah_generator,lua/entities/naquadah_generator.lua,tested,src/Wire.Core/Entities,
 cap:entity:ori_beam_cannon,cap,entity,ori_beam_cannon,lua/entities/ori_beam_cannon.lua,tested,src/Wire.Core/Entities,
 cap:entity:ori_satellite,cap,entity,ori_satellite,lua/entities/ori_satellite.lua,tested,src/Wire.Core/Entities,
-cap:entity:puddle_jumper,cap,entity,puddle_jumper,lua/entities/puddle_jumper,tested,src/Wire.Core/Cap/Ships/PuddleJumper.cs,server (init/sv_*/shared) + client (cl_init and vgui/jumper) 1:1; cloaking not ported
+cap:entity:puddle_jumper,cap,entity,puddle_jumper,lua/entities/puddle_jumper,tested,src/Wire.Core/Cap/Ships/PuddleJumper.cs,server (init/sv_*/shared) + client (cl_init and vgui/jumper) 1:1
 cap:entity:ramp,cap,entity,ramp,lua/entities/ramp.lua,tested,src/Wire.Core/Entities,
 cap:entity:ramp_2,cap,entity,ramp_2,lua/entities/ramp_2.lua,tested,src/Wire.Core/Entities,
 cap:entity:ring_base,cap,entity,ring_base,lua/entities/ring_base,tested,src/Wire.Core/Entities,

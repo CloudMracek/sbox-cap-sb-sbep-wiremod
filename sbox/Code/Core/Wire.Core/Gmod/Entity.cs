@@ -263,6 +263,10 @@ public partial class Entity
 	public bool GetNWBool( string k, bool def = false ) => GetNW( k, def );
 	public string GetNWString( string k, string def = "" ) => GetNW( k, def );
 	public Entity? GetNWEntity( string k ) => GetNW<Entity?>( k, null );
+	public Entity? GetNWEntity( string k, Entity? def ) => GetNW<Entity?>( k, def );
+	/// <summary>Entity:CreatedByMap(). GAP: the engine layer sets MapCreated for the entities the map placed (the interface of the engine entity has no such flag).</summary>
+	public bool MapCreated;
+	public bool CreatedByMap() => MapCreated;
 	public Vec3 GetNWVector( string k, Vec3 def = default ) => GetNW( k, def );
 	public string GetNetworkedString( string k, string def = "" ) => GetNW( k, def );
 	public int GetNetworkedInt( string k, int def = 0 ) => GetNW( k, def );

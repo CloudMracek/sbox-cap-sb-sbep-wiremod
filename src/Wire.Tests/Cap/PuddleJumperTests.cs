@@ -65,4 +65,27 @@ public class PuddleJumperTests
 		hud.Deactivate();
 		Assert.False( hud.Active );
 	}
+
+	[Fact]
+	public void JumperButtonUseTogglesTheDoorOfItsJumperAndArmsTheDelay()
+	{
+		var r = new Rig();
+		var j = r.Make();
+		var b = (JumperButton)r.Gw.Create( "jumper_button" );
+		b["Parent"] = j;
+		b["RearDoor"] = true;
+		b.Spawn();
+		for ( var i = 0; i < 3; i++ ) r.W.Tick(); // Initialize sets NextUse = CurTime(), Use needs NextUse < CurTime()
+		r.Gw.Enter();
+		b.Use( null );
+		Assert.True( b.GetNWBool( "Use", false ) );
+		Assert.True( b.NextUse > Wire.Gmod.Gmod.CurTime() );
+	}
+
+	[Fact]
+	public void JumperRemoteSwepIsRegistered()
+	{
+		var r = new Rig();
+		Assert.NotNull( r.Gw.Create( "weapon_jumper_remote" ) );
+	}
 }

@@ -292,7 +292,7 @@ public class PuddleJumperCl : Entity
 	static double y = ScrH() / 4 * num;
 
 	// fx:ToggleJumperWeps(b) / ToggleJumperDoor(b) / ToggleJumperPods(b) of the cloak entity (cloaking.lua, not ported: a function the entity table carries)
-	static void FxCall( Entity fx, string fn, bool b )
+	internal static void FxCall( Entity fx, string fn, bool b )
 	{
 		if ( fx[fn] is Action<Entity, bool> a ) a( fx, b );
 	}

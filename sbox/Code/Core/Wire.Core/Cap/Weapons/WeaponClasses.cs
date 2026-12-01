@@ -25,12 +25,14 @@ public static class WeaponClasses
 		w.Register( "weapon_gdo", () => new WeaponGdo() );
 		w.Register( "weapon_malp_remote", () => new WeaponMalpRemote() );
 		w.Register( "personal_shield", () => new PersonalShield() );
+		w.Register( "weapon_jumper_remote", () => new Wire.Cap.Ships.WeaponJumperRemote() );
 		WeaponStaff.Load( w, () => new WeaponStaff() );
 		OriStaffWeapon.Load( w, () => new OriStaffWeapon() );
 		WeaponZat.Load( w, () => new WeaponZat() );
 		WeaponGdo.Load( w, () => new WeaponGdo() );
 		WeaponMalpRemote.Load( w, () => new WeaponMalpRemote() );
 		PersonalShield.Load( w, () => new PersonalShield() );
+		Wire.Cap.Ships.WeaponJumperRemote.Load( w, () => new Wire.Cap.Ships.WeaponJumperRemote() );
 		Malp.Register( w );
 		MalpCl.Load( w );
 		// projectile and effects
@@ -39,6 +41,7 @@ public static class WeaponClasses
 		GateOverloader.Register( w );
 		Wire.Cap.Ships.PuddleJumper.Register( w );
 		Wire.Cap.Ships.PuddleJumperCl.Load( w );
+		Wire.Cap.Ships.JumperButton.Register( w );
 		EnergyPulseCl.Load( w );
 		EnergyMuzzle.Load( w );
 		ZatImpact.Load( w );

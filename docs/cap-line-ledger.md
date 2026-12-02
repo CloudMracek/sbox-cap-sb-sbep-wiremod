@@ -10,55 +10,55 @@ The function check is mechanical (identifier present), it does not prove the bod
 
 | status | files | Lua lines |
 |---|---|---|
-| whole | 323 | 72582 |
-| partial | 106 | 42164 |
-| uncited | 119 | 18189 |
-| missing | 61 | 13841 |
+| whole | 409 | 91471 |
+| partial | 92 | 38208 |
+| uncited | 108 | 17097 |
+| missing | 0 | 0 |
 | engine | 0 | 0 |
 
 ## Files
 
 | Lua file | lines | C# files | status | absent functions |
 |---|---|---|---|---|
-| autorun/a_gmod13.lua | 215 | - | missing | Gmod13Lib, GetAddonList, GetAddonInfo, GetAddonListJson, GetAddonInfoJson, UpdateRenderTarget, ShouldSaveEntity, LoadMap, Open*, Find*, Vertex* |
+| autorun/a_gmod13.lua | 215 | ShimGmod13.cs | partial | GetAddonListJson, GetAddonInfoJson, ShouldSaveEntity, LoadMap, Gmod13Lib*, Open*, Find*, Vertex*, GetAddonList*, GetAddonInfo* |
 | autorun/sg_language_lib.lua | 284 | SgLanguageLib.cs | whole |  |
-| autorun/stargate.lua | 170 | - | missing | ValidToInclude, ValidToExecute, ParseVersion, CheckVersion, CheckModule*, Load*, CallReload* |
-| autorun/swep_fix.lua | 63 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Entities/Cap/CapWeapons.cs | uncited | PrimaryAttack*, SecondaryAttack*, SetNextPrimaryFire*, SetNextSecondaryFire* |
-| autorun/z_mac_fix.lua | 29 | - | missing | FindInLua |
-| cap_res_req.lua | 1 | - | missing |  |
-| cap_ver.lua | 1 | LanguageFiles.cs | whole |  |
+| autorun/stargate.lua | 170 | StargateAutorun.cs | whole |  |
+| autorun/swep_fix.lua | 63 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Cap/Weapons/PersonalShield.cs | uncited | PrimaryAttack*, SecondaryAttack*, SetNextPrimaryFire*, SetNextSecondaryFire* |
+| autorun/z_mac_fix.lua | 29 | StargateAutorun.cs | whole |  |
+| cap_res_req.lua | 1 | StargateAutorun.cs | whole |  |
+| cap_ver.lua | 1 | StargateAutorun.cs, LanguageFiles.cs, ShimCapSettings.cs | whole |  |
 | data/GateSpawners ReadMe.lua | 4 | GateSpawnerFiles.cs | whole |  |
-| data/expression2/cap_shared/activate_chevron_fun.lua | 162 | - | missing |  |
-| data/expression2/cap_shared/activate_chevron_numbers.lua | 15 | - | missing |  |
-| data/expression2/cap_shared/activate_sgu_symbols_fun.lua | 29 | - | missing |  |
-| data/expression2/cap_shared/address_list_screen.lua | 31 | - | missing |  |
-| data/expression2/cap_shared/address_list_usage.lua | 27 | - | missing |  |
-| data/expression2/cap_shared/control_panel_as_code_door_example.lua | 34 | - | missing |  |
-| data/expression2/cap_shared/control_panel_button_as_toggle_example.lua | 16 | - | missing |  |
-| data/expression2/cap_shared/dial_closest_stargate.lua | 27 | - | missing |  |
-| data/expression2/cap_shared/energy_from_address_usage.lua | 21 | - | missing |  |
-| data/expression2/cap_shared/gdo_text_usage.lua | 19 | - | missing |  |
-| data/expression2/cap_shared/get_gate_info.lua | 15 | - | missing |  |
-| data/expression2/cap_shared/glebqip/sgc_address_book_v1.lua | 332 | - | missing |  |
-| data/expression2/cap_shared/glebqip/sgc_chat.lua | 107 | - | missing |  |
-| data/expression2/cap_shared/glebqip/sgc_dialing_computer_v1.lua | 1025 | - | missing |  |
-| data/expression2/cap_shared/glebqip/sgc_idc_code_array.lua | 22 | - | missing |  |
-| data/expression2/cap_shared/glebqip/sgc_idc_screen.lua | 410 | - | missing |  |
-| data/expression2/cap_shared/gmod4phun/sga_dhd_screen.lua | 393 | - | missing |  |
-| data/expression2/cap_shared/gmod4phun/sga_gate_screen.lua | 735 | - | missing |  |
-| data/expression2/cap_shared/gmod4phun/sga_iris_screen.lua | 247 | - | missing |  |
-| data/expression2/cap_shared/gmod4phun/sga_zmp_city_screen.lua | 185 | - | missing |  |
-| data/expression2/cap_shared/screen_with_text.lua | 10 | - | missing |  |
-| data/expression2/cap_shared/sg1_text_screen_with_glyphs.lua | 30 | - | missing |  |
-| data/expression2/cap_shared/shield_allowed_players.lua | 13 | - | missing |  |
-| data/expression2/cap_shared/stargate_chevron_indicators.lua | 52 | - | missing |  |
-| data/expression2/cap_shared/stargate_chevron_sounds.lua | 85 | - | missing |  |
-| data/expression2/cap_shared/stargate_dialer.lua | 23 | - | missing |  |
-| data/expression2/cap_shared/stargate_fast-slow_dial.lua | 52 | - | missing |  |
-| data/expression2/cap_shared/stargate_fast-slow_dial_universe.lua | 52 | - | missing |  |
-| data/expression2/cap_shared/stargate_movie_fast-slow_dial.lua | 52 | - | missing |  |
-| data/expression2/cap_shared/stargate_overload_status.lua | 14 | - | missing |  |
-| data/expression2/cap_shared/stargate_resource_transfer.lua | 24 | - | missing |  |
+| data/expression2/cap_shared/activate_chevron_fun.lua | 162 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/activate_chevron_numbers.lua | 15 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/activate_sgu_symbols_fun.lua | 29 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/address_list_screen.lua | 31 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/address_list_usage.lua | 27 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/control_panel_as_code_door_example.lua | 34 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/control_panel_button_as_toggle_example.lua | 16 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/dial_closest_stargate.lua | 27 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/energy_from_address_usage.lua | 21 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/gdo_text_usage.lua | 19 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/get_gate_info.lua | 15 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/glebqip/sgc_address_book_v1.lua | 332 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/glebqip/sgc_chat.lua | 107 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/glebqip/sgc_dialing_computer_v1.lua | 1025 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/glebqip/sgc_idc_code_array.lua | 22 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/glebqip/sgc_idc_screen.lua | 410 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/gmod4phun/sga_dhd_screen.lua | 393 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/gmod4phun/sga_gate_screen.lua | 735 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/gmod4phun/sga_iris_screen.lua | 247 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/gmod4phun/sga_zmp_city_screen.lua | 185 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/screen_with_text.lua | 10 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/sg1_text_screen_with_glyphs.lua | 30 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/shield_allowed_players.lua | 13 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/stargate_chevron_indicators.lua | 52 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/stargate_chevron_sounds.lua | 85 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/stargate_dialer.lua | 23 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/stargate_fast-slow_dial.lua | 52 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/stargate_fast-slow_dial_universe.lua | 52 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/stargate_movie_fast-slow_dial.lua | 52 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/stargate_overload_status.lua | 14 | CapDataFiles.cs | whole |  |
+| data/expression2/cap_shared/stargate_resource_transfer.lua | 24 | CapDataFiles.cs | whole |  |
 | data/gatespawner_group_maps/cwb_cloudwalk.lua | 118 | GateSpawnerFiles.cs | whole |  |
 | data/gatespawner_group_maps/freespace06_v2-1.lua | 187 | GateSpawnerFiles.cs | whole |  |
 | data/gatespawner_group_maps/freespace_revolution.lua | 349 | GateSpawnerFiles.cs | whole |  |
@@ -186,16 +186,16 @@ The function check is mechanical (identifier present), it does not prove the bod
 | data/language/tr/stargate_cap.lua | 400 | LanguageFiles.cs | whole |  |
 | data/language/tr/stargate_errors.lua | 9 | LanguageFiles.cs | whole |  |
 | data/language/tr/stargate_settings.lua | 113 | LanguageFiles.cs | whole |  |
-| data/starfall/cap_shared/test_sg.lua | 16 | - | missing |  |
-| data/stargate/How to create your own config.lua | 18 | - | missing |  |
-| data/stargate/config.lua | 438 | Drones.cs | whole |  |
-| data/stargate/custom_groups.lua | 12 | - | missing |  |
+| data/starfall/cap_shared/test_sg.lua | 16 | CapDataFiles.cs | whole |  |
+| data/stargate/How to create your own config.lua | 18 | CapDataFiles.cs | whole |  |
+| data/stargate/config.lua | 438 | CapDataFiles.cs, Drones.cs | whole |  |
+| data/stargate/custom_groups.lua | 12 | CapDataFiles.cs | whole |  |
 | effects/ag3_beams.lua | 75 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Think*, Render* |
 | effects/arthur_cloak.lua | 53 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Think*, Render* |
 | effects/arthur_cloak_light.lua | 90 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Think*, Render* |
 | effects/avon_energy_muzzle.lua | 72 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Render*, Think* |
 | effects/bullet_tracer.lua | 95 | BulletTracer.cs | whole |  |
-| effects/cloaking.lua | 302 | - | missing | ToggleJumperWeps, ToggleJumperDoor, ToggleJumperBulkHead, ToggleJumperPods, CheckJumper, Init*, Think*, Render* |
+| effects/cloaking.lua | 302 | Cloaking.cs, CloakingEffect.cs | whole |  |
 | effects/com_device_light.lua | 37 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Think*, Render* |
 | effects/const_shield.lua | 92 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Think*, Render* |
 | effects/dakara_charging.lua | 112 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | partial | EmitPart, Init*, Think*, Render* |
@@ -204,7 +204,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | effects/directional_nuke.lua | 63 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Think*, Render* |
 | effects/dirtyxplo.lua | 191 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | partial | ParticleThink, Init*, Think*, Render* |
 | effects/effect_hit_fnp90.lua | 71 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Think*, Render* |
-| effects/energy_beam.lua | 93 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | partial | UpdateStartPos, Init*, Think*, Render*, UpdateEndPos* |
+| effects/energy_beam.lua | 93 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Think*, Render*, UpdateEndPos*, UpdateStartPos* |
 | effects/energy_explosion.lua | 112 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Think*, Render* |
 | effects/energy_glow.lua | 72 | (probable) src/Wire.Core/Space/Effects/WarpcoreBreach.cs, (probable) src/Wire.Core/Gmod/ShimRender.cs | uncited | Init*, Think*, Render* |
 | effects/energy_hit.lua | 121 | EnergyHit.cs | whole |  |
@@ -259,50 +259,50 @@ The function check is mechanical (identifier present), it does not prove the bod
 | effects/zat_disintegrate.lua | 71 | ZatDisintegrate.cs | whole |  |
 | effects/zat_impact.lua | 108 | ZatImpact.cs | whole |  |
 | effects/zat_tracer.lua | 138 | ZatTracer.cs | whole |  |
-| entities/302missile.lua | 173 | (probable) src/Wire.Core/Cap/Shield/ShipShieldInit.cs, (probable) src/Wire.Core/Cap/Shield/ShieldInit.cs | partial | ThrusterEffect, IsMissile, gcbt_breakactions*, Initialize*, Draw*, OnRemove* |
-| entities/302turret.lua | 59 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Tools/CapStools/GravityController.cs | uncited | Initialize*, Think*, Bullets* |
-| entities/ag_3.lua | 429 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | partial | FindSatellites, CreateSmallLasers, FireBeam, RemoveSmallLasers, Orbit, Initialize*, SpawnFunction*, PostEntityPaste*, OnRemove*, OnTakeDamage*, TriggerInput*, StartTouch*, Think*, Position*, SpawnTarget*, SpawnBeam*, PhysicsUpdate* |
+| entities/302missile.lua | 173 | (probable) src/Wire.Core/Cap/Ships/Drone.cs, (probable) src/Wire.Core/Cap/Ships/Cloaking.cs | partial | ThrusterEffect, IsMissile, gcbt_breakactions*, Initialize*, Draw*, OnRemove* |
+| entities/302turret.lua | 59 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Wiremod/BaseWireEntity.cs | uncited | Initialize*, Think*, Bullets* |
+| entities/ag_3.lua | 429 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Cap/Weapons/GateOverloader.cs | partial | FindSatellites, CreateSmallLasers, RemoveSmallLasers, Orbit, Initialize*, SpawnFunction*, PostEntityPaste*, OnRemove*, OnTakeDamage*, TriggerInput*, StartTouch*, Think*, FireBeam*, Position*, SpawnTarget*, SpawnBeam*, PhysicsUpdate* |
 | entities/ancient_control_panel.lua | 343 | (probable) src/Wire.Core/Cap/Shield/ShipShieldGenerator.cs, (probable) src/Wire.Core/Cap/Shield/ShieldGenerator.cs | partial | DiallAllGates, FindDakara, AncientPanel, Initialize*, Use*, UpdateTransmitState*, Anim*, Think*, Draw*, Init*, Paint*, DoClick* |
-| entities/ancient_obelisk.lua | 312 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Transport/AtlantisTransporterInit.cs | partial | CreateTimer, PrepareTeleport2, IsPlayerNPC, FindObelisk, Initialize*, SpawnFunction*, PrepareTeleport*, Teleport*, OnRemove*, FindGate*, PreEntityCopy*, PostEntityPaste* |
+| entities/ancient_obelisk.lua | 312 | (probable) src/Wire.Core/Cap/Weapons/Malp.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | CreateTimer, PrepareTeleport2, IsPlayerNPC, FindObelisk, Initialize*, SpawnFunction*, PrepareTeleport*, Teleport*, OnRemove*, FindGate*, PreEntityCopy*, PostEntityPaste* |
 | entities/anti_prior.lua | 233 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Transport/AtlantisTransporterInit.cs | partial | SetImmunity, Initialize*, SpawnFunction*, Use*, TriggerInput*, Think*, PreEntityCopy*, PostEntityPaste*, Filter*, MenuOpen*, Receive* |
 | entities/apple_core.lua | 508 | (probable) src/Wire.Core/Space/Ent/ResourceNode.cs, (probable) src/Wire.Core/Space/Sb/BaseSbEnvironment.cs | partial | SpawnConsole, Initialize*, SpawnFunction*, Think*, OnRemove*, SetCustomNodeName*, SetActive*, Repair*, SetRange*, OnRestore*, PreEntityCopy*, PostEntityPaste*, Draw*, Smoke* |
-| entities/arthur_mantle/cl_data.lua | 12 | - | missing |  |
-| entities/arthur_mantle/cl_init.lua | 348 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Wiremod/ClWirelib.cs | partial | checkfont, Think*, Draw*, TraceLine* |
+| entities/arthur_mantle/cl_data.lua | 12 | ArthurMantleClData.cs | whole |  |
+| entities/arthur_mantle/cl_init.lua | 348 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/Ships/Drone.cs | partial | checkfont, Think*, Draw*, TraceLine* |
 | entities/arthur_mantle/init.lua | 308 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | RandomPhase, RandomAct, RandomTask, Initialize*, RandomNumber*, TriggerInput*, SpawnFunction*, Use*, playerDies*, UpdateTransmitState*, PreEntityCopy*, PostEntityPaste* |
-| entities/arthur_mantle/shared.lua | 23 | - | missing |  |
-| entities/asgard_beam.lua | 229 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Iris/GoauldIris.cs | uncited | gcbt_breakactions*, Initialize*, SpawnFunction*, TriggerInput*, StartTouch*, Think*, Shoot*, PreEntityCopy*, PostEntityPaste* |
+| entities/arthur_mantle/shared.lua | 23 | ArthurMantleShared.cs | whole |  |
+| entities/asgard_beam.lua | 229 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs | uncited | gcbt_breakactions*, Initialize*, SpawnFunction*, TriggerInput*, StartTouch*, Think*, Shoot*, PreEntityCopy*, PostEntityPaste* |
 | entities/ashen_defence.lua | 232 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDockingClamp.cs | uncited | Initialize*, SpawnFunction*, TriggerInput*, OnTakeDamage*, Think*, PreEntityCopy*, PostEntityPaste* |
-| entities/asuran_gate_weapon.lua | 669 | - | missing | GetEmitterPos, GetSubBeamPos, IsFiring, GetLocalGate, GetRemoteGate, GetOutboundBeam, GetInboundBeam, SetEnergyUsage, FindTarget, IsAimedAtGate, IsUpright, IsGateValidTarget, SetLocalGate, ClearTarget, Arm, Disarm, FireBeam, StartFiring, SetIsActive, SetIsFiring, DestroyBeam, StopFiring, UpdateWireOutputs, IsActive*, SpawnFunction*, PostEntityPaste*, Initialize*, TriggerInput*, Use*, UpdateTransmitState*, Think*, Startup*, Shutdown*, CreateBeam*, OnRemove* |
+| entities/asuran_gate_weapon.lua | 669 | (probable) src/Wire.Core/Cap/Weapons/GateOverloader.cs | partial | GetOutboundBeam, GetInboundBeam, GetEmitterPos*, GetSubBeamPos*, IsActive*, IsFiring*, GetLocalGate*, GetRemoteGate*, SpawnFunction*, PostEntityPaste*, Initialize*, TriggerInput*, Use*, SetEnergyUsage*, FindTarget*, IsAimedAtGate*, IsUpright*, IsGateValidTarget*, SetLocalGate*, ClearTarget*, UpdateTransmitState*, Think*, Startup*, Shutdown*, Arm*, Disarm*, FireBeam*, StartFiring*, SetIsActive*, SetIsFiring*, CreateBeam*, DestroyBeam*, StopFiring*, UpdateWireOutputs*, OnRemove* |
 | entities/asuran_zpm_hub.lua | 685 | - | partial | UseZPM, ZPMsMovement, SoundSetup, SoundIdle, HubLink, HubUnlink, EjectZPM, Initialize*, SpawnFunction*, Touch*, Use*, TriggerInput*, Skins*, Think*, Output*, SetCustomNodeName*, Repair*, SetRange*, OnRemove*, PreEntityCopy*, PostEntityPaste*, Link*, Unlink*, Draw* |
-| entities/atlantis_light.lua | 144 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Shield/ShipShieldGenerator.cs | partial | GetLightColour, Initialize*, SetBrightness*, SetLightSize*, SetLightColour*, Use*, TriggerInput*, Draw*, Think*, Light* |
+| entities/atlantis_light.lua | 144 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs | partial | GetLightColour, Initialize*, SetBrightness*, SetLightSize*, SetLightColour*, Use*, TriggerInput*, Draw*, Think*, Light* |
 | entities/atlantis_transporter/cl_init.lua | 293 | AtlantisTransporterClInit.cs | whole |  |
 | entities/atlantis_transporter/init.lua | 785 | AtlantisTransporterInit.cs, TransportHost.cs | whole |  |
 | entities/atlantis_transporter/shared.lua | 13 | AtlantisTransporterShared.cs | whole |  |
 | entities/atlantis_transporter_doors.lua | 149 | AtlantisTransporterDoors.cs | whole |  |
 | entities/bearing.lua | 95 | Bearing.cs | whole |  |
 | entities/black_hole_power.lua | 226 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | uncited | Initialize*, Draw*, SpawnFunction*, Think*, OnRemove*, StartTouch*, PhysicsUpdate*, PostEntityPaste* |
-| entities/brazier.lua | 107 | (probable) src/Wire.Core/Cap/Movie/StargateMovieInit.cs, (probable) src/Wire.Core/Cap/Dhd/DhdBaseInit.cs | partial | MakeFire, Initialize*, TriggerInput*, Light*, OnRemove* |
+| entities/brazier.lua | 107 | Brazier.cs | whole |  |
 | entities/call_forwarding_device.lua | 122 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | uncited | Initialize*, SpawnFunction*, Use*, Window*, Think*, TriggerInput*, PostEntityPaste* |
 | entities/cap_console.lua | 80 | (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDockingClamp.cs | partial | PressConsole, Initialize*, Think*, TriggerInput*, Use* |
-| entities/cap_doors.lua | 178 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | uncited | Initialize*, Think*, Toggle*, PreEntityCopy*, PostEntityPaste*, Draw* |
+| entities/cap_doors.lua | 178 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Wiremod/BaseWireEntity.cs | uncited | Initialize*, Think*, Toggle*, PreEntityCopy*, PostEntityPaste*, Draw* |
 | entities/cap_doors_contr.lua | 164 | CapDoorsContr.cs | whole |  |
 | entities/cap_doors_frame.lua | 209 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Transport/AtlantisTransporterInit.cs | uncited | Initialize*, SoundType*, Think*, OnRemove*, TriggerInput*, Toggle*, PreEntityCopy*, PostEntityPaste* |
 | entities/chair_drone.lua | 120 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | ChDroneCalcView, Initialize*, SpawnFunction*, PhysicsSimulate*, Touch*, Explode* |
-| entities/cloaking.lua | 496 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs | partial | FieldPenetrated, CloakingEffect, reset_cloak, Initialize*, Draw*, TraceLine*, gcbt_breakactions*, UpdateTransmitState*, StartTouch*, EndTouch*, OnRemove*, Cloak* |
+| entities/cloaking.lua | 496 | Cloaking.cs | whole |  |
 | entities/cloaking_generator.lua | 164 | (probable) src/Wire.Core/Cap/Shield/ShieldGenerator.cs, (probable) src/Wire.Core/Cap/Shield/ShipShieldGenerator.cs | uncited | Initialize*, UpdateTransmitState*, SetSize*, TriggerInput*, Use*, Enabled*, Status*, Think*, ShowOutput* |
 | entities/comstones_stone.lua | 126 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | uncited | Draw*, OnRemove*, Initialize*, SpawnFunction*, Use*, PreEntityCopy*, PostEntityPaste* |
 | entities/comstones_tablet.lua | 441 | - | partial | ComDeviceSet, PlayerDeath_Stone, FindDevice, FindStone, SwapPlayers, Draw*, OnRemove*, Init*, Paint*, DoClick*, Initialize*, SpawnFunction*, Use*, Think*, StartTouch*, EndTouch*, Connect*, Disconnect*, PreEntityCopy*, PostEntityPaste* |
 | entities/control_chair.lua | 514 | (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | ControlCHCalcView, DynLight, AddChair, ActivateChair, DeactivateChair, FireDrones, Initialize*, Draw*, Data*, SpawnFunction*, OnRemove*, Use*, StartTouch*, EndTouch*, Think*, ShowOutput*, TriggerInput*, Anims*, PostEntityPaste* |
-| entities/control_panel.lua | 278 | (probable) src/Wire.Core/Cap/Rings/RingPanel.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | uncited | ButtonPos*, GetAimingButton*, Middle*, Draw*, Initialize*, Use*, PressButton*, TriggerInput* |
-| entities/dakara_building.lua | 429 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Iris/GoauldIris.cs | partial | SpawnStuff, PrepareWeapon, SpawnChargingEffect, CreateWave, FindAllGate, Initialize*, SpawnFunction*, PreEntityCopy*, PostEntityPaste*, OnRemove*, Think*, Anims*, StartTouch*, EndTouch*, FindGate* |
+| entities/control_panel.lua | 278 | (probable) src/Wire.Core/Cap/Rings/RingPanel.cs, (probable) src/Wire.Core/Cap/GateExtras/DestinyConsole.cs | uncited | ButtonPos*, GetAimingButton*, Middle*, Draw*, Initialize*, Use*, PressButton*, TriggerInput* |
+| entities/dakara_building.lua | 429 | (probable) src/Wire.Core/Cap/Weapons/Malp.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | SpawnStuff, PrepareWeapon, SpawnChargingEffect, CreateWave, FindAllGate, Initialize*, SpawnFunction*, PreEntityCopy*, PostEntityPaste*, OnRemove*, Think*, Anims*, StartTouch*, EndTouch*, FindGate* |
 | entities/dakara_button.lua | 57 | (probable) src/Wire.Core/Tools/Sbep/SbepDockingClampStool.cs, (probable) src/Wire.Core/Space/SpaceHost.cs | uncited | Initialize*, Use* |
-| entities/dakara_door.lua | 81 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Transport/AtlantisTransporterInit.cs | uncited | Initialize*, Think*, Toggle* |
-| entities/dakara_wave.lua | 249 | - | missing | ExpandWave, DisintegrateTargets, PropagateThroughGate, HitShields, IsEntityATarget, IsValidTarget, Initialize*, Setup*, IsPlanet*, End*, Think*, OnRemove* |
+| entities/dakara_door.lua | 81 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Weapons/GateOverloader.cs | uncited | Initialize*, Think*, Toggle* |
+| entities/dakara_wave.lua | 249 | DakaraWave.cs, OrlinClasses.cs | whole |  |
 | entities/dart_harvester.lua | 393 | (probable) src/Wire.Core/Cap/Rings/EnergyLaser.cs, (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs | partial | GetBeamNormal, Initialize*, OnRemove*, TurnOn*, Spit*, Allowed*, GetBones*, Think*, Draw* |
-| entities/destiny_console/cl_init.lua | 373 | (probable) src/Wire.Core/Cap/Stargate/StargateMenus.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs | partial | SetValText, DestConsole, Initialize*, Think*, Draw*, Init*, Paint*, DoClick*, SetEntity* |
-| entities/destiny_console/init.lua | 491 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDockingClamp.cs | partial | SpawnButtons, FlashButton, Initialize*, SpawnFunction*, Touch*, OnRemove*, TriggerInput*, Use*, Think*, OpenMenu*, PreEntityCopy*, PostEntityPaste* |
-| entities/destiny_console/shared.lua | 55 | - | uncited | GetAimingButton* |
-| entities/destiny_timer.lua | 701 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | CloseGate, Initialize*, Use*, FindGate*, Touch*, OnRemove*, SpawnFunction*, TriggerInput*, Think*, PreEntityCopy*, PostEntityPaste*, Draw*, Paint*, OnValueChanged*, OnChange*, DoClick* |
+| entities/destiny_console/cl_init.lua | 373 | (probable) src/Wire.Core/Cap/Stargate/StargateMenus.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs | partial | SetValText, Initialize*, Think*, Draw*, Init*, Paint*, DoClick*, SetEntity*, DestConsole* |
+| entities/destiny_console/init.lua | 491 | (probable) src/Wire.Core/Cap/GateExtras/DestinyConsole.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | uncited | Initialize*, SpawnButtons*, SpawnFunction*, Touch*, OnRemove*, TriggerInput*, FlashButton*, Use*, Think*, OpenMenu*, PreEntityCopy*, PostEntityPaste* |
+| entities/destiny_console/shared.lua | 55 | DestinyConsole.cs | whole |  |
+| entities/destiny_timer.lua | 701 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/GateExtras/DestinyConsole.cs | partial | CloseGate, Initialize*, Use*, FindGate*, Touch*, OnRemove*, SpawnFunction*, TriggerInput*, Think*, PreEntityCopy*, PostEntityPaste*, Draw*, Paint*, OnValueChanged*, OnChange*, DoClick* |
 | entities/dhd_atlantis.lua | 62 | DhdAtlantis.cs | whole |  |
 | entities/dhd_base/cl_init.lua | 242 | CapDhd.cs, GateClientSystem.cs, DhdBaseCl.cs | whole |  |
 | entities/dhd_base/init.lua | 1098 | DhdBaseInit.cs | whole |  |
@@ -313,66 +313,66 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/dhd_sg1.lua | 67 | DhdSg1.cs | whole |  |
 | entities/dhd_universe.lua | 61 | DhdUniverse.cs | whole |  |
 | entities/directional_nuke.lua | 268 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | DoExplosion, DirectTimer, Initialize*, SpawnFunction*, PostEntityPaste*, Use*, Think*, OnRemove*, Draw*, Init*, Paint*, DoClick* |
-| entities/drone.lua | 349 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/Shield/ShipShieldInit.cs | partial | StartRemoving, gcbt_breakactions*, Initialize*, RemoveTrail*, PhysicsUpdate*, OnRemove*, Blast*, StartTouch*, PhysicsCollide*, Draw*, Think* |
-| entities/drone_launcher.lua | 276 | (probable) src/Wire.Core/Cap/Shield/ShieldIdentifier.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | uncited | Initialize*, SpawnFunction*, KillDrones*, TriggerInput*, Use*, ShowOutput*, Think* |
-| entities/energy_beam.lua | 646 | - | missing | DebugMsg, IsValid2, CreateLaser, RemoveLaser, SendPosToClient, UpdateStartPos, SetEndPos, GetLength, IsSourceValid, Extend, OnHitEventHorizon, Shrink, GetStartEntity, GetStartPos, GetEndPos, GetPos*, GetForward*, IsValid*, Initialize*, Think*, Setup*, OnTakeDamage*, OnRemove* |
-| entities/energy_beam2.lua | 252 | (probable) src/Wire.Core/Cap/Rings/EnergyLaser.cs | partial | DoUsualHit, OnHitEventHorizon, UpdateStartPos, Initialize*, SpawnTarget*, SpawnBeam*, Setup*, OnRemove*, Think*, UpdateEndPos*, UpdateLaser*, Draw* |
+| entities/drone.lua | 349 | Drone.cs | whole |  |
+| entities/drone_launcher.lua | 276 | (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs, (probable) src/Wire.Core/Cap/Shield/ShieldIdentifier.cs | uncited | Initialize*, SpawnFunction*, KillDrones*, TriggerInput*, Use*, ShowOutput*, Think* |
+| entities/energy_beam.lua | 646 | EnergyBeam.cs | whole |  |
+| entities/energy_beam2.lua | 252 | (probable) src/Wire.Core/Cap/Rings/EnergyLaser.cs, (probable) src/Wire.Core/Cap/Weapons/EnergyBeam.cs | partial | DoUsualHit, Initialize*, SpawnTarget*, SpawnBeam*, Setup*, OnRemove*, Think*, UpdateEndPos*, OnHitEventHorizon*, UpdateStartPos*, UpdateLaser*, Draw* |
 | entities/energy_laser.lua | 153 | EnergyLaser.cs | whole |  |
 | entities/energy_pulse.lua | 417 | EnergyPulse.cs, EnergyPulseCl.cs | whole |  |
-| entities/energy_pulse_stun.lua | 549 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs | uncited | gcbt_breakactions*, Initialize*, UpdateTransmitState*, PhysicsUpdate*, Touch*, Think*, PhysicsCollide*, Stun*, FixAngles*, PrepareBullet*, Destroy*, Draw*, CalcView* |
+| entities/energy_pulse_stun.lua | 549 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/Ships/Drone.cs | uncited | gcbt_breakactions*, Initialize*, UpdateTransmitState*, PhysicsUpdate*, Touch*, Think*, PhysicsCollide*, Stun*, FixAngles*, PrepareBullet*, Destroy*, Draw*, CalcView* |
 | entities/event_horizon/cl_init.lua | 279 | CapScreenFx.cs, EventHorizonCl.cs | whole |  |
 | entities/event_horizon/init.lua | 1698 | EventHorizonInit.cs | whole |  |
 | entities/event_horizon/modules/bullets.lua | 137 | EventHorizonBullets.cs, EventHorizonCl.cs, EventHorizonInit.cs, ShieldBullets.cs, ShieldClInit.cs, ShieldCoreBubleBullets.cs, ShieldCoreBubleCl.cs, ShieldCoreBubleInit.cs, ShieldHost.cs, ShieldInit.cs, ShipShieldBullets.cs, ShipShieldInit.cs, ShimSwep.cs | whole |  |
 | entities/event_horizon/modules/collision.lua | 114 | EventHorizonCl.cs, EventHorizonCollision.cs, EventHorizonInit.cs, ShieldCoreBubleCollision.cs, ShieldCoreBubleInit.cs | whole |  |
 | entities/event_horizon/modules/teleport.lua | 463 | EventHorizonInit.cs, EventHorizonTeleport.cs | whole |  |
 | entities/event_horizon/shared.lua | 72 | EventHorizonShared.cs | whole |  |
-| entities/floorchevron.lua | 73 | ShimUniverse.cs | whole | Initialize*, TriggerInput* |
+| entities/floorchevron.lua | 73 | Floorchevron.cs, ShimUniverse.cs | whole |  |
 | entities/future_ramp.lua | 100 | FutureRamp.cs | whole |  |
 | entities/gate_nuke.lua | 421 | (probable) src/Wire.Core/Cap/Rings/EnergyLaser.cs, (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | partial | ReSpawnSupergate, DamageShields, NukeSunBeams, NukeSunBeamInfo, PlaySplodeSound, PlayPopSound, Setup*, Initialize*, Think*, Draw*, OnRemove* |
 | entities/gate_nuke_rings.lua | 113 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/Rings/EnergyLaser.cs | uncited | Setup*, Initialize*, Think*, Draw* |
-| entities/gate_overloader.lua | 883 | - | missing | GetEmitterPos, GetSubBeamPos, IsFiring, GetBeamColour, GetLocalGate, GetRemoteGate, SetEnergyUsage, FindTarget, IsAimedAtGate, IsUpright, IsGateValidTarget, SetLocalGate, ClearTarget, UpdateWireOutputs, Arm, Disarm, FireBeam, StartFiring, SetIsActive, SetIsFiring, DestroyBeam, CreateSubBeams, DestroySubBeams, StopFiring, HeatGate, FindAsuran, IsActive*, SpawnFunction*, StartTouch*, PostEntityPaste*, Initialize*, TriggerInput*, Use*, UpdateTransmitState*, Think*, Startup*, Shutdown*, CreateBeam*, OnTakeDamage*, Destruct*, OnRemove* |
-| entities/gmod_wire_expression2/core/custom/cl_stargate.lua | 32 | - | missing |  |
+| entities/gate_overloader.lua | 883 | GateOverloader.cs | whole |  |
+| entities/gmod_wire_expression2/core/custom/cl_stargate.lua | 32 | ClStargate.cs | whole |  |
 | entities/gmod_wire_expression2/core/custom/stargate.lua | 992 | CapDevice.cs, StargateLib.cs | whole |  |
-| entities/goauld_dhd_prop.lua | 91 | (probable) src/Wire.Core/Entities/Cap/CapEntities.cs, (probable) src/Wire.Core/Tools/Sbep/SbepDockingClampStool.cs | partial | RDThree, Initialize*, Use*, DialMenu*, Power* |
+| entities/goauld_dhd_prop.lua | 91 | (probable) src/Wire.Core/Entities/Cap/CapEntities.cs, (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs | uncited | Initialize*, Use*, DialMenu*, RDThree*, Power* |
 | entities/goauld_iris.lua | 415 | GoauldIris.cs | whole |  |
 | entities/goauld_ramp.lua | 137 | GoauldRamp.cs | whole |  |
-| entities/gravitycontroller.lua | 353 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | partial | SetHoverMode, SetEntGravity, ToggleHovermode, Initialize*, UpdateTransmitState*, TriggerInput*, ActivateIt*, Use*, PhysicsUpdate*, OnRemove*, Think*, GoUp*, GoDown*, GoStop*, FireGravitycontroller*, PostEntityPaste*, Draw* |
+| entities/gravitycontroller.lua | 353 | GravityController.cs | whole |  |
 | entities/horizon.lua | 438 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | partial | SpawnMissiles, FireMissile, SpawnCovers, RemoveCovers, Initialize*, SpawnFunction*, PreEntityCopy*, PostEntityPaste*, OnRemove*, TriggerInput*, Think*, Draw*, Effects* |
-| entities/horizon_missile.lua | 181 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/Shield/ShipShieldInit.cs | partial | ThrusterEffect, gcbt_breakactions*, Initialize*, OnRemove*, Blast*, Draw* |
+| entities/horizon_missile.lua | 181 | (probable) src/Wire.Core/Cap/Ships/Drone.cs, (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs | partial | ThrusterEffect, gcbt_breakactions*, Initialize*, OnRemove*, Blast*, Draw* |
 | entities/icarus_ramp.lua | 368 | IcarusRamp.cs, IcarusRampCl.cs | whole |  |
 | entities/iris_computer.lua | 679 | IrisComputer.cs, CapEntities.cs | whole |  |
 | entities/jamming_device.lua | 113 | (probable) src/Wire.Core/Entities/Weapons.cs, (probable) src/Wire.Core/Entities/Thrusters.cs | uncited | Initialize*, Setup*, TriggerInput*, Think*, ShowOutput*, SetOverlayText*, Use* |
-| entities/jumper_button.lua | 75 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Shield/ShipShieldInit.cs | uncited | Initialize*, Use*, Think*, Draw* |
+| entities/jumper_button.lua | 75 | JumperButton.cs | whole |  |
 | entities/kawoosh_hurt.lua | 94 | KawooshHurt.cs | whole |  |
-| entities/kino_ball.lua | 346 | - | partial | GetOn, PrepareRemove, MoveKino, SwitchedKino, ExitKino, StartClientsideSound, SetOn*, Initialize*, SpawnFunction*, UpdateTransmitState*, FixAngles*, OnRemove*, PhysicsUpdate*, OnTakeDamage*, Keys*, Think*, PostEntityPaste* |
-| entities/kino_dispenser.lua | 169 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | FindKino, Initialize*, SpawnFunction*, Use*, PreEntityCopy*, PostEntityPaste* |
+| entities/kino_ball.lua | 346 | - | partial | GetOn, PrepareRemove, MoveKino, SwitchedKino, ExitKino, SetOn*, Initialize*, SpawnFunction*, UpdateTransmitState*, FixAngles*, OnRemove*, PhysicsUpdate*, OnTakeDamage*, Keys*, Think*, PostEntityPaste*, StartClientsideSound* |
+| entities/kino_dispenser.lua | 169 | KinoDispenser.cs | whole |  |
 | entities/kull_disruptor.lua | 138 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Wiremod/WireShared.cs | uncited | Initialize*, Explode*, Blast* |
 | entities/lantean_holo.lua | 257 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | DrawSprities, Initialize*, SpawnFunction*, StartTouch*, EndTouch*, OnRemove*, PreEntityCopy*, PostEntityPaste*, Draw*, Think* |
-| entities/launcher_drones.lua | 316 | (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs, (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | uncited | Initialize*, SpawnFunction*, PostEntityPaste*, KillDrones*, StartTouch*, ShowOutput*, TriggerInput*, Think* |
+| entities/launcher_drones.lua | 316 | (probable) src/Wire.Core/Cap/Weapons/GateOverloader.cs, (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs | uncited | Initialize*, SpawnFunction*, PostEntityPaste*, KillDrones*, StartTouch*, ShowOutput*, TriggerInput*, Think* |
 | entities/lucian_door_opener.lua | 295 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | RemoveBothLDO, GetPair, UpdateSpriteColor, Initialize*, Draw*, DrawTranslucent*, OnRemove*, SpawnFunction*, Use*, Touch*, Think*, PostEntityPaste* |
-| entities/malp.lua | 850 | - | missing | SpawnWheels, StartControl, UnControl, SendData, PhysicOverdrive, SpawnCamera, SpawnCamStand, FirstPersonSpectate, StopSpectate, SpawnRTCam, FindPlayerGate, SetData, RenderMALPHud, SpawnFunction*, Initialize*, OnRemove*, Think*, FindGate*, OnTakeDamage*, Destroy*, Sense*, PreEntityCopy*, PostEntityPaste*, Draw* |
-| entities/mini_drone.lua | 322 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | partial | StartRemoving, Initialize*, RemoveTrail*, PhysicsUpdate*, OnRemove*, Blast*, StartTouch*, PhysicsCollide*, Draw* |
-| entities/minidrone_key_ent.lua | 71 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/Shield/ShipShieldInit.cs | uncited | Initialize*, StartTouch*, Draw* |
+| entities/malp.lua | 850 | Malp.cs, MalpCl.cs | whole |  |
+| entities/mini_drone.lua | 322 | (probable) src/Wire.Core/Cap/Ships/Drone.cs, (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs | uncited | Initialize*, RemoveTrail*, PhysicsUpdate*, OnRemove*, Blast*, StartRemoving*, StartTouch*, PhysicsCollide*, Draw* |
+| entities/minidrone_key_ent.lua | 71 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/Ships/Drone.cs | uncited | Initialize*, StartTouch*, Draw* |
 | entities/minidrone_platform.lua | 170 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | FireDrones, Initialize*, SpawnFunction*, Use*, Think*, PreEntityCopy*, PostEntityPaste* |
-| entities/mobile_dhd.lua | 157 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Dhd/DhdBaseInit.cs | uncited | Initialize*, FindGate*, Touch*, Think*, Use*, OpenMenu*, TriggerInput*, OnRemove*, PreEntityCopy*, PostEntityPaste* |
+| entities/mobile_dhd.lua | 157 | MobileDhd.cs | whole |  |
 | entities/molecular_construction_device/cl_init.lua | 513 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Stargate/StargateMenus.cs | partial | MolecularParticle, UpdateSettings, Initialize*, Draw*, OnRemove*, Think*, Init*, Paint*, Setup*, OnRowSelected*, DoClick*, SetEntity* |
 | entities/molecular_construction_device/init.lua | 553 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | ProgressIdle, StartCreate, Initialize*, TriggerInput*, SpawnFunction*, Use*, Think*, OnRemove*, PostEntityPaste* |
-| entities/molecular_construction_device/shared.lua | 9 | - | missing |  |
-| entities/naq_gen_mk2.lua | 324 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | uncited | SpawnFunction*, Initialize*, Think*, Output*, Use*, TriggerInput*, Bang*, OnTakeDamage*, PostEntityPaste*, Draw*, OnRemove* |
+| entities/molecular_construction_device/shared.lua | 9 | MolecularConstructionDeviceShared.cs | whole |  |
+| entities/naq_gen_mk2.lua | 324 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/GateOverloader.cs | uncited | SpawnFunction*, Initialize*, Think*, Output*, Use*, TriggerInput*, Bang*, OnTakeDamage*, PostEntityPaste*, Draw*, OnRemove* |
 | entities/naquadah_bomb.lua | 466 | - | partial | StartDetonation, AbortDetonation, IsDetonationCode, IsAbortCode, ReceiveDetonationCommand, ReceiveAbortCommand, ShakeCamera, OnUserMessage, ShowCodeWindow, CreateCodeWindow, Initialize*, Setup*, TriggerInput*, OnTakeDamage*, Damage*, Repair*, Destruct*, Detonate*, OnRemove*, Think*, Charge*, AcceptInput*, Draw*, GetRight*, OnEnter* |
-| entities/naquadah_bottle.lua | 176 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Shield/ShieldIdentifier.cs | partial | Boom, Initialize*, SpawnFunction*, ShowOutput*, Think*, TriggerInput*, OnTakeDamage*, Use* |
-| entities/naquadah_generator.lua | 298 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | partial | Boom, Initialize*, SpawnFunction*, Think*, Output*, Off*, SetOn*, OnTakeDamage*, TriggerInput*, Use*, PostEntityPaste*, Draw*, OnRemove* |
-| entities/ori_beam_cannon.lua | 232 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Iris/GoauldIris.cs | uncited | gcbt_breakactions*, Initialize*, SpawnFunction*, TriggerInput*, StartTouch*, Think*, Shoot*, PreEntityCopy*, PostEntityPaste* |
+| entities/naquadah_bottle.lua | 176 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Weapons/GateOverloader.cs | partial | Boom, Initialize*, SpawnFunction*, ShowOutput*, Think*, TriggerInput*, OnTakeDamage*, Use* |
+| entities/naquadah_generator.lua | 298 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/GateOverloader.cs | partial | Boom, Initialize*, SpawnFunction*, Think*, Output*, Off*, SetOn*, OnTakeDamage*, TriggerInput*, Use*, PostEntityPaste*, Draw*, OnRemove* |
+| entities/ori_beam_cannon.lua | 232 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs | uncited | gcbt_breakactions*, Initialize*, SpawnFunction*, TriggerInput*, StartTouch*, Think*, Shoot*, PreEntityCopy*, PostEntityPaste* |
 | entities/ori_satellite.lua | 462 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | LowProrityThink, Initialize*, SpawnFunction*, SpawnShield*, RemoveShield*, OnRemove*, Hit*, OnTakeDamage*, TriggerInput*, StartTouch*, Think*, PhysicsUpdate*, Launch*, PreEntityCopy*, PostEntityPaste*, Draw* |
-| entities/puddle_jumper/cl_init.lua | 555 | - | missing | UpdateJData, CreateHUD, UpdateHUD, JumperCalcView, GetCloakData, UpdateCloakData, SetData, StartClientsideSound, StopClientsideSound, JumperEffects, Initialize*, OnRemove*, Think*, Smoke* |
-| entities/puddle_jumper/init.lua | 655 | (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | HangarSpawn, OpenDHD, LSSupport, gcbt_breakactions*, SpawnFunction*, Initialize*, OnRemove*, Think*, Use*, ShowOutput*, FindGate*, Enabled*, TriggerInput*, PreEntityCopy*, PostEntityPaste* |
-| entities/puddle_jumper/server/sv_control.lua | 181 | - | missing | ExitJumper, EnterJumper, AutoPilot* |
-| entities/puddle_jumper/server/sv_damage.lua | 117 | (probable) src/Wire.Core/Space/Sbep/SbepBaseDockingClamp.cs, (probable) src/Wire.Core/Gmod/ShimShield.cs | uncited | DoKill*, Touch*, OnTakeDamage* |
-| entities/puddle_jumper/server/sv_drones.lua | 165 | - | missing | FireDrone, LoadDrones, RemoveDrones, CreateDrone, SpawnDroneProps |
-| entities/puddle_jumper/server/sv_physics.lua | 222 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs | partial | ShouldIgnoreCollision, PhysicsCollide*, FixAngles*, PhysicsSimulate* |
-| entities/puddle_jumper/server/sv_spawn.lua | 252 | - | missing | SpawnShieldGen, SpawnBackDoor, SpawnBulkHeadDoor, SpawnToggleButton, SpawnOpenedDoor, SpawnSeats, SpawnPilot, Status*, RemoveAll* |
-| entities/puddle_jumper/server/sv_toggles.lua | 327 | - | missing | ToggleWeaponPods, ToggleBulkHead, ToggleRotorwash, ToggleLight, ToggleDoor, ToggleCloak, TogglePods, ToggleButtonColor, ToggleShield* |
-| entities/puddle_jumper/shared.lua | 21 | - | missing | InJumper |
+| entities/puddle_jumper/cl_init.lua | 555 | PuddleJumperCl.cs | whole |  |
+| entities/puddle_jumper/init.lua | 655 | (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | uncited | gcbt_breakactions*, SpawnFunction*, HangarSpawn*, Initialize*, OnRemove*, Think*, Use*, ShowOutput*, OpenDHD*, FindGate*, Enabled*, TriggerInput*, LSSupport*, PreEntityCopy*, PostEntityPaste* |
+| entities/puddle_jumper/server/sv_control.lua | 181 | PuddleJumper.cs, PuddleJumperSvControl.cs | whole |  |
+| entities/puddle_jumper/server/sv_damage.lua | 117 | PuddleJumperSvDamage.cs | whole |  |
+| entities/puddle_jumper/server/sv_drones.lua | 165 | PuddleJumper.cs, PuddleJumperSvDrones.cs | whole |  |
+| entities/puddle_jumper/server/sv_physics.lua | 222 | PuddleJumperSvPhysics.cs | whole |  |
+| entities/puddle_jumper/server/sv_spawn.lua | 252 | PuddleJumperSvSpawn.cs | whole |  |
+| entities/puddle_jumper/server/sv_toggles.lua | 327 | PuddleJumper.cs, PuddleJumperSvToggles.cs | whole |  |
+| entities/puddle_jumper/shared.lua | 21 | PuddleJumper.cs | whole |  |
 | entities/ramp.lua | 57 | OrlinClasses.cs, Ramp.cs | whole |  |
 | entities/ramp_2.lua | 99 | Ramp2.cs | whole |  |
 | entities/ring_base/cl_init.lua | 183 | RingBaseClInit.cs | whole | DoClick*, Init*, OnTextChanged*, Paint* |
@@ -386,44 +386,44 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/ring_panel_goauld.lua | 169 | RingPanelGoauld.cs | whole |  |
 | entities/ring_panel_ori.lua | 171 | RingPanelOri.cs | whole |  |
 | entities/ring_ring.lua | 128 | RingRing.cs | whole |  |
-| entities/sat_blast_wave.lua | 223 | (probable) src/Wire.Core/Space/Sbep/SbepBaseDockingClampClInit.cs, (probable) src/Wire.Core/Space/Ent/RdPumpClInit.cs | partial | GetEntRadius, GetEntPos, DamageShields, Initialize*, Think*, Draw* |
+| entities/sat_blast_wave.lua | 223 | (probable) src/Wire.Core/Wiremod/BaseWireEntity.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDockingClampClInit.cs | partial | GetEntRadius, GetEntPos, DamageShields, Initialize*, Think*, Draw* |
 | entities/sg_adrenaline_thrown.lua | 69 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Shield/ShipShieldInit.cs | uncited | Initialize*, SpawnFunction*, OnTakeDamage*, Touch*, OnRemove*, Draw*, Think* |
 | entities/sg_turret_base.lua | 269 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | uncited | Initialize*, SpawnRest*, PreEntityCopy*, PostEntityPaste*, TriggerInput*, StartTouch*, Think*, PhysicsUpdate* |
 | entities/sg_turret_daedalus.lua | 119 | (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs, (probable) src/Wire.Core/Entities/Weapons.cs | uncited | Initialize*, Aim*, DoShoot*, Shoot* |
 | entities/sg_turret_destmain.lua | 589 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | uncited | Initialize*, SpawnFunction*, PreEntityCopy*, PostEntityPaste*, SpawnRest*, TriggerInput*, StartTouch*, OnRemove*, Think*, PhysicsUpdate*, Shoot* |
 | entities/sg_turret_destmed.lua | 439 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | uncited | Initialize*, SpawnFunction*, PreEntityCopy*, PostEntityPaste*, SpawnRest*, TriggerInput*, StartTouch*, OnRemove*, Think*, PhysicsUpdate*, Shoot* |
-| entities/sg_turret_destsmall.lua | 217 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | uncited | SpawnFunction*, OnRemove*, Shoot*, PreEntityCopy*, PostEntityPaste* |
-| entities/sg_turret_part.lua | 88 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Iris/GoauldIris.cs | partial | DoAnim, Initialize*, TriggerInput*, Think*, StartTouch*, OnRemove* |
-| entities/sg_turret_shiprail.lua | 205 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | uncited | SpawnFunction*, PreEntityCopy*, PostEntityPaste*, OnRemove*, Shoot* |
-| entities/sg_turret_tollan.lua | 231 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | uncited | Initialize*, SpawnFunction*, PreEntityCopy*, PostEntityPaste*, OnRemove*, Shoot* |
-| entities/sg_vehicle_base.lua | 502 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | Rotorwash, SGVehBaseCalcView, StartClientsideSound, StopClientsideSound, Initialize*, Bang*, OnRemove*, Think*, Enter*, Exit*, Use*, PhysicsSimulate*, PhysicsCollide*, FixAngles*, Anims*, PostEntityPaste*, playerDies*, Draw* |
+| entities/sg_turret_destsmall.lua | 217 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/Malp.cs | uncited | SpawnFunction*, OnRemove*, Shoot*, PreEntityCopy*, PostEntityPaste* |
+| entities/sg_turret_part.lua | 88 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Weapons/GateOverloader.cs | partial | DoAnim, Initialize*, TriggerInput*, Think*, StartTouch*, OnRemove* |
+| entities/sg_turret_shiprail.lua | 205 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/Malp.cs | uncited | SpawnFunction*, PreEntityCopy*, PostEntityPaste*, OnRemove*, Shoot* |
+| entities/sg_turret_tollan.lua | 231 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/Malp.cs | uncited | Initialize*, SpawnFunction*, PreEntityCopy*, PostEntityPaste*, OnRemove*, Shoot* |
+| entities/sg_vehicle_base.lua | 502 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | SGVehBaseCalcView, Initialize*, Bang*, OnRemove*, Think*, Enter*, Exit*, Use*, PhysicsSimulate*, PhysicsCollide*, FixAngles*, Anims*, Rotorwash*, PostEntityPaste*, playerDies*, Draw*, StartClientsideSound*, StopClientsideSound* |
 | entities/sg_vehicle_daedalus/cl_init.lua | 521 | (probable) src/Wire.Core/Space/Sbep/WirelessGyropod.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | StartSound, DaedalusHUD, SGDaedalusCalcView, Initialize*, KeyPress*, Think*, OnRemove*, Draw*, Effects* |
 | entities/sg_vehicle_daedalus/init.lua | 892 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | SpawnRotor, SpawnRailguns, AimRailgun, FireRailgun, FireAsgard, FireRocket, Initialize*, SpawnFunction*, Think*, PhysicsSimulate*, OnRemove*, Use*, Exit*, PostEntityPaste*, FixAngles* |
-| entities/sg_vehicle_daedalus/shared.lua | 12 | - | missing |  |
-| entities/sg_vehicle_dart.lua | 409 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | partial | SpawnHarvester, FireTurrets, StargateCheck, OpenDHD, SpawnFunction*, Initialize*, OnTakeDamage*, OnRemove*, Think*, FindGate*, Power*, Effects*, Draw* |
-| entities/sg_vehicle_f302/cl_init.lua | 416 | (probable) src/Wire.Core/Cap/Universe/StargateUniverseCl.cs | partial | SGF302CalcView, BoostFX, F302Hud, Initialize*, Effects*, Smoke*, Draw*, Think* |
-| entities/sg_vehicle_f302/init.lua | 927 | - | partial | HangarSpawn, ToggleCockpit, FireMissiles, ToggleWheels, EjectorSeat, FireMissile, SpawnMissile, CockpitSpawn, SpawnRocketClamps, SpawnSeats, SpawnWheels, SpawnFunction*, Initialize*, Bang*, OnTakeDamage*, OnRemove*, Use*, Enter*, Exit*, Think*, Flares*, ShowOutput*, TriggerInput*, Turrets*, PhysicsSimulate*, PreEntityCopy*, PostEntityPaste* |
-| entities/sg_vehicle_f302/shared.lua | 11 | - | missing |  |
-| entities/sg_vehicle_gate_glider.lua | 317 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | OpenDHD, FireBlast, SpawnFunction*, Initialize*, Think*, OnRemove*, OnTakeDamage*, FindGate* |
+| entities/sg_vehicle_daedalus/shared.lua | 12 | SgVehicleDaedalusShared.cs | whole |  |
+| entities/sg_vehicle_dart.lua | 409 | (probable) src/Wire.Core/Cap/Weapons/Malp.cs, (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs | partial | SpawnHarvester, FireTurrets, StargateCheck, SpawnFunction*, Initialize*, OnTakeDamage*, OnRemove*, Think*, OpenDHD*, FindGate*, Power*, Effects*, Draw* |
+| entities/sg_vehicle_f302/cl_init.lua | 416 | (probable) src/Wire.Core/Cap/Universe/StargateUniverseCl.cs, (probable) src/Wire.Core/Cap/Ships/PuddleJumperCl.cs | partial | SGF302CalcView, BoostFX, F302Hud, Initialize*, Effects*, Smoke*, Draw*, Think* |
+| entities/sg_vehicle_f302/init.lua | 927 | - | partial | ToggleCockpit, FireMissiles, ToggleWheels, EjectorSeat, FireMissile, SpawnMissile, CockpitSpawn, SpawnRocketClamps, SpawnFunction*, HangarSpawn*, Initialize*, Bang*, OnTakeDamage*, OnRemove*, Use*, Enter*, Exit*, Think*, Flares*, ShowOutput*, TriggerInput*, Turrets*, SpawnSeats*, SpawnWheels*, PhysicsSimulate*, PreEntityCopy*, PostEntityPaste* |
+| entities/sg_vehicle_f302/shared.lua | 11 | SgVehicleF302Shared.cs | whole |  |
+| entities/sg_vehicle_gate_glider.lua | 317 | (probable) src/Wire.Core/Cap/Weapons/Malp.cs, (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs | partial | FireBlast, SpawnFunction*, Initialize*, Think*, OnRemove*, OnTakeDamage*, OpenDHD*, FindGate* |
 | entities/sg_vehicle_glider.lua | 258 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Entities/Mechanics.cs | partial | FireBlast, SpawnFunction*, Initialize*, OnTakeDamage*, OnRemove*, Think*, Exit*, ShowOutput* |
-| entities/sg_vehicle_shuttle.lua | 597 | - | partial | ExitShut, FireBlast, SpawnChairs, SpawnShieldGen, BoostFX, SetData, PrintHUD, SpawnFunction*, Initialize*, OnRemove*, OnTakeDamage*, DoKill*, Think*, ToggleShield*, ShowOutput*, TriggerInput*, Effects*, Draw* |
-| entities/sg_vehicle_teltac.lua | 948 | - | partial | SpawnButtons, SpawnDoor, IntertialDampning, SpawnRings, SpawnRingPanel, ToggleCloak, HyperSpace, LSSupport, SGTeltakCalcView, PrintHUD, SpawnFunction*, Initialize*, Bang*, OnTakeDamage*, OnRemove*, Think*, Enter*, Exit*, ToggleDoors*, Use*, Status*, Enabled*, TriggerInput*, PreEntityCopy*, PostEntityPaste* |
-| entities/sgc_monitor/cl_init.lua | 479 | - | missing | ScreenInit, ScreenChange, DrawRT, DrawScreen, SolveHook, BindNW2Hook, OutlinedBox, AnimFromToXY, Initialize*, Draw*, Screen*, Think*, OnRemove* |
-| entities/sgc_monitor/init.lua | 280 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDockingClamp.cs | partial | UpdateProgram, IsHoldDKey, Initialize*, SpawnFunction*, Think*, Trigger*, TriggerInput*, Use*, Touch*, OnRemove*, FindNearestClass*, PreEntityCopy*, PostEntityPaste* |
-| entities/sgc_monitor/screens/address_book.lua | 174 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Think*, Trigger*, Bind*, Draw* |
-| entities/sgc_monitor/screens/chevron7.lua | 88 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Think*, Trigger*, Draw* |
-| entities/sgc_monitor/screens/dial_comp.lua | 604 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | partial | AnimFromToXY, Initialize*, Think*, Trigger*, Bind*, Draw* |
-| entities/sgc_monitor/screens/energy_flux.lua | 96 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Think*, Trigger*, Draw* |
-| entities/sgc_monitor/screens/energy_output_f.lua | 138 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Think*, Trigger*, Draw* |
-| entities/sgc_monitor/screens/energy_output_s.lua | 211 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Think*, Trigger*, Draw* |
-| entities/sgc_monitor/screens/galaxy_map.lua | 177 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Think*, Trigger*, Bind*, Draw* |
-| entities/sgc_monitor/screens/gate_active.lua | 475 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Think*, Trigger*, Bind*, Draw* |
-| entities/sgc_monitor/screens/gate_data.lua | 252 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | partial | DrawTLine, Initialize*, Think*, Trigger*, Bind*, Draw* |
-| entities/sgc_monitor/screens/gate_integrity.lua | 271 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Think*, Trigger*, Draw* |
-| entities/sgc_monitor/screens/malp.lua | 155 | (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Think*, Trigger*, Draw* |
-| entities/sgc_monitor/shared.lua | 136 | - | missing | RegisterScreenFunctions, GetMonitorBool, GetMonitorInt, GetMonitorString, GetMonitorFloat, GetMonitorEntity, GetServerBool, GetServerEntity, GetServerInt, GetServerFloat, GetServerString, SetMonitorBool, SetMonitorInt, SetMonitorFloat, SetMonitorString, SetMonitorEntity, BindMonitorVar, BindServerVar, TextEllipsis, LoadScreens, EmitSound* |
+| entities/sg_vehicle_shuttle.lua | 597 | (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs | partial | ExitShut, FireBlast, SpawnChairs, BoostFX, PrintHUD, SpawnFunction*, Initialize*, OnRemove*, OnTakeDamage*, DoKill*, Think*, SpawnShieldGen*, ToggleShield*, ShowOutput*, TriggerInput*, Effects*, Draw*, SetData* |
+| entities/sg_vehicle_teltac.lua | 948 | (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs | partial | SpawnDoor, IntertialDampning, SpawnRings, SpawnRingPanel, HyperSpace, SGTeltakCalcView, PrintHUD, SpawnFunction*, Initialize*, Bang*, OnTakeDamage*, OnRemove*, Think*, Enter*, Exit*, SpawnButtons*, ToggleDoors*, Use*, Status*, Enabled*, ToggleCloak*, TriggerInput*, LSSupport*, PreEntityCopy*, PostEntityPaste* |
+| entities/sgc_monitor/cl_init.lua | 479 | SgcMonitorCl.cs | whole |  |
+| entities/sgc_monitor/init.lua | 280 | SgcMonitor.cs | whole |  |
+| entities/sgc_monitor/screens/address_book.lua | 174 | ScreenAddressBook.cs | whole |  |
+| entities/sgc_monitor/screens/chevron7.lua | 88 | ScreenChevron7.cs | whole |  |
+| entities/sgc_monitor/screens/dial_comp.lua | 604 | ScreenDialComp.cs | whole |  |
+| entities/sgc_monitor/screens/energy_flux.lua | 96 | ScreenEnergyFlux.cs | whole |  |
+| entities/sgc_monitor/screens/energy_output_f.lua | 138 | ScreenEnergyOutputF.cs | whole |  |
+| entities/sgc_monitor/screens/energy_output_s.lua | 211 | ScreenEnergyOutputS.cs | whole |  |
+| entities/sgc_monitor/screens/galaxy_map.lua | 177 | ScreenGalaxyMap.cs | whole |  |
+| entities/sgc_monitor/screens/gate_active.lua | 475 | ScreenGateActive.cs | whole |  |
+| entities/sgc_monitor/screens/gate_data.lua | 252 | ScreenGateData.cs, ShimSgcMonitor.cs | whole |  |
+| entities/sgc_monitor/screens/gate_integrity.lua | 271 | ScreenGateIntegrity.cs | whole |  |
+| entities/sgc_monitor/screens/malp.lua | 155 | ScreenMalp.cs | whole |  |
+| entities/sgc_monitor/shared.lua | 136 | SgcMonitorBase.cs, ShimSgcMonitor.cs | whole |  |
 | entities/sgc_ramp.lua | 273 | SgcRamp.cs, SgcRampCl.cs | whole |  |
-| entities/sgc_server.lua | 1293 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | GetFineAddress, FindFineGates, AutoConnect, SolveHook, BindNW2Hook, SGC_Codes_Mgr, updateResetCodes, Filter*, Action*, Receive*, Initialize*, InitCodes*, SpawnFunction*, FindNearestClass*, FindNearestGate*, Think*, ToggleIris*, TriggerInput*, Dial*, Touch*, OnRemove*, Use*, PreEntityCopy*, PostEntityPaste*, Draw*, Paint*, OnTextChanged*, DoClick*, updateCodes*, OnRowSelected*, OnChange*, saveCodes* |
+| entities/sgc_server.lua | 1293 | SgcServerLink.cs | partial | GetFineAddress, FindFineGates, AutoConnect, SGC_Codes_Mgr, updateResetCodes, Filter*, Receive*, Initialize*, InitCodes*, SpawnFunction*, FindNearestClass*, FindNearestGate*, Think*, ToggleIris*, TriggerInput*, Dial*, Touch*, OnRemove*, Use*, PreEntityCopy*, PostEntityPaste*, Draw*, Paint*, OnTextChanged*, DoClick*, updateCodes*, OnRowSelected*, OnChange*, saveCodes* |
 | entities/sgc_zpm_hub.lua | 667 | - | partial | UseZPM, ZPMsMovement, SoundSetup, SoundIdle, HubLink, HubUnlink, EjectZPM, Initialize*, SpawnFunction*, Touch*, Use*, TriggerInput*, Skins*, Think*, Output*, SetCustomNodeName*, Repair*, SetRange*, OnRemove*, PreEntityCopy*, PostEntityPaste*, Link*, Unlink*, Draw* |
 | entities/sgu_ramp.lua | 93 | SguRamp.cs | whole |  |
 | entities/shield/cl_init.lua | 24 | ShieldClInit.cs, ShipShieldClInit.cs | whole |  |
@@ -444,7 +444,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/shield_core_button.lua | 43 | ShieldCoreButton.cs | whole |  |
 | entities/shield_generator.lua | 363 | ShieldGenerator.cs | whole |  |
 | entities/shield_identifier.lua | 242 | ShieldIdentifier.cs | whole | Paint* |
-| entities/ship_hangar.lua | 364 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | SpawnDoors, SpawnButtons, ButtonPressed, Initialize*, TriggerInput*, SpawnFunction*, OnRemove*, Think*, PreEntityCopy*, PostEntityPaste* |
+| entities/ship_hangar.lua | 364 | (probable) src/Wire.Core/Cap/GateExtras/DestinyConsole.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | SpawnDoors, ButtonPressed, Initialize*, TriggerInput*, SpawnFunction*, SpawnButtons*, OnRemove*, Think*, PreEntityCopy*, PostEntityPaste* |
 | entities/ship_hangar_button.lua | 63 | (probable) src/Wire.Core/Tools/Sbep/SbepDockingClampStool.cs, (probable) src/Wire.Core/Space/SpaceHost.cs | uncited | Initialize*, Use* |
 | entities/ship_hangar_door.lua | 122 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | uncited | Initialize*, Toggle*, Remove*, Think*, PhysicsUpdate* |
 | entities/ship_shield/cl_init.lua | 25 | ShipShieldClInit.cs | whole |  |
@@ -452,9 +452,9 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/ship_shield/modules/bullets.lua | 45 | EventHorizonBullets.cs, EventHorizonCl.cs, EventHorizonInit.cs, ShieldBullets.cs, ShieldClInit.cs, ShieldCoreBubleBullets.cs, ShieldCoreBubleCl.cs, ShieldCoreBubleInit.cs, ShieldHost.cs, ShieldInit.cs, ShipShieldBullets.cs, ShipShieldInit.cs, ShimSwep.cs | whole |  |
 | entities/ship_shield/shared.lua | 8 | ShipShieldShared.cs | whole |  |
 | entities/ship_shield_generator.lua | 245 | ShipShieldGenerator.cs | whole |  |
-| entities/shuttle_turret.lua | 59 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Tools/CapStools/GravityController.cs | uncited | Initialize*, Think*, Bullets* |
+| entities/shuttle_turret.lua | 59 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Wiremod/BaseWireEntity.cs | uncited | Initialize*, Think*, Bullets* |
 | entities/sodan_obelisk.lua | 486 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Rings/RingPanel.cs | partial | SetObeliskPassword, IsPlayerNPC, ObeliskShowPassWindow, GetAimingButton*, Initialize*, SpawnFunction*, Use*, PressButton*, Touch*, Teleport*, OnRemove*, PreEntityCopy*, PostEntityPaste*, Draw*, DoClick*, Init*, OnTextChanged*, Paint* |
-| entities/staff_stationary.lua | 377 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | FireWeapon, Initialize*, SpawnFunction*, SpawnRest*, OnRemove*, Think*, PhysicsUpdate*, Use*, Exit*, ExplodeShots*, PreEntityCopy*, PostEntityPaste* |
+| entities/staff_stationary.lua | 377 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/Malp.cs | partial | FireWeapon, Initialize*, SpawnFunction*, SpawnRest*, OnRemove*, Think*, PhysicsUpdate*, Use*, Exit*, ExplodeShots*, PreEntityCopy*, PostEntityPaste* |
 | entities/staff_stationary_part.lua | 58 | (probable) src/Wire.Core/Tools/Sbep/SbepDockingClampStool.cs, (probable) src/Wire.Core/Space/SpaceHost.cs | uncited | Initialize*, Use* |
 | entities/staff_weapon_glider.lua | 220 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | FireWeapon, Initialize*, SpawnFunction*, UpdateOverlayText*, Think*, ExplodeShots*, TriggerInput*, Use* |
 | entities/stargate_asuran.lua | 677 | StargateAsuran.cs, ShimAsuran.cs | whole |  |
@@ -463,7 +463,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/stargate_atlantis/modules/dialling.lua | 586 | AtlantisDialling.cs, StargateAtlantisInit.cs, InfinityDialling.cs, StargateInfinityInit.cs, MovieDialling.cs, StargateMovieInit.cs, OrlinDialling.cs, StargateOrlinInit.cs, Sg1Dialling.cs, StargateSg1Init.cs, StargateSupergateInit.cs, SupergateDialling.cs, StargateTollanInit.cs, TollanDialling.cs, StargateUniverseInit.cs, UniverseDialling.cs | whole |  |
 | entities/stargate_atlantis/shared.lua | 207 | StargateAtlantisShared.cs | whole | Action* |
 | entities/stargate_base/cl_init.lua | 445 | StargateBaseCl.cs | whole |  |
-| entities/stargate_base/init.lua | 871 | StargateBaseInit.cs | whole |  |
+| entities/stargate_base/init.lua | 871 | StargateAutorun.cs, StargateBaseInit.cs | whole |  |
 | entities/stargate_base/modules/events.lua | 608 | StargateBaseEvents.cs, StargateBaseInit.cs | whole |  |
 | entities/stargate_base/modules/lib.lua | 1589 | StargateBaseInit.cs, StargateBaseLib.cs | whole |  |
 | entities/stargate_base/modules/wire_lib.lua | 345 | StargateBaseInit.cs, StargateBaseWireLib.cs | whole |  |
@@ -507,11 +507,11 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/stargate_universe/modules/wire_dial.lua | 82 | InfinityDialling.cs, InfinityWireDial.cs, StargateInfinityInit.cs, MovieDialling.cs, MovieWireDial.cs, StargateMovieInit.cs, Sg1Dialling.cs, Sg1WireDial.cs, StargateSg1Init.cs, StargateUniverseInit.cs, UniverseDialling.cs, UniverseWireDial.cs | whole |  |
 | entities/stargate_universe/shared.lua | 201 | StargateUniverseShared.cs | whole | Action* |
 | entities/stationary_railgun.lua | 625 | StationaryRailgun.cs | whole |  |
-| entities/supergate_dhd.lua | 111 | (probable) src/Wire.Core/Cap/Dhd/DhdBaseInit.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | uncited | gcbt_breakactions*, Initialize*, FindGate*, Think*, Use*, OpenMenu*, TriggerInput* |
+| entities/supergate_dhd.lua | 111 | (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs, (probable) src/Wire.Core/Cap/GateExtras/MobileDhd.cs | uncited | gcbt_breakactions*, Initialize*, FindGate*, Think*, Use*, OpenMenu*, TriggerInput* |
 | entities/tac_bomb.lua | 384 | (probable) src/Wire.Core/Cap/Shield/ShipShieldInit.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | partial | StartSmoke, StunEnt, ResetSwep, FlashStun, Initialize*, Use*, Think*, OnTakeDamage*, Destroy*, Draw* |
 | entities/tampered_zpm.lua | 372 | - | partial | ExplodeTimer, NukeInit, Nuker, Initialize*, SpawnFunction*, Skin*, OnRemove*, Think*, Output*, Spark*, Sparks*, Detonate*, Draw* |
 | entities/telchak.lua | 294 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | partial | BlindPlayer, Initialize*, SpawnFunction*, OnRemove*, Think*, Use*, playerDies*, PreEntityCopy*, PostEntityPaste*, Draw* |
-| entities/teltak_button.lua | 49 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Shield/ShipShieldInit.cs | uncited | Initialize*, Use*, Draw* |
+| entities/teltak_button.lua | 49 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Ships/JumperButton.cs | uncited | Initialize*, Use*, Draw* |
 | entities/tokra_emmiter.lua | 85 | TokraEmmiter.cs | whole |  |
 | entities/tokra_key.lua | 190 | TokraKey.cs | whole |  |
 | entities/tokra_shield/box.lua | 38 | TokraShieldBox.cs | whole |  |
@@ -519,9 +519,9 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/tokra_shield/cl_init.lua | 44 | TokraShieldCl.cs | whole |  |
 | entities/tokra_shield/init.lua | 167 | TokraShieldInit.cs | whole |  |
 | entities/tokra_shield/shared.lua | 15 | TokraShieldShared.cs | whole |  |
-| entities/tollan_disabler.lua | 182 | (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Setup*, TriggerInput*, Think*, ShowOutput*, Use*, PreEntityCopy*, PostEntityPaste* |
+| entities/tollan_disabler.lua | 182 | (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | uncited | Initialize*, Setup*, TriggerInput*, Think*, ShowOutput*, Use*, PreEntityCopy*, PostEntityPaste* |
 | entities/transporter.lua | 710 | Transporter.cs | whole | Paint* |
-| entities/virus.lua | 165 | (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | FindVirus, CloakEnt, CloakingEffect, Initialize*, SpawnFunction*, Think*, OnRemove*, Use*, Enabled*, reset*, PostEntityPaste* |
+| entities/virus.lua | 165 | (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | partial | FindVirus, CloakEnt, Initialize*, SpawnFunction*, Think*, OnRemove*, Use*, Enabled*, reset*, CloakingEffect*, PostEntityPaste* |
 | entities/wraith_bomb.lua | 359 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | uncited | SpawnFunction*, Initialize*, TriggerInput*, Use*, Effect*, Think*, Detonate*, Stun*, Draw*, CalcView* |
 | entities/wraith_harvester.lua | 452 | (probable) src/Wire.Core/Space/Ent/RdPump.cs, (probable) src/Wire.Core/Space/Ent/RdOneWayValve.cs | partial | GetBeamNormal, Initialize*, OnRemove*, TriggerInput*, ShowOutput*, AcceptInput*, TurnOn*, Spit*, Allowed*, GetBones*, Think*, Draw* |
 | entities/wraiths_grenade.lua | 91 | (probable) src/Wire.Core/Entities/MapInterface.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | uncited | Initialize*, Think*, Use*, Explode* |
@@ -530,39 +530,39 @@ The function check is mechanical (identifier present), it does not prove the bod
 | expadv/components/custom/stargate.lua | 1107 | CapDevice.cs, StargateLib.cs | whole |  |
 | starfall/libs_sv/stargate.lua | 995 | (probable) src/Wire.Core/E2/Lib/StargateLib.cs | partial | canModify, IsInJamming, stargateAddress*, stargateSetAddress*, stargateGroup*, stargateSetGroup*, stargateName*, stargateSetName*, stargatePrivate*, stargateSetPrivate*, stargateLocal*, stargateSetLocal*, stargateBlocked*, stargateSetBlocked*, stargateGalaxy*, stargateSetGalaxy*, stargateUnstable*, stargateGetRingAngle*, stargateGetWireInput*, stargateOverload*, stargateOverloadPerc*, stargateOverloadTime*, stargateAsuranBeam*, stargateDial*, stargateClose*, stargateIrisActive*, stargateIrisToggle*, stargateDHDPressButton*, stargateGetEnergyFromAddress*, stargateGetDistanceFromAddress*, stargateAddressList*, stargateRandomAddress*, stargateTransferEnergy*, stargateTransferResource*, SystemType*, stargateRingAddress*, stargateRingSetAddress*, stargateRingDial*, stargateRingDialClosest*, stargateAsgardTeleport*, stargateAtlantisTPGetName*, stargateAtlantisTPSetName*, stargateAtlantisTPGetGroup*, stargateAtlantisTPSetGroup*, stargateAtlantisTPGetPrivate*, stargateAtlantisTPSetPrivate*, stargateAtlantisTPGetLocal*, stargateAtlantisTPSetLocal*, stargateAtlantisTPTeleport*, stargateAtlantisTPAddressList* |
 | starfall/libs_sv/stargate_ex.lua | 949 | (probable) src/Wire.Core/E2/Lib/StargateLib.cs | partial | canModify, stargateNoxDial, IsInJamming, stargateAddress*, stargateSetAddress*, stargateGroup*, stargateSetGroup*, stargateName*, stargateSetName*, stargatePrivate*, stargateSetPrivate*, stargateLocal*, stargateSetLocal*, stargateBlocked*, stargateSetBlocked*, stargateGalaxy*, stargateSetGalaxy*, stargateUnstable*, stargateGetRingAngle*, stargateOverload*, stargateOverloadPerc*, stargateOverloadTime*, stargateAsuranBeam*, stargateDial*, stargateClose*, stargateIrisActive*, stargateIrisToggle*, stargateDHDPressButton*, stargateGetEnergyFromAddress*, stargateGetDistanceFromAddress*, stargateAddressList*, stargateRandomAddress*, stargateTransferEnergy*, stargateTransferResource*, SystemType*, stargateRingAddress*, stargateRingSetAddress*, stargateRingDial*, stargateRingDialClosest*, stargateAsgardTeleport*, stargateAtlantisTPGetName*, stargateAtlantisTPSetName*, stargateAtlantisTPGetGroup*, stargateAtlantisTPSetGroup*, stargateAtlantisTPGetPrivate*, stargateAtlantisTPSetPrivate*, stargateAtlantisTPGetLocal*, stargateAtlantisTPSetLocal*, stargateAtlantisTPTeleport*, stargateAtlantisTPAddressList* |
-| stargate/client/init.lua | 388 | ShimRender.cs, StarGateClientCap.cs | partial | CompareVersion, GetInternetStatus, GetSYNC, InstalledOnClient, ShowCapMotd, LifeSupportAndWire*, Paint* |
+| stargate/client/init.lua | 388 | ShimCapSettings.cs, ShimJumper.cs, ShimRender.cs, StarGateClientCap.cs | partial | CompareVersion, GetInternetStatus, GetSYNC, InstalledOnClient, ShowCapMotd, LifeSupportAndWire*, Paint* |
 | stargate/client/keyboard.lua | 235 | GateInput.cs, GateClient.cs, StargateKeyBoard.cs, StargateKeyBoardCl.cs, ShimKeyBoard.cs | whole |  |
-| stargate/client/menu.lua | 1249 | StargateMisc.cs, ShimRamps.cs, ShimRender.cs | partial | VisualsShips, ConvarSetting, ResetDynamicLights, SetAdminOnly, StargateAddTab, DoPopulate, HasLatestVersion, Update_Check, MiscVisualSettings, ShipVisualSettings, WeaponVisualSettings, ClientSettings, CAP_NotLegal, StarGate_Settings, DoClick*, OpenMenu*, DoMiddleClick*, Paint*, AddToolTab*, CAP_Outdated*, OnChange*, OnTextChanged*, OnSelect* |
+| stargate/client/menu.lua | 1249 | StargateMisc.cs, ShimJumper.cs, ShimRamps.cs, ShimRender.cs | partial | ConvarSetting, ResetDynamicLights, SetAdminOnly, StargateAddTab, DoPopulate, HasLatestVersion, Update_Check, MiscVisualSettings, ShipVisualSettings, WeaponVisualSettings, ClientSettings, CAP_NotLegal, StarGate_Settings, DoClick*, OpenMenu*, DoMiddleClick*, Paint*, AddToolTab*, CAP_Outdated*, OnChange*, OnTextChanged*, OnSelect* |
 | stargate/client/rt_mgr.lua | 85 | StargateRtMgr.cs | whole |  |
-| stargate/client/ship_settings.lua | 594 | - | missing | DaedalusSettings, DartSettings, F302Settings, GateGliderSettings, DeathGliderSettings, JumperSettings, MALPSettings, ShuttleSettings, TeltakSettings |
-| stargate/server/cap.lua | 877 | GateHost.cs, IShieldCoreShape.cs, ShimDhd.cs, ShimShieldCoreProvisional.cs, ShimTemperature.cs, StarGate.Cap.cs, StarGateServerCap.cs | partial | PTrace, Debug2, IsJammingOnline, FindKino, ReloadedSystemMessage, RegisterWithDamageSystem, UnJamGate, JamDHD, UnJamDHD, GetGateMarker, GetStargateEnergyCapacity, SetStargateEnergyCapacity, MakeStargateUseEnergy, DestroyStargate, Debug*, ReloadSystem*, JamRemoteGate*, DummyFunction*, AcceptInput*, ActivateStargate* |
-| stargate/server/convars.lua | 147 | ShimShieldCore.cs, ShimStargateBase.cs | partial | FirstSpawn, LoadConvars |
-| stargate/server/entity.lua | 377 | Constraint.cs, Entity.cs, ShimDerive.cs, ShimStargate.cs, ShimSwep.cs | partial | CanTouch, VelocityOffset, CAP_GmodDuplicator*, SetNoDraw*, SetKeyValue* |
+| stargate/client/ship_settings.lua | 594 | ShipSettings.cs | whole |  |
+| stargate/server/cap.lua | 877 | GateExtrasShim.cs, GateHost.cs, IShieldCoreShape.cs, ShimDhd.cs, ShimShieldCoreProvisional.cs, ShimTemperature.cs, StarGate.Cap.cs, StarGateServerCap.cs | partial | IsJammingOnline, ReloadedSystemMessage, RegisterWithDamageSystem, ReloadSystem* |
+| stargate/server/convars.lua | 147 | GateExtrasClasses.cs, CapSettings.cs, ShimCapSettings.cs, ShimShieldCore.cs, ShimStargateBase.cs | partial | FirstSpawn |
+| stargate/server/entity.lua | 377 | Constraint.cs, Entity.cs, ShimDerive.cs, ShimDrone.cs, ShimStargate.cs, ShimSwep.cs | partial | VelocityOffset, CAP_GmodDuplicator*, SetNoDraw*, SetKeyValue* |
 | stargate/server/ini_parser.lua | 150 | StarGateServerIniParser.cs | whole |  |
-| stargate/server/init.lua | 763 | CapCreator.cs | partial | LoadGroupConfig, StarGate_CloseAll, StarGate_OpenAll, StarGate_ShutdownShields, CAP_CCGiveSWEP, InternalSpawnNPC, LoadConfig*, PlayerInitialSpawn* |
-| stargate/server/spawner.lua | 966 | StarGateServerSpawner.cs | whole |  |
+| stargate/server/init.lua | 763 | ShimCapSettings.cs, CapCreator.cs | partial | StarGate_CloseAll, StarGate_OpenAll, StarGate_ShutdownShields, CAP_CCGiveSWEP, InternalSpawnNPC, PlayerInitialSpawn* |
+| stargate/server/spawner.lua | 966 | WireSystem.cs, StarGateServerSpawner.cs | whole |  |
 | stargate/server/teleport.lua | 91 | ShimSwep.cs | whole |  |
 | stargate/server/tool.lua | 77 | StargateBaseTool.cs, StargateToolShim.cs | whole |  |
-| stargate/server/wire_rd.lua | 579 | ShieldGenerator.cs, ShimShield.cs, ShimStargateBase.cs | partial | RDThree, RDEnv, RDTwo, GetEntListTable, Environments_ApplyDupeInfo, Link*, GetResourceAmount*, Unlink*, OnRestore* |
-| stargate/shared/cap.lua | 544 | IShieldCoreShape.cs, ShimRamps.cs, ShimShield.cs, ShimTemperature.cs, StarGate.Cap.cs, StarGateSharedCap.cs | partial | WorldToScreen, IsInScreenBox, IsEntityValid, IsStargateOutbound, IsStargateDialling, IsProtectedByGateSpawner, GetEntityCentre2, FindInsideRotatedBox, GetTeleportedVector2, LOS, TableRemove*, InitPostEntity*, RegisterEventHorizon* |
-| stargate/shared/cap_settings.lua | 2506 | - | missing | build_cache, CfgBackup, SGGetConvar, SGSetConvar, SG_Settings_Open, SetupConvars, SG_Settings_OpenNet, SetCapConvar, CfgEditor, SetCfg, DataChanged, UpdateRest, CfgGrpEditor, CfgList, OpenCfgView, CrossFade*, DoClick*, Paint*, PerformLayout*, OnChange*, OnValueChanged*, OnTextChanged*, OnSelect*, DoDoubleClick*, SetActiveTab* |
-| stargate/shared/capcheck.lua | 495 | ShimGateSpawner.cs | partial | Workshop_res_Check, CAP_ShowError, CAP_DebugError, Workshop_res_Installed, CAP_dxlevel*, Paint*, DoClick*, ShowError* |
+| stargate/server/wire_rd.lua | 579 | ShieldGenerator.cs, Entity.cs, ShimJumper.cs, ShimShield.cs, ShimStargateBase.cs | partial | RDEnv, RDTwo, GetEntListTable, Environments_ApplyDupeInfo, Link*, GetResourceAmount*, Unlink*, OnRestore* |
+| stargate/shared/cap.lua | 544 | IShieldCoreShape.cs, ShimRamps.cs, ShimShield.cs, ShimTemperature.cs, StarGate.Cap.cs, StarGateSharedCap.cs | partial | WorldToScreen, IsInScreenBox, IsEntityValid, GetEntityCentre2, FindInsideRotatedBox, TableRemove*, InitPostEntity*, GetTeleportedVector2*, LOS*, RegisterEventHorizon* |
+| stargate/shared/cap_settings.lua | 2506 | OrlinClasses.cs, CapSettings.cs, CapSettingsClient.cs, ShimCapSettings.cs | whole | Paint* |
+| stargate/shared/capcheck.lua | 495 | StargateAutorun.cs, ShimGateSpawner.cs | partial | Workshop_res_Check, CAP_ShowError, CAP_DebugError, Workshop_res_Installed, CAP_dxlevel*, Paint*, DoClick*, ShowError* |
 | stargate/shared/init.lua | 417 | Libs.cs, ShimDhd.cs, ShimRamps.cs, ShimShield.cs, AnimRamps.cs, CapStoolShimB.cs, NonAnimRamps.cs, RingRamps.cs | partial | do_print_r, DropBindPress, Init*, print_r*, Drop* |
 | stargate/shared/keyboard.lua | 233 | GateHost.cs, StargateKeyBoard.cs, ShimKeyBoard.cs | whole |  |
-| stargate/shared/lib.lua | 80 | (probable) src/Wire.Core/Gmod/StarGateServerSpawner.cs, (probable) src/Wire.Core/Gmod/Libs.cs | partial | GetLocalVars, GetLocalVar, TrimExplode*, Get* |
+| stargate/shared/lib.lua | 80 | CapSettingsClient.cs | partial | GetLocalVars, GetLocalVar |
 | stargate/shared/matrix.lua | 424 | ShimTransporter.cs | partial | __unm, __AddAndSubstract, __IsMatrix, Adjugate, Determinant, Stroke, __error, New*, __eq*, __call*, Copy*, Sub*, Divide*, Trace*, Invert*, Transpose* |
 | stargate/shared/misc.lua | 317 | GateHost.cs, StargateMisc.cs | whole |  |
-| stargate/shared/protection.lua | 147 | (probable) src/Wire.Core/Game/IGameWorld.cs | partial | PlayerCanSpawn, PlayerCanSuicide, PlayerCanPickupWeapon, CapIsFriend, PhysgunPickup*, CanTool*, PlayerNoClip*, PlayerShouldTakeDamage*, CanProperty* |
+| stargate/shared/protection.lua | 147 | GateExtrasClasses.cs, Protection.cs | whole |  |
 | stargate/shared/tracelines.lua | 287 | StarGateTracelines.cs | whole |  |
-| stargate/vgui/init.lua | 463 | GateClient.cs, StargateVguiInit.cs | partial | SetTopic, SetHelp, SetURL, SetData, SetLayout, OnClick, OnDoubleClick, SetNewBind, OnInitialize, OnContextMenuClose, OnSpawnMenuClose, Init*, OnMousePressed*, SetText*, SetImage*, Paint*, SetHTML*, RegisterHooks*, SetVisible*, PerformLayout*, OnOpen*, OnClose*, SetKey*, Setup*, IsEditing*, SetValue*, OnValueChange* |
-| stargate/vgui/jumper.lua | 292 | (probable) src/Wire.Core/Cap/Shield/ShieldCoreCl.cs, (probable) src/Wire.Core/Cap/Iris/GoauldIris.cs | uncited | Init*, Think*, Paint*, Activate*, Deactivate* |
+| stargate/vgui/init.lua | 463 | GateClient.cs, StargateMenus.cs, StargateVguiInit.cs, DPropertyCapNumber.cs | partial | SetURL, SetLayout, OnClick, OnDoubleClick, SetNewBind, OnInitialize, OnContextMenuClose, OnSpawnMenuClose, OnMousePressed*, SetTopic*, SetHelp*, SetHTML*, SetData*, SetKey*, OnValueChange* |
+| stargate/vgui/jumper.lua | 292 | JumperVgui.cs, PuddleJumperCl.cs | whole | Paint* |
 | stargate/vgui/stargatemenus.lua | 2621 | GateClient.cs, StargateMenus.cs, ShimDerma.cs | whole |  |
 | vgui/dmultichoice.lua | 263 | StargateMenus.cs, DMultiChoice.cs, ShimDerma.cs | whole |  |
-| vgui/doldnumslider.lua | 209 | - | partial | TranslateValues, UpdateNotches, GetMin, GetMax, SetMinMax, GetDecimals, TranslateSliderValues, GetTextArea, Init*, OnValueChanged*, GetRange*, SetMin*, SetMax*, SetValue*, GetValue*, SetDecimals*, SetConVar*, SetText*, PerformLayout*, ValueChanged*, GenerateExample* |
+| vgui/doldnumslider.lua | 209 | StargateMenus.cs, DOldNumSlider.cs | whole | TranslateValues* |
 | weapons/atanik_armband.lua | 152 | (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs, (probable) src/Wire.Core/Gmod/ShimSwep.cs | partial | Hurt, OwnerChanged, Initialize*, PrimaryAttack*, SecondaryAttack*, DrawHUD*, OnDrop*, Equip*, DrawWorldModel*, GetViewModelPosition* |
 | weapons/dagger.lua | 153 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs | partial | Hurt, Initialize*, PrimaryAttack*, SecondaryAttack*, Deploy*, Precache* |
 | weapons/fnp90.lua | 1023 | - | partial | HitImpact, UnDrawModel, ReDrawModel, OwnerChanged, IronSight, SimilarizeAngles, ReduceScopeSensitivity, PreDrawViewModel, TranslateFOV, GetIronsights, SetIronsights, SetScope, RecoilPower, CSShootBullet, Init*, ResetVars*, Holster*, Equip*, OnRemove*, OnDrop*, OnRestore*, Think*, Initialize*, Reload*, Deploy*, PrimaryAttack*, SecondaryAttack*, CanPrimaryAttack*, DrawHUD*, GetViewModelPosition*, Callback* |
-| weapons/gmod_tool/stargate_base_tool.lua | 303 | Capdoors.cs, CapdoorsContr.cs, Drones.cs, GoauldIris.cs, Jamming.cs, Naqbomb.cs, StargateDhd.cs, StargateIris.cs, SupergateDhd.cs, TollanDisabler.cs, WraithBomb.cs, StargateBaseTool.cs, StargateToolShim.cs | partial | DrawGhostEntity, Think* |
+| weapons/gmod_tool/stargate_base_tool.lua | 303 | StargateAutorun.cs, Capdoors.cs, CapdoorsContr.cs, Drones.cs, GoauldIris.cs, Jamming.cs, Naqbomb.cs, StargateDhd.cs, StargateIris.cs, SupergateDhd.cs, TollanDisabler.cs, WraithBomb.cs, StargateBaseTool.cs, StargateToolShim.cs | partial | DrawGhostEntity, Think* |
 | weapons/gmod_tool/stools/anim_ramps.lua | 123 | AnimRamps.cs | whole |  |
 | weapons/gmod_tool/stools/ashen_weapon.lua | 49 | AshenWeapon.cs | whole |  |
 | weapons/gmod_tool/stools/asuran_zpm_hub.lua | 54 | AsuranZpmHub.cs | whole |  |
@@ -604,13 +604,13 @@ The function check is mechanical (identifier present), it does not prove the bod
 | weapons/gmod_tool/stools/wraith_harvester.lua | 165 | WraithHarvester.cs | whole |  |
 | weapons/gmod_tool/stools/zpm_mk3.lua | 64 | ZpmMk3.cs | whole |  |
 | weapons/goauld_dhd.lua | 650 | (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs | uncited | PrimaryAttack*, SecondaryAttack*, Reload*, SpawnProp*, OnDrop*, Equip*, GetViewModelPosition*, Initialize*, Holster*, OnRemove*, ViewModelDrawn*, DrawWorldModel*, GetBoneOrientation*, CreateModels*, UpdateBonePositions*, ResetBonePositions*, FullCopy* |
-| weapons/kinoremote.lua | 472 | - | partial | OwnerChanged, FindKino, EnterKinoMode, EnterKino, ExitKino, FindClosestRings, PrimaryAttack*, SecondaryAttack*, Reload*, Initialize*, DoShoot*, Think*, UpdateTransmitState*, FindGate*, OpenMenu*, TriggerInput*, GetViewModelPosition*, DrawHUD* |
+| weapons/kinoremote.lua | 472 | - | partial | OwnerChanged, EnterKinoMode, EnterKino, ExitKino, FindClosestRings, PrimaryAttack*, SecondaryAttack*, Reload*, Initialize*, DoShoot*, Think*, UpdateTransmitState*, FindKino*, FindGate*, OpenMenu*, TriggerInput*, GetViewModelPosition*, DrawHUD* |
 | weapons/lsd.lua | 706 | (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs | uncited | PrimaryAttack*, SecondaryAttack*, Reload*, Initialize*, Deploy*, OnRemove*, Holster*, OnDrop*, Equip*, GetViewModelPosition*, RenderScreen*, ViewModelDrawn*, DrawWorldModel*, GetBoneOrientation*, CreateModels*, UpdateBonePositions*, ResetBonePositions*, FullCopy* |
 | weapons/lucian_door_opener_wep.lua | 194 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs | partial | DelayedAnim, SpawnLucian, SetHolsterDelay, Initialize*, Deploy*, PrimaryAttack*, SecondaryAttack*, Holster* |
-| weapons/minidrone_key.lua | 135 | (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs, (probable) src/Wire.Core/Gmod/ShimSwep.cs | uncited | PrimaryAttack*, SecondaryAttack*, Reload*, Initialize*, Think* |
+| weapons/minidrone_key.lua | 135 | (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs, (probable) src/Wire.Core/Cap/Ships/WeaponJumperRemote.cs | uncited | PrimaryAttack*, SecondaryAttack*, Reload*, Initialize*, Think* |
 | weapons/nox_hands.lua | 113 | (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs, (probable) src/Wire.Core/Gmod/ShimSwep.cs | uncited | Initialize*, PrimaryAttack*, SecondaryAttack*, DrawHUD*, OnDrop*, Equip*, DrawWorldModel* |
 | weapons/ori_staff_weapon.lua | 112 | OriStaffWeapon.cs | whole |  |
-| weapons/personal_shield.lua | 207 | - | missing | PersonalShieldDrawHUD, EngageEffect, DisengageEffect, ConCommandShieldEngage, ConCommandShieldDisengage, Initialize*, HitEffect*, PrimaryAttack*, SecondaryAttack* |
+| weapons/personal_shield.lua | 207 | PersonalShield.cs | whole |  |
 | weapons/sg_adrenaline.lua | 720 | (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs | partial | BlindPlayer, OnDrop*, Equip*, Deploy*, PrimaryAttack*, SecondaryAttack*, Reload*, playerDies*, Initialize*, Holster*, OnRemove*, ViewModelDrawn*, DrawWorldModel*, GetBoneOrientation*, CreateModels*, UpdateBonePositions*, ResetBonePositions*, FullCopy* |
 | weapons/sg_medkit.lua | 226 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs | uncited | Initialize*, Deploy*, PrimaryAttack*, SecondaryAttack*, Reload* |
 | weapons/sodan_cloak.lua | 270 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs | partial | DoCloakEffect, Initialize*, PrimaryAttack*, SecondaryAttack*, TraceLine* |
@@ -619,8 +619,8 @@ The function check is mechanical (identifier present), it does not prove the bod
 | weapons/weapon_dexgun.lua | 210 | (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponStaff.cs | uncited | Deploy*, PrimaryAttack*, Initialize*, SVPrimaryAttack*, SecondaryAttack*, DrawHUD* |
 | weapons/weapon_gdo.lua | 875 | WeaponGdo.cs | whole |  |
 | weapons/weapon_hand_device.lua | 348 | (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs | partial | OwnerChanged, PushEffect, KillEffect, FindClosestRings, PrimaryAttack*, SecondaryAttack*, Reload*, Initialize*, Deploy*, DoShoot*, Think*, GetViewModelPosition*, DrawHUD* |
-| weapons/weapon_jumper_remote.lua | 132 | (probable) src/Wire.Core/Cap/Weapons/WeaponGdo.cs, (probable) src/Wire.Core/Gmod/ShimSwep.cs | uncited | Initialize*, PrimaryAttack*, SecondaryAttack*, Reload*, Think* |
-| weapons/weapon_malp_remote.lua | 131 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs | uncited | Initialize*, PrimaryAttack*, SecondaryAttack* |
+| weapons/weapon_jumper_remote.lua | 132 | WeaponJumperRemote.cs | whole |  |
+| weapons/weapon_malp_remote.lua | 131 | WeaponMalpRemote.cs | whole |  |
 | weapons/weapon_ringcaller.lua | 150 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs | uncited | Initialize*, FindRing*, PrimaryAttack*, SecondaryAttack*, DrawHUD* |
 | weapons/weapon_sg_tac.lua | 266 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs | partial | CheckThrowPosition, ThrowGrenade, Initialize*, Deploy*, Think*, PrimaryAttack*, SecondaryAttack*, DrawHUD* |
 | weapons/weapon_staff.lua | 236 | WeaponStaff.cs | whole |  |

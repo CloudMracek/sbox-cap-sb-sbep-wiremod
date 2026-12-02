@@ -35,5 +35,6 @@ public static class WireLoad
 		// lua/entities/base_wire_entity.lua: GMod registers the scripted entities after the autorun files; its file level runs in both realms
 		BaseWireEntity.Load();
 		BaseWireEntity.LoadClient();
+		WireEntities.Load(); // the lua/entities/gmod_wire_*.lua files translated so far
 	}
 }

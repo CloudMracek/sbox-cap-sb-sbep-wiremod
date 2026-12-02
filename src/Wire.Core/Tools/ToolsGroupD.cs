@@ -88,7 +88,8 @@ public sealed class SpeedometerTool : WireTool
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["xyz_mode"] = "0", ["angvel"] = "0" };
 	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
 	{
-		["xyz_mode"] = Flag( "xyz_mode" ), ["ang_vel"] = Flag( "angvel" ),
+		// return tobool(xyz_mode), tobool(angvel): ent:Setup's arguments, keyed by the names duplicator.RegisterEntityClass gives them
+		["z_only"] = Flag( "xyz_mode" ), ["AngVel"] = Flag( "angvel" ),
 	};
 }
 

@@ -17,7 +17,7 @@ public class GroupBTests3
 		env.ConVars.Set( "modelsize", "mini" );
 		// the size goes before the extension first, then before the file name
 		Assert.Equal( "models/beer/wiremod/gps_mini.mdl", env.Tool.GetModel() );
-		Assert.IsType<WireGps>( env.DeviceOf( GBT.Spawn( env ) ) );
+		Assert.IsType<GmodWireGps>( ((WireEntDevice)env.DeviceOf( GBT.Spawn( env ) )).Scripted );
 		// validity is cached per tool, so use a fresh one for the fallback variant
 		var env2 = GBT.Mk( "gps" );
 		env2.BadModels.Add( "models/beer/wiremod/gps_mini.mdl" );
@@ -98,10 +98,10 @@ public class GroupBTests3
 		Assert.Equal( false, env.Tool.GetConVars()["out180"] );
 		env.ConVars.Set( "out180", "1" );
 		var e = GBT.Spawn( env );
-		Assert.True( ((WireGyroscope)env.DeviceOf( e )).Out180 );
+		Assert.True( ((GmodWireGyroscope)((WireEntDevice)env.DeviceOf( e )).Scripted!).GetOut180() );
 		env.ConVars.Set( "out180", "0" );
 		Assert.True( env.Tool.LeftClick( GBT.Hit( e ) ) ); // update in place
-		Assert.False( ((WireGyroscope)env.DeviceOf( e )).Out180 );
+		Assert.False( ((GmodWireGyroscope)((WireEntDevice)env.DeviceOf( e )).Scripted!).GetOut180() );
 		Assert.Single( env.Made );
 	}
 }

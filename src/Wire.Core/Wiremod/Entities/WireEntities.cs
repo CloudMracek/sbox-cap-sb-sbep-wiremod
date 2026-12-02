@@ -1,0 +1,25 @@
+using System;
+using System.Collections.Generic;
+
+namespace Wire;
+
+/// <summary>
+/// The lua/entities/gmod_wire_*.lua files translated so far (Wiremod/Entities, one C# file per Lua file, on <see cref="BaseWireEntity"/>): GMod
+/// registers the entity folder after the autorun files, so <see cref="WireLoad"/> runs their file level (scripted_ents registration and
+/// duplicator.RegisterEntityClass) after base_wire_entity.lua. The engine layer spawns these classes as <see cref="WireEntDevice"/>.
+/// </summary>
+public static class WireEntities
+{
+	/// <summary>Class name to the file level of its Lua file, in the order GMod finds the entity files (alphabetical).</summary>
+	public static readonly SortedDictionary<string, Action> Classes = new( StringComparer.Ordinal )
+	{
+		["gmod_wire_gps"] = GmodWireGps.Load,
+		["gmod_wire_gyroscope"] = GmodWireGyroscope.Load,
+		["gmod_wire_speedometer"] = GmodWireSpeedometer.Load,
+	};
+
+	public static void Load()
+	{
+		foreach ( var load in Classes.Values ) load();
+	}
+}

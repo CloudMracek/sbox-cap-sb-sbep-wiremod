@@ -181,6 +181,7 @@ public partial class Entity
 	public void SetModel( string m )
 	{
 		model = m;
+		Backing?.SetModel( m );
 		// GAP: Source takes the bounds from the model collision data; the mdl hull (ModelBounds, tools/cap/mdl-bounds.py) stands in for scripted entities.
 		if ( Backing == null && ModelBounds.Table.TryGetValue( m, out var b ) ) { ObbMins = b.Mins; ObbMaxs = b.Maxs; }
 	}

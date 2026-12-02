@@ -92,17 +92,17 @@ public class GroupDTests1
 		var env = new DEnv( "speedometer" );
 		Assert.Equal( "speedometer", env.Tool.ToolName );
 		var d = env.Tool.GetConVars();
-		Assert.Equal( false, d["xyz_mode"] );
-		Assert.Equal( false, d["ang_vel"] );
+		Assert.Equal( false, d["z_only"] );
+		Assert.Equal( false, d["AngVel"] );
 		env.ConVars.Set( "xyz_mode", "1" );
 		env.ConVars.Set( "angvel", "1" );
 		d = env.Tool.GetConVars();
-		Assert.Equal( true, d["xyz_mode"] );
-		Assert.Equal( true, d["ang_vel"] );
+		Assert.Equal( true, d["z_only"] );
+		Assert.Equal( true, d["AngVel"] );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( WorldEnt(), Vec3.Zero, Up ) ) );
 		var e = Assert.Single( env.Made );
 		Assert.Equal( "models/jaanus/wiretool/wiretool_speed.mdl", e.Model );
-		Assert.Equal( true, env.DeviceOf( e ).Settings["xyz_mode"] );
+		Assert.Equal( true, env.DeviceOf( e ).Settings["z_only"] );
 	}
 
 	[Fact]

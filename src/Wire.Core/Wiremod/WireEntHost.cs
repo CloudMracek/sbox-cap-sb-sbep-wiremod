@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Wire.Entities;
+using Wire.Gmod;
+
+namespace Wire;
+
+/// <summary>
+/// The engine entity of one translated wire SEnt (lua/entities/gmod_wire_*.lua on <see cref="BaseWireEntity"/>): the wire device the engine
+/// spawns through <see cref="EntityRegistry"/>. <see cref="WireEntHost"/> stands the translated entity on it. It contains no Wiremod logic.
+/// </summary>
+public sealed class WireEntDevice : WireDevice
+{
+	readonly string className;
+	public WireEntDevice( WireWorld w, string className ) : base( w )
+	{
+		this.className = className;
+		WireEntHost.For( w ).Track( this );
+	}
+
+	public override string ClassName => className;
+	public override string PrintName => Scripted?.PrintName ?? className;
+	public override string WireDebugName => Scripted?.WireDebugName ?? base.WireDebugName;
+
+	/// <summary>The translated entity standing on the device (null until the host made it).</summary>
+	public BaseWireEntity? Scripted => WireEntHost.For( World ).EntityOf( this );
+
+	/// <summary>The Setup values: given by the tool (MakeWireEnt's arguments) or by a paste (the keys duplicator.RegisterEntityClass named).</summary>
+	internal Dictionary<string, object> Given = new();
+
+	public override void ApplySettings( IReadOnlyDictionary<string, object> s ) => WireEntHost.For( World ).Setup( this, s );
+	public override Dictionary<string, object> Settings => WireEntHost.For( World ).DupeData( this );
+
+	public override void TriggerInput( string name, object value, OutputIterator? iter ) => WireEntHost.For( World ).WireInput( this, name, value );
+	public override void Use( IGamePlayer? activator, IGameEntity? caller ) => WireEntHost.For( World ).Use( this, activator );
+	protected override void OnRemove() => WireEntHost.For( World ).Untrack( this );
+}
+
+/// <summary>
+/// The engine glue of the translated wire entities, as <see cref="Wire.Space.SpaceHost"/> is for Spacebuild: each spawned <see cref="WireEntDevice"/> gets
+/// its scripted entity (ents.Create without a game world, <see cref="GmodWorld.Attach(string, IGameEntity)"/> on the engine entity with one), the
+/// wire ports, inputs, outputs and Use go between the two, and the overlay text the entity keeps is shown by the device.
+/// GAPs (one process holds both realms): the client half of an entity (ENT:Initialize / ENT:Think of CLIENT) runs on the same instance, after the
+/// server half, with its own NextThink; the overlay is the entity's OverlayData.txt, PrepareOverlayData runs on the 0.1 s cadence of the
+/// WireOverlayUpdate timer as if a player looked at the entity; WireLib.MakeWireEnt's ents.Create / DoGeneric is the engine spawn, so the host runs
+/// its Spawn, SetPlayer and ent:Setup(...) (the arguments in the order duplicator.RegisterEntityClass names them).
+/// </summary>
+public sealed class WireEntHost
+{
+	const string Key = "wire.enthost";
+	/// <summary>The settings key of a saved network var (the DT field of a duplicator copy).</summary>
+	public const string DtPrefix = "DT.";
+	const double OverlayInterval = 0.1;
+
+	readonly WireWorld world;
+	readonly GmodWorld gw;
+	readonly List<WireEntDevice> devices = new();
+	readonly HashSet<WireEntDevice> setupPending = new();
+	readonly Dictionary<WireEntDevice, BaseWireEntity> scripted = new();
+	readonly Dictionary<Entity, WireEntDevice> owners = new();
+	readonly Dictionary<BaseWireEntity, double> clientNextThink = new();
+	double nextOverlay;
+
+	WireEntHost( WireWorld w )
+	{
+		world = w;
+		gw = GmodWorld.For( w );
+		gw.OnSetWire += OnSetWire;
+		gw.OnWirePorts += OnWirePorts;
+		gw.OnEmitSound += OnEmitSound;
+		w.AddThinkHook( Key, Tick );
+	}
+
+	public static WireEntHost For( WireWorld w )
+	{
+		if ( w.Globals.TryGetValue( Key, out var h ) ) return (WireEntHost)h;
+		var host = new WireEntHost( w );
+		w.Globals[Key] = host;
+		return host;
+	}
+
+	/// <summary>The classes whose Lua file is translated (registered with every world by <see cref="WireEntities.Load"/>).</summary>
+	public static IEnumerable<string> ClassNames => WireEntities.Classes.Keys;
+
+	public void Track( WireEntDevice d )
+	{
+		if ( !devices.Contains( d ) ) devices.Add( d );
+		setupPending.Add( d );
+	}
+
+	public void Untrack( WireEntDevice d )
+	{
+		devices.Remove( d );
+		setupPending.Remove( d );
+		if ( scripted.Remove( d, out var e ) )
+		{
+			owners.Remove( e );
+			clientNextThink.Remove( e );
+			gw.Enter();
+			if ( e.IsValid() ) e.Remove(); // ENT:OnRemove of the scripted entity
+		}
+	}
+
+	/// <summary>The entity standing on the device; it does not make one (a name read while the engine spawns the device must not run ENT:Initialize and Setup early).</summary>
+	public BaseWireEntity? EntityOf( WireEntDevice d ) => scripted.TryGetValue( d, out var e ) ? e : null;
+	public WireEntDevice? OwnerOf( Entity e ) => owners.TryGetValue( e, out var d ) ? d : null;
+
+	/// <summary>The tool's ent:Setup(self:GetConVars()) on an existing entity, or the values MakeWireEnt hands the one about to be made.</summary>
+	public void Setup( WireEntDevice d, IReadOnlyDictionary<string, object> s )
+	{
+		d.Given = new Dictionary<string, object>( s );
+		if ( scripted.TryGetValue( d, out var e ) )
+		{
+			gw.Enter();
+			CallSetup( e, d.Given );
+			return;
+		}
+		Sync(); // MakeWireEnt makes the entity now; the engine layer may not have its engine entity yet, then the next tick does
+	}
+
+	/// <summary>What the duplicator copies of the entity: the table fields duplicator.RegisterEntityClass names, and the network vars (DT).</summary>
+	public Dictionary<string, object> DupeData( WireEntDevice d )
+	{
+		if ( !scripted.TryGetValue( d, out var e ) ) return new Dictionary<string, object>( d.Given );
+		var t = new Dictionary<string, object>();
+		foreach ( var arg in DupeArgs( d.ClassName ) )
+			if ( e[arg] is { } v ) t[arg] = v;
+		foreach ( var (k, v) in e.GetNetworkVars() )
+			if ( v != null ) t[DtPrefix + k] = v;
+		return t;
+	}
+
+	static IEnumerable<string> DupeArgs( string cls )
+		=> duplicator.EntityClasses.TryGetValue( cls, out var reg ) ? reg.Args.Where( a => a != "Data" ) : Enumerable.Empty<string>();
+
+	/// <summary>ent:Setup( unpack(args) ): the values in the order duplicator.RegisterEntityClass names them; a key that is not there is nil.</summary>
+	void CallSetup( BaseWireEntity e, IReadOnlyDictionary<string, object> s )
+	{
+		var dt = s.Where( kv => kv.Key.StartsWith( DtPrefix, StringComparison.Ordinal ) )
+			.ToDictionary( kv => kv.Key[DtPrefix.Length..], kv => (object?)kv.Value );
+		if ( dt.Count > 0 ) e.RestoreNetworkVars( dt ); // duplicator.DoGeneric: ent:RestoreNetworkVars( Data.DT )
+		if ( !e.Has( "Setup" ) ) return;
+		var args = DupeArgs( e.GetClass() ).Select( a => s.TryGetValue( a, out var v ) ? v : null ).ToArray();
+		e.Call( "Setup", args );
+	}
+
+	/// <summary>ENT:TriggerInput(name, value) of the scripted entity.</summary>
+	public void WireInput( WireEntDevice d, string name, object? value )
+	{
+		if ( EntityOf( d ) is not { } e ) return;
+		gw.Enter();
+		WireLib.TriggerInput( e, name, value );
+	}
+
+	/// <summary>ENT:Use(activator).</summary>
+	public void Use( WireEntDevice d, IGamePlayer? ply )
+	{
+		if ( ply == null || EntityOf( d ) is not { } e ) return;
+		gw.Enter();
+		e.Use( gw.Wrap( ply ) );
+	}
+
+	public void Flush() => Sync();
+
+	void Sync()
+	{
+		gw.Enter();
+		devices.RemoveAll( d => !d.IsValid );
+		foreach ( var d in scripted.Keys.Where( d => !d.IsValid ).ToList() ) Untrack( d );
+		foreach ( var d in scripted.Where( kv => !kv.Value.IsValid() ).Select( kv => kv.Key ).ToList() )
+		{
+			// the entity removed itself (self:Remove()): the engine entity goes too
+			scripted.Remove( d, out var gone ); owners.Remove( gone! ); clientNextThink.Remove( gone! );
+			d.Remove();
+		}
+		foreach ( var d in devices.ToList() )
+		{
+			if ( scripted.ContainsKey( d ) ) continue;
+			Entity made;
+			if ( world.Game == null ) made = gw.Create( d.ClassName ); // ents.Create( Data.Class )
+			else if ( d.GameEntity is { IsValid: true } ge ) made = gw.Attach( d.ClassName, ge );
+			else continue;
+			if ( made is not BaseWireEntity e ) throw new InvalidOperationException( d.ClassName + " is not a translated wire entity" );
+			scripted[d] = e; owners[e] = d;
+			// the device is known before the Spawn, so the ports ENT:Initialize creates reach it through OnWirePorts
+			e.Spawn();
+			e.Activate();
+			if ( d.Ply is { } ply ) e.SetPlayer( gw.Wrap( ply ) );
+			if ( setupPending.Remove( d ) ) CallSetup( e, d.Given ); // if ent.Setup then ent:Setup( ... ) end
+			e.InitializeClient(); // the CLIENT ENT:Initialize (GAP: same instance)
+			Mirror( d, e );
+		}
+	}
+
+	void Tick()
+	{
+		Sync();
+		gw.Enter();
+		bool overlay = world.CurTime >= nextOverlay;
+		if ( overlay ) nextOverlay = world.CurTime + OverlayInterval;
+		foreach ( var (d, e) in scripted.ToList() )
+		{
+			if ( !e.IsValid() ) continue;
+			RunClientThink( e );
+			if ( overlay && e.HasPrepareOverlayData ) e.PrepareOverlayData();
+			Mirror( d, e );
+		}
+	}
+
+	/// <summary>The CLIENT ENT:Think on its own schedule: a NextThink it sets is its own, the server's is kept.</summary>
+	void RunClientThink( BaseWireEntity e )
+	{
+		if ( clientNextThink.TryGetValue( e, out var next ) && world.CurTime < next ) return;
+		var serverNext = e.NextThinkTime;
+		e.NextThinkTime = double.NegativeInfinity;
+		try { e.ThinkClient(); }
+		catch ( Exception ex ) { world.Log?.Invoke( $"ENT:Think (CLIENT) of {e.ClassName} failed: {ex.Message}" ); }
+		clientNextThink[e] = e.NextThinkTime == double.NegativeInfinity ? world.CurTime + Entity.DefaultThinkInterval : e.NextThinkTime;
+		e.NextThinkTime = serverNext;
+	}
+
+	static void Mirror( WireEntDevice d, BaseWireEntity e )
+	{
+		var data = e.GetOverlayData();
+		d.SetOverlayText( data != null && data.TryGetValue( "txt", out var t ) && t != null ? Lua.ToStr( t ) : "" );
+	}
+
+	void OnEmitSound( Entity e, string path, double level, double pitch )
+	{
+		if ( owners.ContainsKey( e ) ) e.Backing?.EmitSound( path, (int)level, pitch, null );
+	}
+
+	/// <summary>Wire_CreateInputs / WireLib.AdjustOutputs ... called after the spawn (Setup changes the ports).</summary>
+	void OnWirePorts( Entity e, bool outputs, bool adjust )
+	{
+		if ( !owners.TryGetValue( e, out var d ) ) return;
+		if ( outputs ) { if ( adjust ) WireLib.AdjustOutputs( d, e.WireOutputNames ); else WireLib.CreateOutputs( d, e.WireOutputNames ); }
+		else { if ( adjust ) WireLib.AdjustInputs( d, e.WireInputNames ); else WireLib.CreateInputs( d, e.WireInputNames ); }
+	}
+
+	void OnSetWire( Entity e, string name, object? value )
+	{
+		if ( !owners.TryGetValue( e, out var d ) || d.Outputs?.TryGetValue( name, out var port ) != true ) return;
+		if ( port!.Type != "NORMAL" || value is not (null or bool or IConvertible) ) { WireLib.TriggerOutput( d, name, value! ); return; }
+		WireLib.TriggerOutput( d, name, value is bool b ? (b ? 1.0 : 0.0) : Convert.ToDouble( value ?? 0.0 ) );
+	}
+}

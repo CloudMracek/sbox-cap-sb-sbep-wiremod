@@ -13,7 +13,8 @@ unless the code they point at disappeared, which drops the row back to todo):
                    CorpusTests.CorpusRunsLikeE2Tests: headers resolved by upstream corpus scripts that pass;
                    that test fails on any corpus mismatch, and statuses are only synced after tests pass)
   entity   ported  when a C# class under src/Wire.Core declares  ClassName => "<entity class name>"  (e.g. gmod_wire_button;
-                   the wire.csv `name`), which is how the registry and the engine layer identify the device
+                   the wire.csv `name`), which is how the registry and the engine layer identify the device; a translated entity
+                   (src/Wire.Core/Wiremod/Entities) counts by its duplicator.RegisterEntityClass("<entity class name>", ...)
            tested  when additionally a test file in src/*Tests*/ contains "<entity class name>" as a string literal
   stool    ported  when a C# class under src/Wire.Core declares  ToolName => "<stool name>"  (the wire.csv `name`: the file name in
                    lua/wire/stools, or wire_adv / wire_debugger / wire_namer for the toolgun's own stools)
@@ -63,6 +64,11 @@ def main():
     entity_names = set()
     for p in glob.glob(os.path.join(ROOT, "src/Wire.Core/**/*.cs"), recursive=True):
         entity_names |= set(re.findall(r'ClassName\s*=>\s*"([^"]+)"', read(p)))
+    # translated lua/entities files (on BaseWireEntity, hosted by Wiremod/WireEntHost.cs): the file level's duplicator.RegisterEntityClass
+    ent_dirs = {}
+    for p in glob.glob(os.path.join(ROOT, "src/Wire.Core/Wiremod/Entities/*.cs")):
+        for n in re.findall(r'duplicator\.RegisterEntityClass\(\s*"([^"]+)"', read(p)):
+            entity_names.add(n); ent_dirs[n] = "src/Wire.Core/Wiremod/Entities"
 
     tool_names = set()
     for p in glob.glob(os.path.join(ROOT, "src/Wire.Core/**/*.cs"), recursive=True):
@@ -91,7 +97,7 @@ def main():
             elif r["kind"] == "stool":
                 ported = key in tool_names; tested, port = ported and f'"{key}"' in tool_test_text, "src/Wire.Core/Tools"
             elif r["kind"] == "entity":
-                ported = key in entity_names; tested, port = ported and f'"{key}"' in test_text, "src/Wire.Core/Entities"
+                ported = key in entity_names; tested, port = ported and f'"{key}"' in test_text, ent_dirs.get(key, "src/Wire.Core/Entities")
             elif r["kind"] == "gate":
                 tested, ported, port = key in tested_keys, key in gate_keys, "src/Wire.Core/Gates"
             else:

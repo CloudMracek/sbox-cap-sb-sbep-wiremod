@@ -322,7 +322,7 @@ public sealed class StargateAsuran : ShieldParent
 
 	public override void Hit( double strength, Vec3 normal, Vec3 pos, double? fireFrequency = null ) { }
 
-	public void DoKill( Entity? ply = null )   //######### @ RononDex,aVoN
+	public override void DoKill( Entity? ply = null )   //######### @ RononDex,aVoN
 	{
 		var velocity = GetForward();
 		var effectdata = new EffectData();

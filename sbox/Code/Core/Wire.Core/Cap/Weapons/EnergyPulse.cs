@@ -105,7 +105,7 @@ public sealed class EnergyPulse : Entity
 			Destroy();
 	}
 
-	public void CAPOnShieldTouch( Entity shield )
+	public override void CAPOnShieldTouch( Entity shield )
 	{
 		Blast( "energy_impact", GetPos(), shield, new Vec3( 1, 1, 1 ), false, Damage, Radius );
 		if ( Explosion ) Blast( "energy_explosion", GetPos(), this, new Vec3( 1, 1, 1 ), false, Damage, Radius );

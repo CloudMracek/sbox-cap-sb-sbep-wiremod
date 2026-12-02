@@ -32,6 +32,7 @@ public class EditorUiTests
 	[Fact]
 	public void ModelTabsFollowTheLuaLists()
 	{
+		Wire.Gmod.GmodWorld.For( Wire.Tests.Space.Sp.W() ).Enter(); // the file level of cl_modelplug.lua fills the lists
 		var button = ToolMenuData.Tools.First( t => t.Mode == "wire_button" );
 		var tabs = ModelLists.TabsFor( button );
 		Assert.Equal( new[] { "Normal", "Small" }, tabs.Select( t => t.Label ) );

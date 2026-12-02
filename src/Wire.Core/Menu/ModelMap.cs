@@ -64,9 +64,13 @@ public static partial class ModelLists
 		var tabs = new List<ModelTab>();
 		if ( ByTool.TryGetValue( entry.Mode, out var lists ) )
 		{
-			foreach ( var (tab, list) in lists )
-				if ( Lists.TryGetValue( list, out var models ) && models.Length > 0 )
+			foreach ( var (tab, name) in lists )
+			{
+				// list.Get(name) of the translated files (sh_modelplug.lua, cl_modelplug.lua), else the generated copy of a stool not translated yet
+				var models = Lists.TryGetValue( name, out var generated ) ? generated : Wire.Gmod.list.Get( name ).Keys.ToArray();
+				if ( models.Length > 0 )
 					tabs.Add( new ModelTab( tab, models.OrderBy( m => m, StringComparer.Ordinal ).ToArray() ) );
+			}
 		}
 		if ( tabs.Count == 0 )
 		{

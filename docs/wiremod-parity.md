@@ -459,7 +459,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | wire/zvm/zvm_features.lua | 1148 | Zvm/ZvmExec.cs | by-reading |
 | wire/zvm/zvm_opcodes.lua | 1849 | Zvm/ZvmOpcodes.cs | by-reading |
 | wire/zvm/zvm_tests.lua | 532 | - | missing |
-| wire/client/cl_modelplug.lua | 741 | - | missing |
+| wire/client/cl_modelplug.lua | 741 | Wiremod/ClModelplug.cs | translated whole (ModelPlug.LoadClient, included after cl_wirelib by WireLoad: cl_showmodeltextbox, the commented WireModelPacks block kept as a comment, externalModels behind file.Exists(v[2], "GAME"), the three singleton list.Set calls with a nil value (no entry, as in GMod; list.Set of the shim now removes on nil), every ListAddModels/ListAddGenerics block, the dynamic button materials and Cheeze's buttons; the tool menu (Menu/ModelMap.cs TabsFor) reads these lists through list.Get, Menu/ModelLists.cs keeps only the lists of stools not translated yet (thruster, wheel, cd_disk); GAP: the engine layer does not set gmfile.ExistsIn, so the external models stay out of the lists in S&box) |
 | wire/client/cl_wire_map_interface.lua | 235 | - | missing |
 | wire/client/customspawnmenu.lua | 745 | - | missing |
 | wire/client/e2_extension_menu.lua | 56 | - | missing |

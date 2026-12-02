@@ -232,7 +232,8 @@ public static class list
 	// the lists are process wide and the worlds of parallel tests run the file level of the addons (Load) at once: writers take a lock (a Dictionary
 	// written by two threads corrupts); a rewrite of a key that exists never resizes it, so the readers of the other worlds are safe
 	static readonly object writers = new();
-	public static void Set( string name, string key, object? value ) { lock ( writers ) { if ( !sets.TryGetValue( name, out var d ) ) sets[name] = d = new(); d[key] = value; } }
+	/// <summary>list.Set(name, key, value): `lists[name][key] = value`, so a nil value leaves no entry (the list itself is created).</summary>
+	public static void Set( string name, string key, object? value ) { lock ( writers ) { if ( !sets.TryGetValue( name, out var d ) ) sets[name] = d = new(); if ( value == null ) d.Remove( key ); else d[key] = value; } }
 	public static void Add( string name, object? value ) { lock ( writers ) { if ( !adds.TryGetValue( name, out var l ) ) adds[name] = l = new(); l.Add( value ); } }
 	public static IReadOnlyDictionary<string, object?> Get( string name ) => sets.TryGetValue( name, out var d ) ? d : new Dictionary<string, object?>();
 	/// <summary>`list.Get(name)[key] = nil`: the entry is removed.</summary>

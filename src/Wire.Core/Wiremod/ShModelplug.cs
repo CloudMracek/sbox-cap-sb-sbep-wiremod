@@ -5,7 +5,7 @@ namespace Wire;
 
 // sources/wiremod_wire lua/wire/sh_modelplug.lua, whole, in the order of the Lua file.
 
-/// <summary>ModelPlug = ModelPlug or {} (the client half, cl_modelplug.lua, is not translated yet).</summary>
+/// <summary>ModelPlug = ModelPlug or {} (the client half, cl_modelplug.lua, is ClModelplug.cs).</summary>
 public static partial class ModelPlug
 {
 	public static void ListAddModels( string listName, IList<string> models, object? value = null )

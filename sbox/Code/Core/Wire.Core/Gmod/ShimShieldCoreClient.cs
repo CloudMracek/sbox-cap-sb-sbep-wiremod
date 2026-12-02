@@ -160,6 +160,8 @@ public static partial class vgui
 		"DMenuOption" => new DMenuOption(),
 		"DMenuOptionCVar" => new DMenuOptionCVar(),
 		"DTextEntry" => new DTextEntry(),
+		"DNumberWang" => new DNumberWang(),
+		"DSlider" => new DSlider(),
 		"DFrame" => new DFrame(),
 		_ => new Panel(),
 	};

@@ -26,7 +26,6 @@ public static class EntityRegistry
 		Add( w => new WireAdvInput( w ) );
 		Add( w => new WireIndicator( w ) );
 		Add( w => new WireRelay( w ) );
-		Add( w => new WireNumpadDevice( w ) );
 		Add( w => new WireLatch( w ) );
 		Add( w => new WireLever( w ) );
 		Add( w => new WireHudIndicator( w ) );

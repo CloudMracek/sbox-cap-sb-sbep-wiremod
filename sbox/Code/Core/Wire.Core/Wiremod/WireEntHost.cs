@@ -40,6 +40,9 @@ public sealed class WireEntDevice : WireDevice
 	/// <summary>The `ent.ReadCell` existence check and ent:ReadCell(Address) of a translated entity that has one (nil is null).</summary>
 	public override bool HasReadCell => Scripted?.Has( "ReadCell" ) == true;
 	public override double? ReadCell( double address ) => WireEntHost.For( World ).ReadCell( this, address );
+	/// <summary>The `ent.WriteCell` existence check and ent:WriteCell(Address, value).</summary>
+	public override bool HasWriteCell => Scripted?.Has( "WriteCell" ) == true;
+	public override bool WriteCell( double address, double value ) => WireEntHost.For( World ).WriteCell( this, address, value );
 	protected override void OnRemove() => WireEntHost.For( World ).Untrack( this );
 }
 
@@ -167,6 +170,14 @@ public sealed class WireEntHost
 		if ( EntityOf( d ) is not { } e || !e.Has( "ReadCell" ) ) return null;
 		gw.Enter();
 		return e.Call( "ReadCell", address ) is { } v and (double or int or float or long) ? Convert.ToDouble( v ) : null;
+	}
+
+	/// <summary>ENT:WriteCell(Address, value): its answer as a Lua truth value (false for an entity without one).</summary>
+	public bool WriteCell( WireEntDevice d, double address, double value )
+	{
+		if ( EntityOf( d ) is not { } e || !e.Has( "WriteCell" ) ) return false;
+		gw.Enter();
+		return Lua.Truthy( e.Call( "WriteCell", address, value ) );
 	}
 
 	/// <summary>ENT:Use(activator, caller).</summary>

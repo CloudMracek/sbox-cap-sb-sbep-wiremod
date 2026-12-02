@@ -81,7 +81,7 @@ public sealed partial class GmodWorld
 	/// <summary>The engine layer of a client sets this: util.Effect then also runs the EFFECT table of that name (the realm split of GMod).</summary>
 	public bool RunClientEffects { get; private set; }
 	/// <summary>The engine layer of a client calls it once: the client convars exist and util.Effect runs the EFFECT tables.</summary>
-	public void EnableClientEffects() { RunClientEffects = true; Enter(); StarGate.LoadClientInit(); }
+	public void EnableClientEffects() { RunClientEffects = true; Enter(); StarGate.LoadClientInit(); StarGate.LoadClientMenu(); }
 	readonly Dictionary<string, Func<EffectBase>> effectClasses = new();
 	readonly List<EffectBase> activeEffects = new();
 	/// <summary>effects.Register(EFFECT, name): the EFFECT tables the client knows.</summary>
@@ -255,16 +255,6 @@ public static partial class util
 	}
 }
 
-public static partial class StarGate
-{
-	/// <summary>StarGate.VisualsWeapons(str) (lua/stargate/client/menu.lua).</summary>
-	public static bool VisualsWeapons( string str )
-	{
-		var lp = Gmod.LocalPlayer();
-		if ( lp != null && util.tobool( lp.GetInfo( "cl_stargate_visualsweapon" ) ) && util.tobool( lp.GetInfo( str ) ) ) return true;
-		return false;
-	}
-}
 
 /// <summary>language.Add(key, text): GAP, the engine layer's localisation table; the calls are kept here.</summary>
 public static class language

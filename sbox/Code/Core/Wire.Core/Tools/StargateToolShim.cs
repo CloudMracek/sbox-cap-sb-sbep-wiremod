@@ -71,6 +71,20 @@ public sealed class ToolPanelControl
 	public Dictionary<string, object?> Data = new();
 	public string? ToolTip;
 	public ToolPanelControl SetToolTip( string tip ) { ToolTip = tip; return this; }
+	/// <summary>Panel:SetTextColor(color) of the label DForm:Help gives.</summary>
+	public WireColor? TextColor;
+	public void SetTextColor( WireColor c ) => TextColor = c;
+	/// <summary>Panel:SetDisabled(b).</summary>
+	public bool Disabled;
+	public void SetDisabled( bool b ) => Disabled = b;
+	/// <summary>DCheckBoxLabel.OnChange = function(self, val): the Razor panel calls it when the box is toggled (<see cref="Toggle"/>).</summary>
+	public Action<ToolPanelControl, bool>? OnChange;
+	/// <summary>The click on a CheckBox: the convar is written (DCheckBox:SetValue -> ConVarChanged) and OnChange runs with the new value.</summary>
+	public void Toggle( bool val )
+	{
+		if ( Data.TryGetValue( "Command", out var c ) && c is string cmd && cmd != "" ) Wire.Gmod.Gmod.RunConsoleCommand( cmd, val ? "1" : "0" );
+		OnChange?.Invoke( this, val );
+	}
 }
 
 

@@ -73,13 +73,3 @@ public static partial class ents
 	}
 }
 
-public static partial class StarGate
-{
-	/// <summary>StarGate.VisualsShips(str) (lua/stargate/client/menu.lua).</summary>
-	public static bool VisualsShips( string str )
-	{
-		var lp = Gmod.LocalPlayer();
-		if ( lp != null && util.tobool( lp.GetInfo( "cl_stargate_visualsship" ) ) && util.tobool( lp.GetInfo( str ) ) ) return true;
-		return false;
-	}
-}

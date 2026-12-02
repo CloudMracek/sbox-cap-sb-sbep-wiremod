@@ -186,4 +186,8 @@ public sealed class ToolPanel
 	public readonly List<Wire.Gmod.Panel> Panels = new();
 	/// <summary>Panel:AddPanel(panel)</summary>
 	public void AddPanel( Wire.Gmod.Panel panel ) => Panels.Add( panel );
+	/// <summary>Panel:ClearControls(): the form is emptied (the controls and the panels).</summary>
+	public void ClearControls() { Controls.Clear(); Panels.Clear(); }
+	/// <summary>Panel:Button(text, concommand, ...): a button that runs the console command.</summary>
+	public ToolPanelControl Button( string text, string command ) => AddControl( "Button", new() { ["Text"] = text, ["Command"] = command } );
 }

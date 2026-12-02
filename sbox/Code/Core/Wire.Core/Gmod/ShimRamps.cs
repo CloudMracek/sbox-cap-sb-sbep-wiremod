@@ -77,13 +77,6 @@ public static partial class StarGate
 		return x && y && z;
 	}
 
-	/// <summary>StarGate.VisualsMisc(str, ignore) (lua/stargate/client/menu.lua).</summary>
-	public static bool VisualsMisc( string str, bool ignore = false )
-	{
-		var lp = Gmod.LocalPlayer();
-		if ( lp != null && ( util.tobool( lp.GetInfo( "cl_stargate_visualsmisc" ) ) || ignore ) && util.tobool( lp.GetInfo( str ) ) ) return true;
-		return false;
-	}
 
 	/// <summary>
 	/// StarGate.RampOffset.Gates (lua/stargate/shared/init.lua): model -> {Vector, Angle, Vector}; the offsets of the gate on the ramp

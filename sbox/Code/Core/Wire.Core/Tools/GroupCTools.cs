@@ -290,12 +290,8 @@ public sealed class PlugTool : WireTool
 
 	const string DefaultModel = "models/props_lab/tpplugholder_single.mdl";
 
-	/// <summary>The "ang" of the Wire_Socket_Models entries that are not zero (WireSocketModels holds the plug model and position).</summary>
-	static Ang SocketAng( string model ) => model switch
-	{
-		"models/bull/various/usb_socket.mdl" or "models/props_lab/tpplugholder_single.mdl" => Ang.Zero,
-		_ => new Ang( 90, 0, 0 ),
-	};
+	/// <summary>The "ang" of the model's Wire_Socket_Models entry.</summary>
+	static Ang SocketAng( string model ) => WireSocketModels.Models[model].Ang;
 
 	public override string GetModel()
 	{

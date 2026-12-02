@@ -28,19 +28,7 @@ public sealed class DataPlugTool : WireTool
 	};
 
 	/// <summary>list.Get("Wire_Socket_Models"): socket model, plug model and the angle added to the ghost.</summary>
-	static readonly Dictionary<string, (string Plug, Ang Ang)> SocketData = new()
-	{
-		["models/bull/various/usb_socket.mdl"] = ("models/bull/various/usb_stick.mdl", new Ang( 0, 0, 0 )),
-		["models/hammy/pci_slot.mdl"] = ("models/hammy/pci_card.mdl", new Ang( 90, 0, 0 )),
-		["models/props_lab/tpplugholder_single.mdl"] = ("models/props_lab/tpplug.mdl", new Ang( 0, 0, 0 )),
-		["models/wingf0x/altisasocket.mdl"] = ("models/wingf0x/isaplug.mdl", new Ang( 90, 0, 0 )),
-		["models/wingf0x/ethernetsocket.mdl"] = ("models/wingf0x/ethernetplug.mdl", new Ang( 90, 0, 0 )),
-		["models/wingf0x/hdmisocket.mdl"] = ("models/wingf0x/hdmiplug.mdl", new Ang( 90, 0, 0 )),
-		["models/wingf0x/isasocket.mdl"] = ("models/wingf0x/isaplug.mdl", new Ang( 90, 0, 0 )),
-		["models/fasteroid/plugs/usb_c_socket.mdl"] = ("models/fasteroid/plugs/usb_c_plug.mdl", new Ang( 90, 0, 0 )),
-		["models/fasteroid/plugs/sd_card_socket.mdl"] = ("models/fasteroid/plugs/sd_card.mdl", new Ang( 90, 0, 0 )),
-		["models/fasteroid/plugs/microusb_socket.mdl"] = ("models/fasteroid/plugs/microusb_plug.mdl", new Ang( 90, 0, 0 )),
-	};
+	static IReadOnlyDictionary<string, Wire.Entities.WireSocketModels.Entry> SocketData => Wire.Entities.WireSocketModels.Models;
 	const string DefaultSocket = "models/props_lab/tpplugholder_single.mdl";
 
 	/// <summary>TOOL:GetModel(): the socket model (the plug model is <see cref="PlugModel"/>).</summary>

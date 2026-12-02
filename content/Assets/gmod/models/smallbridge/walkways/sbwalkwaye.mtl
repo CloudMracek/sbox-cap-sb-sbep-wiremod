@@ -1,0 +1,9 @@
+newmtl hazard
+Kd 1 1 1
+
+newmtl body
+Kd 1 1 1
+
+newmtl grate
+Kd 1 1 1
+

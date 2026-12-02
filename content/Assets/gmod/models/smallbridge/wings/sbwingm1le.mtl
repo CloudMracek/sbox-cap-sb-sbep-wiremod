@@ -1,0 +1,9 @@
+newmtl hazard
+Kd 1 1 1
+
+newmtl body
+Kd 1 1 1
+
+newmtl fusion
+Kd 1 1 1
+

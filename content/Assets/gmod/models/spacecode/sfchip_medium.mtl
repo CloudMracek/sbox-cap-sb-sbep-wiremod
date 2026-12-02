@@ -1,0 +1,9 @@
+newmtl sfchip
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+
+newmtl sfpcb
+Kd 1 1 1
+

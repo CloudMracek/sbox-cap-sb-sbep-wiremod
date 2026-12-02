@@ -1,0 +1,18 @@
+newmtl body
+Kd 1 1 1
+
+newmtl hazard
+Kd 1 1 1
+
+newmtl sblight_d
+Kd 1 1 1
+
+newmtl floor
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+
+newmtl bodyskin
+Kd 1 1 1
+

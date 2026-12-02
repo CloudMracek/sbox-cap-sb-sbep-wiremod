@@ -703,7 +703,7 @@ public static partial class WireLib
 	public static Action<object?, string, int?, bool?, WireColor?>? ClientNotify;
 
 	/// <summary>The functions of the client side of wireshared.lua that the server side defines differently (the Lua states are two here).</summary>
-	public static class Client
+	public static partial class Client
 	{
 		static Dictionary<int, List<object?[]>> ents_with_inputs => Sh.cl_ents_with_inputs;
 		static Dictionary<int, List<object?[]>> ents_with_outputs => Sh.cl_ents_with_outputs;

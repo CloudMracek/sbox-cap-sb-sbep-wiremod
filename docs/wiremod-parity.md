@@ -22,7 +22,7 @@ The E2 compiler, parser, tokenizer, preprocessor and the E2 extension libraries 
 2. entities/base_wire_entity.lua (shared, init, cl_init halves) as the base of shim entities.
 3. entities, stools, gates in order of use (the ones CAP/Spacebuild/SBEP already call first), then the client files.
 
-Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wire_Link, TriggerOutput) cannot be replaced alone. The 115 entities, the gates, E2 and the engine layer (sbox/Code) all sit on the typed WireNode/WireInput/WireOutput layer, and the shim entities are bridged onto it by SpaceHost. It is replaced together with entities/base_wire_entity.lua and those users, one family at a time, never keeping both paths for a family. Done so far: wire_paths, wirenet, cl_wirelib and the player-table / transform-cache / notify part of wireshared, with tests in Wire.Tests/Wiremod. Family migrated: the shim entities (Lua-shaped ports on the translated wirelib, the engine device fed by the mirror). Family migrated: motion (gmod_wire_gps, gmod_wire_gyroscope, gmod_wire_speedometer), translated whole on BaseWireEntity and hosted by WireEntHost (the device spawns the scripted entity, runs ent:Setup with the arguments in RegisterEntityClass order, copies those fields plus the network vars as DT, runs the CLIENT Think on the same instance and mirrors OverlayData.txt as the overlay). Not yet: the other typed wire entities, gates and E2 (WireNode).
+Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wire_Link, TriggerOutput) cannot be replaced alone. The 115 entities, the gates, E2 and the engine layer (sbox/Code) all sit on the typed WireNode/WireInput/WireOutput layer, and the shim entities are bridged onto it by SpaceHost. It is replaced together with entities/base_wire_entity.lua and those users, one family at a time, never keeping both paths for a family. Done so far: wire_paths, wirenet, cl_wirelib and the player-table / transform-cache / notify part of wireshared, with tests in Wire.Tests/Wiremod. Family migrated: the shim entities (Lua-shaped ports on the translated wirelib, the engine device fed by the mirror). Families migrated: motion (gmod_wire_gps, gmod_wire_gyroscope, gmod_wire_speedometer) and buttons (gmod_wire_button, gmod_wire_dynamic_button), translated whole on BaseWireEntity and hosted by WireEntHost (the device spawns the scripted entity, runs ent:Setup with the arguments in RegisterEntityClass order, copies those fields plus the network vars as DT, runs the CLIENT Think on the same instance and mirrors OverlayData.txt as the overlay; ENT:Use gets the caller, an ENTITY output carries the engine entity to the device). Not yet: the other typed wire entities, gates and E2 (WireNode).
 
 ## Per file (ordered: wirelib core, entities, gates and stools, ZVM, client, rest)
 
@@ -43,7 +43,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_adv_input.lua | 105 | Entities/NumpadDevices.cs | by-reading |
 | entities/gmod_wire_balloondeployer.lua | 148 | Entities/Linked.cs | by-reading |
 | entities/gmod_wire_buoyancy.lua | 153 | Entities/Linked.cs | by-reading |
-| entities/gmod_wire_button.lua | 184 | Entities/Buttons.cs | by-reading |
+| entities/gmod_wire_button.lua | 184 | Wiremod/Entities/GmodWireButton.cs | translated whole on BaseWireEntity (NetworkVar On, CLIENT Initialize / Think with gmod_button's UpdateLever (Gmod/ShimWireEntities.cs, from the sandbox gamemode), Draw and the PreDrawHalos hook; the anims table, Initialize, TriggerInput, Use with the pod caller, Think, Setup, Switch, ShowOutput, RegisterEntityClass); legacy WireButton removed; tests in Wire.Tests/Entities/WireButtonTests.cs. ENT:Setup does not keep the description, so a copy has none (the legacy class kept it). GAPs: the lever pose parameter is stored only; SetSequence keeps the id |
 | entities/gmod_wire_cameracontroller.lua | 1128 | Entities/Camera.cs | by-reading |
 | entities/gmod_wire_cd_disk.lua | 105 | Entities/Cd.cs | by-reading |
 | entities/gmod_wire_cd_lock.lua | 124 | Entities/Cd.cs | by-reading |
@@ -74,7 +74,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_digitalscreen/init.lua | 432 | Entities/Screens.cs | by-reading |
 | entities/gmod_wire_digitalscreen/shared.lua | 10 | Entities/Screens.cs | by-reading |
 | entities/gmod_wire_dual_input.lua | 92 | Entities/NumpadDevices.cs | by-reading |
-| entities/gmod_wire_dynamic_button.lua | 174 | Entities/Buttons.cs | by-reading |
+| entities/gmod_wire_dynamic_button.lua | 174 | Wiremod/Entities/GmodWireDynamicButton.cs | translated whole on BaseWireEntity (NetworkVar On, CLIENT Draw and PreDrawHalos hook, Initialize, TriggerInput, Use, Think, Setup with the materials and colours, Switch, ShowOutput, RegisterEntityClass); legacy WireDynamicButton removed |
 | entities/gmod_wire_egp/cl_init.lua | 54 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
 | entities/gmod_wire_egp/init.lua | 52 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
 | entities/gmod_wire_egp/lib/egplib/framecontrol.lua | 31 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |

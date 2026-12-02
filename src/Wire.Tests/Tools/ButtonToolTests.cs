@@ -20,10 +20,10 @@ public class ButtonToolTests
 		var world = new FakeEntity( 0, "worldspawn" ) { World = true };
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( world, new Vec3( 10, 20, 30 ), Up ) ) );
 		var e = Assert.Single( env.Made );
-		var b = Assert.IsType<WireButton>( env.DeviceOf( e ) );
-		Assert.True( b.Toggle );
-		Assert.Equal( 5, b.ValueOn );
-		Assert.Equal( 0, b.ValueOff );
+		var b = Assert.IsType<GmodWireButton>( ((WireEntDevice)env.DeviceOf( e )).Scripted );
+		Assert.Equal( true, b.toggle );
+		Assert.Equal( 5.0, b.value_on );
+		Assert.Equal( 0.0, b.value_off );
 		// surface angle of an up normal is pitch 270, plus 90 = 360 (Lua does not wrap); the ghost sits on the surface by -OBBMins.z * normal
 		Assert.Equal( new Vec3( 10, 20, 33 ), e.Pos );
 		Assert.Equal( "make gmod_wire_button models/props_c17/clock01.mdl pos=10 20 30 ang=360 0 0", env.Log[1] );
@@ -42,7 +42,8 @@ public class ButtonToolTests
 		env.ConVars.Set( "description", "go" );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( e, Vec3.Zero, Up ) ) );
 		Assert.Single( env.Made );
-		Assert.Equal( "go", ((WireButton)env.DeviceOf( e )).Description );
+		// ENT:Setup drops the description (only the tool's convar holds it); the update ran Setup again with the new values
+		Assert.Equal( "(0 - 1) = 0", env.DeviceOf( e ).OverlayText );
 	}
 
 	[Fact]

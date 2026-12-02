@@ -67,14 +67,15 @@ public class WiringLibTests
 		string original = code;
 		var sc = new GameScene();
 		var fz = new WireFreezer( sc.Wire );
-		var btn = new WireButton( sc.Wire );
-		var btnF = new WireButton( sc.Wire );
+		var btn = new WireEntDevice( sc.Wire, "gmod_wire_button" );
+		var btnF = new WireEntDevice( sc.Wire, "gmod_wire_button" );
 		var other = new E2Chip( sc.Wire ) { Owner = sc.Eve };
 		other.Setup( "@name Other\nprint(1)" );
 		sc.World.AttachWireNode( fz, sc.Prop );
 		sc.World.AttachWireNode( btn, sc.Npc );
 		sc.World.AttachWireNode( btnF, sc.EveProp );
 		sc.World.AttachWireNode( other, sc.EveNpc );
+		WireEntHost.For( sc.Wire ).Flush(); // the buttons' translated entities stand on their engine entities
 		if ( code.Contains( "%mine%" ) ) { sc.EveNpc.Owner = sc.Bob; code = code.Replace( "%mine%", "" ); }
 		string got = sc.Run( code, () => sc.Wire.Timers.Run() );
 		if ( expected.Contains( "|marks=" ) )

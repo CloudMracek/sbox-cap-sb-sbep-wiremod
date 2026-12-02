@@ -698,12 +698,13 @@ class FakeWorld : IGameWorld
 	readonly Dictionary<WireNode, FakeEntity> nodes = new();
 
 	public IGameEntity? GetEntity( int index ) => Entities.TryGetValue( index, out var e ) ? e : All.FirstOrDefault( x => x.IsValid && x.EntIndex == index );
-	public void AttachWireNode( WireNode node, IGameEntity entity ) => nodes[node] = (FakeEntity)entity;
+	readonly HashSet<WireNode> attached = new();
+	public void AttachWireNode( WireNode node, IGameEntity entity ) { nodes[node] = (FakeEntity)entity; attached.Add( node ); }
 	public IGameEntity? EntityOf( WireNode node )
 	{
 		if ( !nodes.TryGetValue( node, out var e ) )
 			nodes[node] = e = new FakeEntity( 100 + nodes.Count, node is Wire.Entities.WireDevice dev ? dev.ClassName : "gmod_wire_gate" );
-		e.Owner = GateOwner;
+		if ( !attached.Contains( node ) ) e.Owner = GateOwner; // an entity the test attached keeps the owner the test gave it
 		return e;
 	}
 	public IReadOnlyList<IGamePlayer> GetAllPlayers() => Players;

@@ -52,6 +52,51 @@ public partial class Entity
 
 	/// <summary>Entity:GetPoseParameter(name): the value SetPoseParameter gave (0 before).</summary>
 	public double GetPoseParameter( string name ) => poseParameters.TryGetValue( name, out var v ) ? v : 0;
+
+	/// <summary>Entity:InvalidateBoneCache() (CLIENT). GAP: no bone cache in the shim, a no-op.</summary>
+	public void InvalidateBoneCache() { }
+
+	/// <summary>ENT:Use(activator, caller): an entity that reads the caller overrides this one; the rest keep ENT:Use(activator).</summary>
+	public virtual void Use( Entity? activator, Entity? caller ) => Use( activator );
+}
+
+public sealed partial class GmodWorld
+{
+	readonly Dictionary<string, object> entityFiles = new();
+
+	/// <summary>The file-level locals of a translated lua/entities file (one set per world, as each Lua state has its own).</summary>
+	public T EntityFile<T>( string file ) where T : class, new()
+	{
+		lock ( entityFiles )
+		{
+			if ( !entityFiles.TryGetValue( file, out var f ) ) entityFiles[file] = f = new T();
+			return (T)f;
+		}
+	}
+}
+
+/// <summary>
+/// ENT.UpdateLever of gamemodes/sandbox/entities/entities/gmod_button.lua (GMod's sandbox gamemode, not under sources/:
+/// github.com/Facepunch/garrysmod), which baseclass.Get("gmod_button") hands the wire button.
+/// </summary>
+public static class GmodButton
+{
+	public static void UpdateLever( Entity self )
+	{
+		double TargetPos = 0.0;
+		if ( (bool)self.GetNetworkVar( "On" )! ) TargetPos = 1.0; // self:GetOn()
+
+		self["PosePosition"] = math.Approach( (double)self["PosePosition"]!, TargetPos, Gmod.FrameTime() * 5.0 );
+
+		self.SetPoseParameter( "switch", (double)self["PosePosition"]! );
+		self.InvalidateBoneCache();
+	}
+}
+
+public static class VectorMeta
+{
+	/// <summary>Vector:DistToSqr(other).</summary>
+	public static double DistToSqr( this Vec3 a, Vec3 b ) => SourceMath.DistToSqr( a, b );
 }
 
 public static partial class gmstring

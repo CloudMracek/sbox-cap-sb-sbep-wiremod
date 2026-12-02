@@ -112,6 +112,9 @@ def main():
                 changed += 1
                 r["status"] = new
                 r["port"] = port if new != "todo" else ""
+            elif r["kind"] == "entity" and key in ent_dirs and new in ("ported", "tested") and r["port"] != port:
+                changed += 1  # the class moved (a legacy typed entity translated onto BaseWireEntity)
+                r["port"] = port
         if not check:
             with open(path, "w", newline="", encoding="utf-8") as fh:
                 w = csv.DictWriter(fh, fields)

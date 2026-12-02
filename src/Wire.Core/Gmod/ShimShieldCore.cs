@@ -39,7 +39,11 @@ public static partial class Gmod
 	public static WireColor Color( double r, double g, double b, double a = 255 ) => new( r, g, b, a );
 	/// <summary>Vertex(pos, u, v, normal) of the stargate mesh helpers (the Lua table with pos, u, v, normal).</summary>
 	public static MeshVertex Vertex( Vec3 pos, double u, double v, Vec3 normal ) => new( pos, u, v, normal );
-	/// <summary>CPPI: the prop protection API; nil in S&amp;box, so the "if CPPI and ..." branches of the Lua do not run.</summary>
+	/// <summary>
+	/// CPPI: the global of a prop protection addon. Neither S&amp;box nor Facepunch Sandbox has one, so it is nil by default and the "if CPPI and ..."
+	/// branches do not run (the same as a GMod server without prop protection); the engine layer that has a provider sets it and answers
+	/// <see cref="IGamePlayer.CPPIGetFriends"/>. The branches are translated and unit-tested with a provider faked.
+	/// </summary>
 	public static bool CPPI = false;
 	/// <summary>
 	/// GetConVar(name). The CAP_*_max limits are made by lua/stargate/server/convars.lua (CreateConVar("CAP_"..val[2].."_max", val[3]));
@@ -91,8 +95,14 @@ public partial class Entity
 	public bool PhysicsFromMesh( List<MeshVertex> mesh ) { PhysMesh = mesh; PhysicsInit( GmodConst.SOLID_VPHYSICS ); return true; }
 	/// <summary>ENT:PhysicsCollide(data, physobj); the engine layer raises it (GAP of the shim, like StartTouch).</summary>
 	public virtual void PhysicsCollide( CollisionData data, PhysObj phys ) { }
-	/// <summary>ent:CPPISetOwner(ply): only reached through "if CPPI and ..." which is false in S&amp;box.</summary>
+	/// <summary>ent:CPPISetOwner(ply): reached through "if CPPI and ..." (<see cref="Gmod.CPPI"/>); it records the owner.</summary>
 	public void CPPISetOwner( Entity? ply ) { Owner = ply; }
+	/// <summary>
+	/// Player:CPPIGetFriends(): the prop protection friends of the player; null (not a table) for anything that is no player or when the engine
+	/// layer has no prop protection (<see cref="IGamePlayer.CPPIGetFriends"/>). The Lua guards it with `owner.CPPIGetFriends` and `type(tbl)=="table"`.
+	/// </summary>
+	public List<Entity>? CPPIGetFriends()
+		=> Backing is IGamePlayer p && p.CPPIGetFriends() is { } l ? l.Select( g => World.Wrap( g ) ).ToList() : null;
 
 	// ---- client render clip plane (Entity:SetRenderClipPlaneEnabled / SetRenderClipPlane) ----
 	/// <summary>GAP: client render state; the engine layer reads it when it draws the model.</summary>

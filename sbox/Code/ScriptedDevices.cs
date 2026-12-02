@@ -12,11 +12,11 @@ namespace Wire.Sbox;
 /// </summary>
 public static class ScriptedDevices
 {
-	public static WireDevice Stand( string className, Vec3 pos, Ang ang )
+	public static WireDevice Stand( string className, Vec3 pos, Ang ang, string model = "" )
 	{
 		if ( !EntityRegistry.Has( className ) ) return null;
 		var cap = CapCatalog.Entries.FirstOrDefault( e => e.Class == className );
-		var src = cap?.Model ?? "";
+		var src = !string.IsNullOrEmpty( model ) ? model : cap?.Model ?? "";
 		var m = src.Length > 0 ? ModelMap.Resolve( src ) : new SboxModel( ModelMap.Box, 0.2f );
 		var go = WireSpawn.Device( className, new Transform( ToS( pos ), Rot( ang ) ), default, true, m.Path, m.Scale, src.Length > 0 ? ModelMap.Shape( src ) : default, cap?.Kind );
 		var ent = go.AddComponent<DeviceEntity>();

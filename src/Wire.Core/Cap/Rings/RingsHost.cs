@@ -155,9 +155,22 @@ public sealed class RingsHost
 	{
 		if ( !Live ) return;
 		gw.Enter();
+		AdoptScripted();
 		Sync();
 		PollLasers();
 		Publish();
+	}
+
+	static readonly HashSet<string> Scripted = new() { "ring_base_ancient", "ring_base_goauld", "ring_base_ori", "ring_panel_ancient", "ring_panel_goauld", "ring_panel_ori" };
+
+	/// <summary>A ring base or panel the gatespawner made with ents.Create: the engine stands a device on it (<see cref="ScriptedAdoption"/>), the Lua entity stays.</summary>
+	void AdoptScripted()
+	{
+		foreach ( var (e, d) in ScriptedAdoption.Stand( world, gw, Scripted, owners.ContainsKey ) )
+		{
+			scripted[d] = e; owners[e] = d;
+			if ( e is RingBase rb ) d.RingAddr = rb.Address ?? "";
+		}
 	}
 
 	void Sync()

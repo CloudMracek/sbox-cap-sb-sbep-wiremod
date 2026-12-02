@@ -120,7 +120,21 @@ public sealed class TransportHost
 	void Tick()
 	{
 		if ( !Live ) return;
+		AdoptScripted();
 		Sync();
+	}
+
+	/// <summary>An atlantis_transporter the gatespawner made with ents.Create: the engine stands a device on it (<see cref="ScriptedAdoption"/>), the Lua entity (and its doors) stay.</summary>
+	void AdoptScripted()
+	{
+		Gm.Enter();
+		foreach ( var (e, d) in ScriptedAdoption.Stand( world, Gm, new[] { "atlantis_transporter" }, owners.ContainsKey ) )
+		{
+			if ( e is not AtlantisTransporter a ) continue;
+			atl[d] = a; owners[a] = d;
+			d.AtlNameValue = a.TName; d.AtlGroupValue = a.TGroup; d.AtlPriv = a.TPrivate; d.AtlLoc = a.TLocal;
+			synced[d] = (a.TName, a.TGroup, a.TPrivate, a.TLocal);
+		}
 	}
 
 	void Sync()

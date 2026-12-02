@@ -55,7 +55,8 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 		// Entity, ranger, find and server gates see the scene through this (host only, like the gates).
 		game = new SboxGameWorld( scene ) { Clock = () => World.CurTime };
 		World.Game = game;
-		World.SpawnDevice = ScriptedDevices.Stand;
+		World.SpawnDevice = ( c, p, a ) => ScriptedDevices.Stand( c, p, a );
+		World.SpawnDeviceModel = ScriptedDevices.Stand;
 		Listen( Stage.StartFixedUpdate, 20, Tick, "WireTick" );
 	}
 

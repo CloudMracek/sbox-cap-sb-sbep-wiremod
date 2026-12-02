@@ -139,8 +139,15 @@ public partial class Shield : Entity, IShieldEntity, IHitReturns
 			if ( Parent.Owner != null ) nocollide[Parent.Owner] = true;
 			if ( GmodLib.CPPI )
 			{
-				// local owner = self.Parent.Owner; if owner:IsPlayer() and owner.CPPIGetFriends then for k,v in pairs(owner:CPPIGetFriends()) do self.nocollide[v] = true end
-				// GAP: CPPI is nil in S&box, this branch never runs.
+				var owner = Parent.Owner;
+				if ( owner != null && owner.IsValid() && owner.IsPlayer() )
+				{
+					var tbl = owner.CPPIGetFriends();
+					if ( tbl != null )
+					{
+						foreach ( var v in tbl ) nocollide[v] = true;
+					}
+				}
 			}
 		}
 		SetNWInt( "size", (int)Size );

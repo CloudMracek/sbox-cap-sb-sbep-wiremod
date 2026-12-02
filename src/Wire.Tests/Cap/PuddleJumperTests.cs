@@ -138,4 +138,28 @@ public class PuddleJumperTests
 		c.Remove();
 		Assert.Null( prop["IsCloaked"] );
 	}
+
+	[Fact]
+	public void CloakingBroadcastsTheOwnersCppiFriendsOnlyWhenAPropProtectionIsThere()
+	{
+		var r = new Rig();
+		var sent = new System.Collections.Generic.List<(string, System.Collections.Generic.IReadOnlyList<object?>)>();
+		r.Gw.OnNet += ( n, _, a ) => sent.Add( (n, a) );
+		var friend = new FakePlayer( 8, "Friend" );
+		var owner = new FakePlayer( 7, "Owner" ) { CppiFriends = new System.Collections.Generic.List<IGameEntity> { friend } };
+		var j = r.Make();
+		j.SetVar( "Owner", r.Gw.Wrap( owner ) );
+		var c = r.Gw.Create( "cloaking" ); c["Size"] = 100.0; c.SetParent( j ); c.Spawn();
+		Assert.DoesNotContain( sent, m => m.Item1 == "Stargate.Cloak.Friends" ); // CPPI is nil: the branch does not run
+		var old = Wire.Gmod.Gmod.CPPI;
+		Wire.Gmod.Gmod.CPPI = true;
+		try
+		{
+			var c2 = r.Gw.Create( "cloaking" ); c2["Size"] = 100.0; c2.SetParent( j ); c2.Spawn();
+			var m = Assert.Single( sent, x => x.Item1 == "Stargate.Cloak.Friends" );
+			Assert.Same( r.Gw.Wrap( owner ), m.Item2[0] );
+			Assert.Same( r.Gw.Wrap( friend ), ((System.Collections.Generic.List<Entity>)m.Item2[1]!)[0] );
+		}
+		finally { Wire.Gmod.Gmod.CPPI = old; }
+	}
 }

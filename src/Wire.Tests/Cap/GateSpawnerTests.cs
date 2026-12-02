@@ -107,7 +107,7 @@ public class GateSpawnerTests
 		var gates = ents.FindByClass( "stargate_*" ).OfType<StargateBase>().ToList();
 		Assert.Equal( 3, gates.Count );
 		Assert.All( gates, g => Assert.NotNull( g.Backing ) );
-		Assert.Equal( 6, made.Count ); // three gates and three DHDs
+		Assert.Equal( 6, made.Count( m => m.ClassName.StartsWith( "stargate_" ) || m.ClassName.StartsWith( "dhd_" ) ) ); // three gates and three DHDs (the rings of the map get theirs from RingsHost)
 		var dark = gates.Single( g => g.GetGateAddress() == "DARKCH" );
 		var host = GateHost.For( r.W );
 		Assert.Same( dark, host.EntityOf( host.OwnerOf( dark )! ) );

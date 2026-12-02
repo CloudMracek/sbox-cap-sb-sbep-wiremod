@@ -25,6 +25,8 @@ public static class OrlinClasses
 		w.Enter();
 		Wire.Cap.Dakara.DakaraWave.Register( w ); // dakara_wave (lua/entities/dakara_wave.lua)
 		w.Enter();
+		Wire.Cap.Settings.CapSettings.Load( w ); // stargate/shared/cap_settings.lua (the server half; a client world loads its own half)
+		w.Enter();
 		list.Set( "CAP.Entity", new StargateOrlin().PrintName, "stargate_orlin" );
 		w.Register( "stargate_orlin", () => new StargateOrlin() );
 		w.Register( "stargate_orlin#cl", () => new StargateOrlinCl() );

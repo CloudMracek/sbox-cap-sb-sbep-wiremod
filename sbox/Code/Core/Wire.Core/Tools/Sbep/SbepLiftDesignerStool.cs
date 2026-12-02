@@ -908,10 +908,10 @@ public sealed class SbepLiftDesignerTool : SbepTool
 	public static Entity MakeLift( Entity Player, Dictionary<string, object?> Data )
 	{
 		var ent = ents.Create( (string)Data["Class"]! );
-		// duplicator.DoGeneric( ent, Data ): GAP, the generic position/model of the dupe is applied by the engine layer
+		duplicator.DoGeneric( ent, Data );
 		ent.Spawn();
 
-		// duplicator.DoGenericPhysics( ent, Player, Data ): GAP, as above
+		duplicator.DoGenericPhysics( ent, Player, Data );
 
 		return ent;
 	}

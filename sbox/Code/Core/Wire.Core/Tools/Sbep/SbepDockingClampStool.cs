@@ -58,10 +58,10 @@ public sealed class SbepDockingClampTool : SbepTool
 	public static Wire.Gmod.Entity MakeDockingClamp( Wire.Gmod.Entity Player, Dictionary<string, object?> Data )
 	{
 		var DockEnt = ents.Create( "sbep_base_docking_clamp" );
-		// duplicator.DoGeneric( DockEnt, Data ): GAP, the generic position/model of the dupe is applied by the engine layer
+		duplicator.DoGeneric( DockEnt, Data );
 		DockEnt.Spawn();
 
-		// duplicator.DoGenericPhysics( DockEnt, Player, Data ): GAP, as above
+		duplicator.DoGenericPhysics( DockEnt, Player, Data );
 
 		return DockEnt;
 	}

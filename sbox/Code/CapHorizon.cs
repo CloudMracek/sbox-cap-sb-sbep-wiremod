@@ -22,7 +22,7 @@ public sealed partial class CapVisual
 	{
 		try
 		{
-			var t = Texture.Load( FileSystem.Mounted, "cap/" + name + ".png", false );
+			var t = Texture.LoadFromFileSystem( "cap/" + name + ".png", FileSystem.Mounted, false );
 			return t != null && t.IsValid() ? Sprite.FromTexture( t ) : null;
 		}
 		catch ( Exception ) { return null; }
@@ -45,7 +45,7 @@ public sealed partial class CapVisual
 	GameObject ehGo, closeGo, openFxGo, stab1Go, stab2Go, lightGo;
 	SpriteRenderer ehSp, closeSp, openFxSp, stab1Sp, stab2Sp;
 	PointLight ehLight;
-	bool kawooshStarted, backStarted, idleStarted, openFxDone, collapseSeeded;
+	bool kawooshStarted, backStarted, idleStarted, collapseSeeded;
 	float closeAngle;
 	float lightFade;
 
@@ -154,7 +154,7 @@ public sealed partial class CapVisual
 		if ( !show )
 		{
 			if ( ehGo != null && ehGo.Enabled ) { ehGo.Enabled = false; closeGo.Enabled = false; openFxGo.Enabled = false; stab1Go.Enabled = false; stab2Go.Enabled = false; lightGo.Enabled = false; }
-			kawooshStarted = backStarted = idleStarted = openFxDone = false;
+			kawooshStarted = backStarted = idleStarted = false;
 			KawooshTick();
 			return;
 		}
@@ -296,7 +296,6 @@ public sealed partial class CapVisual
 		public SpriteRenderer Sp;
 		public Vector3 Origin;      // gate local start (y, z plane plus the cone offset), Source units
 		public float V0, SizeA, SizeB;
-		public float Roll, RollDelta;
 	}
 
 	readonly List<(float Start, KData Data, Transform Frame, List<Particle> Parts)> kawooshes = new();

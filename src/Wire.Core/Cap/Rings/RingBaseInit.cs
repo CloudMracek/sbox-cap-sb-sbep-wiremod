@@ -778,7 +778,7 @@ public abstract partial class RingBase
 		duplicator.RegisterEntityModifier( "RingBase", DuplicatorEntityModifier );
 	}
 
-	public void PostEntityPaste( Entity? ply, Entity Ent, object? CreatedEntities )
+	public override void PostEntityPaste( Entity? ply, Entity Ent, object? CreatedEntities )
 	{
 		if ( StarGate.NotSpawnable( Ent.GetClass(), ply ) ) { Remove(); return; }
 		StarGate.WireRDPostEntityPaste( this, ply, Ent, CreatedEntities );

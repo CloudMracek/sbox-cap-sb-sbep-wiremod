@@ -889,7 +889,7 @@ public partial class AtlantisTransporter
 		public string? Group;
 	}
 
-	public void PreEntityCopy()
+	public override void PreEntityCopy()
 	{
 		var dupeInfo = new DupeInfo();
 

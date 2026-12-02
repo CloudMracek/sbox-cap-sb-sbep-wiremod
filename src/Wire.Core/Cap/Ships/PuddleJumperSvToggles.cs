@@ -11,7 +11,7 @@ namespace Wire.Cap.Ships;
 public partial class PuddleJumper
 {
 	//########## Toggle the shield @RononDex
-	public void ToggleShield()
+	public override void ToggleShield()
 	{
 		if ( IsValid( this ) )
 		{

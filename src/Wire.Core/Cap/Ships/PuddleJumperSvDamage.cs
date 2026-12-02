@@ -10,7 +10,7 @@ namespace Wire.Cap.Ships;
 /// <summary>lua/entities/puddle_jumper/server/sv_damage.lua.</summary>
 public partial class PuddleJumper
 {
-	public void DoKill( Entity? ply = null ) //######### @ RononDex
+	public override void DoKill( Entity? ply = null ) //######### @ RononDex
 	{
 		Done = true;
 		var velocity = GetForward();

@@ -13,7 +13,6 @@ namespace Wire.Sbox;
 /// </summary>
 public sealed partial class CapVisual
 {
-	bool panelSkinSet;
 	int panelSkinShown = -1;
 
 	void PanelTick()
@@ -23,7 +22,6 @@ public sealed partial class CapVisual
 		{
 			panelSkinShown = PanelSkin;
 			mr.MaterialGroup = Group( PanelSkin );
-			panelSkinSet = true;
 		}
 		PanelHudTick();
 	}

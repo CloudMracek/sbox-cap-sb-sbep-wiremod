@@ -17,7 +17,7 @@ public sealed partial class CapVisual : Component
 {
 	[Sync] public string Kind { get; set; } = "";
 	[Sync] public string Class { get; set; } = "";
-	[Sync] public bool Active { get; set; }
+	[Sync] public new bool Active { get; set; }
 	[Sync] public bool Open { get; set; }
 	[Sync] public bool Inbound { get; set; }
 	[Sync] public bool IrisOn { get; set; }
@@ -80,8 +80,7 @@ public sealed partial class CapVisual : Component
 	bool seeded, wasActive, wasOpen, wasBusy;
 	int lastChevron;
 	string lastEntered = "";
-	bool everOpened;
-	SoundHandle loop, rollLoop;
+	SoundHandle loop;
 	TimeSince sinceOpen = 999, sinceClose = 999;
 
 	void Snd( string path, float vol = 1f, float pitch = 1f ) => CapSound.Play( path, WorldPosition, vol, pitch );
@@ -118,7 +117,6 @@ public sealed partial class CapVisual : Component
 		if ( Open && !wasOpen )
 		{
 			sinceOpen = 0;
-			everOpened = true;
 			idleStarted = false; kawooshStarted = false; backStarted = false;
 		}
 		else if ( !Open && wasOpen )

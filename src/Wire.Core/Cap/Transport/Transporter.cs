@@ -415,7 +415,7 @@ public class Transporter : Entity
 	}
 
 	/// <summary>ENT:PostEntityPaste(ply, Ent, CreatedEntities).</summary>
-	public void PostEntityPaste( Entity? ply, Entity ent, object? CreatedEntities )
+	public override void PostEntityPaste( Entity? ply, Entity ent, object? CreatedEntities )
 	{
 		if ( StarGate.NotSpawnable( ent.GetClass(), ply ) ) { Remove(); return; }
 		StarGate.WireRDPostEntityPaste( this, ply, ent, CreatedEntities ); // GAP: StarGate.WireRD.PostEntityPaste (RD is not installed)

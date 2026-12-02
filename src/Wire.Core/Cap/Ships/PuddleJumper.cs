@@ -796,7 +796,7 @@ public partial class PuddleJumper : Entity, IDroneParent
 		return null;
 	}
 
-	public void PreEntityCopy()
+	public override void PreEntityCopy()
 	{
 		var dupeInfo = new PuddleJumperDupeInfo();
 

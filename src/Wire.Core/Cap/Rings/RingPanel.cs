@@ -234,7 +234,7 @@ public abstract class RingPanel : Entity, IRingDialer
 
 	// -----------------------------------DUPLICATOR----------------------------------
 
-	public void PreEntityCopy()
+	public override void PreEntityCopy()
 	{
 		var dupeInfo = new Dictionary<string, object?>();
 		if ( IsValid( this ) )

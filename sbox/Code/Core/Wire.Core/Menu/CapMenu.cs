@@ -70,5 +70,5 @@ public static class CapMenu
 		return list;
 	}
 
-	static string Pretty( string k ) => string.Join( " ", k.Split( '_' ).Select( w => w.Length > 0 ? char.ToUpperInvariant( w[0] ) + w.Substring( 1 ) : w ) );
+	internal static string Pretty( string k ) => string.Join( " ", k.Split( '_' ).Select( w => w.Length > 0 ? char.ToUpperInvariant( w[0] ) + w.Substring( 1 ) : w ) );
 }

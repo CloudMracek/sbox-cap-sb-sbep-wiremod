@@ -117,7 +117,9 @@ public sealed class DermaHost : PanelComponent
 		input.Style.PointerEvents = wantCursor ? PointerEvents.All : PointerEvents.None;
 		if ( wantCursor ) { Mouse.Visibility = MouseVisibility.Visible; cursorShown = true; }
 		else if ( cursorShown ) { Mouse.Visibility = MouseVisibility.Auto; cursorShown = false; }
-		if ( VguiEngine.WantsKeyboard() && !input.HasFocus ) input.Focus();
+		// the focus is given back with the popup: a focused input box keeps eating every button (OnButtonEvent), so the game never got the keys again
+		if ( VguiEngine.WantsKeyboard() ) { if ( !input.HasFocus ) input.Focus(); }
+		else if ( input.HasFocus ) input.Blur();
 		input.Style.Cursor = CursorName( VguiEngine.Cursor() );
 
 		foreach ( var n in nodes.Values ) n.Seen = false;

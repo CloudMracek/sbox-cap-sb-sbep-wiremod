@@ -32,5 +32,6 @@ public static class WireLoad
 
 		// client includes
 		ClWirelib.LoadClient(); // include("wire/client/cl_wirelib.lua")
+		ModelPlug.LoadClient(); // include("wire/client/cl_modelplug.lua")
 	}
 }

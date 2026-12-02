@@ -1,0 +1,9 @@
+newmtl gyro_stand
+Kd 1 1 1
+
+newmtl gyro_rings
+Kd 1 1 1
+
+newmtl gyro_pins
+Kd 1 1 1
+

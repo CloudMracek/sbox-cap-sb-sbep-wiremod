@@ -1,0 +1,18 @@
+newmtl tank
+Kd 1 1 1
+
+newmtl metal
+Kd 1 1 1
+
+newmtl pipe2
+Kd 1 1 1
+
+newmtl pipe
+Kd 1 1 1
+
+newmtl sign
+Kd 1 1 1
+
+newmtl frontvent
+Kd 1 1 1
+

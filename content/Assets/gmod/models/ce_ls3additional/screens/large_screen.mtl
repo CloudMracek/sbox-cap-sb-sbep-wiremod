@@ -1,0 +1,9 @@
+newmtl screen
+Kd 1 1 1
+
+newmtl border
+Kd 1 1 1
+
+newmtl glow
+Kd 1 1 1
+

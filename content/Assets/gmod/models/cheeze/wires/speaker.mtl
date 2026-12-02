@@ -1,0 +1,15 @@
+newmtl speaker_base
+Kd 1 1 1
+
+newmtl speaker_blck
+Kd 1 1 1
+
+newmtl metal_texture
+Kd 1 1 1
+
+newmtl leather2
+Kd 1 1 1
+
+newmtl speaker_red
+Kd 1 1 1
+

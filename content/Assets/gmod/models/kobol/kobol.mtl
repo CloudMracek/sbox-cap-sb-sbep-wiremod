@@ -1,0 +1,9 @@
+newmtl kobol
+Kd 1 1 1
+
+newmtl kobol_atmo
+Kd 1 1 1
+
+newmtl kobol_sky
+Kd 1 1 1
+

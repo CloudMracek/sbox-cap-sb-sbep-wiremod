@@ -1,0 +1,12 @@
+newmtl green
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+
+newmtl details
+Kd 1 1 1
+
+newmtl gray
+Kd 1 1 1
+

@@ -1,0 +1,27 @@
+newmtl metal
+Kd 1 1 1
+
+newmtl tank
+Kd 1 1 1
+
+newmtl pipe
+Kd 1 1 1
+
+newmtl screen
+Kd 1 1 1
+
+newmtl grey
+Kd 1 1 1
+
+newmtl white
+Kd 1 1 1
+
+newmtl darkwhite
+Kd 1 1 1
+
+newmtl name
+Kd 1 1 1
+
+newmtl signcheckpoint001b
+Kd 1 1 1
+

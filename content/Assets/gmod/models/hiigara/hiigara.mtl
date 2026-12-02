@@ -1,0 +1,9 @@
+newmtl hiigara
+Kd 1 1 1
+
+newmtl hiigara_atmo
+Kd 1 1 1
+
+newmtl hiigara_sky
+Kd 1 1 1
+

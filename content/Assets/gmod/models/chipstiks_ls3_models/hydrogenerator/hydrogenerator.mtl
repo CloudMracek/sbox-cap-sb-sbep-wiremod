@@ -1,0 +1,15 @@
+newmtl metal
+Kd 1 1 1
+
+newmtl pipe
+Kd 1 1 1
+
+newmtl frontpipes
+Kd 1 1 1
+
+newmtl pipe2
+Kd 1 1 1
+
+newmtl tank
+Kd 1 1 1
+

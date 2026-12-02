@@ -1,0 +1,9 @@
+newmtl solar_border
+Kd 1 1 1
+
+newmtl solar_panel_back
+Kd 1 1 1
+
+newmtl solar_panel
+Kd 1 1 1
+

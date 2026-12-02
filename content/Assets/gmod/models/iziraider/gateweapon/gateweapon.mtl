@@ -1,0 +1,12 @@
+newmtl body
+Kd 1 1 1
+
+newmtl front
+Kd 1 1 1
+
+newmtl triangle
+Kd 1 1 1
+
+newmtl barrel
+Kd 1 1 1
+

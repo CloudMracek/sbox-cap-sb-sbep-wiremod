@@ -1,0 +1,9 @@
+newmtl metal
+Kd 1 1 1
+
+newmtl color_carbondioxide
+Kd 1 1 1
+
+newmtl name_carbondioxide
+Kd 1 1 1
+

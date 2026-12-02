@@ -1,0 +1,27 @@
+newmtl pc66_ram_module4
+Kd 1 1 1
+
+newmtl circuit2_under
+Kd 1 1 1
+
+newmtl circuit2
+Kd 1 1 1
+
+newmtl connect
+Kd 1 1 1
+
+newmtl router_blue_logo
+Kd 1 1 1
+
+newmtl metal_texture
+Kd 1 1 1
+
+newmtl green_led
+Kd 1 1 1
+
+newmtl chip
+Kd 1 1 1
+
+newmtl router_black
+Kd 1 1 1
+

@@ -1,0 +1,9 @@
+newmtl body
+Kd 1 1 1
+
+newmtl lights
+Kd 1 1 1
+
+newmtl blue
+Kd 1 1 1
+

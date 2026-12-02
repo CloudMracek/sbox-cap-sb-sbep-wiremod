@@ -1,0 +1,12 @@
+newmtl main_blue
+Kd 1 1 1
+
+newmtl white
+Kd 1 1 1
+
+newmtl light_blue
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+

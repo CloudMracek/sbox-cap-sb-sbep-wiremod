@@ -1,0 +1,15 @@
+newmtl sgt_glyph_ring
+Kd 1 1 1
+
+newmtl sgt_frontring
+Kd 1 1 1
+
+newmtl sgt_outer_ring
+Kd 1 1 1
+
+newmtl sgt_backring
+Kd 1 1 1
+
+newmtl sgt_inner_ring
+Kd 1 1 1
+

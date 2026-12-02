@@ -1,0 +1,9 @@
+newmtl device
+Kd 1 1 1
+
+newmtl crystal
+Kd 1 1 1
+
+newmtl buttons
+Kd 1 1 1
+

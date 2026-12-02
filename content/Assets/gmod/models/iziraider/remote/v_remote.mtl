@@ -1,0 +1,9 @@
+newmtl v_hands
+Kd 1 1 1
+
+newmtl button
+Kd 1 1 1
+
+newmtl remote
+Kd 1 1 1
+

@@ -1,0 +1,12 @@
+newmtl hover_ramp
+Kd 1 1 1
+
+newmtl engine
+Kd 1 1 1
+
+newmtl stabilizer
+Kd 1 1 1
+
+newmtl gate_holder
+Kd 1 1 1
+

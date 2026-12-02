@@ -1,0 +1,9 @@
+newmtl v_hands
+Kd 1 1 1
+
+newmtl portable_dhd
+Kd 1 1 1
+
+newmtl buttons
+Kd 1 1 1
+

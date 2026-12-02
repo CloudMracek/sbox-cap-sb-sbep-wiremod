@@ -1,0 +1,9 @@
+newmtl gate_base
+Kd 1 1 1
+
+newmtl controller
+Kd 1 1 1
+
+newmtl gate_prongs
+Kd 1 1 1
+

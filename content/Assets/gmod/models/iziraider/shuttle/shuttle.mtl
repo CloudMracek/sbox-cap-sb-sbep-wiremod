@@ -1,0 +1,15 @@
+newmtl body
+Kd 1 1 1
+
+newmtl engines
+Kd 1 1 1
+
+newmtl wings
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+
+newmtl dark
+Kd 1 1 1
+

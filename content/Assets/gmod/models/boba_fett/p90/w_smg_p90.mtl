@@ -1,0 +1,15 @@
+newmtl smg_p90
+Kd 1 1 1
+
+newmtl smg_p90_sight
+Kd 1 1 1
+
+newmtl kull-zapper
+Kd 1 1 1
+
+newmtl kull-aimer
+Kd 1 1 1
+
+newmtl laserex
+Kd 1 1 1
+

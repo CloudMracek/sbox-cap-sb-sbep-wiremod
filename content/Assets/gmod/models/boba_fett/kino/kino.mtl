@@ -1,0 +1,12 @@
+newmtl glass
+Kd 1 1 1
+
+newmtl silver
+Kd 1 1 1
+
+newmtl gold
+Kd 1 1 1
+
+newmtl core
+Kd 1 1 1
+

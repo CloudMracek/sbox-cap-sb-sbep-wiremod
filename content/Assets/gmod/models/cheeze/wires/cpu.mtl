@@ -1,0 +1,9 @@
+newmtl x2_logo
+Kd 1 1 1
+
+newmtl x2_plain
+Kd 1 1 1
+
+newmtl pins
+Kd 1 1 1
+

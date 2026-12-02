@@ -1,0 +1,9 @@
+newmtl core
+Kd 1 1 1
+
+newmtl support
+Kd 1 1 1
+
+newmtl base
+Kd 1 1 1
+

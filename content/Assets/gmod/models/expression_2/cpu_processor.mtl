@@ -1,0 +1,9 @@
+newmtl prcssor
+Kd 1 1 1
+
+newmtl encasing
+Kd 1 1 1
+
+newmtl pins
+Kd 1 1 1
+

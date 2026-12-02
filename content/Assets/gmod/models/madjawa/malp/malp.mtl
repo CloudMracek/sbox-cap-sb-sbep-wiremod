@@ -1,0 +1,12 @@
+newmtl props
+Kd 1 1 1
+
+newmtl arm
+Kd 1 1 1
+
+newmtl antennas
+Kd 1 1 1
+
+newmtl body
+Kd 1 1 1
+

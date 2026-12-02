@@ -1,0 +1,15 @@
+newmtl name_water
+Kd 1 1 1
+
+newmtl base
+Kd 1 1 1
+
+newmtl metal
+Kd 1 1 1
+
+newmtl color_water
+Kd 1 1 1
+
+newmtl tube
+Kd 1 1 1
+

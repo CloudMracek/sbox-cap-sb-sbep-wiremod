@@ -1,0 +1,45 @@
+newmtl engines
+Kd 1 1 1
+
+newmtl wings_front
+Kd 1 1 1
+
+newmtl metal
+Kd 1 1 1
+
+newmtl door
+Kd 1 1 1
+
+newmtl body
+Kd 1 1 1
+
+newmtl floor
+Kd 1 1 1
+
+newmtl passengers_chairs
+Kd 1 1 1
+
+newmtl bottom
+Kd 1 1 1
+
+newmtl chair
+Kd 1 1 1
+
+newmtl buttons
+Kd 1 1 1
+
+newmtl desk
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+
+newmtl front
+Kd 1 1 1
+
+newmtl green_metal
+Kd 1 1 1
+
+newmtl wings
+Kd 1 1 1
+

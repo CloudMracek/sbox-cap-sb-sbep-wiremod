@@ -1,0 +1,9 @@
+newmtl landing_platform
+Kd 1 1 1
+
+newmtl stabilizer
+Kd 1 1 1
+
+newmtl engine
+Kd 1 1 1
+

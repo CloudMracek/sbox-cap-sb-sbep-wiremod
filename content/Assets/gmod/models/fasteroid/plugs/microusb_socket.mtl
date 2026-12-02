@@ -1,0 +1,9 @@
+newmtl usb_c
+Kd 1 1 1
+
+newmtl usb_stick
+Kd 1 1 1
+
+newmtl ethernet_copper
+Kd 1 1 1
+

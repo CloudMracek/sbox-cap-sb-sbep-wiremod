@@ -1,0 +1,27 @@
+newmtl base_grey
+Kd 1 1 1
+
+newmtl base_metal_light
+Kd 1 1 1
+
+newmtl station_metal_b_s
+Kd 1 1 1
+
+newmtl base_dark_border
+Kd 1 1 1
+
+newmtl base_metal_floor
+Kd 1 1 1
+
+newmtl base_metal_hole
+Kd 1 1 1
+
+newmtl station_metal_b
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+
+newmtl light
+Kd 1 1 1
+

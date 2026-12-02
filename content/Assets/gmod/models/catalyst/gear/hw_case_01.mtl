@@ -1,0 +1,12 @@
+newmtl case_rail
+Kd 1 1 1
+
+newmtl case_stock
+Kd 1 1 1
+
+newmtl case_side
+Kd 1 1 1
+
+newmtl case_hightech
+Kd 1 1 1
+

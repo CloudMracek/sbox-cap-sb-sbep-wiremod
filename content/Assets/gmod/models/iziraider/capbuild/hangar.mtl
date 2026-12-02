@@ -1,0 +1,21 @@
+newmtl body
+Kd 1 1 1
+
+newmtl top
+Kd 1 1 1
+
+newmtl balk
+Kd 1 1 1
+
+newmtl building
+Kd 1 1 1
+
+newmtl upper
+Kd 1 1 1
+
+newmtl screen_-_512
+Kd 1 1 1
+
+newmtl front
+Kd 1 1 1
+

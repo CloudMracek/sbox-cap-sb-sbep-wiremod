@@ -1,0 +1,9 @@
+newmtl cables
+Kd 1 1 1
+
+newmtl wires
+Kd 1 1 1
+
+newmtl off
+Kd 1 1 1
+

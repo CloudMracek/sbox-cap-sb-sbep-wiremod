@@ -1,0 +1,12 @@
+newmtl grates
+Kd 1 1 1
+
+newmtl big_grate
+Kd 1 1 1
+
+newmtl ramp_metal_darker
+Kd 1 1 1
+
+newmtl ramp_metal
+Kd 1 1 1
+

@@ -1,0 +1,18 @@
+newmtl router_front
+Kd 1 1 1
+
+newmtl router_blue
+Kd 1 1 1
+
+newmtl router_grey
+Kd 1 1 1
+
+newmtl router_connector
+Kd 1 1 1
+
+newmtl router_blue_logo
+Kd 1 1 1
+
+newmtl router_black
+Kd 1 1 1
+

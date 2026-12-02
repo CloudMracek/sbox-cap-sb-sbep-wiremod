@@ -1,0 +1,21 @@
+newmtl sideholders_tex
+Kd 1 1 1
+
+newmtl bars_tex
+Kd 1 1 1
+
+newmtl dark_tex
+Kd 1 1 1
+
+newmtl screws_tex
+Kd 1 1 1
+
+newmtl topbutton_tex
+Kd 1 1 1
+
+newmtl upperpart_tex
+Kd 1 1 1
+
+newmtl base_tex
+Kd 1 1 1
+

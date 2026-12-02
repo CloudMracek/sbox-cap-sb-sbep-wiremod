@@ -1,0 +1,12 @@
+newmtl demeter
+Kd 1 1 1
+
+newmtl demeter_atmo
+Kd 1 1 1
+
+newmtl demeter_sky
+Kd 1 1 1
+
+newmtl demeter_ring
+Kd 1 1 1
+

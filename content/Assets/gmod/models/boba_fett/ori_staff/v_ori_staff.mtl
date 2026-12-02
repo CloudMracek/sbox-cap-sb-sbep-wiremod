@@ -1,0 +1,9 @@
+newmtl v_hands
+Kd 1 1 1
+
+newmtl crystal
+Kd 1 1 1
+
+newmtl ori_staff
+Kd 1 1 1
+

@@ -1,0 +1,12 @@
+newmtl stone
+Kd 1 1 1
+
+newmtl top
+Kd 1 1 1
+
+newmtl dark_stone
+Kd 1 1 1
+
+newmtl marble
+Kd 1 1 1
+

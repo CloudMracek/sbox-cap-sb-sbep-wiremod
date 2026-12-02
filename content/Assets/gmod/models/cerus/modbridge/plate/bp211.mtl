@@ -1,0 +1,9 @@
+newmtl base_metal_rust
+Kd 1 1 1
+
+newmtl light_b2
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+

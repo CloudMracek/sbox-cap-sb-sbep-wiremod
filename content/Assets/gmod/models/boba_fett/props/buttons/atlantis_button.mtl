@@ -1,0 +1,9 @@
+newmtl glass
+Kd 1 1 1
+
+newmtl light_off
+Kd 1 1 1
+
+newmtl atlantis_button
+Kd 1 1 1
+

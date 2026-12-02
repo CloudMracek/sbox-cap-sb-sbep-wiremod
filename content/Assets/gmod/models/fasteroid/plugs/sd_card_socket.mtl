@@ -1,0 +1,9 @@
+newmtl sd_socket_pcb
+Kd 1 1 1
+
+newmtl gate_base
+Kd 1 1 1
+
+newmtl sd_socket_pins
+Kd 1 1 1
+

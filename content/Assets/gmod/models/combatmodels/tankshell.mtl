@@ -1,0 +1,9 @@
+newmtl mgtracerfinal
+Kd 1 1 1
+
+newmtl trailblur
+Kd 1 1 1
+
+newmtl flarefinal2
+Kd 1 1 1
+

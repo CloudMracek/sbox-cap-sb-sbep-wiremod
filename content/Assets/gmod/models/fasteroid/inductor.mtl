@@ -1,0 +1,15 @@
+newmtl gate_metal
+Kd 1 1 1
+
+newmtl gate_base
+Kd 1 1 1
+
+newmtl gate_blue
+Kd 1 1 1
+
+newmtl gate_wirelogo
+Kd 1 1 1
+
+newmtl copper
+Kd 1 1 1
+

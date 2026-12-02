@@ -1,0 +1,9 @@
+newmtl cerebus
+Kd 1 1 1
+
+newmtl cerebus_atmo
+Kd 1 1 1
+
+newmtl cerebus_sky
+Kd 1 1 1
+

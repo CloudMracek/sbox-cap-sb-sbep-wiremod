@@ -36,11 +36,12 @@ public sealed class SpaceHost
 		gw.OnSetWire += OnSetWire;
 		gw.OnWirePorts += OnWirePorts;
 		// hook.Run( "KeyPress", ply, key ) / hook.Run( "KeyRelease", ply, key ): the engine layer's key events reach the hooks of the shim
-		w.Hooks.OnKey( Key, ( ply, inKey, down ) =>
-		{
-			gw.Enter();
-			hook.Call( down ? "KeyPress" : "KeyRelease", gw.Wrap( ply ), (double)inKey );
-		} );
+		if ( w.Globals.TryAdd( "gmod.hook.KeyPress", true ) ) // the GateHost registers the same for the world, with its Publish
+			w.Hooks.OnKey( "gmod.hook.KeyPress", ( ply, inKey, down ) =>
+			{
+				gw.Enter();
+				hook.Call( down ? "KeyPress" : "KeyRelease", gw.Wrap( ply ), (double)inKey );
+			} );
 		w.AddThinkHook( Key, Sync );
 	}
 

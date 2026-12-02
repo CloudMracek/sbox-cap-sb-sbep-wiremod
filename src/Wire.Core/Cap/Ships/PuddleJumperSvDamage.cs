@@ -24,7 +24,7 @@ public partial class PuddleJumper
 		{
 			if ( v.IsPlayer() && !v.HasGodMode() )
 			{
-				var allow = hook.Call( "StarGate.Jumper.KillPlayer", null, v, this );
+				var allow = hook.Call( "StarGate.Jumper.KillPlayer", v, this ); // hook.Call(name,nil,v,self): the shim's hook.Call has no gamemode argument
 				if ( allow == null || Truthy( allow ) )
 				{
 					v.Kill();

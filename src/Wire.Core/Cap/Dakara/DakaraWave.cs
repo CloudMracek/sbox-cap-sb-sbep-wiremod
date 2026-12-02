@@ -130,7 +130,7 @@ namespace Wire.Cap.Dakara
 
 				if ( isValidTarget )
 				{
-					var allow = hook.Call( "StarGate.DarakaWave.Disintegrate", null, entity, this );
+					var allow = hook.Call( "StarGate.DarakaWave.Disintegrate", entity, this ); // hook.Call(name,nil,...): the shim's hook.Call has no gamemode argument
 					if ( allow is false ) continue;
 				}
 

@@ -314,7 +314,7 @@ public sealed class Cloaking : Entity
 		if ( e.GetCollisionGroup() == COLLISION_GROUP_PROJECTILE || ( phys != null && phys.IsValid() ) || @class == "prop_dynamic" || tobool( e["CAP_ForceCloak"] ) )
 		{
 			// special hook
-			if ( hook.Call( "StarGate.Cloacking.Before" + ( b ? "Cloak" : "UnCloak" ), GAMEMODE, e, this ) is false ) return;
+			if ( hook.Call( "StarGate.Cloacking.Before" + ( b ? "Cloak" : "UnCloak" ), e, this ) is false ) return;
 
 			var time = CurTime();
 			if ( ( Num( e, "LastCloakEvent" ) ?? 0 ) + 0.1 > time ) return;
@@ -415,7 +415,7 @@ public sealed class Cloaking : Entity
 								if ( IsValid( e ) )
 								{
 									e.SetMaterial( "models/effects/vol_light001" );
-									hook.Call( "StarGate.Cloacking.AfterCloak", GAMEMODE, e, this );
+									hook.Call( "StarGate.Cloacking.AfterCloak", e, this ); // GAMEMODE dropped (the shim's hook.Call has no gamemode argument)
 								}
 							} );
 						}
@@ -451,7 +451,7 @@ public sealed class Cloaking : Entity
 							aw.SetColor( Color( wcolor.R, wcolor.G, wcolor.B, old_alpha ?? 0 ) );
 						}
 						e2["OldAlpha"] = null;
-						if ( second ) hook.Call( "StarGate.Cloacking.AfterUnCloak", GAMEMODE, e2, this );
+						if ( second ) hook.Call( "StarGate.Cloacking.AfterUnCloak", e2, this ); // GAMEMODE dropped (the shim's hook.Call has no gamemode argument)
 					}
 				}
 				if ( e.IsPlayer() || e.IsNPC() )

@@ -48,6 +48,39 @@ public class RingsHostTests
 		Assert.Equal( 1.0, b.Outputs["Usable"].Value );
 	}
 
+	// regression: the translation passed GAMEMODE/nil as the first argument of the shim's hook.Call (which has no gamemode parameter), so the
+	// hooks got (nil, ent, self) instead of (ent, self)
+	[Fact]
+	public void TheTeleportHookGetsTheEntityAndTheRingFirst()
+	{
+		var (w, game, a, b) = Pair();
+		var prop = new FakeEntity( 900, "prop_physics" ) { Pos = new Vec3( 5, 0, 55 ), Phys = new FakePhysics() };
+		game.Entities[900] = prop; game.Found.Add( prop );
+		var gw = GmodWorld.For( w ).Enter();
+		object?[]? got = null;
+		hook.Add( "StarGate.Rings.TeleportEnt", "t", x => { got ??= x; return false; } );
+		a.TriggerInput( "Dial Address", "22", null );
+		Run( w, 8 );
+		Assert.NotNull( got );
+		Assert.Equal( 2, got!.Length );
+		Assert.Same( gw.Wrap( prop ), got[0] );
+		Assert.Same( RingsHost.For( w ).BaseOf( a ), got[1] );
+		Assert.Equal( 5, prop.Pos.X, 1 ); // false: the entity stays
+	}
+
+	[Fact]
+	public void TheCanModifyHookGetsThePlayerAndTheRingFirst()
+	{
+		var (w, game, a, _) = Pair();
+		var gw = GmodWorld.For( w ).Enter();
+		var fp = new FakePlayer( 1, "p" ) { Phys = new FakePhysics() }; game.Players.Add( fp ); game.All.Add( fp );
+		var p = gw.Wrap( fp );
+		var ring = RingsHost.For( w ).BaseOf( a )!;
+		Assert.True( ring.CAP_CanModify( p ) );
+		hook.Add( "StarGate.Player.CanModify.Ring", "t", x => x[0] == p && x[1] == ring ? false : null );
+		Assert.False( ring.CAP_CanModify( p ) );
+	}
+
 	[Fact]
 	public void DoorsAndGatesStayInPlace()
 	{

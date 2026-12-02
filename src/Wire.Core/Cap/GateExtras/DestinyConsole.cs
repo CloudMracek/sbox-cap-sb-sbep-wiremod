@@ -532,7 +532,7 @@ public class DestinyConsoleEntity : Entity
 			e = StarGate.FindGate( this, Range );
 		}
 		if ( !IsValid( e ) ) return;
-		if ( hook.Call( "StarGate.Player.CanDialGate", GAMEMODE, p, e ) is false ) return;
+		if ( hook.Call( "StarGate.Player.CanDialGate", p, e ) is false ) return; // GAMEMODE dropped (the shim's hook.Call has no gamemode argument)
 		net.Start( "StarGate.VGUI.Menu" );
 		net.WriteEntity( e );
 		net.WriteInt( 2, 8 );

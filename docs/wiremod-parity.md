@@ -360,7 +360,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | wire/stools/waypoint.lua | 96 | Tools/GroupDSpecial.cs | by-reading |
 | wire/stools/weight.lua | 30 | Tools/ToolsGroupD.cs | by-reading |
 | wire/stools/wheel.lua | 120 | Tools/GroupDSpecial.cs | by-reading |
-| wire/timedpairs.lua | 94 | WireTimers.cs | by-reading |
+| wire/timedpairs.lua | 94 | Wiremod/Timedpairs.cs | translated whole (server state WireLib.*, client state WireLib.Client.*, per world; loaded by WireLoad; WireTimers.cs is the GMod timer library, not this file; gap: nothing raises PostRenderVGUI yet, so the client table does not tick) |
 | wire/von.lua | 822 | - | missing |
 | wire/wiremonitors.lua | 271 | Entities/Screens.cs | by-reading |
 | entities/gmod_wire_expression2/base/compiler.lua | 2127 | intentional engine-free reimplementation: E2/E2Compiler.cs (see decision below) | by-reading |

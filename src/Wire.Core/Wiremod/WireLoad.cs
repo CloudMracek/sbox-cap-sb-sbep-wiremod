@@ -21,6 +21,9 @@ public static class WireLoad
 		// include("wire/wire_paths.lua")
 		WireLib.LoadPaths();
 		WireLib.LoadPathsClient();
+		// include("wire/timedpairs.lua"), the SERVER and the CLIENT hook
+		WireLib.LoadTimedpairs();
+		WireLib.LoadTimedpairsClient();
 
 		// client includes
 		ClWirelib.LoadClient(); // include("wire/client/cl_wirelib.lua")

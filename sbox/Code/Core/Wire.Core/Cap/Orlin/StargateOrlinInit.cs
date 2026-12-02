@@ -71,9 +71,12 @@ public partial class StargateOrlin
 	/// self.Ramp: SpawnFunction sets it on the class table (self is ENT there) and the instances read it through the metatable of the scripted entity,
 	/// so every Orlin gate sees the ramp of the last SpawnFunction until PostEntityPaste sets its own. <see cref="RampOwn"/> is the instance field.
 	/// </summary>
-	public Entity? Ramp { get => RampOwn ?? RampClass; set => RampOwn = value; }
+	/// The class table is one per Lua state, so the class field lives in the world (a static was shared by every world: a parallel world's
+	/// SpawnFunction replaced the ramp this gate removes).
+	public Entity? Ramp { get => RampOwn ?? RampClassOf( World ); set => RampOwn = value; }
 	Entity? RampOwn;
-	static Entity? RampClass;
+	static Entity? RampClassOf( GmodWorld w ) => w.Wire.Globals.TryGetValue( "stargate_orlin.Ramp", out var r ) ? (Entity?)r : null;
+	static Entity? RampClass { get => RampClassOf( GmodWorld.Current ); set => GmodWorld.Current.Wire.Globals["stargate_orlin.Ramp"] = value!; }
 
 	public override bool DhdJamming => Jamming; // e.Jamming!=nil and e.Jamming==true (dhd_base)
 

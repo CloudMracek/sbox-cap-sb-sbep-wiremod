@@ -259,7 +259,16 @@ public abstract class StargateBaseCl : Entity
 	// And for some obvious reasons, the hooks "Pre/PostDrawOpaque/Translucent" do not work anymore.
 	// SO: FUCK OFF SPRITES - We have to life without them
 
-	static readonly List<Entity> stargates = new();
+	// local stargates = {}: a file local of the client's Lua state, so one per world (a static List was written by every world's thread)
+	static List<Entity> stargates
+	{
+		get
+		{
+			var g = GmodWorld.Current.Wire.Globals;
+			if ( !g.TryGetValue( "stargate_base#cl.stargates", out var l ) ) g["stargate_base#cl.stargates"] = l = new List<Entity>();
+			return (List<Entity>)l;
+		}
+	}
 	public override void Initialize()
 	{
 		stargates.Add( this );

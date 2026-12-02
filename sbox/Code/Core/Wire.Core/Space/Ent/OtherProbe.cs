@@ -23,13 +23,14 @@ public partial class OtherProbe : BaseRd3Entity
 	static OtherProbe()
 	{
 		list.Set( "LSEntOverlayText", "other_probe", new Dictionary<string, object?> { ["HasOOO"] = false, ["resnames"] = new List<object?> { "energy" } } );
+		util.PrecacheSound( "Buttons.snd17" );
 	}
 	public OtherProbe() { PrintName = "Atmospheric Probe"; }
 
 	// AddCSLuaFile("cl_init.lua")
 	// AddCSLuaFile("shared.lua")
 
-	// util.PrecacheSound("Buttons.snd17")
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 
 	// include('shared.lua')
 

@@ -23,14 +23,15 @@ public class BaseGravityControl : BaseSbEnvironment
 	static BaseGravityControl()
 	{
 		list.Set( "LSEntOverlayText", "base_gravity_control", new Dictionary<string, object?> { ["HasOOO"] = true, ["resnames"] = new List<object?> { "energy" } } );
+		util.PrecacheSound( "apc_engine_start" );
+		util.PrecacheSound( "apc_engine_stop" );
+		util.PrecacheSound( "common/warning.wav" );
 	}
 	public BaseGravityControl() { PrintName = "Gravity Regulator"; }
 
 	// AddCSLuaFile("cl_init.lua")
 	// AddCSLuaFile("shared.lua")
-	// util.PrecacheSound("apc_engine_start")
-	// util.PrecacheSound("apc_engine_stop")
-	// util.PrecacheSound("common/warning.wav")
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 
 	// include('shared.lua')
 	const double Energy_Increment = 25;

@@ -23,13 +23,14 @@ public class OtherSpotlight : BaseRd3Entity
 	static OtherSpotlight()
 	{
 		list.Set( "LSEntOverlayText", "other_spotlight", new Dictionary<string, object?> { ["HasOOO"] = true, ["resnames"] = new List<object?> { "energy" } } );
+		util.PrecacheSound( "Buttons.snd17" );
 	}
 	public OtherSpotlight() { PrintName = "Life Support SpotLight"; }
 
 	// AddCSLuaFile("cl_init.lua")
 	// AddCSLuaFile("shared.lua")
 
-	// util.PrecacheSound("Buttons.snd17")
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 
 	// include('shared.lua')
 

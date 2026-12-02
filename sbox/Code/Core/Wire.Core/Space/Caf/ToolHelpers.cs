@@ -512,9 +512,9 @@ public static class CAFTool
 		if ( te == null || !te.HasMethod( "Repair" ) ) // trace.Entity.Repair == nil
 		{
 			// self:GetOwner():SendLua("GAMEMODE:AddNotify('Object cannot be repaired!', NOTIFY_GENERIC, 7); surface.PlaySound(\"ambient/water/drip"..math.random(1, 4)..".wav\")")
-			// GAP: SendLua is the host's notification (IToolEnv.Notify); the drip sound is picked here as the Lua does
-			math.random( 1, 4 );
+			// GAP: SendLua is the host's notification (IToolEnv.Notify); the sound is the client's surface.PlaySound of the shim
 			self.Env.Notify( "Object cannot be repaired!", 0 /* NOTIFY_GENERIC */, 7 );
+			Wire.Gmod.surface.PlaySound( "ambient/water/drip" + math.random( 1, 4 ) + ".wav" );
 			return false;
 		}
 		te.Call( "Repair" );

@@ -22,12 +22,13 @@ public class OtherDispenser : BaseRd3Entity
 	static OtherDispenser()
 	{
 		list.Set( "LSEntOverlayText", "other_dispenser", new Dictionary<string, object?> { ["resnames"] = new List<object?> { "oxygen", "energy", "water", "nitrogen" } } );
+		util.PrecacheSound( "ambient.steam01" );
 	}
 	public OtherDispenser() { PrintName = "Suit Dispenser"; }
 
 	// AddCSLuaFile( "cl_init.lua" )
 	// AddCSLuaFile( "shared.lua" )
-	// util.PrecacheSound( "ambient.steam01" )
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 
 	// include('shared.lua')
 

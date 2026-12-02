@@ -22,13 +22,14 @@ public class GeneratorGas : BaseRd3Entity
 	static GeneratorGas()
 	{
 		list.Set( "LSEntOverlayText", "generator_gas", new Dictionary<string, object?> { ["HasOOO"] = true, ["resnames"] = new List<object?> { "energy" } } );
+		util.PrecacheSound( "Airboat_engine_idle" );
+		util.PrecacheSound( "Airboat_engine_stop" );
+		util.PrecacheSound( "apc_engine_start" );
 	}
 	public GeneratorGas() { PrintName = "Gas Compressor"; }
 
 	// AddCSLuaFile("cl_init.lua") AddCSLuaFile("shared.lua")
-	// util.PrecacheSound("Airboat_engine_idle")
-	// util.PrecacheSound("Airboat_engine_stop")
-	// util.PrecacheSound("apc_engine_start")
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 	// include('shared.lua')
 	const double Pressure_Increment = 80;
 	const double Energy_Increment = 10;

@@ -22,12 +22,13 @@ public class GeneratorLiquidHvywater : BaseRd3Entity
 	static GeneratorLiquidHvywater()
 	{
 		list.Set( "LSEntOverlayText", "generator_liquid_hvywater", new Dictionary<string, object?> { ["HasOOO"] = true, ["resnames"] = new List<object?> { "energy", "water" }, ["genresnames"] = new List<object?> { "heavy water" } } );
+		util.PrecacheSound( "apc_engine_start" );
+		util.PrecacheSound( "apc_engine_stop" );
 	}
 	public GeneratorLiquidHvywater() { PrintName = "Heavy Water Electrolyzer"; }
 
 	// AddCSLuaFile("cl_init.lua") AddCSLuaFile("shared.lua")
-	// util.PrecacheSound("apc_engine_start")
-	// util.PrecacheSound("apc_engine_stop")
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 	// include('shared.lua')
 	const double Energy_Increment = 200; //320
 	const double Water_Increment = 400; //640

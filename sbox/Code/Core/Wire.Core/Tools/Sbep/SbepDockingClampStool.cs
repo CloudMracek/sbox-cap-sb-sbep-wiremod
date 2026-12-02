@@ -84,8 +84,14 @@ public sealed class SbepDockingClampTool : SbepTool
 	{
 		UndoCreate( "SBEP Docking Clamp" );
 		UndoAddEntity( ent );
-		// if DockEnt.Doors then for _,door in ipairs( DockEnt.Doors ) do undo.AddEntity( door ) end end
-		// GAP: the doors are entities of the shim without an engine entity, the undo list holds the clamp.
+		if ( DockEnt.Doors != null )
+		{
+			foreach ( var door in DockEnt.Doors ) // ipairs
+			{
+				if ( door == null ) break;
+				UndoAddEntity( door ); // a door is an entity of the shim (no engine entity): the undo library of the shim removes it
+			}
+		}
 		UndoSetPlayer( ply );
 		UndoFinish();
 	}

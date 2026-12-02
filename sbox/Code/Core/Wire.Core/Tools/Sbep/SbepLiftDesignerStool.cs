@@ -15,12 +15,18 @@ using Entity = Wire.Gmod.Entity;
 
 namespace Wire.Tools;
 
+/// <summary>SBEPDoc.OpenPage(category, page) of the SBEP help browser.</summary>
+public interface ISbepDoc { void OpenPage( string category, string page ); }
+
 /// <summary>
 /// sources/spacebuild_sbep lua/weapons/gmod_tool/stools/sbep_lift_designer.lua: the lift system designer. The left click starts a sbep_elev_system, the
 /// menu (CreateSBEPLiftDesignerMenu, the camera of the CalcView hook, the net messages of the server) builds it through the SBEP_Lift*_ser console commands.
 /// </summary>
 public sealed class SbepLiftDesignerTool : SbepTool
 {
+	/// <summary>The global SBEPDoc (the SBEP help browser): never assigned in the sources, so it stays nil.</summary>
+	public static ISbepDoc? SBEPDoc = null;
+
 	public override string ToolName => "sbep_lift_designer";
 
 	static readonly Dictionary<string, object?>[] BMT_ = Array.Empty<Dictionary<string, object?>>();
@@ -898,7 +904,7 @@ public sealed class SbepLiftDesignerTool : SbepTool
 	}
 	// concommand.Add( "SBEP_LiftDeletePart_ser" , SBEP_LiftDeletePart ): in Ensure
 
-	/// <summary>function MakeLift( Player, Data ): ents.Create( Data.Class ), duplicator.DoGeneric / DoGenericPhysics are the engine layer's (GAP, as for the other dupe makers).</summary>
+	/// <summary>function MakeLift( Player, Data ): ents.Create( Data.Class ).</summary>
 	public static Entity MakeLift( Entity Player, Dictionary<string, object?> Data )
 	{
 		var ent = ents.Create( (string)Data["Class"]! );
@@ -1092,6 +1098,16 @@ public sealed class SbepLiftDesignerTool : SbepTool
 		};
 		panel.AddItem( ResetButton );
 
-		// if SBEPDoc then ... SBEPDoc.OpenPage( "Construction" , "Lift Systems.txt" ) ... end: SBEPDoc is the help browser of the addon's client (not ported), nil here
+		// SBEPDoc is a global that no file of the SBEP source defines (checked with grep over sources/): nil, so the block is skipped as in the Lua
+		if ( SBEPDoc != null )
+		{
+			var HelpB = vgui.Create( "DButton" );
+			HelpB.DoClick = _ =>
+			{
+				SBEPDoc.OpenPage( "Construction", "Lift Systems.txt" );
+			};
+			HelpB.SetText( "Lift Designer Help Page" );
+			panel.AddItem( HelpB );
+		}
 	}
 }

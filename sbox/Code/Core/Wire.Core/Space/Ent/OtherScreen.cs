@@ -30,7 +30,11 @@ public partial class OtherScreen : BaseRd3Entity
 	// util.AddNetworkString( "LS_Open_Screen_Menu" )
 	// util.AddNetworkString( "LS_Add_ScreenResource" )
 	// util.AddNetworkString( "LS_Remove_ScreenResource" )
-	// util.PrecacheSound( "Buttons.snd17" )
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
+	static OtherScreen()
+	{
+		util.PrecacheSound( "Buttons.snd17" );
+	}
 
 	// include('shared.lua')
 

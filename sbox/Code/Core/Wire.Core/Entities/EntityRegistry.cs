@@ -64,9 +64,6 @@ public static class EntityRegistry
 		Add( w => new WireRadio( w ) );
 		Add( w => new WireTwoWayRadio( w ) );
 		Add( w => new WireWeight( w ) );
-		Add( w => new WireGps( w ) );
-		Add( w => new WireSpeedometer( w ) );
-		Add( w => new WireGyroscope( w ) );
 		Add( w => new WireSpawner( w ) );
 		Add( w => new WireRanger( w ) );
 		Add( w => new WireCdDisk( w ) );
@@ -281,6 +278,7 @@ public static class EntityRegistry
 		Add( w => new CapWraithsGrenade( w ) );
 		Add( w => new CapZpmMk3( w ) );
 		Add( w => new CapZpmhub( w ) );
+		foreach ( var n in WireEntHost.ClassNames ) Add( n, w => new WireEntDevice( w, n ) ); // lua/entities/gmod_wire_*.lua translated on BaseWireEntity
 		foreach ( var n in Wire.Space.SbEntities.ClassNames ) Add( n, w => new Wire.Space.SpaceDevice( w, n ) );
 	}
 

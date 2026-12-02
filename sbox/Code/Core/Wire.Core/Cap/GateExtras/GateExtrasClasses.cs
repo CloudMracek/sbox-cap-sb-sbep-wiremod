@@ -21,6 +21,7 @@ public static class GateExtrasClasses
 		// lua/stargate/server/convars.lua: CreateConVar("CAP_"..val[2].."_max", val[3]) for {"KINO Dispenser", "dispenser", 1} and {"Destiny Console", "destcon", 5}
 		Gmod.Gmod.CreateConVar( "CAP_dispenser_max", "1" );
 		Gmod.Gmod.CreateConVar( "CAP_destcon_max", "5" );
+		Wire.Cap.Protection.Load( w ); // lua/stargate/shared/protection.lua
 		w.Register( "gmod_light", () => new GmodLight() );
 		w.Register( "floorchevron", () => new FloorchevronEntity() );
 		BrazierEntity.Register( w );

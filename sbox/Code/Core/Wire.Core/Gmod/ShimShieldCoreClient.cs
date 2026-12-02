@@ -17,7 +17,8 @@ public partial class Panel
 	public string Class = "";
 	public Panel? Parent;
 	public readonly List<Panel> Children = new();
-	public double X, Y, W, H;
+	/// <summary>The bounds; a new panel is 64x24 at 0, 0 (vgui_controls Panel::Panel calls Init(0, 0, 64, 24), Source SDK 2013 src/vgui2/vgui_controls/Panel.cpp).</summary>
+	public double X, Y, W = 64, H = 24;
 	public string Text = "", Title = "", ToolTip = "";
 	public double Min, Max, Value;
 	public int Decimals;
@@ -77,6 +78,13 @@ public partial class Panel
 		else vgui.RemoveRoot( this );
 		Parent = p;
 		p.Children.Add( this );
+		if ( !Popup )
+		{
+			// most of the time KBInput == parents kbinput (vgui_controls Panel::SetParent, Source SDK 2013: a child that is not a popup takes the
+			// keyboard and mouse input state of its new parent; GMod's vgui derives from it, not confirmed in GMod itself)
+			if ( p.KeyboardInput != KeyboardInput ) SetKeyboardInputEnabled( p.KeyboardInput );
+			if ( p.MouseInput != MouseInput ) SetMouseInputEnabled( p.MouseInput );
+		}
 		if ( p.initDone ) p.OnChildAdded( this );
 	}
 	public virtual void SetText( string t ) => Text = t;

@@ -206,7 +206,12 @@ public sealed partial class PhysObj
 
 public static partial class Gmod
 {
-	public const bool SERVER = true, CLIENT = false;
+	/// <summary>
+	/// The realm globals SERVER / CLIENT: GMod runs the same file in both realms and each realm sees its own pair. Here the realm is the world the code
+	/// runs in (a world with <see cref="GmodWorld.IsClient"/>, the client world of GateClient, is CLIENT; any other world, or none, is SERVER).
+	/// </summary>
+	public static bool CLIENT => GmodWorld.CurrentOrNull?.IsClient ?? false;
+	public static bool SERVER => !CLIENT;
 	/// <summary>VectorRand(): a random unit vector.</summary>
 	public static Vec3 VectorRand()
 	{

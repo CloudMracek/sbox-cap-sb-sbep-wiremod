@@ -191,12 +191,36 @@ public static partial class surface
 	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Dictionary<string, object?>> Fonts = new();
 	public static string CurrentFont = "";
 	public static (double X, double Y) TextPos;
+	/// <summary>GMod makes its own fonts (garrysmod/lua/derma/init.lua: DermaDefault, DermaDefaultBold, DermaLarge) before any addon's Lua runs.</summary>
+	static surface() => DermaInitLua.CreateFonts();
 	public static void CreateFont( string name, Dictionary<string, object?> font ) => Fonts[name] = font;
-	/// <summary>surface.GetTextSize(text): GAP, the engine layer measures; the font's "size" is the height and about half of it the advance of a glyph.</summary>
+	/// <summary>A number field of a font table (the Lua passes ints and floats alike): null when the table has none.</summary>
+	public static double? FontNumber( Dictionary<string, object?>? font, string key )
+		=> font != null && font.TryGetValue( key, out var v ) && v is IConvertible c && v is not string && v is not bool ? c.ToDouble( System.Globalization.CultureInfo.InvariantCulture ) : null;
+	/// <summary>A bool field of a font table (italic, underline, strikeout, shadow, additive, antialias ...): nil and false are false.</summary>
+	public static bool FontFlag( Dictionary<string, object?>? font, string key ) => font != null && font.TryGetValue( key, out var v ) && v is true;
+	/// <summary>
+	/// The engine layer's text measurement: (family, size, weight, italic, text) to the width and height in pixels. GAP: Source rasterises the font
+	/// itself (ISurface::GetTextSize); the engine layer measures with the S&amp;box font of the same family name. Null outside the engine (tests).
+	/// </summary>
+	[ThreadStatic] public static Func<string, double, double, bool, string, (double W, double H)>? TextSizeProvider;
+	/// <summary>
+	/// surface.GetTextSize(text) in the current font (surface.SetFont): whole pixels as ISurface answers them. The width is measured by the engine layer
+	/// (<see cref="TextSizeProvider"/>); without one, GAP: half the size per character. The height is the font's size per line (UNCONFIRMED: that
+	/// Source's font tall equals the CreateFont size; vgui_surfacelib is not in the public SDK 2013).
+	/// </summary>
 	public static (double W, double H) GetTextSize( string text )
 	{
-		var size = Fonts.TryGetValue( CurrentFont, out var f ) && f.TryGetValue( "size", out var s ) && s is double d ? d : 16;
-		return (text.Length * size * 0.5, size);
+		Fonts.TryGetValue( CurrentFont, out var f );
+		var size = FontNumber( f, "size" ) ?? 16;
+		var lines = 1 + text.Count( ch => ch == '\n' );
+		if ( TextSizeProvider is { } measure )
+		{
+			var family = f != null && f.TryGetValue( "font", out var fam ) && fam is string s ? s : "Tahoma";
+			var (w, _) = measure( family, size, FontNumber( f, "weight" ) ?? 500, FontFlag( f, "italic" ), text );
+			return (Math.Ceiling( w ), size * lines);
+		}
+		return (text.Length * size * 0.5, size * lines);
 	}
 	public static void SetTextPos( double x, double y ) => TextPos = (x, y);
 	public static void DrawText( string text ) => ClientDraw.Log( $"surface.DrawText({text},{TextPos.X},{TextPos.Y})" );

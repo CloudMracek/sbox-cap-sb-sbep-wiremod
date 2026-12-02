@@ -92,11 +92,17 @@ public static class ToolManifest
 	{
 		// GAP: the stool files read the globals of CAF (CAF.GetLangVar) while they are loaded, and the tool registry loads them before any world exists:
 		// a world made for the load stands in then (the language strings are the defaults of CAF, the same in every world).
-		var scratch = GmodWorld.CurrentOrNull == null;
-		if ( scratch ) GmodWorld.For( new Wire.WireWorld() ).Enter();
-		try { return Load1( s_toolmode ); }
-		finally { if ( scratch ) GmodWorld.Leave(); }
+		// GAP: tool_manifest.lua runs once in one Lua state, so the global TOOL (CAFToolSetup.TOOL, open .. close) is never shared. Here every
+		// world (and every test thread) loads its own tools, so one load at a time keeps that global its own.
+		lock ( loading )
+		{
+			var scratch = GmodWorld.CurrentOrNull == null;
+			if ( scratch ) GmodWorld.For( new Wire.WireWorld() ).Enter();
+			try { return Load1( s_toolmode ); }
+			finally { if ( scratch ) GmodWorld.Leave(); }
+		}
 	}
+	static readonly object loading = new();
 
 	static CafToolObj Load1( string s_toolmode )
 	{

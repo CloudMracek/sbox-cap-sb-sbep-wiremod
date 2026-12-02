@@ -143,9 +143,9 @@ public static partial class gui
 
 public static partial class Gmod
 {
-	static readonly Stopwatch sysClock = Stopwatch.StartNew();
-	/// <summary>SysTime(): seconds of real time.</summary>
-	public static double SysTime() => sysClock.Elapsed.TotalSeconds;
+	/// <summary>SysTime(): seconds of real time. GMod has one SysTime for the whole Lua state, so the panels read the clock of the world
+	/// (WireWorld.SysTime, the one E2's systime() reads); outside a world the same clock.</summary>
+	public static double SysTime() => GmodWorld.CurrentOrNull is { } w ? w.Wire.SysTime() : Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
 	/// <summary>RealTime(): the real time of the frame. GAP: the shim has no frame clock of real time; it is SysTime().</summary>
 	public static double RealTime() => SysTime();
 	/// <summary>IsValid(panel): the panel is not nil and not removed.</summary>

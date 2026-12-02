@@ -257,4 +257,6 @@ public static partial class system
 {
 	/// <summary>system.IsWindows(): GAP, the font metrics the Lua picks by platform; S&box clients run on Windows.</summary>
 	public static bool IsWindows() => true;
+	/// <summary>system.IsLinux(): false, for the reason of <see cref="IsWindows"/> (derma/init.lua picks the DejaVu Sans fonts on Linux).</summary>
+	public static bool IsLinux() => false;
 }

@@ -62,9 +62,9 @@ public partial class Panel
 	public virtual void OnCursorEntered() { }
 	public virtual void OnCursorExited() { }
 	/// <summary>PANEL:OnCursorMoved(x, y): the cursor moved; x, y are local to the panel (VguiEngine.Frame sends it to the captured or hovered panel).</summary>
-	public virtual void OnCursorMoved( double x, double y ) { }
+	public virtual void OnCursorMoved( double x, double y ) => OnCursorMovedHook?.Invoke( this, x, y );
 	/// <summary>PANEL:OnMouseWheeled(delta): +1 a notch up, -1 down. Not true: the wheel goes on to the parent (VguiEngine.MouseWheeled).</summary>
-	public virtual bool OnMouseWheeled( double delta ) => false;
+	public virtual bool OnMouseWheeled( double delta ) => OnMouseWheeledHook?.Invoke( this, delta ) ?? false;
 	/// <summary>PANEL:OnChildAdded(child): a panel was parented to this one (Panel:SetParent).</summary>
 	public virtual void OnChildAdded( Panel child ) { }
 	/// <summary>vgui.Create ran the panel's Init: from now on a child added hears OnChildAdded (see SetParent).</summary>

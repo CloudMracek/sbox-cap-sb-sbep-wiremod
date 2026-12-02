@@ -150,6 +150,7 @@ public partial class Panel
 	/// <summary>self:OnMouseReleased(mcode): the instance's replacement when a script set one, PANEL:OnMouseReleased otherwise.</summary>
 	public void CallOnMouseReleased( int mcode )
 	{
+		if ( OnMouseReleasedHook != null ) { OnMouseReleasedHook( this, mcode ); return; }
 		if ( OnMouseReleasedFn != null ) { OnMouseReleasedFn(); return; }
 		OnMouseReleased( mcode );
 	}

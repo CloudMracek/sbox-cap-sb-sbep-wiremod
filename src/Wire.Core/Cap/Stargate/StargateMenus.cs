@@ -117,6 +117,7 @@ public static class StargateMenus
 	public static void Load()
 	{
 		DMultiChoice.Register(); // lua/vgui/dmultichoice.lua, loaded by GMod's vgui folder
+		DOldNumSlider.Register(); // lua/vgui/doldnumslider.lua
 		StargateVguiInit.Load();
 
 		net.Receive( "RefreshGateList", StarGateRefreshList );

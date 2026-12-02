@@ -28,6 +28,8 @@ public sealed class ConVar
 	public int GetInt() => int.TryParse( value, out var i ) ? i : 0;
 	public double GetFloat() => double.TryParse( value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d ) ? d : 0;
 	public string GetString() => value;
+	/// <summary>ConVar:SetFloat(v): the value as the string Lua makes of the number.</summary>
+	public void SetFloat( double v ) => SetString( Wire.Gates.G.Tostr( v ) );
 	public void SetString( string v ) { var old = value; value = v; foreach ( var cb in ChangeCallbacks.ToArray() ) cb( this, old, v ); }
 	/// <summary>cvars.AddChangeCallback(name, fn): fn(convar, oldValue, newValue) when the value is set.</summary>
 	public readonly List<Action<ConVar, string, string>> ChangeCallbacks = new();

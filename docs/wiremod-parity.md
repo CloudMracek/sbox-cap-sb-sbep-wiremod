@@ -252,7 +252,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | wire/gates/vector.lua | 718 | Gates/VectorGates.cs | by-reading |
 | wire/gpulib.lua | 869 | - | missing |
 | wire/server/debuggerlib.lua | 161 | Wiremod/Debuggerlib.cs | translated whole (WireLib.Debugger.formatPort with its __index default, registerDebuggerFormat; loaded by WireLoad after wirelib; formatPort.BONE is nil at load as in GMod, e2_tostring_bone is a world global nil until core/bone.lua is translated; the debugger stool still formats through its own copies in Tools/WireDebuggerHud.cs and Tools/GroupEWire.cs until wire_debugger.lua is translated) |
-| wire/server/wire_map_interface.lua | 63 | Entities/MapInterface.cs | by-reading |
+| wire/server/wire_map_interface.lua | 63 | Wiremod/WireMapInterface.cs | translated whole (WireMapInterfaceValidateId, the WireMapInterfaceLookup table with add/remove/getBy*, set by WireLoad, read by wirelib's ApplyDupeInfo lookup; the Lua remove() leaves entsBySpawnID in place, kept; Entity:RemoveCallOnRemove added to the shim; nothing calls add until entities/info_wiremapinterface is translated, its C# Entities/MapInterface.cs is on the typed layer) |
 | wire/sh_modelplug.lua | 71 | Wiremod/ShModelplug.cs | translated whole (ModelPlug.ListAddModels/ListAddGenerics, the Wire_Socket_Models list, hook ModelPlugLuaRefresh; loaded first by WireLoad; the plug/socket entity and both tools read the list through WireSocketModels instead of their three hand copies; Menu/ModelMap.cs is the engine model resolver, not this file) |
 | wire/stools/7seg.lua | 112 | Tools/GroupATools1.cs | by-reading |
 | wire/stools/addressbus.lua | 72 | Tools/GroupATools1.cs | by-reading |

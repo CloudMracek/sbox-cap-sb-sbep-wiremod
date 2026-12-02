@@ -23,7 +23,7 @@ public sealed partial class GmodWorld
 	internal (double Version, string VersionString)? WireLibVersion;
 	/// <summary>uniqueSoundsTbl / uniqueFontsTbl of wirelib.lua: per SteamID the unique paths ([1] is the count).</summary>
 	internal readonly Dictionary<string, Dictionary<object, object?>> WireLibUniqueSounds = new(), WireLibUniqueFonts = new();
-	/// <summary>WireLib.WireMapInterfaceLookup (wire_map_interface.lua): nil until that file is translated.</summary>
+	/// <summary>WireLib.WireMapInterfaceLookup (wire/server/wire_map_interface.lua): nil until that file is loaded.</summary>
 	internal WireLib.WireMapInterfaceLookupTable? WireMapInterfaceLookup;
 	/// <summary>The global ENT of the entity file being loaded (nil outside of one).</summary>
 	public Dictionary<string, object?>? ENT;

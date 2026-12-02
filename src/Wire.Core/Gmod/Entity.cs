@@ -99,6 +99,8 @@ public partial class Entity
 	readonly List<(string Name, Action<Entity> Fn)> onRemove = new();
 	/// <summary>Entity:CallOnRemove(name, fn, ...): fn(ent) runs when the entity is removed; the same name replaces the callback (the extra arguments of Lua are closed over by the lambda).</summary>
 	public void CallOnRemove( string name, Action<Entity> fn ) { onRemove.RemoveAll( c => c.Name == name ); onRemove.Add( (name, fn) ); }
+	/// <summary>Entity:RemoveCallOnRemove(name).</summary>
+	public void RemoveCallOnRemove( string name ) => onRemove.RemoveAll( c => c.Name == name );
 	/// <summary>Entity:DeleteOnRemove(ent).</summary>
 	public void DeleteOnRemove( Entity e ) => deleteOnRemove.Add( e );
 

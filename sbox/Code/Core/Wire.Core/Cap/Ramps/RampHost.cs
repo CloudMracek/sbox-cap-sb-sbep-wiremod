@@ -66,7 +66,7 @@ public sealed class RampHost
 	{
 		if ( Of( d ) is not { } e ) return false;
 		gw.Enter();
-		e.TriggerInput( name, value );
+		WireLib.TriggerInput( e, name, value ); // the wire layer sets the port's Value, then ENT:TriggerInput
 		return true;
 	}
 

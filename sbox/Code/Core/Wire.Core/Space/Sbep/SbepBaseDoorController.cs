@@ -60,8 +60,6 @@ public partial class SbepBaseDoorController : Entity
 	public List<object?>? DT;
 	public List<object?>? SBEPWireInputs;
 	public List<object?>? SBEPWireOutputs;
-	/// <summary>self.Inputs and self.Outputs: what Wire_CreateInputs and Wire_CreateOutputs return.</summary>
-	public List<Dictionary<string, object?>>? Inputs, Outputs;
 	/// <summary>self.Skin: the skin the doors take (set by Think).</summary>
 	public double? Skin;
 

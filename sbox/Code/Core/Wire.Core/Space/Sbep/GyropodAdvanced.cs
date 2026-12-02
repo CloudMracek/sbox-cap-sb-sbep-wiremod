@@ -204,7 +204,6 @@ public partial class GyropodAdvanced : Entity
 		VertAbs = 0;
 	}
 
-	public List<Dictionary<string, object?>>? Inputs, Outputs;
 
 	/// <summary>`value ~= 0`</summary>
 	static bool NZ( object? value ) => !(value is double or int && N( value ) == 0);

@@ -69,7 +69,7 @@ public sealed class SwepHost
 	{
 		if ( ComputerOf( d ) is not { } ic ) return false;
 		gw.Enter();
-		ic.TriggerInput( name, value );
+		WireLib.TriggerInput( ic, name, value ); // the wire layer sets the port's Value, then ENT:TriggerInput
 		return true;
 	}
 

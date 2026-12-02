@@ -95,13 +95,13 @@ public sealed class TransportHost
 			var a = NodeOf( d );
 			if ( a == null || !atlInputs.Contains( name ) ) return false;
 			if ( name == "Destination" ) d.AtlDest = value as string ?? "";
-			a.TriggerInput( name, value );
+			WireLib.TriggerInput( a, name, value ); // the wire layer sets the port's Value, then ENT:TriggerInput
 			d.Busy = a.Busy; d.OpenFlag = a.IsDoorsOpen();
 			return true;
 		}
 		var t = AsgardOf( d );
 		if ( t == null || !asgardInputs.Contains( name ) ) return false;
-		t.TriggerInput( name, value );
+		WireLib.TriggerInput( t, name, value ); // the wire layer sets the port's Value, then ENT:TriggerInput
 		return true;
 	}
 

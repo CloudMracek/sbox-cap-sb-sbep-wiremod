@@ -220,8 +220,6 @@ public partial class RdPump : Entity
 	/// <summary>self.Shield (CDS)</summary>
 	public Entity? Shield;
 	public string? WireDebugName;
-	public List<Dictionary<string, object?>>? Inputs;
-	public List<Dictionary<string, object?>>? Outputs;
 
 	/// <summary>CAF.GetAddon("Resource Distribution")</summary>
 	RD RDAddon => (RD)CAF2.Of( World.Wire ).GetAddon( "Resource Distribution" )!;
@@ -252,7 +250,7 @@ public partial class RdPump : Entity
 		}
 		else
 		{
-			Inputs = new() { new() { ["Name"] = "On" }, new() { ["Name"] = "Disconnect" }, new() { ["Name"] = "ConnectID" }, new() { ["Name"] = "Connect" } };
+			this["Inputs"] = new List<object?> { new Dictionary<string, object?> { ["Name"] = "On" }, new Dictionary<string, object?> { ["Name"] = "Disconnect" }, new Dictionary<string, object?> { ["Name"] = "ConnectID" }, new Dictionary<string, object?> { ["Name"] = "Connect" } };
 		}
 		SetNetworkedString( "name", "test" );
 		SetPumpName( "Pump_" + EntIndex().ToString() );

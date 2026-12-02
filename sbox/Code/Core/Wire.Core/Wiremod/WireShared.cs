@@ -650,6 +650,7 @@ public static partial class WireLib
 			}
 			SendPortInfo( Sh.WirePortQueue, eid, PORT_TYPE_INPUT, inputs );
 		}
+		MirrorPorts( ent, inputs, false );
 	}
 
 	public static void _SetOutputs( Entity ent )
@@ -669,6 +670,28 @@ public static partial class WireLib
 			}
 			SendPortInfo( Sh.WirePortQueue, eid, PORT_TYPE_OUTPUT, outputs );
 		}
+		MirrorPorts( ent, outputs, true );
+	}
+
+	/// <summary>
+	/// Engine layer, no Lua: the ports of a shim entity stand on the engine device of the entity, whose wire links are still the typed ones of
+	/// WireLib.cs until the wire entities are migrated (docs/wiremod-parity.md staging note). The port specs ("Name [TYPE]", Num order) go to
+	/// Entity.WireInputNames / WireOutputNames and the hosts adjust the device's ports (GmodWorld.OnWirePorts); adjust keeps the links of ports that stay.
+	/// </summary>
+	static void MirrorPorts( Entity ent, Dictionary<string, object?>? ports, bool outputs )
+	{
+		var names = new List<string>();
+		if ( ports != null )
+		{
+			foreach ( var (Name, CurPortO) in pairs_sortvalues( ports, PortComparator ) )
+			{
+				var CurPort = (Dictionary<string, object?>)CurPortO!;
+				var tp = (string?)CurPort["Type"];
+				names.Add( tp == null || tp == "NORMAL" ? Name : Name + " [" + tp + "]" );
+			}
+		}
+		if ( outputs ) ent.WireOutputNames = names; else ent.WireInputNames = names;
+		ent.World?.RaiseWirePorts( ent, outputs, true );
 	}
 
 	public static void _SetLink( Dictionary<string, object?> input )

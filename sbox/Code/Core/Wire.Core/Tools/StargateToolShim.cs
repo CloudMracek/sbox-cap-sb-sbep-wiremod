@@ -146,14 +146,6 @@ public static class StargateToolShim
 		return d;
 	}
 
-	/// <summary>WireLib.BuildDupeInfo(ent). GAP: the wire dupe info of a plain engine entity is the wire layer's; none here.</summary>
-	public static object? BuildDupeInfo( Entity ent ) => null;
-	/// <summary>WireLib.ApplyDupeInfo(ply, ent, info, GetEntByID). GAP: see <see cref="BuildDupeInfo"/>.</summary>
-	public static void ApplyDupeInfo( Entity? ply, Entity ent, object? info, Func<int, Entity?> getEntById ) { }
-	/// <summary>WireLib.AdjustSpecialInputs(ent, names, types, descs): the entity's inputs become names.</summary>
-	public static void AdjustSpecialInputs( Entity ent, List<string> names, List<string?> types, List<string?> descs ) => ent.WireInputNames = names;
-	/// <summary>WireLib.AdjustSpecialOutputs(ent, names, types, descs).</summary>
-	public static void AdjustSpecialOutputs( Entity ent, List<string> names, List<string?> types, List<string?> descs ) => ent.WireOutputNames = names;
 }
 
 /// <summary>

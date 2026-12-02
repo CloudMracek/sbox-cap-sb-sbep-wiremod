@@ -67,7 +67,7 @@ public sealed class AsuranHost
 		if ( Of( d ) is not { } sat ) return false;
 		gw.Enter();
 		if ( name == "Entity" ) value = value is WireEntityRef { Target: IGameEntity ge } ? gw.Wrap( ge ) : value is IGameEntity g2 ? gw.Wrap( g2 ) : null;
-		sat.TriggerInput( name, value );
+		WireLib.TriggerInput( sat, name, value ); // the wire layer sets the port's Value, then ENT:TriggerInput
 		return true;
 	}
 

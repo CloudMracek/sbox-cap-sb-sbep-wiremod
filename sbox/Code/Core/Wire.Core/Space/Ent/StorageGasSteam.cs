@@ -46,7 +46,7 @@ public class StorageGasSteam : BaseRd3Entity
 		}
 		else
 		{
-			Inputs = new() { new() { ["Name"] = "Vent" } };
+			this["Inputs"] = new List<object?> { new Dictionary<string, object?> { ["Name"] = "Vent" } };
 		}
 		custom["masschangeoverride"] = true; // self.caf.custom.masschangeoverride
 	}

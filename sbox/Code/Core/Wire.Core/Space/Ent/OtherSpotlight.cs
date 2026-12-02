@@ -56,7 +56,7 @@ public class OtherSpotlight : BaseRd3Entity
 		}
 		else
 		{
-			Inputs = new() { new() { ["Name"] = "On" } };
+			this["Inputs"] = new List<object?> { new Dictionary<string, object?> { ["Name"] = "On" } };
 		}
 	}
 

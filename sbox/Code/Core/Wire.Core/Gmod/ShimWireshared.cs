@@ -296,7 +296,8 @@ public sealed partial class GmodWorld
 public partial class Entity
 {
 	/// <summary>`self.Name` is a function (the check before ent:Name(...) in `if self.Retransmit then`): a delegate in the table; the classes that override Call by name override this too.</summary>
-	public virtual bool Has( string name ) => Tbl.TryGetValue( name, out var f ) && f is Delegate;
+	/// <remarks>"TriggerInput" is always there: every shim entity has the virtual <see cref="Entity.TriggerInput(string, object?)"/> (empty unless the class defines ENT:TriggerInput), so WireLib.TriggerInput calls it.</remarks>
+	public virtual bool Has( string name ) => (Tbl.TryGetValue( name, out var f ) && f is Delegate) || name == "TriggerInput";
 }
 
 /// <summary>file.Open(path, "r", "GAME") / file.Time(path, "GAME") of the engine layer. GAP: the shim has no game files; absent until the engine layer sets them.</summary>

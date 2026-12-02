@@ -103,8 +103,6 @@ public partial class SbepElevSystem : Entity
 	public Vec3 ShaftDirectionVector, CurrentElevPos;
 	public Ang CurrentElevAng;
 	public List<object?>? SBEP_WireInputsTable;
-	/// <summary>self.Inputs and self.Outputs: what Wire_CreateInputs and WireLib.CreateOutputs return.</summary>
-	public List<Dictionary<string, object?>>? Inputs, Outputs;
 
 	/// <summary>The Lua modulo: the result has the sign of the divisor.</summary>
 	static double Mod( double a, double b ) => a - Math.Floor( a / b ) * b;

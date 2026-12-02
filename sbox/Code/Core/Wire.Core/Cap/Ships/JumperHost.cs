@@ -62,7 +62,7 @@ public sealed class JumperHost
 	{
 		if ( Of( d ) is not { } o ) return false;
 		gw.Enter();
-		o.TriggerInput( name, value );
+		WireLib.TriggerInput( o, name, value ); // the wire layer sets the port's Value, then ENT:TriggerInput
 		return true;
 	}
 

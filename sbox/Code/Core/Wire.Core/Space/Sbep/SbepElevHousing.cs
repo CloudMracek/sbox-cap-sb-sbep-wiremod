@@ -116,8 +116,6 @@ public partial class SbepElevHousing : Entity
 	public SbepElevSystem? Cont;
 	/// <summary>self.PartData: the table of the part (HO, Pitch, Yaw, Roll, SD, WI, T, TC, TF, AT, Usable, model, ZUD, ZDD, PN, FN, FloorOffset, FloorDoorTable, Inv).</summary>
 	public Dictionary<string, object?> PartData = new();
-	/// <summary>self.Inputs: what Wire_CreateInputs and Wire_AdjustInputs return.</summary>
-	public List<Dictionary<string, object?>>? Inputs;
 
 	static double N( object? v ) => v is double d ? d : v is int i ? i : throw new InvalidOperationException( "attempt to perform arithmetic on a " + (v == null ? "nil" : v.GetType().Name) + " value" );
 	/// <summary>t.k as a number: the Lua error for nil.</summary>

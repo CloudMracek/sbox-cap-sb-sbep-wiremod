@@ -131,12 +131,6 @@ public static partial class constraint
 	}
 }
 
-public static partial class Gmod
-{
-	/// <summary>Wire_TriggerOutput(ent, name, value) of wire_rd: the output of the entity (a bool is 1 / 0).</summary>
-	public static void Wire_TriggerOutput( Entity e, string name, object? value ) => e.SetWire( name, value );
-}
-
 public sealed partial class GmodWorld
 {
 	/// <summary>util.Decal(name, start, end): (name, start, end).</summary>

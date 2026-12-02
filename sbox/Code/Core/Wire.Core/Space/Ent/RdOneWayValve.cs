@@ -51,8 +51,6 @@ public partial class RdOneWayValve : Entity
 	/// <summary>self.connected (.node1 and .node2)</summary>
 	public Dictionary<string, Entity?> connected = new();
 	public string? WireDebugName;
-	public List<Dictionary<string, object?>>? Inputs;
-	public List<Dictionary<string, object?>>? Outputs;
 	/// <summary>self.Shield (CDS)</summary>
 	public Entity? Shield;
 
@@ -85,7 +83,7 @@ public partial class RdOneWayValve : Entity
 		}
 		else
 		{
-			Inputs = new() { new() { ["Name"] = "Open" } };
+			this["Inputs"] = new List<object?> { new Dictionary<string, object?> { ["Name"] = "Open" } };
 		}
 	}
 

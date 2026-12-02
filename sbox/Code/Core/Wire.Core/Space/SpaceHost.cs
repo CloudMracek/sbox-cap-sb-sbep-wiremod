@@ -77,9 +77,8 @@ public sealed class SpaceHost
 	{
 		if ( EntityOf( d ) is not { } e ) return;
 		gw.Enter();
-		// function ent:TriggerInput(iname, value) set on the instance (autorun/inputs.lua) answers before the class method
-		if ( e.Tbl.GetValueOrDefault( "TriggerInput" ) is Delegate f ) { f.DynamicInvoke( e, name, value ); return; }
-		e.TriggerInput( name, value );
+		// the wire layer sets the port's Value, then ENT:TriggerInput (a function set on the instance, autorun/inputs.lua, answers before the class method)
+		WireLib.TriggerInput( e, name, value );
 	}
 
 	/// <summary>ENT:Use(ply).</summary>
@@ -140,8 +139,8 @@ public sealed class SpaceHost
 
 	void OnSetWire( Entity e, string name, object? value )
 	{
-		if ( !owners.TryGetValue( e, out var d ) || d.Outputs?.ContainsKey( name ) != true ) return;
-		if ( value is not (null or bool or IConvertible) ) { WireLib.TriggerOutput( d, name, value ); return; }
+		if ( !owners.TryGetValue( e, out var d ) || d.Outputs?.TryGetValue( name, out var port ) != true ) return;
+		if ( port!.Type != "NORMAL" || value is not (null or bool or IConvertible) ) { WireLib.TriggerOutput( d, name, value! ); return; }
 		WireLib.TriggerOutput( d, name, value is bool b ? ( b ? 1.0 : 0.0 ) : Convert.ToDouble( value ?? 0.0 ) );
 	}
 }

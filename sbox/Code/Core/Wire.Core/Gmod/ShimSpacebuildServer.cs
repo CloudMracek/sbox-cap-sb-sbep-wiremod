@@ -129,10 +129,6 @@ public sealed partial class TraceRes
 
 public static partial class Gmod
 {
-	/// <summary>Wire_Remove(ent): the wire layer's removal of the wire links of an entity. GAP: the entities that call it (the Spacebuild ones) have no wire ports of the shim.</summary>
-	public static void Wire_Remove( Entity ent ) { }
-	/// <summary>Wire_Restored(ent): the wire layer's restore after a save load. GAP: see <see cref="Wire_Remove"/>.</summary>
-	public static void Wire_Restored( Entity ent ) { }
 	/// <summary>CDS_ShieldImpact(pos): the effect of the Combat Damage System shield; a global of that addon (nil without it, so the Lua errors when it is reached). GAP: no CDS here.</summary>
 	public static void CDS_ShieldImpact( Vec3 pos ) => throw new InvalidOperationException( "attempt to call global 'CDS_ShieldImpact' (a nil value)" );
 }
@@ -145,44 +141,6 @@ public static partial class math
 	public static double fmod( double x, double y ) => x % y;
 	/// <summary>math.abs(x)</summary>
 	public static double abs( double x ) => Math.Abs( x );
-}
-
-public static partial class Gmod
-{
-	/// <summary>The type suffix of a wire port name ("Name [STRING]": the port is "Name").</summary>
-	static string WirePortName( string spec ) { var i = spec.IndexOf( " [", StringComparison.Ordinal ); return i < 0 ? spec : spec.Substring( 0, i ); }
-	/// <summary>Wire_CreateInputs(ent, names): the wire inputs of the entity; the table is the one the entity keeps as self.Inputs ({ Name = ... } per input).</summary>
-	public static List<Dictionary<string, object?>> Wire_CreateInputs( Entity ent, string[] names )
-	{
-		ent.WireInputNames.Clear(); // the ports replace the ones the entity had
-		ent.CreateWireInputs( names );
-		ent.World?.RaiseWirePorts( ent, false, false );
-		return names.Select( n => new Dictionary<string, object?> { ["Name"] = WirePortName( n ) } ).ToList();
-	}
-	/// <summary>Wire_AdjustInputs(ent, names): the inputs of the entity become the names (ports that stay keep their links).</summary>
-	public static List<Dictionary<string, object?>> Wire_AdjustInputs( Entity ent, IEnumerable<string> names )
-	{
-		var arr = names.ToArray();
-		ent.WireInputNames.Clear();
-		ent.CreateWireInputs( arr );
-		ent.World?.RaiseWirePorts( ent, false, true );
-		return arr.Select( n => new Dictionary<string, object?> { ["Name"] = WirePortName( n ) } ).ToList();
-	}
-	/// <summary>Wire_AdjustOutputs(ent, names).</summary>
-	public static void Wire_AdjustOutputs( Entity ent, IEnumerable<string> names )
-	{
-		ent.WireOutputNames.Clear();
-		ent.CreateWireOutputs( names.ToArray() );
-		ent.World?.RaiseWirePorts( ent, true, true );
-	}
-	/// <summary>Wire_CreateOutputs(ent, names): the wire outputs of the entity (self.Outputs).</summary>
-	public static List<Dictionary<string, object?>> Wire_CreateOutputs( Entity ent, string[] names )
-	{
-		ent.WireOutputNames.Clear();
-		ent.CreateWireOutputs( names );
-		ent.World?.RaiseWirePorts( ent, true, false );
-		return names.Select( n => new Dictionary<string, object?> { ["Name"] = WirePortName( n ) } ).ToList();
-	}
 }
 
 public partial class Entity

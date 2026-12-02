@@ -97,7 +97,7 @@ public sealed class RingsHost
 	{
 		if ( BaseOf( d ) is not { } rb ) return;
 		gw.Enter();
-		rb.TriggerInput( name, value );
+		WireLib.TriggerInput( rb, name, value ); // the wire layer sets the port's Value, then ENT:TriggerInput
 		Publish();
 		if ( name == "UnUsable" ) d.Refresh();
 	}
@@ -214,9 +214,9 @@ public sealed class RingsHost
 		{
 			if ( e is not RingBase rb ) continue;
 			d.Busy = rb.Busy;
-			d.ActiveFlag = util.tobool( rb.GetWire( "Active" ) );
-			if ( d.HasPort( "Usable", true ) ) WireLib.TriggerOutput( d, "Usable", util.tobool( rb.GetWire( "Usable" ) ) ? 1.0 : 0.0 );
-			if ( d.HasPort( "Active", true ) ) WireLib.TriggerOutput( d, "Active", util.tobool( rb.GetWire( "Active" ) ) ? 1.0 : 0.0 );
+			d.ActiveFlag = util.tobool( rb.GetWire( "Active", null, true ) );
+			if ( d.HasPort( "Usable", true ) ) WireLib.TriggerOutput( d, "Usable", util.tobool( rb.GetWire( "Usable", null, true ) ) ? 1.0 : 0.0 );
+			if ( d.HasPort( "Active", true ) ) WireLib.TriggerOutput( d, "Active", util.tobool( rb.GetWire( "Active", null, true ) ) ? 1.0 : 0.0 );
 			if ( !rb.Busy ) d.Dialling = "";
 		}
 	}

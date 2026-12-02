@@ -289,3 +289,23 @@ public static partial class scripted_ents
 		return t;
 	}
 }
+
+public static partial class Gmod
+{
+	// Backwards compatibility (wire/server/wirelib.lua): the Wire_* globals are the WireLib functions.
+	public static Dictionary<string, object?> Wire_CreateInputs( Entity ent, IEnumerable<string> names, IList<string?>? descs = null ) => WireLib.CreateInputs( ent, names, descs );
+	public static Dictionary<string, object?> Wire_CreateOutputs( Entity ent, IEnumerable<string> names, IList<string?>? descs = null ) => WireLib.CreateOutputs( ent, names, descs );
+	public static Dictionary<string, object?> Wire_AdjustInputs( Entity ent, IEnumerable<string> names, IList<string?>? descs = null ) => WireLib.AdjustInputs( ent, names, descs );
+	public static Dictionary<string, object?> Wire_AdjustOutputs( Entity ent, IEnumerable<string> names, IList<string?>? descs = null ) => WireLib.AdjustOutputs( ent, names, descs );
+	public static void Wire_Restored( Entity ent, string[]? force_outputs = null ) => WireLib.Restored( ent, force_outputs );
+	public static void Wire_Remove( Entity ent, bool DontUnList = false ) => WireLib.Remove( ent, DontUnList );
+	public static void Wire_TriggerOutput( Entity ent, string oname, object? value, WireLib.LuaOutputIterator? iter = null, bool force = false ) => WireLib.TriggerOutput( ent, oname, value, iter, force );
+	public static bool Wire_Link_Start( object idx, Entity ent, Vec3 pos, string iname, string material, WireColor color, double width ) => WireLib.Link_Start( idx, ent, pos, iname, material, color, width );
+	public static void Wire_Link_Node( object idx, Entity ent, Vec3 pos ) => WireLib.Link_Node( idx, ent, pos );
+	public static void Wire_Link_End( object idx, Entity ent, Vec3 pos, string oname, Entity? pl = null ) => WireLib.Link_End( idx, ent, pos, oname, pl );
+	public static void Wire_Link_Cancel( object idx ) => WireLib.Link_Cancel( idx );
+	public static void Wire_Link_Clear( Entity ent, string iname, bool DontSendToCL = false, bool Removing = false ) => WireLib.Link_Clear( ent, iname, DontSendToCL, Removing );
+	public static WireLib.LuaOutputIterator Wire_CreateOutputIterator() => WireLib.CreateOutputIterator();
+	public static Dictionary<string, object?> Wire_BuildDupeInfo( Entity Ent ) => WireLib.BuildDupeInfo( Ent );
+	public static void Wire_ApplyDupeInfo( Entity? ply, Entity inputEnt, Dictionary<string, object?> info, Func<object?, Entity?> GetEntByID ) => WireLib.ApplyDupeInfo( ply, inputEnt, info, GetEntByID );
+}

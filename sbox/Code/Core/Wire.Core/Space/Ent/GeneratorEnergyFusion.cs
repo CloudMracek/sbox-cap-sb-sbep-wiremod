@@ -73,7 +73,7 @@ public class GeneratorEnergyFusion : BaseRd3Entity
 		}
 		else
 		{
-			Inputs = new() { new() { ["Name"] = "On" } };
+			this["Inputs"] = new List<object?> { new Dictionary<string, object?> { ["Name"] = "On" } };
 		}
 	}
 

@@ -152,9 +152,13 @@ public class DComboBox : DButton
 		return (GetOptionText( selected.Value ), GetOptionData( selected.Value ));
 	}
 
+	/// <summary>self.OnSelect = function(self, index, value, data): the replacement of a script that reads the data of the choice (<see cref="Panel.OnSelect"/> has no data).</summary>
+	public Action<DComboBox, int, string, object?>? OnSelectData;
+
 	/// <summary>self:OnSelect(index, value, data): the instance's replacement (<see cref="Panel.OnSelect"/>, which gets the panel, index and value) when a script set one.</summary>
 	public void CallOnSelect( int index, string value, object? data )
 	{
+		if ( OnSelectData != null ) { OnSelectData( this, index, value, data ); return; }
 		if ( OnSelect != null ) { OnSelect( this, index, value ); return; }
 		PanelOnSelect( index, value, data );
 	}

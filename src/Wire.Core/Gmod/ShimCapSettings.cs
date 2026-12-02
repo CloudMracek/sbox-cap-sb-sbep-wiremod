@@ -125,3 +125,43 @@ public static partial class StarGate
 	public static Action? LoadGroupConfigHost;
 	public static void LoadGroupConfig() => LoadGroupConfigHost?.Invoke();
 }
+
+public static partial class gui
+{
+	/// <summary>The urls gui.OpenURL was given, the newest last. GAP: no browser; the engine layer opens the page.</summary>
+	public static readonly List<string> OpenedUrls = new();
+	/// <summary>gui.OpenURL(url): GAP, recorded in <see cref="OpenedUrls"/>.</summary>
+	public static void OpenURL( string url ) => OpenedUrls.Add( url );
+}
+
+public static partial class table
+{
+	/// <summary>table.KeyFromValue(tbl, val): the key of the first pair with that value (the iteration order of the table), nil (null) when there is none.</summary>
+	public static string? KeyFromValue( IEnumerable<KeyValuePair<string, string>> tbl, string val )
+	{
+		foreach ( var kv in tbl ) if ( kv.Value == val ) return kv.Key;
+		return null;
+	}
+}
+
+public static partial class StarGate
+{
+	/// <summary>
+	/// StarGate.HTTP of lua/stargate/client/init.lua (the header of that file; the rest of that file is not ported by this file's port, the table is
+	/// needed by cap_settings.lua: StarGate.HTTP.NEWS).
+	/// </summary>
+	public static class HTTP
+	{
+		public const string FORUM = "http://steamcommunity.com/sharedfiles/filedetails/discussions/180077636";
+		public const string BUGS = "https://github.com/RafaelDeJongh/cap/issues";
+		public const string VER = "https://raw.github.com/RafaelDeJongh/cap/master/lua/cap_ver.lua";
+		public const string SITE = "https://github.com/RafaelDeJongh/cap";
+		public const string NEWS = "https://github.com/RafaelDeJongh/cap/commits/master";
+		public const string WIKI = "https://github.com/RafaelDeJongh/cap/wiki";
+		//MULTI = "http://sg-carterpack.com/forums/forum/support/multi-language-support/", -- this is used by default for all languages, if not defined another url in language file.
+		public const string FACEPUNCH = "http://www.facepunch.com/threads/1250181";
+		public const string CREDITS = "https://github.com/RafaelDeJongh/cap/wiki#credits";
+		public const string DONATE = "http://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=rafael_boba_fett%40msn%2ecom&lc=US&item_name=Carter%20Addon%20Pack&no_note=0&currency_code=EUR&bn=PP&2dDonationsBF&3adonate&2epng&3aNonHostedGuest";
+		public const string TRANSLATE = "https://github.com/RafaelDeJongh/cap/wiki/How-to-translate-cap";
+	}
+}

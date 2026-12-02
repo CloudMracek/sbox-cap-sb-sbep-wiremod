@@ -260,7 +260,17 @@ public class DPropertySheet : Panel
 		return Sheet;
 	}
 
+	/// <summary>self.SetActiveTab = function(self, active): the replacement a script puts on the instance (cap_settings.lua wraps it and calls <see cref="PanelSetActiveTab"/> as __SetActiveTab).</summary>
+	public Action<DPropertySheet, Panel?>? SetActiveTabFn;
+
 	public void SetActiveTab( Panel? active )
+	{
+		if ( SetActiveTabFn != null ) { SetActiveTabFn( this, active ); return; }
+		PanelSetActiveTab( active );
+	}
+
+	/// <summary>PANEL:SetActiveTab(active) of dpropertysheet.lua.</summary>
+	public void PanelSetActiveTab( Panel? active )
 	{
 		if ( !IsValid( active ) || m_pActiveTab == active ) return;
 

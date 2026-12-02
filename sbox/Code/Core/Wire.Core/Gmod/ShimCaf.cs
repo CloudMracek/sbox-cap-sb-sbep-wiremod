@@ -112,7 +112,10 @@ public partial class Entity
 /// <summary>file.Read / file.Write of the data folder (C# reserves the name `file`, so the class is gmfile): GAP: in memory unless the engine layer sets <see cref="ReadFile"/>/<see cref="WriteFile"/>.</summary>
 public static partial class gmfile
 {
-	static readonly Dictionary<string, string> files = new();
+	// the data folder is one per machine (a listen server's client and server state share garrysmod/data), so the in-memory files are process
+	// wide; the worlds of parallel tests write and read them on their own threads, so the stores are concurrent (a plain Dictionary corrupted)
+	static readonly FileStore files = new();
+	sealed class FileStore : System.Collections.Concurrent.ConcurrentDictionary<string, string> { public bool Remove( string path ) => TryRemove( path, out _ ); }
 	public static Func<string, string?>? ReadFile;
 	public static Action<string, string>? WriteFile;
 	public static string? Read( string path ) => ReadFile != null ? ReadFile( path ) : files.TryGetValue( path, out var s ) ? s : null;
@@ -126,8 +129,8 @@ public static partial class gmfile
 	public static Func<string, string, (List<string> Files, List<string> Directories)>? FindIn;
 	/// <summary>file.Read(path, pathId).</summary>
 	public static string? Read( string path, string pathId ) => ReadFileIn != null ? ReadFileIn( path, pathId ) : Read( path ) ?? (pathId == "LUA" && luaFiles.TryGetValue( path, out var l ) ? l : null) ?? (pathId == "GAME" && gameFiles.TryGetValue( path, out var g ) ? g : null);
-	static readonly Dictionary<string, string> luaFiles = new();
-	static readonly Dictionary<string, string> gameFiles = new();
+	static readonly FileStore luaFiles = new();
+	static readonly FileStore gameFiles = new();
 	/// <summary>A file of the addon in the GAME path (lua/data/language/en/stargate.lua ...): data the Lua reads with file.Read(path, "GAME").</summary>
 	public static void AddGame( string path, string content ) => gameFiles[path] = content;
 	/// <summary>A file of the addon's lua folder (the "LUA" path of file.Read) that is data, not code; a file written with file.Write answers first.</summary>

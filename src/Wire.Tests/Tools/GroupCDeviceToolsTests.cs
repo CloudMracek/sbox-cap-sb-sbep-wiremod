@@ -33,9 +33,9 @@ public class GroupCDeviceToolsTests
 		Assert.Equal( true, s["on"] );
 		Assert.True( env.Tool.LeftClick( Floor() ) );
 		var e = Assert.Single( env.Made );
-		var lamp = Assert.IsType<WireLamp>( env.DeviceOf( e ) );
-		Assert.Equal( 90, lamp.FOV );
-		Assert.True( lamp.On );
+		var lamp = Assert.IsType<GmodWireLamp>( Assert.IsType<WireEntDevice>( env.DeviceOf( e ) ).Scripted );
+		Assert.Equal( 90.0, lamp.GetFOV() );
+		Assert.True( lamp.GetOn() );
 		// plain surface angle (no pitch fix), SetPos 10 along the normal
 		Assert.Equal( new Vec3( 10, 20, 40 ), e.Pos );
 		Assert.Contains( "ang=270 0 0", env.Log[1] );
@@ -88,9 +88,9 @@ public class GroupCDeviceToolsTests
 		Assert.Equal( true, s["startOn"] );
 		Assert.Equal( 128.0, s["spritesize"] );
 		Assert.True( env.Tool.LeftClick( Floor() ) );
-		var light = Assert.IsType<WireLight>( env.DeviceOf( env.Made[0] ) );
-		Assert.True( light.Glow );
-		Assert.Equal( 300, light.Size );
+		var light = Assert.IsType<GmodWireLight>( Assert.IsType<WireEntDevice>( env.DeviceOf( env.Made[0] ) ).Scripted );
+		Assert.True( light.GetGlow() );
+		Assert.Equal( 300.0, light.GetSize() );
 		// default const is weld
 		Assert.Contains( "weld bone=0 world=True", env.Log );
 		Assert.Equal( ("gmod_wire_light", 2), env.Undos[0] );

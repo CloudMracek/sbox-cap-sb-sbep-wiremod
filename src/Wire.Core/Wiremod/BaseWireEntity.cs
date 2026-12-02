@@ -148,8 +148,21 @@ public partial class BaseWireEntity : Entity
 			ClWirelib.Wire_DrawTracerBeam( this, 1, HasGetBeamHighlight && GetBeamHighlight() );
 		}
 	}
-	/// <summary>The engine draws the entity: ENT:Draw(flags) with STUDIO_RENDER.</summary>
-	public override void Draw() => Draw( STUDIO_RENDER );
+	/// <summary>
+	/// The engine draws the entity: ENT:Draw(flags) with STUDIO_RENDER in the opaque pass; an entity with ENT.WantsTranslucency (RENDERGROUP_BOTH)
+	/// also gets ENT:DrawTranslucent(flags) in the translucent pass.
+	/// </summary>
+	public override void Draw()
+	{
+		Draw( STUDIO_RENDER );
+		if ( WantsTranslucency ) DrawTranslucent( STUDIO_RENDER );
+	}
+
+	/// <summary>ENT.WantsTranslucency.</summary>
+	public bool WantsTranslucency;
+
+	/// <summary>function ENT:DrawTranslucent(flags) of base_anim (GMod's gamemodes/base/entities/entities/base_anim.lua): self:Draw(flags).</summary>
+	public virtual void DrawTranslucent( int flags ) => Draw( flags );
 
 	/// <summary>entsTbl.GetShowBeam: the derived entities with that network var override these two.</summary>
 	public virtual bool HasGetShowBeam => false;

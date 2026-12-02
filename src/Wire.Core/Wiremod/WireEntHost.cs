@@ -34,6 +34,10 @@ public sealed class WireEntDevice : WireDevice
 
 	public override void TriggerInput( string name, object value, OutputIterator? iter ) => WireEntHost.For( World ).WireInput( this, name, value );
 	public override void Use( IGamePlayer? activator, IGameEntity? caller ) => WireEntHost.For( World ).Use( this, activator, caller );
+
+	/// <summary>The `ent.ReadCell` existence check and ent:ReadCell(Address) of a translated entity that has one (nil is null).</summary>
+	public override bool HasReadCell => Scripted?.Has( "ReadCell" ) == true;
+	public override double? ReadCell( double address ) => WireEntHost.For( World ).ReadCell( this, address );
 	protected override void OnRemove() => WireEntHost.For( World ).Untrack( this );
 }
 
@@ -69,6 +73,7 @@ public sealed class WireEntHost
 		gw.OnSetWire += OnSetWire;
 		gw.OnWirePorts += OnWirePorts;
 		gw.OnEmitSound += OnEmitSound;
+		gw.OnNet += OnNet;
 		w.AddThinkHook( Key, Tick );
 	}
 
@@ -114,6 +119,7 @@ public sealed class WireEntHost
 		{
 			gw.Enter();
 			CallSetup( e, d.Given );
+			Mirror( d, e );
 			return;
 		}
 		Sync(); // MakeWireEnt makes the entity now; the engine layer may not have its engine entity yet, then the next tick does
@@ -151,6 +157,14 @@ public sealed class WireEntHost
 		if ( EntityOf( d ) is not { } e ) return;
 		gw.Enter();
 		WireLib.TriggerInput( e, name, value );
+	}
+
+	/// <summary>ENT:ReadCell(Address): a number, or null for nil (or an entity without one).</summary>
+	public double? ReadCell( WireEntDevice d, double address )
+	{
+		if ( EntityOf( d ) is not { } e || !e.Has( "ReadCell" ) ) return null;
+		gw.Enter();
+		return e.Call( "ReadCell", address ) is { } v and (double or int or float or long) ? Convert.ToDouble( v ) : null;
 	}
 
 	/// <summary>ENT:Use(activator, caller).</summary>
@@ -226,6 +240,17 @@ public sealed class WireEntHost
 		d.SetOverlayText( data != null && data.TryGetValue( "txt", out var t ) && t != null ? Lua.ToStr( t ) : "" );
 	}
 
+	/// <summary>
+	/// The server's WireLib.AddNotify reaches the player: net "wire_addnotify" (string, type, duration, sound) sent to one player ends in the client's
+	/// notification there (wireshared.lua CLIENT net.Receive), a broadcast (no player) on every client; the engine player shows it.
+	/// </summary>
+	void OnNet( string name, Entity? ply, IReadOnlyList<object?> args )
+	{
+		if ( name != "wire_addnotify" || args.Count < 3 ) return;
+		var to = ply == null ? world.Game?.GetAllPlayers() ?? Array.Empty<IGamePlayer>() : ply.Backing is IGamePlayer p ? new[] { p } : Array.Empty<IGamePlayer>();
+		foreach ( var t in to ) t.AddNotify( Lua.ToStr( args[0] ), Convert.ToInt32( args[1] ), Convert.ToDouble( args[2] ) );
+	}
+
 	void OnEmitSound( Entity e, string path, double level, double pitch )
 	{
 		if ( owners.ContainsKey( e ) ) e.Backing?.EmitSound( path, (int)level, pitch, null );
@@ -243,6 +268,11 @@ public sealed class WireEntHost
 	{
 		if ( !owners.TryGetValue( e, out var d ) || d.Outputs?.TryGetValue( name, out var port ) != true ) return;
 		if ( port!.Type == "ENTITY" ) { WireLib.TriggerOutput( d, name, WireEntityRef.Of( (value as Entity)?.Backing ) ); return; } // the device carries the engine entity
+		if ( port.Type is "VECTOR2" or "VECTOR4" && value is System.Collections.IList l ) // the Lua table {x, y[, z, w]}: the device carries double[] (a nil element is 0)
+		{
+			WireLib.TriggerOutput( d, name, l.Cast<object?>().Select( x => x == null ? 0.0 : Convert.ToDouble( x ) ).ToArray() );
+			return;
+		}
 		if ( port.Type != "NORMAL" || value is not (null or bool or IConvertible) ) { WireLib.TriggerOutput( d, name, value! ); return; }
 		WireLib.TriggerOutput( d, name, value is bool b ? (b ? 1.0 : 0.0) : Convert.ToDouble( value ?? 0.0 ) );
 	}

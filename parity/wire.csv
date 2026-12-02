@@ -105,7 +105,7 @@ wire:entity:gmod_wire_trigger_entity,wire,entity,gmod_wire_trigger_entity,lua/en
 wire:entity:gmod_wire_turret,wire,entity,gmod_wire_turret,lua/entities/gmod_wire_turret.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_twoway_radio,wire,entity,gmod_wire_twoway_radio,lua/entities/gmod_wire_twoway_radio.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_user,wire,entity,gmod_wire_user,lua/entities/gmod_wire_user.lua,tested,src/Wire.Core/Entities,
-wire:entity:gmod_wire_value,wire,entity,gmod_wire_value,lua/entities/gmod_wire_value.lua,tested,src/Wire.Core/Entities,
+wire:entity:gmod_wire_value,wire,entity,gmod_wire_value,lua/entities/gmod_wire_value.lua,tested,src/Wire.Core/Wiremod/Entities,
 wire:entity:gmod_wire_vectorthruster,wire,entity,gmod_wire_vectorthruster,lua/entities/gmod_wire_vectorthruster.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_vehicle,wire,entity,gmod_wire_vehicle,lua/entities/gmod_wire_vehicle.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_watersensor,wire,entity,gmod_wire_watersensor,lua/entities/gmod_wire_watersensor.lua,tested,src/Wire.Core/Entities,

@@ -176,8 +176,8 @@ public class GroupDTests4
 		Assert.Equal( 2, list.Count );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( WorldEnt(), Vec3.Zero, Up ) ) );
 		var e = Assert.Single( env.Made );
-		var dev = Assert.IsType<WireValue>( env.DeviceOf( e ) );
-		Assert.Equal( "STRING", dev.Value![1].DataType );
+		var dev = Assert.IsType<WireEntDevice>( env.DeviceOf( e ) );
+		Assert.Equal( "STRING", ((IReadOnlyList<ValueEntry>)Assert.IsType<GmodWireValue>( dev.Scripted ).value!)[1].DataType );
 		Assert.Equal( "models/kobilica/value.mdl", e.Model );
 	}
 

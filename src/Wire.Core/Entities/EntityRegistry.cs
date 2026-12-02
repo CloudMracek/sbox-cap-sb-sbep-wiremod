@@ -18,7 +18,6 @@ public static class EntityRegistry
 		Add( w => new WireEgp( w ) );
 		Add( w => new WireEgpEmitter( w ) );
 		Add( w => new WireEgpHud( w ) );
-		Add( w => new WireValue( w ) );
 		Add( w => new WireInputKey( w ) );
 		Add( w => new WireOutputKey( w ) );
 		Add( w => new WireDualInput( w ) );

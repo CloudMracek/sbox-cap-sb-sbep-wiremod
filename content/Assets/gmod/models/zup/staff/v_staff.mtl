@@ -1,0 +1,15 @@
+newmtl staff_box
+Kd 1 1 1
+
+newmtl staff_shaft
+Kd 1 1 1
+
+newmtl staff_ring
+Kd 1 1 1
+
+newmtl v_hand_sheet
+Kd 1 1 1
+
+newmtl staff_top
+Kd 1 1 1
+

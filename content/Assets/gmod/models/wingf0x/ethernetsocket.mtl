@@ -1,0 +1,9 @@
+newmtl gate_base
+Kd 1 1 1
+
+newmtl gate_metal
+Kd 1 1 1
+
+newmtl ethernet_copper
+Kd 1 1 1
+

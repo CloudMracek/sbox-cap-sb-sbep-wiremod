@@ -1,0 +1,21 @@
+newmtl ramp_metal
+Kd 1 1 1
+
+newmtl ramp_rail_metal
+Kd 1 1 1
+
+newmtl big_grate
+Kd 1 1 1
+
+newmtl grates
+Kd 1 1 1
+
+newmtl clamp_red
+Kd 1 1 1
+
+newmtl ramp_metal_darker
+Kd 1 1 1
+
+newmtl white_64x
+Kd 1 1 1
+

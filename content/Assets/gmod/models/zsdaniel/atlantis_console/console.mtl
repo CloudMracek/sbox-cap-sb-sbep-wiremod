@@ -1,0 +1,15 @@
+newmtl crystals
+Kd 1 1 1
+
+newmtl sides
+Kd 1 1 1
+
+newmtl frame
+Kd 1 1 1
+
+newmtl base
+Kd 1 1 1
+
+newmtl lights
+Kd 1 1 1
+

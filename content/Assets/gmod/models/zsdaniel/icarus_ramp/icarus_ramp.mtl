@@ -1,0 +1,21 @@
+newmtl grate
+Kd 1 1 1
+
+newmtl metal
+Kd 1 1 1
+
+newmtl floor
+Kd 1 1 1
+
+newmtl pillar
+Kd 1 1 1
+
+newmtl tube
+Kd 1 1 1
+
+newmtl light_off
+Kd 1 1 1
+
+newmtl lamp
+Kd 1 1 1
+

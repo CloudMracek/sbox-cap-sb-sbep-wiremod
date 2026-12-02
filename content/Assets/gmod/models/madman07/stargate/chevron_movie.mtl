@@ -1,0 +1,9 @@
+newmtl light_off_sg1
+Kd 1 1 1
+
+newmtl light_back_sg1
+Kd 1 1 1
+
+newmtl chev_sg1
+Kd 1 1 1
+

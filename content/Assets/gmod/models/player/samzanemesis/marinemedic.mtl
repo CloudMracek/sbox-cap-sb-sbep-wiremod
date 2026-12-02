@@ -1,0 +1,9 @@
+newmtl models/player/male/back_unit/medic_back_unit
+Kd 1 1 1
+
+newmtl models/player/male/medic_helmet
+Kd 1 1 1
+
+newmtl models/player/male/medic_body
+Kd 1 1 1
+

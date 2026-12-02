@@ -1,0 +1,12 @@
+newmtl lwmetal1nc1
+Kd 1 1 1
+
+newmtl aligner1gj1
+Kd 1 1 1
+
+newmtl metalmap
+Kd 1 1 1
+
+newmtl metalset_1-2
+Kd 1 1 1
+

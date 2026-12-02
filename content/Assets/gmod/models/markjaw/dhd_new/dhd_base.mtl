@@ -1,0 +1,9 @@
+newmtl mid_sg1
+Kd 1 1 1
+
+newmtl bottom_sg1
+Kd 1 1 1
+
+newmtl top_sg1
+Kd 1 1 1
+

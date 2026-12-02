@@ -1,0 +1,18 @@
+newmtl body2
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+
+newmtl body
+Kd 1 1 1
+
+newmtl iron_rails
+Kd 1 1 1
+
+newmtl metal_boron_plating
+Kd 1 1 1
+
+newmtl body5
+Kd 1 1 1
+

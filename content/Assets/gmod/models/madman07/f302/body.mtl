@@ -1,0 +1,15 @@
+newmtl wing
+Kd 1 1 1
+
+newmtl main_engine
+Kd 1 1 1
+
+newmtl body
+Kd 1 1 1
+
+newmtl engine
+Kd 1 1 1
+
+newmtl screen
+Kd 1 1 1
+

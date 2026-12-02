@@ -1,0 +1,9 @@
+newmtl map
+Kd 1 1 1
+
+newmtl body
+Kd 1 1 1
+
+newmtl locator
+Kd 1 1 1
+

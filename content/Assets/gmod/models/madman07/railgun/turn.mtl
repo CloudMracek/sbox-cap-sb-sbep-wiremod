@@ -1,0 +1,21 @@
+newmtl wire
+Kd 1 1 1
+
+newmtl turn
+Kd 1 1 1
+
+newmtl metal_dark
+Kd 1 1 1
+
+newmtl chair
+Kd 1 1 1
+
+newmtl metal
+Kd 1 1 1
+
+newmtl screen_small
+Kd 1 1 1
+
+newmtl screen_big
+Kd 1 1 1
+

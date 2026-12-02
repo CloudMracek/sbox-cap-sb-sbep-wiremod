@@ -1,0 +1,12 @@
+newmtl pg_adrenalin
+Kd 1 1 1
+
+newmtl pg_healthkit_inside
+Kd 1 1 1
+
+newmtl v_hands
+Kd 1 1 1
+
+newmtl pg_healthkit
+Kd 1 1 1
+

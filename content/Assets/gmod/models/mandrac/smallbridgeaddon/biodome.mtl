@@ -1,0 +1,24 @@
+newmtl body
+Kd 1 1 1
+
+newmtl sblight
+Kd 1 1 1
+
+newmtl ps_grass
+Kd 1 1 1
+
+newmtl floor
+Kd 1 1 1
+
+newmtl hazard
+Kd 1 1 1
+
+newmtl sblight_d
+Kd 1 1 1
+
+newmtl iron_rails
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+

@@ -1,0 +1,30 @@
+newmtl tank_truss
+Kd 1 1 1
+
+newmtl small_battery
+Kd 1 1 1
+
+newmtl black_border
+Kd 1 1 1
+
+newmtl fsd-logo
+Kd 1 1 1
+
+newmtl spheremap
+Kd 1 1 1
+
+newmtl grayplate
+Kd 1 1 1
+
+newmtl glass1
+Kd 1 1 1
+
+newmtl battery_label3
+Kd 1 1 1
+
+newmtl canister_bottom
+Kd 1 1 1
+
+newmtl canister_valve
+Kd 1 1 1
+

@@ -1,0 +1,6 @@
+newmtl shield_gen_corpus
+Kd 1 1 1
+
+newmtl shield_gen_light
+Kd 1 1 1
+

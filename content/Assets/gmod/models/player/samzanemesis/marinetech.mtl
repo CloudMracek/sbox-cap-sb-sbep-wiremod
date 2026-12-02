@@ -1,0 +1,9 @@
+newmtl models/player/male/back_unit/tech_back_unit
+Kd 1 1 1
+
+newmtl models/player/male/tech_body
+Kd 1 1 1
+
+newmtl models/player/male/tech_helmet
+Kd 1 1 1
+

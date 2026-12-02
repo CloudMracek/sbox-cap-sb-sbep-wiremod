@@ -1,0 +1,15 @@
+newmtl v_hand_sheet
+Kd 1 1 1
+
+newmtl bumps
+Kd 1 1 1
+
+newmtl dexgun
+Kd 1 1 1
+
+newmtl trigger
+Kd 1 1 1
+
+newmtl ammo
+Kd 1 1 1
+

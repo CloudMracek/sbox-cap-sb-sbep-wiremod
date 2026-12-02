@@ -1,0 +1,12 @@
+newmtl black_chrome
+Kd 1 1 1
+
+newmtl black_border
+Kd 1 1 1
+
+newmtl canister_side
+Kd 1 1 1
+
+newmtl cex_panel
+Kd 1 1 1
+

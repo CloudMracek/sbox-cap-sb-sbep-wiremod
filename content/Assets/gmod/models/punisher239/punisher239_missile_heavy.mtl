@@ -1,0 +1,12 @@
+newmtl rocketmotor
+Kd 1 1 1
+
+newmtl black
+Kd 1 1 1
+
+newmtl body2
+Kd 1 1 1
+
+newmtl milgreen2
+Kd 1 1 1
+

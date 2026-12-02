@@ -1,0 +1,18 @@
+newmtl shield
+Kd 1 1 1
+
+newmtl barrel
+Kd 1 1 1
+
+newmtl metal
+Kd 1 1 1
+
+newmtl ammo
+Kd 1 1 1
+
+newmtl camera
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+

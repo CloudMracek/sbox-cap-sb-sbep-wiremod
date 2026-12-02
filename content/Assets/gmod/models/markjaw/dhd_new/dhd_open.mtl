@@ -1,0 +1,21 @@
+newmtl bottom_sg1
+Kd 1 1 1
+
+newmtl crystal_main
+Kd 1 1 1
+
+newmtl core
+Kd 1 1 1
+
+newmtl crystal_yellow
+Kd 1 1 1
+
+newmtl crystal_red
+Kd 1 1 1
+
+newmtl crystal_blue
+Kd 1 1 1
+
+newmtl mid_sg1
+Kd 1 1 1
+

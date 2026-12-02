@@ -1,0 +1,9 @@
+newmtl hatakwalldiffuse
+Kd 1 1 1
+
+newmtl testhull
+Kd 1 1 1
+
+newmtl hatakringdiffuse
+Kd 1 1 1
+

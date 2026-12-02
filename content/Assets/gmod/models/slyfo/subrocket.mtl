@@ -1,0 +1,12 @@
+newmtl metalmap
+Kd 1 1 1
+
+newmtl light
+Kd 1 1 1
+
+newmtl metalset_1-2
+Kd 1 1 1
+
+newmtl iron_rails
+Kd 1 1 1
+

@@ -1,0 +1,18 @@
+newmtl pg_wraith_deco
+Kd 1 1 1
+
+newmtl pg_wraith_armor
+Kd 1 1 1
+
+newmtl pg_wraith_head
+Kd 1 1 1
+
+newmtl pg_wraith_arm
+Kd 1 1 1
+
+newmtl pg_wraith_leather
+Kd 1 1 1
+
+newmtl pg_wraith_hair
+Kd 1 1 1
+

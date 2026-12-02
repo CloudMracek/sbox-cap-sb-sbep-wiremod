@@ -1,0 +1,15 @@
+newmtl milgreen2
+Kd 1 1 1
+
+newmtl milgreencaution
+Kd 1 1 1
+
+newmtl milsurplus
+Kd 1 1 1
+
+newmtl rt_camera
+Kd 1 1 1
+
+newmtl light
+Kd 1 1 1
+

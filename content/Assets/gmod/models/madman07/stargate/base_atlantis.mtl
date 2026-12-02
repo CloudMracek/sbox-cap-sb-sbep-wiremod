@@ -1,0 +1,21 @@
+newmtl base_sga
+Kd 1 1 1
+
+newmtl glyphs_sga
+Kd 1 1 1
+
+newmtl chev_sga
+Kd 1 1 1
+
+newmtl glyphs_off_sga
+Kd 1 1 1
+
+newmtl side_sga
+Kd 1 1 1
+
+newmtl inner_sga
+Kd 1 1 1
+
+newmtl glyphs_on_sga
+Kd 1 1 1
+

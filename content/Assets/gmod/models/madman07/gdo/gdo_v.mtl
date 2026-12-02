@@ -1,0 +1,18 @@
+newmtl v_hands
+Kd 1 1 1
+
+newmtl buttons
+Kd 1 1 1
+
+newmtl screen
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+
+newmtl body
+Kd 1 1 1
+
+newmtl strip
+Kd 1 1 1
+

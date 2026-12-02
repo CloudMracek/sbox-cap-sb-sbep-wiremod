@@ -1,0 +1,9 @@
+newmtl holo_crap1
+Kd 1 1 1
+
+newmtl holo_screenelements1
+Kd 1 1 1
+
+newmtl rt_camera
+Kd 1 1 1
+

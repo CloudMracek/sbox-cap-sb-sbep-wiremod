@@ -1,0 +1,9 @@
+newmtl tank
+Kd 1 1 1
+
+newmtl tank_truss
+Kd 1 1 1
+
+newmtl canister_c00
+Kd 1 1 1
+

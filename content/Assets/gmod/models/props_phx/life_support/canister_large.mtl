@@ -1,0 +1,12 @@
+newmtl canister_valve
+Kd 1 1 1
+
+newmtl chrome
+Kd 1 1 1
+
+newmtl canister_side
+Kd 1 1 1
+
+newmtl canister_c00
+Kd 1 1 1
+

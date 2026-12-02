@@ -1,0 +1,15 @@
+newmtl hd_crystal
+Kd 1 1 1
+
+newmtl panel_small_back
+Kd 1 1 1
+
+newmtl canister_valve
+Kd 1 1 1
+
+newmtl canister_side
+Kd 1 1 1
+
+newmtl crystal_glow00
+Kd 1 1 1
+

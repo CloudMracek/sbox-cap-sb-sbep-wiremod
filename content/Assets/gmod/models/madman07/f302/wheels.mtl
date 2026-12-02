@@ -1,0 +1,9 @@
+newmtl wheels
+Kd 1 1 1
+
+newmtl hatch
+Kd 1 1 1
+
+newmtl glass
+Kd 1 1 1
+

@@ -1,0 +1,9 @@
+newmtl control
+Kd 1 1 1
+
+newmtl device
+Kd 1 1 1
+
+newmtl screen
+Kd 1 1 1
+

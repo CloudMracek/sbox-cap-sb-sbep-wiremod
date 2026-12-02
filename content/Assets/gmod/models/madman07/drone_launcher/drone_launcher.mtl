@@ -1,0 +1,6 @@
+newmtl drone_launcher
+Kd 1 1 1
+
+newmtl drone_cover
+Kd 1 1 1
+

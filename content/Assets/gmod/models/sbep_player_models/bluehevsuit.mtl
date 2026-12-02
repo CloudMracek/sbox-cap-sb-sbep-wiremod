@@ -1,0 +1,24 @@
+newmtl arm_sheet
+Kd 1 1 1
+
+newmtl cloth_underlay
+Kd 1 1 1
+
+newmtl hevsuit_sheet
+Kd 1 1 1
+
+newmtl player_chrome1
+Kd 1 1 1
+
+newmtl glassvisor
+Kd 1 1 1
+
+newmtl hev_helmet
+Kd 1 1 1
+
+newmtl hev_helmet_top
+Kd 1 1 1
+
+newmtl black
+Kd 1 1 1
+

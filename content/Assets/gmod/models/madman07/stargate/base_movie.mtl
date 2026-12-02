@@ -1,0 +1,9 @@
+newmtl side_sg1
+Kd 1 1 1
+
+newmtl base_sg1
+Kd 1 1 1
+
+newmtl inner_sg1
+Kd 1 1 1
+

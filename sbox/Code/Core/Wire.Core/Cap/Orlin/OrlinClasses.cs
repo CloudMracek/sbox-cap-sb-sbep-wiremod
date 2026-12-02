@@ -23,6 +23,8 @@ public static class OrlinClasses
 		w.Enter();
 		Wire.Cap.SgcMonitor.SgcMonitorClasses.Register( wire ); // sgc_monitor (lua/entities/sgc_monitor)
 		w.Enter();
+		Wire.Cap.Dakara.DakaraWave.Register( w ); // dakara_wave (lua/entities/dakara_wave.lua)
+		w.Enter();
 		list.Set( "CAP.Entity", new StargateOrlin().PrintName, "stargate_orlin" );
 		w.Register( "stargate_orlin", () => new StargateOrlin() );
 		w.Register( "stargate_orlin#cl", () => new StargateOrlinCl() );

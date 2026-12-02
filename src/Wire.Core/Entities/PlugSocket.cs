@@ -4,23 +4,23 @@ using System.Linq;
 
 namespace Wire.Entities;
 
-/// <summary>list.Get("Wire_Socket_Models"): socket model -> its plug model and the link position (local to the socket).</summary>
+/// <summary>list.Get("Wire_Socket_Models") (filled by wire/sh_modelplug.lua, Wiremod/ShModelplug.cs): socket model -> its plug model, the link position (local to the socket) and the angle the tools add.</summary>
 public static class WireSocketModels
 {
-	public sealed record Entry( string Plug, Vec3 Pos );
-	public static readonly Dictionary<string, Entry> Models = new()
+	public sealed record Entry( string Plug, Vec3 Pos, Ang Ang );
+	public static IReadOnlyDictionary<string, Entry> Models
 	{
-		["models/bull/various/usb_socket.mdl"] = new( "models/bull/various/usb_stick.mdl", new( 8, 0, 0 ) ),
-		["models/hammy/pci_slot.mdl"] = new( "models/hammy/pci_card.mdl", new( 0, 0, 0 ) ),
-		["models/props_lab/tpplugholder_single.mdl"] = new( "models/props_lab/tpplug.mdl", new( 5, 13, 10 ) ),
-		["models/wingf0x/altisasocket.mdl"] = new( "models/wingf0x/isaplug.mdl", new( 0, 0, 2.6 ) ),
-		["models/wingf0x/ethernetsocket.mdl"] = new( "models/wingf0x/ethernetplug.mdl", new( 0, 0, 0 ) ),
-		["models/wingf0x/hdmisocket.mdl"] = new( "models/wingf0x/hdmiplug.mdl", new( 0, 0, 0 ) ),
-		["models/wingf0x/isasocket.mdl"] = new( "models/wingf0x/isaplug.mdl", new( 0, 0, 0 ) ),
-		["models/fasteroid/plugs/usb_c_socket.mdl"] = new( "models/fasteroid/plugs/usb_c_plug.mdl", new( 0, 0, 0 ) ),
-		["models/fasteroid/plugs/sd_card_socket.mdl"] = new( "models/fasteroid/plugs/sd_card.mdl", new( 0, 0, 0 ) ),
-		["models/fasteroid/plugs/microusb_socket.mdl"] = new( "models/fasteroid/plugs/microusb_plug.mdl", new( 0, 0, 0 ) ),
-	};
+		get
+		{
+			var r = new Dictionary<string, Entry>();
+			foreach ( var (k, v) in Wire.Gmod.list.Get( "Wire_Socket_Models" ) )
+			{
+				var d = (Dictionary<string, object?>)v!;
+				r[k] = new Entry( (string)d["plug"]!, (Vec3)d["pos"]!, (Ang)d["ang"]! );
+			}
+			return r;
+		}
+	}
 }
 
 /// <summary>The shared part of gmod_wire_plug and gmod_wire_socket: eight number ports (or one array port) mirrored to the linked partner.</summary>

@@ -12,6 +12,7 @@ public static class WireLoad
 	public static void Load()
 	{
 		// shared includes
+		ModelPlug.Load(); // include("wire/sh_modelplug.lua")
 		WireLib.LoadShared(); // include("wire/wireshared.lua"), the SERVER half and the shared part
 		WireLib.LoadWirelib(); // include("wire/server/wirelib.lua"), the file level code
 		WireLib.LoadSharedClient(); // include("wire/wireshared.lua"), the CLIENT half

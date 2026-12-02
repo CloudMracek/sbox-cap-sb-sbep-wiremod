@@ -253,7 +253,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | wire/gpulib.lua | 869 | - | missing |
 | wire/server/debuggerlib.lua | 161 | Tools/WireDebuggerHud.cs | by-reading |
 | wire/server/wire_map_interface.lua | 63 | Entities/MapInterface.cs | by-reading |
-| wire/sh_modelplug.lua | 71 | Menu/ModelMap.cs | by-reading |
+| wire/sh_modelplug.lua | 71 | Wiremod/ShModelplug.cs | translated whole (ModelPlug.ListAddModels/ListAddGenerics, the Wire_Socket_Models list, hook ModelPlugLuaRefresh; loaded first by WireLoad; the plug/socket entity and both tools read the list through WireSocketModels instead of their three hand copies; Menu/ModelMap.cs is the engine model resolver, not this file) |
 | wire/stools/7seg.lua | 112 | Tools/GroupATools1.cs | by-reading |
 | wire/stools/addressbus.lua | 72 | Tools/GroupATools1.cs | by-reading |
 | wire/stools/adv_emarker.lua | 22 | Tools/GroupATools1.cs | by-reading |

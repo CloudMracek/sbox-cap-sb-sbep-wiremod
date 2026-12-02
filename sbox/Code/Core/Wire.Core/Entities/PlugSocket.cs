@@ -35,7 +35,9 @@ public abstract class WirePlugBase : WireDevice
 	/// <summary>self.Memory of the generic plug/socket: the hi-speed cells written by the partner.</summary>
 	protected Dictionary<double, double> cells = new();
 
-	protected WirePlugBase( WireWorld w ) : base( w ) { }
+	// autorun/wire_load.lua runs in every world before an entity spawns; its wire/sh_modelplug.lua fills list "Wire_Socket_Models" (SockData). A
+	// world with only native devices never made its GmodWorld, so the socket found the models only if another world had loaded them first.
+	protected WirePlugBase( WireWorld w ) : base( w ) => Wire.Gmod.GmodWorld.For( w );
 
 	protected abstract WirePlugBase? Partner { get; }
 	protected string Kind => this is WireSocket ? "Socket" : "Plug";

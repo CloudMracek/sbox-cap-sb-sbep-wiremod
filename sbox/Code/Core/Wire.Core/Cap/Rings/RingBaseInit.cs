@@ -133,13 +133,13 @@ public abstract partial class RingBase
 	{
 		if ( !IsValid( ply ) ) return false;
 		var allowed = true;
-		if ( hook.Call( "StarGate.Player.CanModify.Ring", null, ply, this ) is false )
+		if ( hook.Call( "StarGate.Player.CanModify.Ring", ply, this ) is false ) // hook.Call(name,GAMEMODE,ply,self.Entity): the shim's hook.Call has no gamemode argument
 		{
 			allowed = false;
 		}
 		else if ( GateSpawnerProtected )
 		{
-			var a = hook.Call( "StarGate.Player.CanModifyProtected.Ring", null, ply, this );
+			var a = hook.Call( "StarGate.Player.CanModifyProtected.Ring", ply, this ); // GAMEMODE dropped (the shim's hook.Call has no gamemode argument)
 			if ( a == null ) allowed = ply!.IsAdmin() || game.SinglePlayer();
 			else allowed = a is not false;
 		}
@@ -317,7 +317,7 @@ public abstract partial class RingBase
 					if ( ent.GetPhysicsObject() is { } entPhys && entPhys.IsValid() )
 					{
 						Ents.Add( ent );
-						var allow = hook.Call( "StarGate.Rings.TeleportEnt", null, ent, this );
+						var allow = hook.Call( "StarGate.Rings.TeleportEnt", ent, this ); // hook.Call(name,nil,ent,self): the shim's hook.Call has no gamemode argument
 						if ( allow is false ) continue;
 						if ( constraint.HasConstraints( ent ) )
 						{

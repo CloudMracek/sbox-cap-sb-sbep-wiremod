@@ -13953,4 +13953,19 @@ public static class AssetManifest
 		if ( string.IsNullOrEmpty( original ) ) return null;
 		return Models.TryGetValue( original.Replace( '\\', '/' ).TrimStart( '/' ), out var p ) ? p : null;
 	}
+
+	static Dictionary<string, string>? originals;
+
+	/// <summary>The original .mdl path of a converted model (Resolve backwards), or null when the path is not a converted model.</summary>
+	public static string? Original( string converted )
+	{
+		if ( string.IsNullOrEmpty( converted ) ) return null;
+		if ( originals == null )
+		{
+			var d = new Dictionary<string, string>( StringComparer.OrdinalIgnoreCase );
+			foreach ( var (k, v) in Models ) d.TryAdd( v, k );
+			originals = d;
+		}
+		return originals.TryGetValue( converted.Replace( '\\', '/' ).TrimStart( '/' ), out var o ) ? o : null;
+	}
 }

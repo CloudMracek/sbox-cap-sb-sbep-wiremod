@@ -59,7 +59,17 @@ partial class SboxEntity : IGameEntity
 
 	// ---- model and appearance ----
 
-	public string GetModel() => Renderer?.Model?.ResourcePath ?? "";
+	/// <summary>
+	/// The path SetModel was given; otherwise the renderer's model, with a converted model named by its original GMod path
+	/// (gmod/models/x.vmdl -> models/x.mdl), so Lua that compares GetModel() against .mdl names sees what it would in GMod.
+	/// </summary>
+	public string GetModel()
+	{
+		var rp = Renderer?.Model?.ResourcePath;
+		if ( rp == null ) return "";
+		if ( gmodModel != null && string.Equals( Wire.Menu.AssetManifest.Resolve( gmodModel ) ?? gmodModel, rp, StringComparison.OrdinalIgnoreCase ) ) return gmodModel;
+		return Wire.Menu.AssetManifest.Original( rp ) ?? rp;
+	}
 	/// <summary>The material override's path ("" when none, as GMod's GetMaterial without SetMaterial).</summary>
 	public string GetMaterial() => Renderer?.MaterialOverride?.ResourcePath ?? "";
 	/// <summary>The index of the renderer's material group, S&amp;box's equivalent of a skin.</summary>

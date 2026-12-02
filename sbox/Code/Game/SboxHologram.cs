@@ -34,10 +34,26 @@ partial class SboxEntity
 	public void SetPos( Vec3 pos ) { if ( IsValid ) Go.WorldPosition = ToS( pos ); }
 	public void SetLocalPos( Vec3 pos ) { if ( IsValid ) Go.LocalPosition = ToS( pos ); }
 	public void SetLocalAngles( Ang ang ) { if ( IsValid ) Go.LocalRotation = Rot( ang ); }
+	/// <summary>
+	/// Entity:SetModel(path): a GMod path ("models/x/y.mdl") loads its converted model (AssetManifest, gmod/models/x/y.vmdl);
+	/// an S&amp;box path loads as is. GetModel returns the path given here, as in GMod. A model that does not load is the
+	/// error model, as in GMod (warned once per path, so a missing conversion shows in the console).
+	/// </summary>
 	public void SetModel( string model )
 	{
-		if ( Renderer is { } r && Model.Load( model ) is { } m ) r.Model = m;
+		if ( Renderer is not { } r || string.IsNullOrEmpty( model ) ) return;
+		gmodModel = model;
+		var path = Wire.Menu.AssetManifest.Resolve( model ) ?? model;
+		var m = Model.Load( path );
+		if ( m == null ) return;
+		if ( m.IsError && warnedModels.Add( model ) ) Log.Warning( $"SetModel: no converted model for {model}" );
+		r.Model = m;
+		// PhysicsInit(SOLID_VPHYSICS) after SetModel collides with the new model's mesh
+		if ( !m.IsError && m.Physics?.Parts.Count > 0 && Get<ModelCollider>() is { } mc ) mc.Model = m;
 	}
+	static readonly HashSet<string> warnedModels = new( StringComparer.OrdinalIgnoreCase );
+	/// <summary>The path SetModel was given (GMod's GetModel returns it unchanged).</summary>
+	string gmodModel;
 	public void SetParent( IGameEntity parent )
 	{
 		if ( !IsValid ) return;

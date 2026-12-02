@@ -26,6 +26,9 @@ public partial class Panel
 	public virtual void Close() => Remove();
 	public virtual void SetImage( string? path ) => Image = path ?? "";
 	public void SetAllowNonAsciiCharacters( bool b ) => AllowNonAscii = b;
+	/// <summary>TextEntry:SetVerticalScrollbarEnabled(b) (C++): GAP, a multiline entry has no scrollbar here; the flag is kept for the engine layer.</summary>
+	public bool VerticalScrollbarEnabled;
+	public void SetVerticalScrollbarEnabled( bool b ) => VerticalScrollbarEnabled = b;
 	public int GetCaretPos() => CaretPos;
 	public void SetCaretPos( int p ) => CaretPos = p;
 	public virtual void SetTextColor( WireColor c ) => TextColor = c;

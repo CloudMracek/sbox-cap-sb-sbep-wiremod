@@ -6,7 +6,7 @@ namespace Wire.Gmod;
 // The libs the shield_core port calls under their Lua names (concommand is Util.Misc.cs, StarGate.Trace is StarGateTracelines.cs).
 
 /// <summary>numpad.Register(name, fn(ply, ent)) / numpad.OnDown(ply, key, name, ent): the numpad of the owner presses call fn.</summary>
-public static class numpad
+public static partial class numpad
 {
 	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Action<Entity, Entity>> Registered = new();
 	public static readonly List<(Entity? Ply, int Key, string Name, Entity Ent)> Down = new();

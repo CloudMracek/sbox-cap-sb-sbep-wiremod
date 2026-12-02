@@ -73,7 +73,7 @@ wire:entity:gmod_wire_locator,wire,entity,gmod_wire_locator,lua/entities/gmod_wi
 wire:entity:gmod_wire_materializer,wire,entity,gmod_wire_materializer,lua/entities/gmod_wire_materializer.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_motor,wire,entity,gmod_wire_motor,lua/entities/gmod_wire_motor.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_nailer,wire,entity,gmod_wire_nailer,lua/entities/gmod_wire_nailer.lua,tested,src/Wire.Core/Entities,
-wire:entity:gmod_wire_numpad,wire,entity,gmod_wire_numpad,lua/entities/gmod_wire_numpad.lua,tested,src/Wire.Core/Entities,
+wire:entity:gmod_wire_numpad,wire,entity,gmod_wire_numpad,lua/entities/gmod_wire_numpad.lua,tested,src/Wire.Core/Wiremod/Entities,
 wire:entity:gmod_wire_oscilloscope,wire,entity,gmod_wire_oscilloscope,lua/entities/gmod_wire_oscilloscope.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_output,wire,entity,gmod_wire_output,lua/entities/gmod_wire_output.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_painter,wire,entity,gmod_wire_painter,lua/entities/gmod_wire_painter.lua,tested,src/Wire.Core/Entities,

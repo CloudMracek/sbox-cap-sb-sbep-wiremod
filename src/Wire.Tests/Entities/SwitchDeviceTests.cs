@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Wire.Entities;
+using Wire.Gmod;
 using Xunit;
 
 namespace Wire.Tests.Entities;
@@ -115,13 +116,21 @@ public class WireRelayTests
 	}
 }
 
+/// <summary>lua/entities/gmod_wire_numpad.lua, through the engine path (registry device + translated entity).</summary>
 public class WireNumpadTests
 {
+	static (WireEntDevice D, GmodWireNumpad E) Make( WireWorld w, IGamePlayer? p, bool toggle, double off, double on )
+	{
+		var d = (WireEntDevice)EntityRegistry.Create( w, "gmod_wire_numpad", new Dictionary<string, object> { ["toggle"] = toggle, ["value_off"] = off, ["value_on"] = on }, p )!;
+		return (d, Assert.IsType<GmodWireNumpad>( d.Scripted ));
+	}
+
 	[Fact]
 	public void PortsAreTheSixteenKeys()
 	{
-		var d = new WireNumpadDevice( new WireWorld() );
+		var (d, _) = Make( new WireWorld(), Dev.Player(), false, 0, 1 );
 		Assert.Equal( "gmod_wire_numpad", d.ClassName );
+		Assert.Equal( "Numpad", d.WireDebugName );
 		var names = d.Inputs!.Values.OrderBy( i => i.Num ).Select( i => i.Name ).ToArray();
 		Assert.Equal( new[] { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "enter", "+", "-", "*", "/" }, names );
 		Assert.Equal( names, d.Outputs!.Values.OrderBy( o => o.Num ).Select( o => o.Name ).ToArray() );
@@ -132,20 +141,26 @@ public class WireNumpadTests
 	{
 		var w = new WireWorld();
 		var p = Dev.Player();
-		var d = Dev.Own( new WireNumpadDevice( w ), p );
-		d.Setup( false, 2, 5 );
+		var (d, _) = Make( w, p, false, 2, 5 );
 		Assert.Equal( "", d.OverlayText );
 		w.Numpad.Press( p, 39 ); // "2"
 		Assert.Equal( 5.0, Dev.N( d, "2" ) );
+		Dev.Tick( w, 1 ); // the host mirrors the overlay text on its tick
 		Assert.Equal( " 2", d.OverlayText ); // string.sub(txt, 2) keeps the space after the cut comma
 		w.Numpad.Press( p, 46 ); // "9"
+		Dev.Tick( w, 1 );
 		Assert.Equal( " 2, 9", d.OverlayText );
 		w.Numpad.Release( p, 39 );
 		Assert.Equal( 2.0, Dev.N( d, "2" ) );
+		Dev.Tick( w, 1 );
 		Assert.Equal( " 9", d.OverlayText );
 		w.Numpad.Press( p, 51 ); // enter
 		Assert.Equal( 1.0, d.ReadCell( 11 ) );
+		Dev.Tick( w, 1 );
 		Assert.Equal( " 9, enter", d.OverlayText );
+		// another player's keys are not the owner's
+		w.Numpad.Press( Dev.Player(), 38 );
+		Assert.Equal( 0.0, Dev.N( d, "1" ) );
 	}
 
 	[Fact]
@@ -153,29 +168,30 @@ public class WireNumpadTests
 	{
 		var w = new WireWorld();
 		var p = Dev.Player();
-		var d = Dev.Own( new WireNumpadDevice( w ), p );
-		d.Setup( true, 0, 1 );
+		var (d, _) = Make( w, p, true, 0, 1 );
 		w.Numpad.Press( p, 38 ); w.Numpad.Release( p, 38 );
 		Assert.Equal( 1.0, Dev.N( d, "1" ) );
 		w.Numpad.Press( p, 38 );
 		Assert.Equal( 0.0, Dev.N( d, "1" ) );
+		Dev.Tick( w, 1 );
 		Assert.Equal( "", d.OverlayText );
 	}
 
 	[Fact]
-	public void InputsPressTheOwnersKeys()
+	public void InputsPressTheOwnersKeysOnce()
 	{
 		var w = new WireWorld();
 		var p = Dev.Player();
-		var d = Dev.Own( new WireNumpadDevice( w ), p );
-		d.Setup( false, 0, 1 );
+		var (d, _) = Make( w, p, false, 0, 1 );
 		var seen = new List<int>();
 		w.Numpad.OnDown( p, 52, () => { seen.Add( 52 ); return true; } ); // "."
 		w.Numpad.OnUp( p, 52, () => { seen.Add( -52 ); return true; } );
 		var src = Dev.Drive( d, "." );
 		Dev.Set( src, 3.0 );
+		Dev.Set( src, 4.0 ); // numpad.Activate: the key is down already (pl.keystate), no second press
 		Dev.Set( src, 0.0 );
 		Assert.Equal( new[] { -52, 52, -52 }, seen ); // linking drives the input once with 0
+		Assert.Equal( 0.0, Dev.N( d, "." ) );
 	}
 
 	[Fact]
@@ -183,8 +199,8 @@ public class WireNumpadTests
 	{
 		var w = new WireWorld();
 		var p = Dev.Player();
-		var d = Dev.Own( new WireNumpadDevice( w ), p );
-		d.Setup( false, 0, 1 );
+		var (d, _) = Make( w, p, false, 0, 1 );
+		Assert.True( d.HasReadCell && d.HasWriteCell );
 		Assert.True( d.WriteCell( 1.9, 1 ) ); // floor -> key "1"
 		Assert.Equal( 1.0, d.ReadCell( 1 ) );
 		Assert.Equal( 1.0, Dev.N( d, "1" ) );
@@ -202,11 +218,26 @@ public class WireNumpadTests
 	{
 		var w = new WireWorld();
 		var p = Dev.Player();
-		var d = Dev.Own( new WireNumpadDevice( w ), p );
-		d.Setup( false, 0, 1 );
+		var (d, e) = Make( w, p, false, 0, 1 );
 		d.Remove();
 		w.Numpad.Press( p, 38 );
-		Assert.Equal( "", d.OverlayText );
+		Assert.Equal( 0.0, e.Buffer[1] );
+	}
+
+	[Fact]
+	public void DupeKeepsTheSetup()
+	{
+		var w = new WireWorld();
+		var p = Dev.Player();
+		var (d, _) = Make( w, p, true, 3, 7 );
+		var s = d.Settings;
+		Assert.Equal( true, s["toggle"] );
+		Assert.Equal( 3.0, s["value_off"] );
+		Assert.Equal( 7.0, s["value_on"] );
+		var pasted = (WireEntDevice)EntityRegistry.Create( w, "gmod_wire_numpad", s, p )!;
+		Assert.Equal( true, Assert.IsType<GmodWireNumpad>( pasted.Scripted ).toggle );
+		w.Numpad.Press( p, 37 ); // "0"
+		Assert.Equal( 7.0, Dev.N( pasted, "0" ) );
 	}
 }
 

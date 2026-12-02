@@ -52,7 +52,7 @@ public class GroupCSettingsToolsTests
 		Assert.Equal( 0.0, s["value_off"] );
 		Assert.Equal( 9.0, s["value_on"] );
 		var (_, dev) = Spawn( env );
-		Assert.True( Assert.IsType<WireNumpadDevice>( dev ).Toggle );
+		Assert.Equal( true, Assert.IsType<GmodWireNumpad>( Assert.IsType<WireEntDevice>( dev ).Scripted ).toggle );
 
 		var o = Mk( "output" );
 		Assert.Equal( "output", o.Tool.ToolName );

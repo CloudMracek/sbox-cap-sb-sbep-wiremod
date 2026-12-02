@@ -73,9 +73,6 @@ public static partial class ents
 
 public static partial class StarGate
 {
-	/// <summary>StarGate.GroupSystem (lua/stargate/client/init.lua: StarGate.GroupSystem = StarGate.GroupSystem or 1; the server's net message sets it).</summary>
-	public static double GroupSystem = 1;
-
 	/// <summary>StarGate.VisualsShips(str) (lua/stargate/client/menu.lua).</summary>
 	public static bool VisualsShips( string str )
 	{

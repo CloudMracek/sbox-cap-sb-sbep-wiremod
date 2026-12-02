@@ -7,7 +7,7 @@ namespace Wire.Gmod;
 /// GAP: capcheck's install checks (fonts, workshop subscriptions, cap_ver.lua, the old group system addon) are not ported; their passing
 /// state stands, <c>StarGate_Group.Error = false;</c> (capcheck.lua:44) with no error appended, so the table always exists here.
 /// </summary>
-public static class StarGate_Group
+public static partial class StarGate_Group
 {
 	public static bool? Error => false;
 }

@@ -146,24 +146,3 @@ public static partial class table
 	}
 }
 
-public static partial class StarGate
-{
-	/// <summary>
-	/// StarGate.HTTP of lua/stargate/client/init.lua (the header of that file; the rest of that file is not ported by this file's port, the table is
-	/// needed by cap_settings.lua: StarGate.HTTP.NEWS).
-	/// </summary>
-	public static class HTTP
-	{
-		public const string FORUM = "http://steamcommunity.com/sharedfiles/filedetails/discussions/180077636";
-		public const string BUGS = "https://github.com/RafaelDeJongh/cap/issues";
-		public const string VER = "https://raw.github.com/RafaelDeJongh/cap/master/lua/cap_ver.lua";
-		public const string SITE = "https://github.com/RafaelDeJongh/cap";
-		public const string NEWS = "https://github.com/RafaelDeJongh/cap/commits/master";
-		public const string WIKI = "https://github.com/RafaelDeJongh/cap/wiki";
-		//MULTI = "http://sg-carterpack.com/forums/forum/support/multi-language-support/", -- this is used by default for all languages, if not defined another url in language file.
-		public const string FACEPUNCH = "http://www.facepunch.com/threads/1250181";
-		public const string CREDITS = "https://github.com/RafaelDeJongh/cap/wiki#credits";
-		public const string DONATE = "http://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=rafael_boba_fett%40msn%2ecom&lc=US&item_name=Carter%20Addon%20Pack&no_note=0&currency_code=EUR&bn=PP&2dDonationsBF&3adonate&2epng&3aNonHostedGuest";
-		public const string TRANSLATE = "https://github.com/RafaelDeJongh/cap/wiki/How-to-translate-cap";
-	}
-}

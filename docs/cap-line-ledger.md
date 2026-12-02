@@ -10,8 +10,8 @@ The function check is mechanical (identifier present), it does not prove the bod
 
 | status | files | Lua lines |
 |---|---|---|
-| whole | 410 | 92764 |
-| partial | 91 | 36915 |
+| whole | 411 | 93152 |
+| partial | 90 | 36527 |
 | uncited | 108 | 17097 |
 | missing | 0 | 0 |
 | engine | 0 | 0 |
@@ -26,7 +26,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | autorun/swep_fix.lua | 63 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Cap/Weapons/PersonalShield.cs | uncited | PrimaryAttack*, SecondaryAttack*, SetNextPrimaryFire*, SetNextSecondaryFire* |
 | autorun/z_mac_fix.lua | 29 | StargateAutorun.cs | whole |  |
 | cap_res_req.lua | 1 | StargateAutorun.cs | whole |  |
-| cap_ver.lua | 1 | StargateAutorun.cs, LanguageFiles.cs, ShimCapSettings.cs | whole |  |
+| cap_ver.lua | 1 | StargateAutorun.cs, LanguageFiles.cs, StarGateClientCap.cs | whole |  |
 | data/GateSpawners ReadMe.lua | 4 | GateSpawnerFiles.cs | whole |  |
 | data/expression2/cap_shared/activate_chevron_fun.lua | 162 | CapDataFiles.cs | whole |  |
 | data/expression2/cap_shared/activate_chevron_numbers.lua | 15 | CapDataFiles.cs | whole |  |
@@ -274,7 +274,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/ashen_defence.lua | 232 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDockingClamp.cs | uncited | Initialize*, SpawnFunction*, TriggerInput*, OnTakeDamage*, Think*, PreEntityCopy*, PostEntityPaste* |
 | entities/asuran_gate_weapon.lua | 669 | (probable) src/Wire.Core/Cap/Weapons/GateOverloader.cs | partial | GetOutboundBeam, GetInboundBeam, GetEmitterPos*, GetSubBeamPos*, IsActive*, IsFiring*, GetLocalGate*, GetRemoteGate*, SpawnFunction*, PostEntityPaste*, Initialize*, TriggerInput*, Use*, SetEnergyUsage*, FindTarget*, IsAimedAtGate*, IsUpright*, IsGateValidTarget*, SetLocalGate*, ClearTarget*, UpdateTransmitState*, Think*, Startup*, Shutdown*, Arm*, Disarm*, FireBeam*, StartFiring*, SetIsActive*, SetIsFiring*, CreateBeam*, DestroyBeam*, StopFiring*, UpdateWireOutputs*, OnRemove* |
 | entities/asuran_zpm_hub.lua | 685 | - | partial | UseZPM, ZPMsMovement, SoundSetup, SoundIdle, HubLink, HubUnlink, EjectZPM, Initialize*, SpawnFunction*, Touch*, Use*, TriggerInput*, Skins*, Think*, Output*, SetCustomNodeName*, Repair*, SetRange*, OnRemove*, PreEntityCopy*, PostEntityPaste*, Link*, Unlink*, Draw* |
-| entities/atlantis_light.lua | 144 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs | partial | GetLightColour, Initialize*, SetBrightness*, SetLightSize*, SetLightColour*, Use*, TriggerInput*, Draw*, Think*, Light* |
+| entities/atlantis_light.lua | 144 | (probable) src/Wire.Core/Wiremod/Entities/GmodWireDynamicButton.cs, (probable) src/Wire.Core/Wiremod/Entities/GmodWireButton.cs | partial | GetLightColour, Initialize*, SetBrightness*, SetLightSize*, SetLightColour*, Use*, TriggerInput*, Draw*, Think*, Light* |
 | entities/atlantis_transporter/cl_init.lua | 293 | AtlantisTransporterClInit.cs | whole |  |
 | entities/atlantis_transporter/init.lua | 785 | AtlantisTransporterInit.cs, TransportHost.cs | whole |  |
 | entities/atlantis_transporter/shared.lua | 13 | AtlantisTransporterShared.cs | whole |  |
@@ -283,7 +283,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/black_hole_power.lua | 226 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | uncited | Initialize*, Draw*, SpawnFunction*, Think*, OnRemove*, StartTouch*, PhysicsUpdate*, PostEntityPaste* |
 | entities/brazier.lua | 107 | Brazier.cs | whole |  |
 | entities/call_forwarding_device.lua | 122 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | uncited | Initialize*, SpawnFunction*, Use*, Window*, Think*, TriggerInput*, PostEntityPaste* |
-| entities/cap_console.lua | 80 | (probable) src/Wire.Core/Wiremod/WireEntHost.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDoorController.cs | partial | PressConsole, Initialize*, Think*, TriggerInput*, Use* |
+| entities/cap_console.lua | 80 | (probable) src/Wire.Core/Wiremod/WireEntHost.cs, (probable) src/Wire.Core/Wiremod/Entities/GmodWireDynamicButton.cs | partial | PressConsole, Initialize*, Think*, TriggerInput*, Use* |
 | entities/cap_doors.lua | 178 | (probable) src/Wire.Core/Cap/SgcMonitor/SgcServer.cs, (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | uncited | Initialize*, Think*, Toggle*, PreEntityCopy*, PostEntityPaste*, Draw* |
 | entities/cap_doors_contr.lua | 164 | CapDoorsContr.cs | whole |  |
 | entities/cap_doors_frame.lua | 209 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Transport/AtlantisTransporterInit.cs | uncited | Initialize*, SoundType*, Think*, OnRemove*, TriggerInput*, Toggle*, PreEntityCopy*, PostEntityPaste* |
@@ -295,7 +295,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/control_chair.lua | 514 | (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | ControlCHCalcView, DynLight, AddChair, ActivateChair, DeactivateChair, FireDrones, Initialize*, Draw*, Data*, SpawnFunction*, OnRemove*, Use*, StartTouch*, EndTouch*, Think*, ShowOutput*, TriggerInput*, Anims*, PostEntityPaste* |
 | entities/control_panel.lua | 278 | (probable) src/Wire.Core/Cap/Rings/RingPanel.cs, (probable) src/Wire.Core/Cap/GateExtras/DestinyConsole.cs | uncited | ButtonPos*, GetAimingButton*, Middle*, Draw*, Initialize*, Use*, PressButton*, TriggerInput* |
 | entities/dakara_building.lua | 429 | (probable) src/Wire.Core/Cap/Weapons/Malp.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | SpawnStuff, PrepareWeapon, SpawnChargingEffect, CreateWave, FindAllGate, Initialize*, SpawnFunction*, PreEntityCopy*, PostEntityPaste*, OnRemove*, Think*, Anims*, StartTouch*, EndTouch*, FindGate* |
-| entities/dakara_button.lua | 57 | (probable) src/Wire.Core/Wiremod/WireEntHost.cs, (probable) src/Wire.Core/Tools/Sbep/SbepDockingClampStool.cs | uncited | Initialize*, Use* |
+| entities/dakara_button.lua | 57 | (probable) src/Wire.Core/Wiremod/WireEntHost.cs, (probable) src/Wire.Core/Wiremod/Entities/GmodWireDynamicButton.cs | uncited | Initialize*, Use* |
 | entities/dakara_door.lua | 81 | (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs, (probable) src/Wire.Core/Cap/Weapons/GateOverloader.cs | uncited | Initialize*, Think*, Toggle* |
 | entities/dakara_wave.lua | 249 | DakaraWave.cs, OrlinClasses.cs | whole |  |
 | entities/dart_harvester.lua | 393 | (probable) src/Wire.Core/Cap/Rings/EnergyLaser.cs, (probable) src/Wire.Core/Cap/EventHorizon/EventHorizonInit.cs | partial | GetBeamNormal, Initialize*, OnRemove*, TurnOn*, Spit*, Allowed*, GetBones*, Think*, Draw* |
@@ -329,7 +329,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/floorchevron.lua | 73 | Floorchevron.cs, ShimUniverse.cs | whole |  |
 | entities/future_ramp.lua | 100 | FutureRamp.cs | whole |  |
 | entities/gate_nuke.lua | 421 | (probable) src/Wire.Core/Cap/Rings/EnergyLaser.cs, (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | partial | ReSpawnSupergate, DamageShields, NukeSunBeams, NukeSunBeamInfo, PlaySplodeSound, PlayPopSound, Setup*, Initialize*, Think*, Draw*, OnRemove* |
-| entities/gate_nuke_rings.lua | 113 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Cap/Rings/EnergyLaser.cs | uncited | Setup*, Initialize*, Think*, Draw* |
+| entities/gate_nuke_rings.lua | 113 | (probable) src/Wire.Core/Wiremod/Entities/GmodWireDynamicButton.cs, (probable) src/Wire.Core/Wiremod/Entities/GmodWireButton.cs | uncited | Setup*, Initialize*, Think*, Draw* |
 | entities/gate_overloader.lua | 883 | GateOverloader.cs | whole |  |
 | entities/gmod_wire_expression2/core/custom/cl_stargate.lua | 32 | ClStargate.cs | whole |  |
 | entities/gmod_wire_expression2/core/custom/stargate.lua | 992 | CapDevice.cs, StargateLib.cs | whole |  |
@@ -341,10 +341,10 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/horizon_missile.lua | 181 | (probable) src/Wire.Core/Cap/Ships/Drone.cs, (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs | partial | ThrusterEffect, gcbt_breakactions*, Initialize*, OnRemove*, Blast*, Draw* |
 | entities/icarus_ramp.lua | 368 | IcarusRamp.cs, IcarusRampCl.cs | whole |  |
 | entities/iris_computer.lua | 679 | IrisComputer.cs, CapEntities.cs | whole |  |
-| entities/jamming_device.lua | 113 | (probable) src/Wire.Core/Wiremod/WireEntHost.cs, (probable) src/Wire.Core/Wiremod/Entities/GmodWireGps.cs | uncited | Initialize*, Setup*, TriggerInput*, Think*, ShowOutput*, SetOverlayText*, Use* |
+| entities/jamming_device.lua | 113 | (probable) src/Wire.Core/Wiremod/Entities/GmodWireDynamicButton.cs, (probable) src/Wire.Core/Wiremod/Entities/GmodWireButton.cs | uncited | Initialize*, Setup*, TriggerInput*, Think*, ShowOutput*, SetOverlayText*, Use* |
 | entities/jumper_button.lua | 75 | JumperButton.cs | whole |  |
 | entities/kawoosh_hurt.lua | 94 | KawooshHurt.cs | whole |  |
-| entities/kino_ball.lua | 346 | - | partial | GetOn, PrepareRemove, MoveKino, SwitchedKino, ExitKino, SetOn*, Initialize*, SpawnFunction*, UpdateTransmitState*, FixAngles*, OnRemove*, PhysicsUpdate*, OnTakeDamage*, Keys*, Think*, PostEntityPaste*, StartClientsideSound* |
+| entities/kino_ball.lua | 346 | - | partial | PrepareRemove, MoveKino, SwitchedKino, ExitKino, SetOn*, GetOn*, Initialize*, SpawnFunction*, UpdateTransmitState*, FixAngles*, OnRemove*, PhysicsUpdate*, OnTakeDamage*, Keys*, Think*, PostEntityPaste*, StartClientsideSound* |
 | entities/kino_dispenser.lua | 169 | KinoDispenser.cs | whole |  |
 | entities/kull_disruptor.lua | 138 | (probable) src/Wire.Core/Cap/Weapons/EnergyPulse.cs, (probable) src/Wire.Core/Wiremod/WireShared.cs | uncited | Initialize*, Explode*, Blast* |
 | entities/lantean_holo.lua | 257 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | DrawSprities, Initialize*, SpawnFunction*, StartTouch*, EndTouch*, OnRemove*, PreEntityCopy*, PostEntityPaste*, Draw*, Think* |
@@ -386,7 +386,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/ring_panel_goauld.lua | 169 | RingPanelGoauld.cs | whole |  |
 | entities/ring_panel_ori.lua | 171 | RingPanelOri.cs | whole |  |
 | entities/ring_ring.lua | 128 | RingRing.cs | whole |  |
-| entities/sat_blast_wave.lua | 223 | (probable) src/Wire.Core/Wiremod/BaseWireEntity.cs, (probable) src/Wire.Core/Space/Sbep/SbepBaseDockingClampClInit.cs | partial | GetEntRadius, GetEntPos, DamageShields, Initialize*, Think*, Draw* |
+| entities/sat_blast_wave.lua | 223 | (probable) src/Wire.Core/Wiremod/Entities/GmodWireDynamicButton.cs, (probable) src/Wire.Core/Wiremod/Entities/GmodWireButton.cs | partial | GetEntRadius, GetEntPos, DamageShields, Initialize*, Think*, Draw* |
 | entities/sg_adrenaline_thrown.lua | 69 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Shield/ShipShieldInit.cs | uncited | Initialize*, SpawnFunction*, OnTakeDamage*, Touch*, OnRemove*, Draw*, Think* |
 | entities/sg_turret_base.lua | 269 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs | uncited | Initialize*, SpawnRest*, PreEntityCopy*, PostEntityPaste*, TriggerInput*, StartTouch*, Think*, PhysicsUpdate* |
 | entities/sg_turret_daedalus.lua | 119 | (probable) src/Wire.Core/Cap/Weapons/WeaponZat.cs, (probable) src/Wire.Core/Entities/Weapons.cs | uncited | Initialize*, Aim*, DoShoot*, Shoot* |
@@ -445,7 +445,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/shield_generator.lua | 363 | ShieldGenerator.cs | whole |  |
 | entities/shield_identifier.lua | 242 | ShieldIdentifier.cs | whole | Paint* |
 | entities/ship_hangar.lua | 364 | (probable) src/Wire.Core/Cap/GateExtras/DestinyConsole.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | SpawnDoors, ButtonPressed, Initialize*, TriggerInput*, SpawnFunction*, SpawnButtons*, OnRemove*, Think*, PreEntityCopy*, PostEntityPaste* |
-| entities/ship_hangar_button.lua | 63 | (probable) src/Wire.Core/Wiremod/WireEntHost.cs, (probable) src/Wire.Core/Tools/Sbep/SbepDockingClampStool.cs | uncited | Initialize*, Use* |
+| entities/ship_hangar_button.lua | 63 | (probable) src/Wire.Core/Wiremod/WireEntHost.cs, (probable) src/Wire.Core/Wiremod/Entities/GmodWireDynamicButton.cs | uncited | Initialize*, Use* |
 | entities/ship_hangar_door.lua | 122 | (probable) src/Wire.Core/Cap/Asuran/StargateAsuran.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | uncited | Initialize*, Toggle*, Remove*, Think*, PhysicsUpdate* |
 | entities/ship_shield/cl_init.lua | 25 | ShipShieldClInit.cs | whole |  |
 | entities/ship_shield/init.lua | 534 | ShieldInit.cs, ShipShieldInit.cs | whole | UpdateTransmitState* |
@@ -455,7 +455,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/shuttle_turret.lua | 59 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Wiremod/WireEntHost.cs | uncited | Initialize*, Think*, Bullets* |
 | entities/sodan_obelisk.lua | 486 | (probable) src/Wire.Core/Cap/SgcMonitor/SgcServer.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | partial | SetObeliskPassword, IsPlayerNPC, ObeliskShowPassWindow, GetAimingButton*, Initialize*, SpawnFunction*, Use*, PressButton*, Touch*, Teleport*, OnRemove*, PreEntityCopy*, PostEntityPaste*, Draw*, DoClick*, Init*, OnTextChanged*, Paint* |
 | entities/staff_stationary.lua | 377 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Weapons/Malp.cs | partial | FireWeapon, Initialize*, SpawnFunction*, SpawnRest*, OnRemove*, Think*, PhysicsUpdate*, Use*, Exit*, ExplodeShots*, PreEntityCopy*, PostEntityPaste* |
-| entities/staff_stationary_part.lua | 58 | (probable) src/Wire.Core/Wiremod/WireEntHost.cs, (probable) src/Wire.Core/Tools/Sbep/SbepDockingClampStool.cs | uncited | Initialize*, Use* |
+| entities/staff_stationary_part.lua | 58 | (probable) src/Wire.Core/Wiremod/WireEntHost.cs, (probable) src/Wire.Core/Wiremod/Entities/GmodWireDynamicButton.cs | uncited | Initialize*, Use* |
 | entities/staff_weapon_glider.lua | 220 | (probable) src/Wire.Core/Gmod/Entity.cs, (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs | partial | FireWeapon, Initialize*, SpawnFunction*, UpdateOverlayText*, Think*, ExplodeShots*, TriggerInput*, Use* |
 | entities/stargate_asuran.lua | 677 | StargateAsuran.cs, ShimAsuran.cs | whole |  |
 | entities/stargate_atlantis/cl_init.lua | 6 | StargateAtlantisCl.cs | whole |  |
@@ -511,7 +511,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/tac_bomb.lua | 384 | (probable) src/Wire.Core/Cap/Shield/ShipShieldInit.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | partial | StartSmoke, StunEnt, ResetSwep, FlashStun, Initialize*, Use*, Think*, OnTakeDamage*, Destroy*, Draw* |
 | entities/tampered_zpm.lua | 372 | - | partial | ExplodeTimer, NukeInit, Nuker, Initialize*, SpawnFunction*, Skin*, OnRemove*, Think*, Output*, Spark*, Sparks*, Detonate*, Draw* |
 | entities/telchak.lua | 294 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Shield/ShieldCoreInit.cs | partial | BlindPlayer, Initialize*, SpawnFunction*, OnRemove*, Think*, Use*, playerDies*, PreEntityCopy*, PostEntityPaste*, Draw* |
-| entities/teltak_button.lua | 49 | (probable) src/Wire.Core/Cap/Weapons/StationaryRailgun.cs, (probable) src/Wire.Core/Cap/Ships/JumperButton.cs | uncited | Initialize*, Use*, Draw* |
+| entities/teltak_button.lua | 49 | (probable) src/Wire.Core/Wiremod/Entities/GmodWireDynamicButton.cs, (probable) src/Wire.Core/Wiremod/Entities/GmodWireButton.cs | uncited | Initialize*, Use*, Draw* |
 | entities/tokra_emmiter.lua | 85 | TokraEmmiter.cs | whole |  |
 | entities/tokra_key.lua | 190 | TokraKey.cs | whole |  |
 | entities/tokra_shield/box.lua | 38 | TokraShieldBox.cs | whole |  |
@@ -530,7 +530,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | expadv/components/custom/stargate.lua | 1107 | CapDevice.cs, StargateLib.cs | whole |  |
 | starfall/libs_sv/stargate.lua | 995 | (probable) src/Wire.Core/E2/Lib/StargateLib.cs | partial | canModify, IsInJamming, stargateAddress*, stargateSetAddress*, stargateGroup*, stargateSetGroup*, stargateName*, stargateSetName*, stargatePrivate*, stargateSetPrivate*, stargateLocal*, stargateSetLocal*, stargateBlocked*, stargateSetBlocked*, stargateGalaxy*, stargateSetGalaxy*, stargateUnstable*, stargateGetRingAngle*, stargateGetWireInput*, stargateOverload*, stargateOverloadPerc*, stargateOverloadTime*, stargateAsuranBeam*, stargateDial*, stargateClose*, stargateIrisActive*, stargateIrisToggle*, stargateDHDPressButton*, stargateGetEnergyFromAddress*, stargateGetDistanceFromAddress*, stargateAddressList*, stargateRandomAddress*, stargateTransferEnergy*, stargateTransferResource*, SystemType*, stargateRingAddress*, stargateRingSetAddress*, stargateRingDial*, stargateRingDialClosest*, stargateAsgardTeleport*, stargateAtlantisTPGetName*, stargateAtlantisTPSetName*, stargateAtlantisTPGetGroup*, stargateAtlantisTPSetGroup*, stargateAtlantisTPGetPrivate*, stargateAtlantisTPSetPrivate*, stargateAtlantisTPGetLocal*, stargateAtlantisTPSetLocal*, stargateAtlantisTPTeleport*, stargateAtlantisTPAddressList* |
 | starfall/libs_sv/stargate_ex.lua | 949 | (probable) src/Wire.Core/E2/Lib/StargateLib.cs | partial | canModify, stargateNoxDial, IsInJamming, stargateAddress*, stargateSetAddress*, stargateGroup*, stargateSetGroup*, stargateName*, stargateSetName*, stargatePrivate*, stargateSetPrivate*, stargateLocal*, stargateSetLocal*, stargateBlocked*, stargateSetBlocked*, stargateGalaxy*, stargateSetGalaxy*, stargateUnstable*, stargateGetRingAngle*, stargateOverload*, stargateOverloadPerc*, stargateOverloadTime*, stargateAsuranBeam*, stargateDial*, stargateClose*, stargateIrisActive*, stargateIrisToggle*, stargateDHDPressButton*, stargateGetEnergyFromAddress*, stargateGetDistanceFromAddress*, stargateAddressList*, stargateRandomAddress*, stargateTransferEnergy*, stargateTransferResource*, SystemType*, stargateRingAddress*, stargateRingSetAddress*, stargateRingDial*, stargateRingDialClosest*, stargateAsgardTeleport*, stargateAtlantisTPGetName*, stargateAtlantisTPSetName*, stargateAtlantisTPGetGroup*, stargateAtlantisTPSetGroup*, stargateAtlantisTPGetPrivate*, stargateAtlantisTPSetPrivate*, stargateAtlantisTPGetLocal*, stargateAtlantisTPSetLocal*, stargateAtlantisTPTeleport*, stargateAtlantisTPAddressList* |
-| stargate/client/init.lua | 388 | ShimCapSettings.cs, ShimJumper.cs, ShimRender.cs, StarGateClientCap.cs | partial | CompareVersion, GetInternetStatus, GetSYNC, InstalledOnClient, ShowCapMotd, LifeSupportAndWire*, Paint* |
+| stargate/client/init.lua | 388 | ShimClientInit.cs, StarGateClientCap.cs | whole |  |
 | stargate/client/keyboard.lua | 235 | GateInput.cs, GateClient.cs, StargateKeyBoard.cs, StargateKeyBoardCl.cs, ShimKeyBoard.cs | whole |  |
 | stargate/client/menu.lua | 1249 | StargateMisc.cs, ShimJumper.cs, ShimRamps.cs, ShimRender.cs | partial | ConvarSetting, ResetDynamicLights, SetAdminOnly, StargateAddTab, DoPopulate, HasLatestVersion, Update_Check, MiscVisualSettings, ShipVisualSettings, WeaponVisualSettings, ClientSettings, CAP_NotLegal, StarGate_Settings, DoClick*, OpenMenu*, DoMiddleClick*, Paint*, AddToolTab*, CAP_Outdated*, OnChange*, OnTextChanged*, OnSelect* |
 | stargate/client/rt_mgr.lua | 85 | StargateRtMgr.cs | whole |  |
@@ -546,7 +546,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | stargate/server/wire_rd.lua | 579 | ShieldGenerator.cs, Entity.cs, ShimJumper.cs, ShimShield.cs, ShimStargateBase.cs | partial | RDEnv, RDTwo, GetEntListTable, Environments_ApplyDupeInfo, Link*, GetResourceAmount*, Unlink*, OnRestore* |
 | stargate/shared/cap.lua | 544 | IShieldCoreShape.cs, ShimRamps.cs, ShimShield.cs, ShimTemperature.cs, StarGate.Cap.cs, StarGateSharedCap.cs | partial | WorldToScreen, IsInScreenBox, IsEntityValid, GetEntityCentre2, FindInsideRotatedBox, TableRemove*, InitPostEntity*, GetTeleportedVector2*, LOS*, RegisterEventHorizon* |
 | stargate/shared/cap_settings.lua | 2506 | OrlinClasses.cs, CapSettings.cs, CapSettingsClient.cs, ShimCapSettings.cs | whole | Paint* |
-| stargate/shared/capcheck.lua | 495 | StargateAutorun.cs, ShimGateSpawner.cs | partial | Workshop_res_Check, CAP_ShowError, CAP_DebugError, Workshop_res_Installed, CAP_dxlevel*, Paint*, DoClick*, ShowError* |
+| stargate/shared/capcheck.lua | 495 | StargateAutorun.cs, ShimClientInit.cs, ShimGateSpawner.cs | partial | Workshop_res_Check, CAP_ShowError, CAP_DebugError, Workshop_res_Installed, CAP_dxlevel*, Paint*, DoClick*, ShowError* |
 | stargate/shared/init.lua | 417 | Libs.cs, ShimDhd.cs, ShimRamps.cs, ShimShield.cs, AnimRamps.cs, CapStoolShimB.cs, NonAnimRamps.cs, RingRamps.cs | partial | do_print_r, DropBindPress, Init*, print_r*, Drop* |
 | stargate/shared/keyboard.lua | 233 | GateHost.cs, StargateKeyBoard.cs, ShimKeyBoard.cs | whole |  |
 | stargate/shared/lib.lua | 80 | CapSettingsClient.cs | partial | GetLocalVars, GetLocalVar |

@@ -52,7 +52,7 @@ public static partial class Gmod
 	public static ConVar GetConVar( string name )
 	{
 		var w = GmodWorld.Current;
-		if ( !w.ConVars.TryGetValue( name, out var c ) ) w.ConVars[name] = c = new ConVar( name == "CAP_shieldcore_max" ? "1" : name == "CAP_iris_comp_max" ? "2" : name == "gmod_language" ? "en" : "0" );
+		if ( !w.ConVars.TryGetValue( name, out var c ) ) w.ConVars[name] = c = new ConVar( name == "CAP_shieldcore_max" ? "1" : name == "CAP_iris_comp_max" ? "2" : name == "gmod_language" ? "en" : name == "mat_dxlevel" ? "95" : "0" );
 		return c;
 	}
 	/// <summary>tonumber(s).</summary>

@@ -183,7 +183,6 @@ public static partial class StarGate
 	public static bool HasRD = false;
 	/// <summary>StarGate.CheckModule(name) (lua/stargate/shared/init.lua): whether the module ("base", "extra", "devices" ...) is installed; the port ships every module.</summary>
 	public static bool CheckModule( string name ) => true;
-	public static bool HasInternet = false;
 
 	/// <summary>StarGate.WireRD (lua/stargate/server/wire_rd.lua): the entity-copy side of the wire / RD bridge.</summary>
 	public static class WireRD

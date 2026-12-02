@@ -81,7 +81,7 @@ public sealed partial class GmodWorld
 	/// <summary>The engine layer of a client sets this: util.Effect then also runs the EFFECT table of that name (the realm split of GMod).</summary>
 	public bool RunClientEffects { get; private set; }
 	/// <summary>The engine layer of a client calls it once: the client convars exist and util.Effect runs the EFFECT tables.</summary>
-	public void EnableClientEffects() { RunClientEffects = true; Enter(); StarGate.ClientConVars(); }
+	public void EnableClientEffects() { RunClientEffects = true; Enter(); StarGate.LoadClientInit(); }
 	readonly Dictionary<string, Func<EffectBase>> effectClasses = new();
 	readonly List<EffectBase> activeEffects = new();
 	/// <summary>effects.Register(EFFECT, name): the EFFECT tables the client knows.</summary>
@@ -257,26 +257,6 @@ public static partial class util
 
 public static partial class StarGate
 {
-	/// <summary>StarGate.MaterialFromVMT(name, VMT) (lua/stargate/client/init.lua).</summary>
-	public static MaterialRef MaterialFromVMT( string? name, string? VMT )
-	{
-		if ( VMT == null || name == null ) return Gmod.Material( " " ); // Return a dummy Material
-		var t = util.KeyValuesToTable( "\"material\"{" + VMT + "}" );
-		foreach ( var (shader, pars) in t )
-			return Gmod.CreateMaterial( name, shader, pars as Dictionary<string, object?> ?? new() );
-		return Gmod.Material( " " );
-	}
-
-	/// <summary>StarGate.MaterialCopy(name, filename) (lua/stargate/client/init.lua).</summary>
-	public static MaterialRef MaterialCopy( string? name, string? filename )
-	{
-		if ( filename == null || name == null ) return Gmod.Material( " " ); // Return a dummy Material
-		filename = filename.Trim();
-		if ( filename.EndsWith( ".vmt" ) ) filename = filename.Substring( 0, filename.Length - 4 );
-		filename = "materials/" + filename + ".vmt";
-		return MaterialFromVMT( name, GmodWorld.Current.FileRead?.Invoke( filename ) );
-	}
-
 	/// <summary>StarGate.VisualsWeapons(str) (lua/stargate/client/menu.lua).</summary>
 	public static bool VisualsWeapons( string str )
 	{

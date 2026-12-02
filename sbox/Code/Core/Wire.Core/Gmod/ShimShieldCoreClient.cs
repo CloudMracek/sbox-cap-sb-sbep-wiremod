@@ -104,7 +104,7 @@ public partial class Panel
 	public void ConVarThink() { }
 	public void LoadTGAImage( string path, string gamePath ) => TgaPath = path;
 	public void SetLabel1( string t ) => Label1 = t;
-	public void AddSheet( string name, Panel sheet, string icon, bool a, bool b, string tip ) { Sheets.Add( (name, sheet, icon, tip) ); sheet.Parent = this; }
+	public virtual PropertySheetItem? AddSheet( string name, Panel sheet, string? icon, bool a, bool b, string? tip ) { Sheets.Add( (name, sheet, icon ?? "", tip ?? "") ); sheet.Parent = this; return null; }
 	/// <summary>Panel:ScreenToLocal(x, y): the screen point relative to the panel (the offsets of the panel and its parents taken off).</summary>
 	public (double X, double Y) ScreenToLocal( double x, double y )
 	{
@@ -163,6 +163,10 @@ public static partial class vgui
 		"DNumberWang" => new DNumberWang(),
 		"DSlider" => new DSlider(),
 		"DFrame" => new DFrame(),
+		"DTab" => new DTab(),
+		"DPropertySheet" => new DPropertySheet(),
+		"DHorizontalScroller" => new DHorizontalScroller(),
+		"DDragBase" => new DDragBase(),
 		_ => new Panel(),
 	};
 	public static Panel Create( string cls, Panel? parent = null )

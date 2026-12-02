@@ -1,3 +1,4 @@
+using System.Linq;
 using Wire.Cap.Stargate;
 using Wire.Entities;
 using Wire.Gmod;
@@ -57,5 +58,47 @@ public class KeyBoardTests
 		var inst = s.CreateInstance( null );
 		inst.SetActive( true );
 		Assert.True( s.GetActive() );
+	}
+
+	[Fact]
+	public void TheSchemesAreGlobalsOfOneWorld()
+	{
+		var (a, _) = Rig();
+		var sa = StarGate.KeyBoard.Get( "OnlyInA" );
+		var (b, _) = Rig();
+		Assert.False( StarGateKeyBoard.Schemes.ContainsKey( "OnlyInA" ) );
+		var sb = StarGate.KeyBoard.Get( "OnlyInA" );
+		Assert.NotSame( sa, sb );
+		a.Enter();
+		Assert.Same( sa, StarGateKeyBoard.Schemes["OnlyInA"] );
+	}
+
+	// regression: the Schemes were one static Dictionary; worlds loading malp / puddle_jumper on two threads corrupted it (the type initializer of
+	// EntityRegistry failed and took 661 tests with it) and the client "Think" hook that enumerates them threw (no dynamic lights that frame)
+	[Fact]
+	public void WorldsOnParallelThreadsKeepTheirOwnSchemes()
+	{
+		var errors = new System.Collections.Concurrent.ConcurrentBag<System.Exception>();
+		var threads = Enumerable.Range( 0, 8 ).Select( t => new System.Threading.Thread( () =>
+		{
+			try
+			{
+				for ( var n = 0; n < 5; n++ )
+				{
+					var (g, _) = Rig();
+					for ( var i = 0; i < 200; i++ )
+					{
+						StarGate.KeyBoard.Get( $"S{t}_{i}" );
+						StarGateKeyBoard.Think( null );
+					}
+					Assert.Equal( 200, StarGateKeyBoard.Schemes.Keys.Count( k => k.StartsWith( $"S{t}_" ) ) );
+					Assert.DoesNotContain( StarGateKeyBoard.Schemes.Keys, k => k.StartsWith( "S" ) && !k.StartsWith( $"S{t}_" ) );
+				}
+			}
+			catch ( System.Exception e ) { errors.Add( e ); }
+		} ) ).ToList();
+		threads.ForEach( t => t.Start() );
+		threads.ForEach( t => t.Join() );
+		Assert.Empty( errors );
 	}
 }

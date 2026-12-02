@@ -22,7 +22,8 @@ public class MalpCl : Entity
 	public static string Category = "Stargate Carter Addon Pack";
 
 	const double MAXDIST = 5000;
-	static StarGateKeyBoard KBD = null!;
+	// local KBD: a file local of the client's Lua state, so one per world (a static was shared by every world)
+	static StarGateKeyBoard KBD { get => (StarGateKeyBoard)GmodWorld.Current.Wire.Globals["malp#cl.KBD"]; set => GmodWorld.Current.Wire.Globals["malp#cl.KBD"] = value; }
 
 	public StarGateKeyBoard? KBDI;
 	public bool SignalLost;

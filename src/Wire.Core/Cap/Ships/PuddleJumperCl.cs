@@ -23,7 +23,8 @@ public class PuddleJumperCl : Entity
 	public static string Category = "Stargate Carter Addon Pack: Ships";
 	public static string PrintName = "Puddle Jumper";
 
-	static StarGateKeyBoard KBD = null!;
+	// local KBD: a file local of the client's Lua state, so one per world (a static was shared by every world)
+	static StarGateKeyBoard KBD { get => (StarGateKeyBoard)GmodWorld.Current.Wire.Globals["puddle_jumper#cl.KBD"]; set => GmodWorld.Current.Wire.Globals["puddle_jumper#cl.KBD"] = value; }
 
 	public class SoundTable { public string Engine = "", Hover = ""; }
 	public SoundTable Sounds = new();

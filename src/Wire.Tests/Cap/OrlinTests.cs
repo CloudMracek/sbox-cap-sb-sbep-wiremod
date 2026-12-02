@@ -49,6 +49,22 @@ public class OrlinTests
 		Assert.False( ramp.IsValid() );
 	}
 
+	// regression: the ramp SpawnFunction puts on the class table was a process wide static, so a gate spawned in another world (a parallel test)
+	// replaced the ramp this gate removes; the class table is one per Lua state, i.e. per world
+	[Fact]
+	public void AGateInAnotherWorldDoesNotReplaceTheRampOfThisOne()
+	{
+		var r = new Rig();
+		var ramp = r.G.Ramp!;
+		var other = new Rig();
+		var otherRamp = other.G.Ramp!;
+		r.Gw.Enter();
+		Assert.Same( ramp, r.G.Ramp );
+		r.G.Remove();
+		Assert.False( ramp.IsValid() );
+		Assert.True( otherRamp.IsValid() );
+	}
+
 	[Fact]
 	public void JammingTheGatesStubsTheControlFunctionsOfBothGates()
 	{

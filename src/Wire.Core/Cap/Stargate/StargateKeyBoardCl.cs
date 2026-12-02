@@ -16,15 +16,35 @@ namespace Wire.Gmod;
 /// <summary>lua/stargate/client/keyboard.lua: the keyboard schemes and the key events the client fires at the server.</summary>
 public sealed partial class StarGateKeyBoard
 {
+	// The tables below are globals of the client's Lua state. Every GmodWorld is one Lua state, so they live in the world (Wire.Globals), not in
+	// process wide statics: two worlds that load the file at once (parallel tests, a listen server's client and server) wrote one Dictionary
+	// from two threads and corrupted it.
+	sealed class KeyBoardGlobals
+	{
+		public readonly Dictionary<string, StarGateKeyBoard> Schemes = new();
+		public readonly Dictionary<string, bool> MouseWheel = new();
+		public readonly Dictionary<string, int> Keys = new();
+		public readonly Dictionary<string, string> BINDS = new();
+	}
+	static KeyBoardGlobals G
+	{
+		get
+		{
+			var g = GmodWorld.Current.Wire.Globals;
+			if ( !g.TryGetValue( "StarGate.KeyBoard", out var t ) ) g["StarGate.KeyBoard"] = t = new KeyBoardGlobals();
+			return (KeyBoardGlobals)t;
+		}
+	}
+
 	// Saves all Schemes.
 	// StarGate.KeyBoard.Schemes = StarGate.KeyBoard.Schemes or {};
-	public static readonly Dictionary<string, StarGateKeyBoard> Schemes = new();
+	public static Dictionary<string, StarGateKeyBoard> Schemes => G.Schemes;
 	// StarGate.KeyBoard.MouseWheel = {}; -- Used in the PlayerBindPress hook
-	public static readonly Dictionary<string, bool> MouseWheel = new();
+	public static Dictionary<string, bool> MouseWheel => G.MouseWheel;
 	// StarGate.KeyBoard.Keys = {}
-	public static readonly Dictionary<string, int> Keys = new();
+	public static Dictionary<string, int> Keys => G.Keys;
 	// Load the player's config file, so we won't block the wrong binds, if their key isn't down in PlayerBindPress
-	public static readonly Dictionary<string, string> BINDS = new();
+	public static Dictionary<string, string> BINDS => G.BINDS;
 
 	// the scheme fields (setmetatable(t,{__index = self}) of New / CreateInstance)
 	public string Name = "";

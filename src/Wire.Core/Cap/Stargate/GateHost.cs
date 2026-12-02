@@ -125,7 +125,7 @@ public sealed class GateHost
 	{
 		if ( EntityOf( d ) is not { } e ) return false;
 		gw.Enter();
-		e.TriggerInput( name, value );
+		WireLib.TriggerInput( e, name, value ); // the wire layer sets the port's Value, then ENT:TriggerInput
 		Publish();
 		return true;
 	}

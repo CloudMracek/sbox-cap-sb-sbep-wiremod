@@ -16,8 +16,12 @@ public class SbepGyropodShimTests
 		var g = Sp.Make<GyropodAdvanced>( w, "gyropod_advanced" );
 		Assert.Equal( 33, g.Inputs!.Count );
 		Assert.Equal( 9, g.Outputs!.Count );
-		Assert.Equal( "AimVec", g.Inputs[32]["Name"] );
-		Assert.Equal( "Angles", g.Outputs[8]["Name"] );
+		var aim = (Dictionary<string, object?>)g.Inputs["AimVec"]!; // self.Inputs: WireLib's name to port table
+		Assert.Equal( 33.0, aim["Num"] );
+		Assert.Equal( "VECTOR", aim["Type"] );
+		var angles = (Dictionary<string, object?>)g.Outputs["Angles"]!;
+		Assert.Equal( 9.0, angles["Num"] );
+		Assert.Equal( "ANGLE", angles["Type"] );
 		Assert.Equal( "AimVec [VECTOR]", g.WireInputNames[32] );
 		Assert.Equal( "Angles [ANGLE]", g.WireOutputNames[8] );
 		Assert.Equal( 250, g.SpdL );
@@ -58,10 +62,10 @@ public class SbepGyropodShimTests
 		var w = Sp.W();
 		var g = Sp.Make<GyropodAdvanced>( w, "gyropod_advanced" );
 		Assert.True( g.Think() );
-		Assert.Equal( 0.0, g.GetWire( "On" ) );
-		Assert.Equal( 0.0, g.GetWire( "Frozen" ) );
-		Assert.Equal( 0.0, g.GetWire( "Props Linked" ) );
-		Assert.NotNull( g.GetWire( "Angles" ) );
+		Assert.Equal( 0.0, g.GetWire( "On", null, true ) );
+		Assert.Equal( 0.0, g.GetWire( "Frozen", null, true ) );
+		Assert.Equal( 0.0, g.GetWire( "Props Linked", null, true ) );
+		Assert.NotNull( g.GetWire( "Angles", null, true ) );
 	}
 
 	[Fact]

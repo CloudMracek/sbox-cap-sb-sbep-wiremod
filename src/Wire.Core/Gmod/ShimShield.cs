@@ -102,21 +102,19 @@ public partial class Entity
 	public virtual void PreEntityCopy() { }
 	public virtual void PostEntityPaste( Entity? ply, Entity ent, object? created ) { }
 
-	// ---- wire inputs (wire_rd GetWire(key, default, out)) ----
-	readonly Dictionary<string, object?> wireIn = new();
-	/// <summary>The engine layer / Wire sets an input: it is remembered for GetWire, then ENT:TriggerInput runs.</summary>
-	public void TriggerInputFromWire( string name, object? value ) { wireIn[name] = value; TriggerInput( name, value ); }
-	/// <summary>wire_rd GetWire(key, default, out): the input value, else default, else 0 (the output value when out is true).</summary>
+	// ---- wire_rd GetWire(key, default, out) where the caller compares a number ----
+	/// <summary>The engine layer / Wire sets an input: WireLib.TriggerInput (the port's Value, then ENT:TriggerInput).</summary>
+	public void TriggerInputFromWire( string name, object? value ) => WireLib.TriggerInput( this, name, value );
+	/// <summary>wire_rd GetWire(key, default, out) as a number: the value <see cref="GetWire(string, object?, bool)"/> returns, read the way the Lua comparison reads it.</summary>
 	public double GetWire( string name, double def, bool output = false )
 	{
 		object? d;
 		if ( Backing != null && World.Game.CapDeviceOf( Backing ) is { HasWire: true } cd ) d = cd.GetWire( name, def, output ); // the engine device answers for a jamming device
-		else d = output ? wireOutValue( name ) : wireIn.TryGetValue( name, out var v ) ? v : null;
+		else d = GetWire( name, (object?)def, output );
 		return d switch { double x => x, int i => i, bool b => b ? 1 : 0, _ => def };
 	}
-	/// <summary>wire_rd GetWireString(key, default): the string input value, else default.</summary>
-	public string GetWireString( string name, string def ) => wireIn.TryGetValue( name, out var v ) && v is string str ? str : def;
-	object? wireOutValue( string n ) => GetWire( n );
+	/// <summary>wire_rd GetWire(key, default) of a STRING input.</summary>
+	public string GetWireString( string name, string def ) => GetWire( name, (object?)def ) as string ?? def;
 	public void SetOverlayText( string text ) => SetNetworkedString( "GModOverlayText", text );
 	public void UpdateTransmitState() { }
 

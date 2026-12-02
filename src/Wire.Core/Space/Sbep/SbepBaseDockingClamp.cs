@@ -91,7 +91,6 @@ public partial class SbepBaseDockingClamp : Entity
 	public string? ALType;
 	public List<object?>? CompatibleLocks;
 	public List<object?>? Doors;
-	public List<Dictionary<string, object?>>? Inputs, Outputs;
 
 	public override void Initialize()
 	{

@@ -34,10 +34,6 @@ public partial class BaseRd3Entity : Entity
 	// ---- self.* members of the ENT table the subclasses and other scripts read ----
 	/// <summary>self.Active</summary>
 	public int Active;
-	/// <summary>self.Inputs: the table of the wire inputs ({ Name = ... } per input).</summary>
-	public List<Dictionary<string, object?>>? Inputs;
-	/// <summary>self.Outputs</summary>
-	public List<Dictionary<string, object?>>? Outputs;
 	/// <summary>self.InputsBeingTriggered: { hooknum = ... } per input being held.</summary>
 	public List<Dictionary<string, object?>>? InputsBeingTriggered;
 	/// <summary>self.Shield (CDS)</summary>
@@ -135,8 +131,9 @@ public partial class BaseRd3Entity : Entity
 				var maxz = Inputs.Count;
 				var last = false;
 				var num = 1;
-				foreach ( var v in Inputs.ToArray() )
+				foreach ( var (k, vO) in Inputs.ToArray() )
 				{
+					var v = (Dictionary<string, object?>)vO!;
 					if ( num >= maxz ) last = true;
 					umsg.Start( "RD_AddInputToMenu", caller );
 					umsg.Bool( last );

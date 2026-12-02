@@ -98,9 +98,9 @@ public class OrlinTests
 		var a = ( (OrlinSequence)r.G.Sequence ).Dial( false, true, false, false );
 		r.G.RunActions( a );
 		r.Run( 10 );
-		Assert.Equal( 1.0, Convert.ToDouble(r.G.GetWire( "Chevron Locked" )) );
-		Assert.Equal( 6.0, Convert.ToDouble(r.G.GetWire( "Chevron" )) );
-		Assert.Equal( "ZB9JQN", r.G.GetWire( "Dialing Address" ) );
+		Assert.Equal( 1.0, Convert.ToDouble(r.G.GetWire( "Chevron Locked", null, true )) );
+		Assert.Equal( 6.0, Convert.ToDouble(r.G.GetWire( "Chevron", null, true )) );
+		Assert.Equal( "ZB9JQN", r.G.GetWire( "Dialing Address", null, true ) );
 	}
 
 	[Fact]
@@ -111,7 +111,7 @@ public class OrlinTests
 		var a = ( (OrlinSequence)r.G.Sequence ).Dial( false, true, true, false );
 		r.G.RunActions( a );
 		r.Run( 10 );
-		Assert.Equal( -6.0, Convert.ToDouble(r.G.GetWire( "Chevron" )) );
+		Assert.Equal( -6.0, Convert.ToDouble(r.G.GetWire( "Chevron", null, true )) );
 	}
 
 	[Fact]
@@ -122,8 +122,8 @@ public class OrlinTests
 		var a = ( (OrlinSequence)r.G.Sequence ).InstantOpen( null, 0.5, true, true );
 		r.G.RunActions( a );
 		r.Run( 2 );
-		Assert.Equal( 1.0, Convert.ToDouble(r.G.GetWire( "Chevron Locked" )) );
-		Assert.Equal( 7.0, Convert.ToDouble(r.G.GetWire( "Chevron" )) );
+		Assert.Equal( 1.0, Convert.ToDouble(r.G.GetWire( "Chevron Locked", null, true )) );
+		Assert.Equal( 7.0, Convert.ToDouble(r.G.GetWire( "Chevron", null, true )) );
 	}
 
 	[Fact]

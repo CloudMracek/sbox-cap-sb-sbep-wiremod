@@ -57,7 +57,7 @@ public class SupergateTests
 	{
 		var r = new Rig();
 		Assert.Equal( "A-Z0-9@#!", r.G.WireCharters );
-		Assert.Equal( -1.0, Convert.ToDouble( r.G.GetWire( "Dialing Mode" ) ) );
+		Assert.Equal( -1.0, Convert.ToDouble( r.G.GetWire( "Dialing Mode", null, true ) ) );
 	}
 
 	[Fact]
@@ -94,10 +94,10 @@ public class SupergateTests
 		r.Run( 12 );
 		r.G.LightUps( 0.07 );
 		r.Run( 0.5 );
-		var seg = Convert.ToDouble( r.G.GetWire( "Active Segment" ) );
+		var seg = Convert.ToDouble( r.G.GetWire( "Active Segment", null, true ) );
 		Assert.InRange( seg, 5, 8 );
 		r.Run( 12 );
-		Assert.Equal( 72.0, Convert.ToDouble( r.G.GetWire( "Active Segment" ) ) );
+		Assert.Equal( 72.0, Convert.ToDouble( r.G.GetWire( "Active Segment", null, true ) ) );
 	}
 
 	[Fact]
@@ -121,7 +121,7 @@ public class SupergateTests
 		r.G.SetWire( "Active Segment", 5 );
 		var eff = r.G.EffectSegments[3];
 		r.G.DisActivateLights( true );
-		Assert.Equal( 0.0, Convert.ToDouble( r.G.GetWire( "Active Segment" ) ) );
+		Assert.Equal( 0.0, Convert.ToDouble( r.G.GetWire( "Active Segment", null, true ) ) );
 		Assert.False( eff.IsValid() );
 	}
 
@@ -132,7 +132,7 @@ public class SupergateTests
 		r.Run( 12 );
 		r.G.SetWire( "Active Segment", 5 );
 		r.G.DisActivateLights( true );
-		Assert.Equal( 5.0, Convert.ToDouble( r.G.GetWire( "Active Segment" ) ) );
+		Assert.Equal( 5.0, Convert.ToDouble( r.G.GetWire( "Active Segment", null, true ) ) );
 	}
 
 	[Fact]

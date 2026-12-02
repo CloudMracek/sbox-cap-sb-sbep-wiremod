@@ -408,4 +408,50 @@ public class WireLibTests
 		Assert.Equal( "el", data["EntityList"] );
 		Assert.Equal( new Vec3( 4, 5, 6 ), data["HitPos"] );
 	}
+	[Fact]
+	public void TriggerOutputSetsThePortAndMirrorsItToTheEngineOnlyWhenItChanges()
+	{
+		var w = Sp.W();
+		var e = Sp.Make<ResourceNode>( w, "resource_node" );
+		var g = GmodWorld.For( w );
+		g.Enter();
+		var ports = new List<bool>();
+		var wires = new List<(string, object?)>();
+		g.OnWirePorts += ( x, outputs, adjust ) => ports.Add( outputs );
+		g.OnSetWire += ( x, n, v ) => wires.Add( (n, v) );
+		WireLib.CreateSpecialOutputs( e, new List<string> { "O", "V" }, new List<string?> { null, "VECTOR" } );
+		Assert.Equal( new[] { "O", "V [VECTOR]" }, e.WireOutputNames );
+		Assert.Equal( new[] { true }, ports );
+		WireLib.TriggerOutput( e, "O", 3.0 );
+		WireLib.TriggerOutput( e, "O", 3.0 ); // same value: no trigger
+		Assert.Equal( 3.0, P( e, "Outputs", "O" )["Value"] );
+		Assert.Equal( new[] { ("O", (object?)3.0) }, wires );
+	}
+
+	[Fact]
+	public void WireRdSetWireTurnsABoolIntoANumberAndGetWireReadsTheInputsUnlessOut()
+	{
+		var w = Sp.W();
+		var e = Sp.Make<ResourceNode>( w, "resource_node" );
+		GmodWorld.For( w ).Enter();
+		e.CreateWireOutputs( "Out" );
+		e.SetWire( "Out", true );
+		Assert.Equal( 1.0, e.GetWire( "Out", null, true ) );
+		Assert.Equal( 0.0, e.GetWire( "Out" ) ); // no input of that name: `return default or 0`
+	}
+
+	[Fact]
+	public void ALuaMethodInTheTableGetsSelfBackWhicheverWayItIsCalled()
+	{
+		var w = Sp.W();
+		var (src, dst) = Pair( w );
+		var seen = new List<object?>();
+		dst["TriggerInput"] = (Func<object?, string, object?, object?>)( ( self, n, v ) => { seen.Add( self ); seen.Add( n ); seen.Add( v ); return null; } );
+		Assert.True( dst.Has( "TriggerInput" ) );
+		WireLib.TriggerInput( dst, "I", 4.0 );
+		dst.Call( "TriggerInput", dst, "I", 5.0 ); // CAF's setValue: self first
+		Assert.Equal( new object?[] { dst, "I", 4.0, dst, "I", 5.0 }, seen );
+		Assert.True( src.Has( "TriggerInput" ) ); // the class's ENT:TriggerInput, empty here
+		WireLib.TriggerInput( src, "O", 1.0 ); // no input named O: returns before the call
+	}
 }

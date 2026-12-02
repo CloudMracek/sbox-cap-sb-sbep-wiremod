@@ -105,7 +105,7 @@ public class MovieTests
 		r.Run( 30 );
 		Assert.Equal( "", r.G.WireEncodeSymbol );
 		Assert.False( r.G.Ring!.WireMoving );
-		Assert.Equal( "J", r.G.GetWire( "Dialed Symbol" ) );
+		Assert.Equal( "J", r.G.GetWire( "Dialed Symbol", null, true ) );
 	}
 
 	[Fact]

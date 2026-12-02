@@ -242,9 +242,24 @@ public partial class Entity
 	/// <summary>ent:Name(args): the dynamic method call of Lua. A delegate stored in the table answers; the classes that Lua code calls by name (valves, pumps) override this (S&box prohibits reflection).</summary>
 	public virtual object? Call( string name, params object?[] args )
 	{
-		if ( Tbl.TryGetValue( name, out var f ) && f is Delegate d ) return d.DynamicInvoke( args );
+		// ent:TriggerInput is called both ways here: with the name first (WireLib.TriggerInput) and with self first (CAF's setValue); the name is a string
+		if ( name == "TriggerInput" && args.Length > 0 && args[0] is Entity ) args = args[1..];
+		if ( Tbl.TryGetValue( name, out var f ) && f is Delegate d )
+		{
+			if ( name == "TriggerInput" ) return CallTableTriggerInput( d, args );
+			return d.DynamicInvoke( args );
+		}
 		if ( name == "IsValid" ) return IsValid(); // the engine's Entity:IsValid
+		if ( name == "TriggerInput" ) { TriggerInput( (string)args[0]!, args.Length > 1 ? args[1] : null ); return null; } // ENT:TriggerInput of the class
 		throw new InvalidOperationException( "attempt to call method '" + name + "' (a nil value)" );
+	}
+
+	/// <summary>ent:TriggerInput(name, value, ...) when the instance's table holds the function: a Lua method taking self (CAF's autorun/inputs.lua) gets self back; any other function gets the arguments as the caller gave them (name, value[, iter]).</summary>
+	object? CallTableTriggerInput( Delegate d, object?[] args )
+	{
+		// the exact type: Func is contravariant, so `is` would also take a (name, value, iter) closure typed on object
+		if ( d.GetType() == typeof( Func<object?, string, object?, object?> ) ) return ((Func<object?, string, object?, object?>)d)( this, (string)args[0]!, args.Length > 1 ? args[1] : null );
+		return d.DynamicInvoke( args );
 	}
 }
 

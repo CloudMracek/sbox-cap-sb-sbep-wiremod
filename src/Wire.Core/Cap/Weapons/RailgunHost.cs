@@ -67,7 +67,7 @@ public sealed class RailgunHost
 		if ( Of( d ) is not { } rg ) return false;
 		gw.Enter();
 		if ( name == "Entity" ) value = value is WireEntityRef { Target: IGameEntity ge } ? gw.Wrap( ge ) : value is IGameEntity g2 ? gw.Wrap( g2 ) : null;
-		rg.TriggerInput( name, value );
+		WireLib.TriggerInput( rg, name, value ); // the wire layer sets the port's Value, then ENT:TriggerInput
 		return true;
 	}
 

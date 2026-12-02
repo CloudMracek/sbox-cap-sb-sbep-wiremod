@@ -44,7 +44,7 @@ public class StorageGas : BaseRd3Entity
 		}
 		else
 		{
-			Inputs = new() { new() { ["Name"] = "Vent" } };
+			this["Inputs"] = new List<object?> { new Dictionary<string, object?> { ["Name"] = "Vent" } };
 		}
 		custom["masschangeoverride"] = true; // self.caf.custom.masschangeoverride
 		custom["resource"] = "oxygen"; // self.caf.custom.resource

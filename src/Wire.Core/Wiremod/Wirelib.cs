@@ -177,6 +177,69 @@ public static partial class WireLib
 		return DT[type].Zero();
 	}
 
+	public static Dictionary<string, object?> CreateSpecialInputs( Entity ent, IList<string> names, IList<string?>? types = null, IList<string?>? descs = null )
+	{
+		types ??= new List<string?>();
+		descs ??= new List<string?>();
+		var ent_ports = new Dictionary<string, object?>();
+		ent["Inputs"] = ent_ports;
+		for ( var n = 1; n <= names.Count; n++ )
+		{
+			var v = names[n - 1];
+			var (name, desc, tp) = ParsePortName( v, TypeOf( types, n ), DescOf( descs, n ) );
+
+			var port = new Dictionary<string, object?>
+			{
+				["Entity"] = ent,
+				["Name"] = name,
+				["Desc"] = desc,
+				["Type"] = tp,
+				["Value"] = GetDefaultForType( tp ),
+				["Material"] = "tripmine_laser",
+				["Color"] = new WireColor( 255, 255, 255, 255 ),
+				["Width"] = 1.0,
+				["Num"] = (double)n,
+			};
+
+			ent_ports[name] = port;
+		}
+
+		_SetInputs( ent );
+
+		return ent_ports;
+	}
+
+	public static Dictionary<string, object?> CreateSpecialOutputs( Entity ent, IList<string> names, IList<string?>? types = null, IList<string?>? descs = null )
+	{
+		types ??= new List<string?>();
+		descs ??= new List<string?>();
+		var ent_ports = new Dictionary<string, object?>();
+		ent["Outputs"] = ent_ports;
+		for ( var n = 1; n <= names.Count; n++ )
+		{
+			var v = names[n - 1];
+			var (name, desc, tp) = ParsePortName( v, TypeOf( types, n ), DescOf( descs, n ) );
+
+			var port = new Dictionary<string, object?>
+			{
+				["Entity"] = ent,
+				["Name"] = name,
+				["Desc"] = desc,
+				["Type"] = tp,
+				["Value"] = GetDefaultForType( tp ),
+				["Connected"] = new List<object?>(),
+				["TriggerLimit"] = 8.0,
+				["Num"] = (double)n,
+			};
+
+			ent_ports[name] = port;
+		}
+
+		_SetOutputs( ent );
+
+		return ent_ports;
+	}
+
 	static void ClearPorts( List<object?> ports, Entity? ConnectEnt = null, bool DontSendToCL = false, bool Removing = false )
 	{
 		bool Valid = true; var EmergencyBreak = 0;
@@ -261,6 +324,75 @@ public static partial class WireLib
 		if ( !DontUnList )
 		{
 			_RemoveWire( ent.EntIndex() ); // Remove entity from the list, so it doesn't count as a wire able entity anymore. Very important for IsWire checks!
+		}
+	}
+
+	public static void TriggerOutput( Entity ent, string oname, object? value, LuaOutputIterator? iter = null, bool force = false )
+	{
+		if ( !IsValid( ent ) ) return;
+		if ( !HasPorts( ent ) ) return;
+
+		if ( ent["Outputs"] is not Dictionary<string, object?> outputs ) return;
+
+		outputs.TryGetValue( oname, out var outputO );
+		if ( outputO is not Dictionary<string, object?> output ) return;
+
+		DT.TryGetValue( (string)output["Type"]!, out var ty );
+		if ( ty != null && !ty.Validator( value ) )
+		{
+			// Not copying here is fine since data types are immutable outside E2.
+			value = ty.Zero();
+		}
+
+		var otype = (string)output["Type"]!;
+		if ( !Lua.RawEq( value, output["Value"] ) || otype == "ARRAY" || otype == "TABLE" || (otype == "ENTITY" && !ReferenceEquals( value, output["Value"] ) /*Covers the NULL==NULL case*/) || force )
+		{
+			var timeOfFrame = CurTime();
+			if ( !Lua.RawEq( timeOfFrame, output.GetValueOrDefault( "TriggerTime" ) ) )
+			{
+				// Reset the TriggerLimit every frame
+				output["TriggerLimit"] = 8.0;
+				output["TriggerTime"] = timeOfFrame;
+			}
+			else if ( Convert.ToDouble( output["TriggerLimit"] ) <= 0 )
+			{
+				return;
+			}
+			output["TriggerLimit"] = Convert.ToDouble( output["TriggerLimit"] ) - 1;
+
+			output["Value"] = value;
+			// Engine layer: the port's value goes to the engine device that stands for the entity (GmodWorld.OnSetWire), whose links are still
+			// the typed ones until the wire entities are migrated (docs/wiremod-parity.md staging note).
+			ent.World?.RaiseWire( ent, oname, value );
+			var outputConnected = (List<object?>)output["Connected"]!;
+
+			if ( iter != null )
+			{
+				foreach ( var dstO in outputConnected.ToArray() )
+				{
+					var dst = (Dictionary<string, object?>)dstO!;
+					var dstEnt = dst["Entity"] as Entity;
+					if ( IsValid( dstEnt ) )
+					{
+						iter.Add( dstEnt!, (string)dst["Name"]!, value );
+					}
+				}
+				return;
+			}
+
+			iter = CreateOutputIterator();
+
+			foreach ( var dstO in outputConnected.ToArray() )
+			{
+				var dst = (Dictionary<string, object?>)dstO!;
+				var dstEnt = dst["Entity"] as Entity;
+				if ( IsValid( dstEnt ) )
+				{
+					TriggerInput( dstEnt!, (string)dst["Name"]!, value, iter );
+				}
+			}
+
+			iter.Process();
 		}
 	}
 
@@ -1137,6 +1269,58 @@ public static partial class WireLib
 			}
 		}
 	}
+
+	public static void RefreshSpecialOutputs( Entity ent )
+	{
+		var names = new List<string>();
+		var types = new List<string?>();
+		var descs = new List<string?>();
+
+		if ( ent["Outputs"] is Dictionary<string, object?> outputs )
+		{
+			foreach ( var (_, outputO) in outputs )
+			{
+				var output = (Dictionary<string, object?>)outputO!;
+				var index = Convert.ToInt32( output["Num"] );
+				SetAt( names, index, (string)output["Name"]! );
+				SetAt( types, index, (string?)output["Type"] );
+				SetAt( descs, index, (string?)output.GetValueOrDefault( "Desc" ) );
+			}
+
+			ent["Outputs"] = AdjustSpecialOutputs( ent, names, types, descs );
+		}
+		else
+		{
+			ent["Outputs"] = CreateSpecialOutputs( ent, names, types, descs );
+		}
+
+		TriggerOutput( ent, "link", ent );
+	}
+
+	public static Dictionary<string, object?> CreateInputs( Entity ent, IEnumerable<string> names, IList<string?>? descs = null )
+	{
+		return CreateSpecialInputs( ent, names.ToList(), new List<string?>(), descs );
+	}
+
+
+	public static Dictionary<string, object?> CreateOutputs( Entity ent, IEnumerable<string> names, IList<string?>? descs = null )
+	{
+		return CreateSpecialOutputs( ent, names.ToList(), new List<string?>(), descs );
+	}
+
+
+	public static Dictionary<string, object?> AdjustInputs( Entity ent, IEnumerable<string> names, IList<string?>? descs = null )
+	{
+		return AdjustSpecialInputs( ent, names.ToList(), new List<string?>(), descs );
+	}
+
+
+	public static Dictionary<string, object?> AdjustOutputs( Entity ent, IEnumerable<string> names, IList<string?>? descs = null )
+	{
+		return AdjustSpecialOutputs( ent, names.ToList(), new List<string?>(), descs );
+	}
+
+	// Backwards compatibility: the Wire_* globals are in Gmod (Gmod/ShimWirelib.cs), each the WireLib function of the same row.
 
 	public static int? NumModelSkins( string model )
 	{

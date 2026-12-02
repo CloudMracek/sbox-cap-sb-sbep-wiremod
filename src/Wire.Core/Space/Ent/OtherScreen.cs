@@ -177,7 +177,7 @@ public partial class OtherScreen : BaseRd3Entity
 		}
 		else
 		{
-			Inputs = new() { new() { ["Name"] = "On" }, new() { ["Name"] = "Overdrive" } };
+			this["Inputs"] = new List<object?> { new Dictionary<string, object?> { ["Name"] = "On" }, new Dictionary<string, object?> { ["Name"] = "Overdrive" } };
 		}
 		table.insert( screens, this );
 	}

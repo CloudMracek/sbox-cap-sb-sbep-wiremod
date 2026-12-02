@@ -34,7 +34,7 @@ public class TollanTests
 		Assert.Equal( 9, r.G.Chevron.Count( c => c != null ) );
 		Assert.Equal( 1.5, r.G.EventHorizonData.OpeningDelay );
 		Assert.Equal( 2.2, r.G.EventHorizonData.OpenTime );
-		Assert.Equal( -1.0, Convert.ToDouble( r.G.GetWire( "Dialing Mode" ) ) );
+		Assert.Equal( -1.0, Convert.ToDouble( r.G.GetWire( "Dialing Mode", null, true ) ) );
 	}
 
 	[Fact]
@@ -78,9 +78,9 @@ public class TollanTests
 		r.G.DialledAddress = new List<string> { "A", "B", "C", "D", "E", "F", "#" };
 		r.G.RunActions( ( (TollanSequence)r.G.Sequence ).Dial( false, true, false, false ) );
 		r.Run( 12 );
-		Assert.Equal( 1.0, Convert.ToDouble( r.G.GetWire( "Chevron Locked" ) ) );
-		Assert.Equal( 7.0, Convert.ToDouble( r.G.GetWire( "Chevron" ) ) );
-		Assert.Equal( "ABCDEF#", r.G.GetWire( "Dialing Address" ) );
+		Assert.Equal( 1.0, Convert.ToDouble( r.G.GetWire( "Chevron Locked", null, true ) ) );
+		Assert.Equal( 7.0, Convert.ToDouble( r.G.GetWire( "Chevron", null, true ) ) );
+		Assert.Equal( "ABCDEF#", r.G.GetWire( "Dialing Address", null, true ) );
 	}
 
 	[Fact]
@@ -90,7 +90,7 @@ public class TollanTests
 		r.G.DialledAddress = new List<string> { "A", "B", "C", "D", "E", "F", "#" };
 		r.G.RunActions( ( (TollanSequence)r.G.Sequence ).Dial( false, true, true, false ) );
 		r.Run( 12 );
-		Assert.Equal( -7.0, Convert.ToDouble( r.G.GetWire( "Chevron" ) ) );
+		Assert.Equal( -7.0, Convert.ToDouble( r.G.GetWire( "Chevron", null, true ) ) );
 	}
 
 	[Fact]
@@ -100,8 +100,8 @@ public class TollanTests
 		r.G.DialledAddress = new List<string> { "A", "B", "C", "D", "E", "F", "#" };
 		r.G.RunActions( ( (TollanSequence)r.G.Sequence ).InstantOpen( null, 0.5, true, true ) );
 		r.Run( 2 );
-		Assert.Equal( 1.0, Convert.ToDouble( r.G.GetWire( "Chevron Locked" ) ) );
-		Assert.Equal( 7.0, Convert.ToDouble( r.G.GetWire( "Chevron" ) ) );
+		Assert.Equal( 1.0, Convert.ToDouble( r.G.GetWire( "Chevron Locked", null, true ) ) );
+		Assert.Equal( 7.0, Convert.ToDouble( r.G.GetWire( "Chevron", null, true ) ) );
 	}
 
 	[Fact]

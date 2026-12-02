@@ -47,7 +47,7 @@ public class StorageEnergy : BaseRd3Entity
 		}
 		else
 		{
-			Inputs = new() { new() { ["Name"] = "Vent" } };
+			this["Inputs"] = new List<object?> { new Dictionary<string, object?> { ["Name"] = "Vent" } };
 		}
 	}
 

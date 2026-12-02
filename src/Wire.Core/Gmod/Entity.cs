@@ -275,20 +275,147 @@ public partial class Entity
 	public bool GetNetworkedBool( string k, bool def = false ) => GetNW( k, def );
 	public Entity? GetNetworkedEntity( string k ) => GetNW<Entity?>( k, null );
 
-	// ---- wire (StarGate.LifeSupportAndWire: CreateWireInputs / CreateWireOutputs / SetWire) ----
+	// ---- wire: the wire handlers StarGate.LifeSupportAndWire puts on a CAP entity (stargate/server/wire_rd.lua), on every shim entity ----
+	/// <summary>Engine layer: the port names of the entity ("Name [TYPE]" in Num order) as WireLib._SetInputs / _SetOutputs last mirrored them to the engine device (GmodWorld.OnWirePorts).</summary>
 	public List<string> WireInputNames = new(), WireOutputNames = new();
-	public void CreateWireInputs( params string[] names ) => WireInputNames.AddRange( names );
-	public void CreateWireOutputs( params string[] names ) => WireOutputNames.AddRange( names );
-	readonly Dictionary<string, object?> wireOut = new();
-	/// <summary>self:SetWire(name, value): only a changed value is sent on.</summary>
-	public void SetWire( string name, object? value )
+
+	/// <summary>self.Inputs: the entity table's Inputs (WireLib's name to port table).</summary>
+	public Dictionary<string, object?>? Inputs { get => this["Inputs"] as Dictionary<string, object?>; set => this["Inputs"] = value; }
+	/// <summary>self.Outputs</summary>
+	public Dictionary<string, object?>? Outputs { get => this["Outputs"] as Dictionary<string, object?>; set => this["Outputs"] = value; }
+
+	//################# Creates Wire Outputs @aVoN
+	// Allows special datatypes now. Valid are NORMAL,VECTOR,ANGLE,COLOR,ENTITY,STRING,TABLE,ANY,BIDIRTABLE,HOVERDATAPORT
+	public void CreateWireOutputs( params object?[] args )
 	{
-		if ( value is bool bv ) value = bv ? 1.0 : 0.0; // wire_rd SetWire: bool -> 1/0 for NORMAL
-		if ( wireOut.TryGetValue( name, out var old ) && Equals( old, value ) ) return;
-		wireOut[name] = value;
-		World.RaiseWire( this, name, value );
+		if ( Gmod.WireAddon )
+		{
+			var data = new List<string>();
+			var types = new List<string?>();
+			for ( var k = 1; k <= args.Length; k++ )
+			{
+				var v = args[k - 1];
+				if ( v is Dictionary<string, object?> t )
+				{
+					types.Add( (string?)t.GetValueOrDefault( "Type" ) );
+					data.Add( (string)t["Name"]! );
+				}
+				else
+				{
+					types.Add( null );
+					data.Add( (string)v! );
+				}
+			}
+			//self.Outputs = Wire_CreateOutputs(self.Entity,{...}); -- Old way, kept if I need to revert
+			Outputs = WireLib.CreateSpecialOutputs( this, data, types );
+		}
 	}
-	public object? GetWire( string name ) => wireOut.TryGetValue( name, out var v ) ? v : null;
+
+	//################# Creates Wire Inputs @aVoN
+	// Allows special datatypes now. Valid are NORMAL,VECTOR,ANGLE,COLOR,ENTITY,STRING,TABLE,ANY,BIDIRTABLE,HOVERDATAPORT
+	public void CreateWireInputs( params object?[] args )
+	{
+		if ( Gmod.WireAddon )
+		{
+			var data = new List<string>();
+			var types = new List<string?>();
+			for ( var k = 1; k <= args.Length; k++ )
+			{
+				var v = args[k - 1];
+				if ( v is Dictionary<string, object?> t )
+				{
+					types.Add( (string?)t.GetValueOrDefault( "Type" ) );
+					data.Add( (string)t["Name"]! );
+				}
+				else
+				{
+					types.Add( null );
+					data.Add( (string)v! );
+				}
+			}
+			//self.Inputs = Wire_CreateInputs(self.Entity,{...}); -- Old way, kept if I need to revert
+			Inputs = WireLib.CreateSpecialInputs( this, data, types );
+		}
+	}
+
+	/// <summary>Special interaction to modify datatypes (the same block for the input and the output side of SetWire).</summary>
+	static object? WireRdValue( Dictionary<string, object?>? ports, string key, object? value )
+	{
+		if ( ports != null && ports.GetValueOrDefault( key ) is Dictionary<string, object?> port )
+		{
+			var datatype = (string?)port["Type"];
+			if ( datatype == "NORMAL" )
+			{
+				// Supports bools and converts them to numbers
+				if ( value is true )
+				{
+					value = 1.0;
+				}
+				else if ( value is false )
+				{
+					value = 0.0;
+				}
+				// If still not a number, make it a num now!
+				value = value switch { double d => d, int n => (double)n, long n => (double)n, float n => (double)n, string str => Lua.ToNumber( str ), _ => null };
+			}
+			else if ( datatype == "STRING" )
+			{
+				value = Lua.ToStr( value );
+			}
+		}
+		return value;
+	}
+
+	//################# Sets a Wire value @aVoN
+	public void SetWire( string key, object? value, bool inp = false )
+	{
+		if ( Gmod.WireAddon )
+		{
+			if ( inp )
+			{
+				value = WireRdValue( Inputs, key, value );
+				if ( value != null )
+				{
+					WireLib.TriggerInput( this, key, value );
+				}
+			}
+			else
+			{
+				value = WireRdValue( Outputs, key, value );
+				if ( value != null )
+				{
+					WireLib.TriggerOutput( this, key, value );
+					if ( Has( "WireOutput" ) )
+					{
+						Call( "WireOutput", key, value );
+					}
+				}
+			}
+		}
+	}
+
+	//################# Gets a Wire value @aVoN
+	public object? GetWire( string key, object? @default = null, bool @out = false )
+	{
+		if ( Gmod.WireAddon )
+		{
+			if ( @out )
+			{
+				if ( Outputs != null && Outputs.GetValueOrDefault( key ) is Dictionary<string, object?> o && Lua.Truthy( o.GetValueOrDefault( "Value" ) ) )
+				{
+					return o["Value"] ?? @default ?? WireLib.DT[(string)o["Type"]!].Zero;
+				}
+			}
+			else
+			{
+				if ( Inputs != null && Inputs.GetValueOrDefault( key ) is Dictionary<string, object?> i && Lua.Truthy( i.GetValueOrDefault( "Value" ) ) )
+				{
+					return i["Value"] ?? @default ?? WireLib.DT[(string)i["Type"]!].Zero;
+				}
+			}
+		}
+		return @default ?? 0.0; // Error. Either wire is not installed or the input is not SET. Return the default value instead
+	}
 
 	// ---- physics ----
 	public void PhysicsInit( int solid ) { phys ??= Backing?.GetPhysicsObject() is { } bp ? new PhysObj( this, bp ) : new PhysObj( this ); }

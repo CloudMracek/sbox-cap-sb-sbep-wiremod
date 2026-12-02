@@ -39,6 +39,9 @@ public static class CapMenu
 		var list = new List<ToolMenuEntry>();
 		foreach ( var e in CapCatalog.Entries )
 		{
+			// ENT.Spawnable = false: a class with no model of its own (brazier, ramp, ramp_2, sgu_ramp, cap_console ...) is made by its stool / by script, which
+			// SetModel()s it. Standing it from the menu gave the white box.
+			if ( e.Model.Length == 0 ) continue;
 			list.Add( new ToolMenuEntry
 			{
 				Mode = "cap_ent_" + e.Class, Short = CreatorStool, Name = e.PrintName, Title = e.PrintName,

@@ -108,15 +108,17 @@ public abstract class SbepTool : WireTool
 	// ---- undo.Create( name ) / undo.AddEntity( ent ) / undo.SetPlayer( ply ) / undo.Finish() ----
 	string? undoName;
 	List<object>? undoList;
-	protected void UndoCreate( string name ) { undoName = name; undoList = new(); }
+	/// <summary>The calls go to the undo library of the shim (the entry of the shim player, Gmod/ShimToolgun.cs) and to the host (IToolEnv.Undo: the engine's undo list).</summary>
+	protected void UndoCreate( string name ) { undoName = name; undoList = new(); undo.Create( name ); }
 	/// <summary>undo.AddEntity( ent ): a nil entity is skipped.</summary>
-	protected void UndoAddEntity( object? ent ) { if ( ent != null ) undoList?.Add( ent ); }
+	protected void UndoAddEntity( object? ent ) { if ( ent != null ) undoList?.Add( ent ); undo.AddEntity( ent is IGameEntity g ? Wrap( g ) : ent ); }
 	/// <summary>undo.SetPlayer( ply ): the owner of the toolgun is the player of the entry.</summary>
-	protected void UndoSetPlayer( Wire.Gmod.Entity ply ) { }
+	protected void UndoSetPlayer( Wire.Gmod.Entity ply ) => undo.SetPlayer( ply );
 	protected void UndoFinish()
 	{
 		if ( undoName != null ) Env.Undo( undoName, undoList ?? new() );
 		undoName = null; undoList = null;
+		undo.Finish();
 	}
 
 	// ---- usermessage.Hook of the CLIENT block ----

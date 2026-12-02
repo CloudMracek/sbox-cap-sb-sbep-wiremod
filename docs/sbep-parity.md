@@ -50,8 +50,8 @@ Order of work: sbep_global, sbep_base_sprite, sbep_base_door and controller, sbe
 | entities/wireless_gyropod/cl_init.lua | 10 | Space/Sbep/WirelessGyropodClInit.cs | translated 1:1 |
 | entities/wireless_gyropod/init.lua | 439 | Space/Sbep/WirelessGyropod.cs | translated 1:1 |
 | entities/wireless_gyropod/shared.lua | 27 | Space/Sbep/WirelessGyropod.cs | translated 1:1 |
-| weapons/gmod_tool/stools/gyropod_advanced.lua | 187 | Tools/Sbep/GyropodAdvancedStool.cs | translated whole (ents.Create / table.Merge / AddCount are GAPs of the toolgun host, see SbepTool) |
-| weapons/gmod_tool/stools/sbep_docking_clamp.lua | 204 | Tools/Sbep/SbepDockingClampStool.cs | translated whole (BuildCPanel on the vgui shim; ents.Create / undo are GAPs of the toolgun host, see SbepTool) |
+| weapons/gmod_tool/stools/gyropod_advanced.lua | 187 | Tools/Sbep/GyropodAdvancedStool.cs | translated whole (ents.Create is the host's MakeWireEnt; the lines after Spawn run on the scripted entity: SetPlayer, table.Merge, pl:AddCount of the shim's sandbox, see SbepTool; undo goes to the shim's undo library) |
+| weapons/gmod_tool/stools/sbep_docking_clamp.lua | 204 | Tools/Sbep/SbepDockingClampStool.cs | translated whole (BuildCPanel on the vgui shim; ents.Create is the host's MakeWireEnt, undo goes to the shim's undo library and the host, see SbepTool) |
 | weapons/gmod_tool/stools/sbep_door.lua | 173 | Tools/Sbep/SbepDoorStool.cs | translated whole (BuildCPanel on the vgui shim; umsg error reaches usermessage.Hook through SbepTool.BridgeUserMessages) |
 | weapons/gmod_tool/stools/sbep_lift_designer.lua | 873 | Tools/Sbep/SbepLiftDesignerStool.cs (client menu, camera hooks, net receivers, Think, the SBEP_Lift*_ser console commands, MakeLift, BuildCPanel; the convar sets of ply:ConCommand go through the toolgun host, the client RunConsoleCommand reaches the server commands through a tool helper, net.BytesWritten is approximated) | translated whole |
 | weapons/gmod_tool/stools/sbep_part_assembler.lua | 461 | Tools/Sbep/SbepPartAssemblerStool.cs | translated whole |

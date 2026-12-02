@@ -7,14 +7,16 @@ using static Wire.Gmod.GmodConst;
 namespace Wire.Tools;
 
 /// <summary>sources/spacebuild_sbep lua/weapons/gmod_tool/stools/sbep_part_spawner.lua: spawns a SmallBridge prop (or a livable module) with the chosen skin.</summary>
-public sealed class SbepPartSpawnerTool : SbepTool
+public sealed class SbepPartSpawnerTool : SbepTool, IToolGhost
 {
 	public override string ToolName => "sbep_part_spawner";
 
 	IReadOnlyDictionary<string, object?> SmallBridgeModels = null!;
 
-	/// <summary>self.GhostEntity: GAP, the ghost is an engine entity (self:MakeGhostEntity); the shim entity stays null until the engine layer supplies one.</summary>
-	public Wire.Gmod.Entity? GhostEntity;
+	/// <summary>self.GhostEntity</summary>
+	public Wire.Gmod.Entity? GhostEntity { get; set; }
+	/// <summary>self:MakeGhostEntity( model, pos, ang ): the toolgun's (IToolGhost).</summary>
+	void MakeGhostEntity( string model, Vec3 pos, Ang ang ) => ( (IToolGhost)this ).MakeGhostEntity( model, pos, ang );
 
 	public SbepPartSpawnerTool()
 	{
@@ -194,7 +196,7 @@ public sealed class SbepPartSpawnerTool : SbepTool
 	{
 		if ( GhostEntity == null || !GhostEntity.IsValid() || GhostEntity.GetModel() != GetClientInfo( "model" ) )
 		{
-			// self:MakeGhostEntity( self:GetClientInfo( "model"), Vector( 0, 0, 0 ), Angle( 0, 0, 0 ) ): GAP, the ghost is the engine's (WireTool ghost placement)
+			MakeGhostEntity( GetClientInfo( "model" ), new Vec3( 0, 0, 0 ), new Ang( 0, 0, 0 ) ); // self:MakeGhostEntity( self:GetClientInfo( "model"), Vector( 0, 0, 0 ), Angle( 0, 0, 0 ) )
 		}
 
 		UpdateGhostPart( GhostEntity, GetOwner() );

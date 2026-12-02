@@ -91,10 +91,14 @@ public partial class Entity
 		World.Enter();
 		removing = true; // GMod flags the entity at once: ENT:OnRemove calling self:Remove() again does not come back here
 		try { OnRemove(); } finally { removed = true; }
+		foreach ( var (_, fn) in onRemove.ToArray() ) fn( this ); // Entity:CallOnRemove callbacks, in the order they were added
 		hook.Call( "EntityRemoved", this ); // gamemode hook EntityRemoved(ent), after ENT:OnRemove
 		foreach ( var e in deleteOnRemove.ToArray() ) if ( e.IsValid() ) e.Remove();
 		World.Forget( this );
 	}
+	readonly List<(string Name, Action<Entity> Fn)> onRemove = new();
+	/// <summary>Entity:CallOnRemove(name, fn, ...): fn(ent) runs when the entity is removed; the same name replaces the callback (the extra arguments of Lua are closed over by the lambda).</summary>
+	public void CallOnRemove( string name, Action<Entity> fn ) { onRemove.RemoveAll( c => c.Name == name ); onRemove.Add( (name, fn) ); }
 	/// <summary>Entity:DeleteOnRemove(ent).</summary>
 	public void DeleteOnRemove( Entity e ) => deleteOnRemove.Add( e );
 

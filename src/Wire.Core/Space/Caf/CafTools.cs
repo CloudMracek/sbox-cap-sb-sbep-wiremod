@@ -18,9 +18,9 @@ public delegate (Tbl? rtable, double? maxhealth, double? mass) MakeCAFEntSupFunc
 /// <summary>
 /// The TOOL table of a legacy CAF stool (the ToolObj the stool file hands to CAF_ToolRegister): ClientConVar, and the functions
 /// CAF_ToolRegister defines on it (TOOL:LeftClick, RightClick, Think, Deploy, TOOL.BuildCPanel). The engine side drives it through the core WireTool.
-/// GAPs, all in the toolgun host: `TOOL.GhostEntity` and `TOOL:MakeGhostEntity(model, pos, ang)` (<see cref="MakeGhostEntity"/>), `TOOL:CreateConVars()`.
+/// GAP, in the toolgun host: `TOOL:CreateConVars()`. `TOOL:MakeGhostEntity(model, pos, ang)` is <see cref="IToolGhost"/> (Gmod/ShimToolgun.cs).
 /// </summary>
-public sealed class CafLegacyTool : CoreTool
+public sealed class CafLegacyTool : CoreTool, IToolGhost
 {
 	readonly string mode;
 	public CafLegacyTool( string toolMode ) { mode = toolMode; }
@@ -40,9 +40,10 @@ public sealed class CafLegacyTool : CoreTool
 	public Action<ToolPanel>? BuildCPanel;
 
 	/// <summary>TOOL.GhostEntity</summary>
-	public Entity? GhostEntity;
-	/// <summary>GAP: TOOL:MakeGhostEntity(model, pos, ang) of the toolgun (makes `GhostEntity`); the host assigns it.</summary>
-	public Action<CafLegacyTool, string, Vec3, Ang>? MakeGhostEntity;
+	public Entity? GhostEntity { get; set; }
+	/// <summary>TOOL:MakeGhostEntity(model, pos, ang) / TOOL:ReleaseGhostEntity() of the toolgun: the default bodies of <see cref="IToolGhost"/>.</summary>
+	public void MakeGhostEntity( string model, Vec3 pos, Ang ang ) => ( (IToolGhost)this ).MakeGhostEntity( model, pos, ang );
+	public void ReleaseGhostEntity() => ( (IToolGhost)this ).ReleaseGhostEntity();
 
 	public override bool LeftClick( TraceResult trace ) => LeftClick_?.Invoke( this, trace ) ?? false;
 	public override bool RightClick( TraceResult trace ) => RightClick_?.Invoke( this, trace ) ?? false;
@@ -384,7 +385,7 @@ public static class CafTools
 
 		if ( !( tool.GhostEntity != null && tool.GhostEntity.IsValid() ) || tool.GhostEntity.GetModel() != model )
 		{
-			tool.MakeGhostEntity?.Invoke( tool, model, new Vec3( 0, 0, 0 ), new Ang( 0, 0, 0 ) );
+			tool.MakeGhostEntity( model, new Vec3( 0, 0, 0 ), new Ang( 0, 0, 0 ) );
 		}
 
 		if ( tool.GhostEntity == null ) return;

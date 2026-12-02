@@ -419,6 +419,22 @@ public class SpaceCafToolTests
 		Assert.Contains( "caf_stool_disabled", popups ); // GetLangVar returns the key when no language table is loaded // CAF.POPUP(ply, CAF.GetLangVar("caf_stool_disabled"), "right", CAF.colors.red, 0.5)
 	}
 
+	/// <summary>
+	/// The client CAF saves CAF_LANGUAGE (the gmod_language of the client) with sql; a server started later on the same thread must not read it
+	/// (GMod: cl.db and sv.db). Before each world had its own sql store, the server got "en" and ResourceDistributionOffDisablesTheStools saw
+	/// "This Stool is not active" when a client test had run on its thread first.
+	/// </summary>
+	[Fact]
+	public void TheLanguageTheClientSavedDoesNotReachALaterServer()
+	{
+		var client = Wire.Tests.Space.Sp.W();
+		CAF2.OfClient( client );
+		var server = Wire.Tests.Space.Sp.W();
+		var caf = CAF2.Of( server );
+		Assert.Equal( "english", caf.currentlanguage );
+		Assert.Equal( "caf_stool_disabled", caf.GetLangVar( "caf_stool_disabled" ) );
+	}
+
 	[Fact]
 	public void DevPlantsAndTerraformersAreAdminOnly()
 	{
@@ -544,5 +560,29 @@ public class SpaceCafToolTests
 		var group = new Tbl();
 		ToolManifest.FindDeviceFiles( "ls3_other" )![0].Include( group );
 		Assert.Equal( 4 + ( (Tbl)group["devices"]! ).Count, Devs( parent, "other_screen" ).Count );
+	}
+
+	/// <summary>
+	/// The test classes run in parallel and each loads its stools: the global TOOL of the loader (CAFToolSetup.TOOL) must not let one load
+	/// finish its setup on the tool of another (the cause of ResourceDistributionOffDisablesTheStools failing now and then).
+	/// </summary>
+	[Fact]
+	public void StoolsLoadedAtTheSameTimeKeepTheirOwnSetup()
+	{
+		var modes = new[] { "ls3_receptacles", "sb_dev_plants", "ls3_energysystems", "pumps" };
+		var bad = new System.Collections.Concurrent.ConcurrentBag<string>();
+		System.Threading.Tasks.Parallel.For( 0, 400, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 8 }, i =>
+		{
+			var mode = modes[i % modes.Length];
+			try
+			{
+				var t = ToolManifest.Load( mode );
+				if ( t.Mode != mode ) bad.Add( $"{mode} got {t.Mode}" );
+				else if ( t.LimitName != mode && t.Limited ) bad.Add( $"{mode} LimitName {t.LimitName}" );
+				else if ( t.DevSelect && t.Devices == null ) bad.Add( $"{mode} without devices" );
+			}
+			catch ( System.Exception e ) { bad.Add( $"{mode} {e.GetType().Name}: {e.Message}" ); }
+		} );
+		Assert.Empty( bad );
 	}
 }

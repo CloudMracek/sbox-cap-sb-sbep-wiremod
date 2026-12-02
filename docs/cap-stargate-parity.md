@@ -98,7 +98,7 @@ device on the scripted entity and answers the shim's gate/iris questions from th
 - [x] Zat: tracer, multiple trace targets, the ZatMode rule (hit 1 paralyse, hit 2 kill, hit 3 dissolve of the ragdoll / prop) and the 15 s LastZat window (unit-tested for paralyse then kill)
 - [x] GDO: FindEnt, SendCode through the gate "Transmit" input, the iris_computer answer (RecieveIrisCode), the iris status display timers (unit-tested: code opens a closed iris)
 - [~] GAP (shim): gates and irises are not scripted entities, their members (IsOpen, Target, GetIris, Toggle, IsBusy ...) are read through `GmodWorld.StargateOf` (SwepHost.GateApi); event_horizon members through `GmodWorld.EventHorizonOf` (no provider in the engine layer yet, so zat / staff shots at a horizon take the "no target" branch); `NoxDialingType` is always false (the simulation has no such type)
-- [~] GAP (shim): client side (viewmodel bones, cam/render targets, Derma, killicons, language, the "CLIENT" blocks) is kept as recorded calls; `CLIENT` is a const false so those blocks run only when the engine layer calls the static LoadClient / menu functions
+- [~] GAP (shim): client side (viewmodel bones, cam/render targets, Derma, killicons, language, the "CLIENT" blocks) is kept as recorded calls; `CLIENT` / `SERVER` follow the world the code runs in (true only in the GateClient world, docs/derma-parity.md), so the shared "CLIENT" blocks run there and the server world skips them
 - [ ] Not observed in play: giving the SWEPs to players (sbox glue), firing, animations (ACT_VM_*), sounds, the GDO screen render target, the iris_computer menu
 
 ## Stationary railgun (stationary_railgun, effects/bullet_tracer, effects/energy_hit)

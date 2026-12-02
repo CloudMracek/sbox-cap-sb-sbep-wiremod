@@ -16,7 +16,7 @@ namespace Wire.Sbox;
 /// capture, focus, typing), then every visible panel is painted (vgui.Paint: the skin's GWEN pieces, rects, rounded boxes, the label and text
 /// entry text) and the recorded calls become S&amp;box UI boxes in screen pixels: a textured rect is a box showing its UV piece of the texture
 /// (background size and position), clipped to the panel as vgui clips a child to its parent.
-/// GAPS: the fonts are the S&amp;box fonts of the GMod family names (Tahoma for DermaDefault); text metrics of the shim are estimates; the background
+/// GAPS: the fonts are the S&amp;box fonts of the GMod family names (Tahoma for DermaDefault); text is measured with those fonts (surface.TextSizeProvider); the background
 /// blur is the S&amp;box backdrop blur; the wheel is one notch per event, its sign inferred (S&amp;box scrolls content down on a positive y).
 /// </summary>
 public sealed class DermaHost : PanelComponent
@@ -28,6 +28,7 @@ public sealed class DermaHost : PanelComponent
 	{
 		// before any panel is made: the skin (derma.GetDefaultSkin on the first panel) reads its colours from the GWEN texture
 		MaterialRef.ImageProvider ??= Image;
+		surface.TextSizeProvider ??= Measure;
 		var roots = vgui.LiveRoots();
 		if ( roots.Length == 0 && !instance.IsValid() ) return;
 		if ( !instance.IsValid() )
@@ -309,30 +310,49 @@ public sealed class DermaHost : PanelComponent
 		}
 	}
 
-	/// <summary>The GMod fonts: the ones Derma defines (resource/ClientScheme.res on Windows) and the surface.CreateFont tables of the Lua.</summary>
+	/// <summary>
+	/// The GMod fonts: the surface.CreateFont tables (GMod's own from derma/init.lua, DermaInitLua, and the Lua's). An unknown name draws in DermaDefault
+	/// (UNCONFIRMED: what Source draws a missing font with). GAP: S&amp;box loads a font by its family name; a family it does not ship falls back to its default.
+	/// </summary>
+	static Dictionary<string, object> FontTable( string name )
+		=> name != null && surface.Fonts.TryGetValue( name, out var f ) ? f : surface.Fonts.TryGetValue( "DermaDefault", out var d ) ? d : null;
+
 	static (string Family, float Size, int Weight) Font( string name )
 	{
-		if ( name != null && surface.Fonts.TryGetValue( name, out var f ) )
-			return (f.TryGetValue( "font", out var fam ) && fam is string s ? s : "Tahoma",
-				f.TryGetValue( "size", out var sz ) && sz is double d ? (float)d : 13f,
-				f.TryGetValue( "weight", out var w ) && w is double dw ? (int)dw : 500);
-		return name switch
-		{
-			"DermaDefaultBold" => ("Tahoma", 13, 800),
-			"DermaLarge" => ("Roboto", 32, 500),
-			_ => ("Tahoma", 13, 500),
-		};
+		var f = FontTable( name );
+		return (f != null && f.TryGetValue( "font", out var fam ) && fam is string s ? s : "Tahoma",
+			(float)( surface.FontNumber( f, "size" ) ?? 13 ),
+			(int)( surface.FontNumber( f, "weight" ) ?? 500 ));
+	}
+
+	/// <summary>surface.TextSizeProvider: the S&amp;box text block of the family, size and weight (Graphics.MeasureText, no render needed).</summary>
+	static (double W, double H) Measure( string family, double size, double weight, bool italic, string text )
+	{
+		var scope = new TextRendering.Scope( text ?? "", Color.White, (float)size, family, (int)weight );
+		var r = Graphics.MeasureText( new Rect( 0, 0, 8192, 8192 ), scope, TextFlag.LeftTop );
+		return (r.Width, r.Height);
 	}
 
 	static void Text( Label p, string text, string font, WireColor color )
 	{
 		var (family, size, weight) = Font( font );
+		var f = FontTable( font );
 		p.Text = text ?? "";
 		p.Style.FontFamily = family;
 		p.Style.FontSize = size;
 		p.Style.FontWeight = weight;
 		p.Style.FontColor = Col( color );
 		p.Style.WhiteSpace = WhiteSpace.Pre;
+		// the flags of the font table: italic, underline, strikeout; shadow and outline are a 1 px black drop shadow / stroke (UNCONFIRMED: Source's
+		// m_iDropShadowOffset and m_iOutlineSize of 1); blursize is a blurred shadow. GAP: additive, scanlines, rotary, symbol and antialias are not applied.
+		p.Style.FontStyle = surface.FontFlag( f, "italic" ) ? FontStyle.Italic : FontStyle.None;
+		p.Style.TextDecorationLine = ( surface.FontFlag( f, "underline" ) ? TextDecoration.Underline : TextDecoration.None )
+			| ( surface.FontFlag( f, "strikeout" ) ? TextDecoration.LineThrough : TextDecoration.None );
+		p.Style.TextStrokeWidth = surface.FontFlag( f, "outline" ) ? Length.Pixels( 1 ) : null;
+		p.Style.TextStrokeColor = surface.FontFlag( f, "outline" ) ? Color.Black : null;
+		p.Style.TextShadow.Clear();
+		if ( surface.FontFlag( f, "shadow" ) ) p.Style.TextShadow.Add( new Shadow { OffsetX = 1, OffsetY = 1, Color = Color.Black } );
+		if ( surface.FontNumber( f, "blursize" ) is { } blur && blur > 0 ) p.Style.TextShadow.Add( new Shadow { Blur = (float)blur, Color = Col( color ) } );
 	}
 
 	/// <summary>Panel:SetCursor names against the CSS cursor names S&amp;box shows.</summary>

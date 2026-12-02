@@ -127,6 +127,7 @@ public class DScrollPanelTests
 	[Fact]
 	public void AnAnimationEasesInOutAndRunsItsOnEnd()
 	{
+		new GmodWorld( new WireWorld { Game = new FakeWorld(), SysTime = () => 1000 } ).Enter(); // SysTime stands still: the fraction is exactly the one asked for
 		var p = vgui.Create( "Panel" );
 		p.SetPos( 0, 0 );
 		var ended = 0;

@@ -10,7 +10,8 @@ namespace Wire.Gmod;
 
 /// <summary>sql.* of GMod: the sqlite database of the server. GAP: the default <see cref="Backend"/> is an in-memory table store that understands the statement shapes
 /// CAF uses (CREATE TABLE IF NOT EXISTS, INSERT INTO t(a, b) VALUES(x, y), UPDATE t SET c=v WHERE k=x, SELECT * FROM t WHERE k = x); nothing persists
-/// across a server start. The engine layer can assign a real backend.</summary>
+/// across a server start: each world (a server start) has its own store. The engine layer can assign a real backend.
+/// GAP: GMod's client writes cl.db and the server sv.db; here the client CAF (CAF2.OfClient) runs in the same world as the server one and shares its store.</summary>
 public static class sql
 {
 	/// <summary>sql.TableExists(name) / sql.Query(query) (rows as column -> text, null for false/nil) / sql.LastError().</summary>
@@ -21,8 +22,13 @@ public static class sql
 		string LastError();
 	}
 
-	[ThreadStatic] static IBackend? backend;
-	public static IBackend Backend { get => backend ??= new Memory(); set => backend = value; }
+	[ThreadStatic] static IBackend? backend, noWorld;
+	/// <summary>The store sql.* uses: the backend the engine layer assigned, else the one of the current world (code run outside a world gets a store of its thread).</summary>
+	public static IBackend Backend
+	{
+		get => backend ?? ( GmodWorld.CurrentOrNull is { } w ? w.SqlStore ??= new Memory() : noWorld ??= new Memory() );
+		set => backend = value;
+	}
 
 	public static bool TableExists( string name ) => Backend.TableExists( name );
 	public static List<Dictionary<string, string>>? Query( string query ) => Backend.Query( query );
@@ -267,4 +273,10 @@ public sealed partial class GmodWorld
 {
 	/// <summary>`ents.Create = function(class) ... end`: a script replaced the global ents.Create (CAF's sv_caf_autostart does); null is the original.</summary>
 	public Func<string, Entity>? EntsCreate;
+}
+
+public sealed partial class GmodWorld
+{
+	/// <summary>The sql.* store of this world (see <see cref="sql.Backend"/>).</summary>
+	internal sql.IBackend? SqlStore;
 }

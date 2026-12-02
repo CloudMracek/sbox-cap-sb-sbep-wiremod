@@ -222,7 +222,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 		var rot = SboxConvert.Rot( new Ang( plane.B.X, plane.B.Y, plane.B.Z ) );
 		var scale = (float)plane.W;
 		var p = SboxConvert.ToS( plane.A ) + rot.Forward * (float)c.A.X * scale - rot.Right * (float)c.A.Y * scale;
-		var size = surface.Fonts.TryGetValue( c.Font ?? "", out var f ) && f.TryGetValue( "size", out var s ) && s is double d ? (float)d : 16f;
+		var size = (float)( surface.FontNumber( surface.Fonts.TryGetValue( c.Font ?? "", out var f ) ? f : null, "size" ) ?? 16 );
 		var sp = cam.PointToScreenPixels( p, out var behind );
 		var depth = Vector3.Dot( p - cam.WorldPosition, cam.WorldRotation.Forward );
 		if ( behind || depth <= 0 ) return;

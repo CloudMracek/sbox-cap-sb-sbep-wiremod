@@ -183,7 +183,7 @@ public sealed class ValueTool : GroupDTool
 	public override bool RightClick( TraceResult trace )
 	{
 		if ( !IsClass( trace.Entity, "gmod_wire_value" ) ) return false;
-		var values = Node<WireValue>( trace.Entity )?.Value;
+		var values = (Node<WireEntDevice>( trace.Entity )?.Scripted as GmodWireValue)?.value as IReadOnlyList<ValueEntry>; // trace.Entity.value
 		Table( Env.World )[Owner] = values ?? Array.Empty<ValueEntry>();
 		if ( Env is IToolEnvGroupD gd )
 		{

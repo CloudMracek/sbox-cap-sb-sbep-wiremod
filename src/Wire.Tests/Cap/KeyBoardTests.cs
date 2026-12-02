@@ -101,4 +101,22 @@ public class KeyBoardTests
 		threads.ForEach( t => t.Join() );
 		Assert.Empty( errors );
 	}
+
+	[Fact]
+	public void AnEngineKeyEventReachesTheGmodKeyPressHookAndTheServerInitHookIsRegistered()
+	{
+		var W = new WireWorld(); var Game = new FakeWorld();
+		W.Game = Game; W.TickInterval = 0.05;
+		GateHost.For( W );
+		var G = GmodWorld.For( W );
+		G.Enter();
+		var fp = new FakePlayer( 1, "p" ) { Phys = new FakePhysics() }; Game.Players.Add( fp ); Game.All.Add( fp );
+		var seen = new System.Collections.Generic.List<(string, int)>();
+		hook.Add( "KeyPress", "t", a => { seen.Add( ("down", System.Convert.ToInt32( a[1] )) ); return null; } );
+		hook.Add( "KeyRelease", "t", a => { seen.Add( ("up", System.Convert.ToInt32( a[1] )) ); return null; } );
+		W.Hooks.Key( fp, 8, true );
+		W.Hooks.Key( fp, 8, false );
+		Assert.Equal( new[] { ("down", 8), ("up", 8) }, seen );
+		Assert.True( hook.GetTable()["KeyPress"].ContainsKey( "StarGate.KeyPress.SendGateData" ) );
+	}
 }

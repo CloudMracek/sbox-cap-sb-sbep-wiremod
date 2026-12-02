@@ -134,6 +134,13 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 		("SlotPrev", "invprev", 112), ("SlotNext", "invnext", 113),
 	};
 
+	/// <summary>The action to the IN_* bit of the usercmd (hook.Run("KeyPress", ply, key) of GMod passes the bit).</summary>
+	static int InBit( string action ) => action switch
+	{
+		"attack1" => 1, "Jump" => 2, "Duck" => 4, "Forward" => 8, "Backward" => 16, "Use" => 32, "Left" => 512, "Right" => 1024,
+		"attack2" => 2048, "Reload" => 8192, "Score" => 65536, "Run" => 131072, "Walk" => 262144, _ => 0,
+	};
+
 	readonly Dictionary<System.Guid, HashSet<string>> downActions = new();
 	readonly Dictionary<System.Guid, IGamePlayer> lastPlayer = new();
 
@@ -149,6 +156,7 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 				foreach ( var (action, bind, button) in Binds )
 				{
 					bool now = conn.Down( action );
+					if ( InBit( action ) is var inBit and not 0 && now != down.Contains( action ) ) World.Hooks.Key( ply, inBit, now ); // KeyPress / KeyRelease
 					if ( now && down.Add( action ) ) { PlayerLib.PlayerBindDown( World, ply, bind, button ); if ( bind != null ) World.Hooks.PlayerBind( ply, bind, true ); }
 					else if ( !now && down.Remove( action ) ) { PlayerLib.PlayerBindUp( World, ply, bind, button ); if ( bind != null ) World.Hooks.PlayerBind( ply, bind, false ); }
 				}

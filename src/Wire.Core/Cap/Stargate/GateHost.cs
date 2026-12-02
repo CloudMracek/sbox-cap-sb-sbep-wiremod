@@ -49,6 +49,22 @@ public sealed class GateHost
 		// StarGate.IsIrisClosed(gate): gate:IsBlocked(true) of the translated gates; the other classes keep the previous answer
 		var wasBlocked = gw.IsBlocked;
 		gw.IsBlocked = e => e is StargateBase g ? g.IsBlocked( true ) : wasBlocked?.Invoke( e );
+		// hook.Run( "KeyPress", ply, key ) / hook.Run( "KeyRelease", ply, key ): the engine layer's key events reach the hooks of the shim (StarGate.KeyPress.SendGateData ...)
+		w.Globals["gmod.hook.KeyPress"] = true; // one registration for the world: the SpaceHost leaves it to this one
+		w.Hooks.OnKey( "gmod.hook.KeyPress", ( ply, inKey, down ) =>
+		{
+			gw.Enter();
+			hook.Call( down ? "KeyPress" : "KeyRelease", gw.Wrap( ply ), (double)inKey );
+			Publish();
+		} );
+		// hook.Run( "PlayerInitialSpawn", ply )
+		w.Hooks.OnPlayerPresence( Key, ( ply, joined ) =>
+		{
+			if ( !joined ) return;
+			gw.Enter();
+			hook.Call( "PlayerInitialSpawn", gw.Wrap( ply ) );
+			Publish();
+		} );
 		w.AddThinkHook( Key, Tick );
 	}
 
@@ -77,6 +93,7 @@ public sealed class GateHost
 		StarGate.Misc(); // the file level of stargate/shared/misc.lua
 		StarGateKeyBoard.Register(); // the file level of stargate/shared/keyboard.lua
 		StarGate.RegisterServerCapHooks(); // the file level of stargate/server/cap.lua
+		StargateServerInit.Register(); // the file level of stargate/server/init.lua (hooks, close_all ...)
 		return world;
 	}
 

@@ -76,4 +76,30 @@ public class CapLeftoversTests
 		wave.Target = new List<string> { "prop_" };
 		Assert.False( wave.IsEntityATarget( gw.Create( "dakara_wave" ) ) );
 	}
+
+	[Fact]
+	public void CloakingEffect_engages_on_an_entity_and_replaces_nothing_for_the_same_data()
+	{
+		var gw = World();
+		Wire.Cap.Ships.Cloaking.Register( gw );
+		var game = (FakeWorld)gw.Wire.Game;
+		var ply = new FakePlayer( 1, "ply" ) { Pos = new Vec3( 0, 0, 0 ), HealthValue = 100 };
+		game.Players.Add( ply ); game.All.Add( ply );
+		gw.EnableClientEffects();
+		var prop = gw.Create( "cloaking" );
+		prop.SetModel( "models/props_c17/oildrum001.mdl" );
+		var d = new EffectData();
+		d.SetEntity( prop );
+		d.SetScale( 2 );
+		util.Effect( "cloaking", d );
+		var fx = (Wire.Cap.Ships.CloakingEffect)prop.CurrentCloak!;
+		Assert.True( fx.Engage );
+		Assert.Equal( 2, fx.LifeTime );
+		util.Effect( "cloaking", d ); // the same data: the old effect is kept
+		Assert.Same( fx, prop.CurrentCloak );
+		d.SetScale( -2 );
+		util.Effect( "cloaking", d );
+		Assert.NotSame( fx, prop.CurrentCloak );
+		Assert.False( ( (Wire.Cap.Ships.CloakingEffect)prop.CurrentCloak! ).Engage );
+	}
 }

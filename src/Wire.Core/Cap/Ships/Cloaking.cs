@@ -12,7 +12,7 @@ namespace Wire.Cap.Ships;
 /// lua/entities/cloaking.lua (Cloaking for GarrysMod10, Copyright (C) 2007 aVoN): the cloaking field, server part. ENT.Type = "anim", ENT.Base = "base_anim".
 /// The client part (Draw, the HUDDrawTargetID hook) is <see cref="CloakingCl"/>. The fields the Lua sets on other entities (e.IsCloaked, e.CloakStart,
 /// e.OldAlpha ...) are table fields of those entities.
-/// GAP: the cloaking effect itself is lua/effects/cloaking.lua (util.Effect "cloaking" raises it); CPPI friends are not in the shim.
+/// The cloaking effect itself is lua/effects/cloaking.lua (CloakingEffect.cs, util.Effect "cloaking" raises it); CPPI is nil in the shim, so the friends of the owner are never sent.
 /// </summary>
 public sealed class Cloaking : Entity
 {
@@ -487,6 +487,7 @@ public sealed class Cloaking : Entity
 	{
 		w.Register( "cloaking", () => new Cloaking() );
 		w.Register( "cloaking#cl", () => new CloakingCl() );
+		Wire.Cap.Ships.CloakingEffect.Load( w ); // lua/effects/cloaking.lua
 
 		hook.Add( "PlayerDeath", "StarGate.Cloak.PlayerDeath", a =>
 		{

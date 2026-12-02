@@ -160,9 +160,3 @@ public static partial class util
 	/// <summary>util.AddNetworkString(name): the shim needs no pooling of message names.</summary>
 	public static void AddNetworkString( string name ) { }
 }
-
-public static class ShimShieldGeneratorsExt
-{
-	/// <summary>Player:AddCount(limit, ent): GAP, the sandbox prop limits are the engine layer's; nothing is counted.</summary>
-	public static void AddCount( this Entity ply, string limit, Entity ent ) { }
-}

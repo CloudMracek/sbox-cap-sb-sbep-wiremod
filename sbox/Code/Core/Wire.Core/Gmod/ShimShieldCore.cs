@@ -129,9 +129,5 @@ public partial class Entity
 		if ( World.IsClient && !World.ClientConCommands.Contains( parts[0] ) && World.ForwardConCommand is { } fwd ) { fwd( parts[0], parts.Skip( 1 ).ToArray() ); return; }
 		World.RunConCommand( this, parts[0], parts.Skip( 1 ).ToArray() );
 	}
-	readonly Dictionary<string, int> counts = new();
-	/// <summary>Player:GetCount(limit): the entities added with AddCount (the sbox limit of the entity).</summary>
-	public int GetCount( string limit ) { counts.TryGetValue( limit, out var n ); return n; }
-	/// <summary>Player:AddCount(limit, ent).</summary>
-	public void AddCount( string limit, Entity ent ) { counts[limit] = GetCount( limit ) + 1; }
+	// Player:GetCount / AddCount / CheckLimit are in ShimToolgun.cs (the sandbox gamemode)
 }

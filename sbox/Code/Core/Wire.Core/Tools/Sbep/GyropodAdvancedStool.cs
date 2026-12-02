@@ -129,7 +129,7 @@ public sealed class GyropodAdvancedTool : SbepTool
 
 	/// <summary>
 	/// MakeDataGPod( pl, Model, Pos, Ang ). GAP: ents.Create( "gyropod_advanced" ) ... SetAngles, SetPos, SetModel, Spawn is one engine spawn
-	/// (Env.MakeWireEnt); the lines after Spawn (SetPlayer, table.Merge, AddCount) run on the scripted entity.
+	/// (Env.MakeWireEnt, the host's ents.Create); the lines after Spawn (SetPlayer, table.Merge, AddCount) run on the scripted entity with the shim's names.
 	/// </summary>
 	Wire.Gmod.Entity? MakeDataGPod( Wire.Gmod.Entity pl, string Model, Vec3 Pos, Ang Ang, out IGameEntity? ent )
 	{
@@ -141,7 +141,7 @@ public sealed class GyropodAdvancedTool : SbepTool
 		datagpod.SetPlayer( pl );
 		var ttable = new Dictionary<string, object?> { ["pl"] = pl }; // local ttable = { pl = pl }
 		foreach ( var (k, v) in ttable ) datagpod[k] = v; // table.Merge(datagpod:GetTable(), ttable )
-		// pl:AddCount( "gyropod_advanceds", datagpod ): counted by the host's MakeWireEnt
+		pl.AddCount( "gyropod_advanceds", datagpod ); // pl:AddCount( "gyropod_advanceds", datagpod ): the shim's sandbox count; the host's MakeWireEnt counts the engine entity
 		return datagpod;
 	}
 	// end

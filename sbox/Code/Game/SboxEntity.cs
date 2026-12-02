@@ -124,7 +124,7 @@ partial class SboxEntity : IGameEntity
 	/// <summary>Player, NPC or Prop health; 0 for anything else (GMod's default max health is 0 too).</summary>
 	public virtual double Health()
 	{
-		if ( Get<Npc>() is { } npc ) return npc.Health;
+		if ( Get<BaseNpc>() is { } npc ) return npc.Health;
 		if ( Get<Prop>() is { } prop ) return prop.Health;
 		return 0;
 	}
@@ -136,7 +136,7 @@ partial class SboxEntity : IGameEntity
 	public virtual int GetMoveType() => Get<Rigidbody>() is { MotionEnabled: true } ? 6 : 0;
 
 	public virtual bool IsPlayer() => false;
-	public bool IsNPC() => Get<Npc>() != null;
+	public bool IsNPC() => Get<BaseNpc>() != null;
 	/// <summary>Anything that can be sat in (a chair or a vehicle seat).</summary>
 	public bool IsVehicle() => Get<ISitTarget>() != null;
 	public bool IsWeapon() => Get<BaseSandboxWeapon>() != null;
@@ -482,7 +482,7 @@ partial class SboxEntity : IGameEntity
 	// ---- weapon.lua ----
 
 	/// <summary>NPCs: a CombatNpc's weapon (the only NPC kind that carries one); null for other entities.</summary>
-	public virtual IGameEntity GetActiveWeapon() => World.Wrap( Get<Sandbox.Npcs.CombatNpc.CombatNpc>()?.Weapon?.GameObject );
+	public virtual IGameEntity GetActiveWeapon() => World.Wrap( Get<Sandbox.Npcs.BaseCombatNpc>()?.Weapon?.GameObject );
 	/// <summary>NPCs carry at most their one weapon.</summary>
 	public virtual IGameEntity GetWeapon( string classname )
 		=> GetActiveWeapon() is { } w && w.ClassName == classname ? w : null;
@@ -503,7 +503,7 @@ partial class SboxEntity : IGameEntity
 	// S&box NPCs are components with schedules the NPC itself picks, not Source AI with forceable SCHED_* enums, so
 	// the NPC functions are approximated as noted per member.
 
-	Npc NpcC => Get<Npc>();
+	BaseNpc NpcC => Get<BaseNpc>();
 	Vector3 lastPosition;
 
 	public void SetLastPosition( Vec3 pos ) => lastPosition = ToS( pos );
@@ -515,11 +515,11 @@ partial class SboxEntity : IGameEntity
 	/// </summary>
 	public void SetSchedule( string schedule )
 	{
-		var nav = NpcC?.Navigation;
+		var nav = NpcC?.Movement;
 		if ( nav == null ) return;
 		switch ( schedule )
 		{
-			case "SCHED_FORCED_GO": nav.MoveTo( lastPosition, 10f, nav.WishSpeed ); break;
+			case "SCHED_FORCED_GO": nav.MoveTo( lastPosition, 10f, nav.WalkSpeed ); break;
 			case "SCHED_FORCED_GO_RUN": nav.MoveTo( lastPosition, 10f, nav.RunSpeed ); break;
 			case "SCHED_NONE": nav.Stop(); break;
 		}
@@ -539,7 +539,7 @@ partial class SboxEntity : IGameEntity
 	public IGameEntity GetEnemy()
 	{
 		var npc = NpcC;
-		var near = npc?.Senses?.Nearest;
+		var near = npc?.Senses?.FindNearestVisible( Sandbox.Npcs.Disposition.Hostile );
 		if ( !near.IsValid() || npc.GetDisposition( near ) != Sandbox.Npcs.Disposition.Hostile ) return null;
 		return World.Wrap( near );
 	}
@@ -547,7 +547,7 @@ partial class SboxEntity : IGameEntity
 	/// <summary>Approximate SetEnemy: marks the entity hostile to the NPC (its schedules then pick it).</summary>
 	public void SetEnemy( IGameEntity enemy )
 	{
-		if ( NpcC is { } npc && enemy is SboxEntity e ) npc.SetDisposition( e.Go, Sandbox.Npcs.Disposition.Hostile );
+		if ( NpcC is { } npc && enemy is SboxEntity e ) npc.SetRelationship( e.Go, Sandbox.Npcs.Disposition.Hostile );
 	}
 
 	static Sandbox.Npcs.Disposition FromD( int d ) => d switch
@@ -561,7 +561,7 @@ partial class SboxEntity : IGameEntity
 	/// <summary>D_HT / D_FR / D_LI / D_NU map onto Hostile / Fearful / Friendly / Neutral; GMod's priority is kept as is.</summary>
 	public void AddEntityRelationship( IGameEntity target, int disposition, double priority )
 	{
-		if ( NpcC is { } npc && target is SboxEntity e ) npc.SetDisposition( e.Go, FromD( disposition ), (int)priority );
+		if ( NpcC is { } npc && target is SboxEntity e ) npc.SetRelationship( e.Go, FromD( disposition ), (int)priority );
 	}
 
 	/// <summary>
@@ -575,7 +575,7 @@ partial class SboxEntity : IGameEntity
 		int d = parts[1] switch { "D_HT" => 1, "D_FR" => 2, "D_LI" => 3, "D_NU" => 4, _ => 0 };
 		int.TryParse( parts[2], out var prior );
 		foreach ( var e in ((IGameWorld)World).FindByClass( parts[0] ) )
-			if ( e is SboxEntity se ) npc.SetDisposition( se.Go, FromD( d ), prior );
+			if ( e is SboxEntity se ) npc.SetRelationship( se.Go, FromD( d ), prior );
 	}
 
 	public int Disposition( IGameEntity target )
@@ -762,7 +762,7 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 
 	// ---- weapon.lua ----
 
-	BaseSandboxWeapon FindWeapon( string classname )
+	BaseCombatWeapon FindWeapon( string classname )
 		=> Inventory?.Weapons.FirstOrDefault( w => w.IsValid() && SboxGameWorld.WeaponClass( w.GameObject ) == classname );
 
 	public override IGameEntity GetWeapon( string classname ) => World.Wrap( FindWeapon( classname )?.GameObject );

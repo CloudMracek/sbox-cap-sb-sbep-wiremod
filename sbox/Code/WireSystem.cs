@@ -41,7 +41,7 @@ namespace Wire.Sbox;
 ///   first weapon drawn after spawning.
 /// </summary>
 public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEvents, Global.IControlEvents,
-	Global.IPlayerEvents, Global.IConnectionEvents, Global.IDamageEvents, IChatEvent
+	Global.IPlayerEvents, Global.IConnectionEvents, Component.IDamageable.IEvents, IChatEvent
 {
 	public WireWorld World { get; } = new();
 	readonly SboxGameWorld game;
@@ -228,7 +228,7 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 	void Global.IPlayerEvents.OnPlayerDied( Player player, PlayerDiedParams args )
 	{
 		if ( !Networking.IsHost || game.Wrap( player?.GameObject ) is not IGamePlayer ply ) return;
-		var attacker = game.Wrap( args.Attacker );
+		var attacker = game.Wrap( args.Instigator );
 		PlayerLib.PlayerDeath( World, ply, attacker, attacker );
 	}
 
@@ -254,16 +254,16 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 	}
 
 	/// <summary>PostEntityTakeDamage: the "entityDamage" event for players and NPCs that lost health.</summary>
-	void Global.IDamageEvents.OnDamaged( DamageEvent e )
+	void Component.IDamageable.IEvents.OnDamaged( Component.IDamageable.DamageEvent e )
 	{
-		if ( !Networking.IsHost || game.Wrap( e.Victim.GameObject ) is not { } victim ) return;
+		if ( !Networking.IsHost || game.Wrap( e.Victim ) is not { } victim ) return;
 		var info = e.DamageInfo;
 		var dmg = new GameDamage
 		{
-			Damage = e.Damage,
-			MaxDamage = e.Damage,
+			Damage = info.Damage,
+			MaxDamage = info.Damage,
 			Position = SboxConvert.ToW( info.Position ),
-			Attacker = game.Wrap( e.Attacker.GameObject ),
+			Attacker = game.Wrap( e.Instigator ),
 			Inflictor = game.Wrap( info.Attacker ),
 			Weapon = game.Wrap( info.Weapon ),
 		};

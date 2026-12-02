@@ -80,7 +80,7 @@ public class ResourceDistributionClientTests
 		g.Enter();
 		caf.OpenMainMenu();
 		var sheet = caf.MainFrame!.Children.Single( c => c.Class == "DPropertySheet" );
-		Assert.Equal( new[] { "Installed Addons", "Info and Help", "Message Log", "About" }, sheet.Sheets.Select( x => x.Name ).Where( n => n != "Server Settings" ) );
+		Assert.Equal( new[] { "Installed Addons", "Info and Help", "Message Log", "About" }, ( (DPropertySheet)sheet ).Items.Select( x => x.Name ).Where( n => n != "Server Settings" ) );
 		Assert.Equal( "Custom Addon Framework Main Menu", caf.MainFrame.Title );
 	}
 }

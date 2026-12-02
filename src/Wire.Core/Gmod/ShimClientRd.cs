@@ -151,7 +151,7 @@ public partial class Panel
 	public void OpenURL( string url ) => Url = url;
 	/// <summary>HTML:SetHTML(html).</summary>
 	public void SetHTML( string html ) => Html = html;
-	public void AddSheet( string name, Panel sheet, string icon, bool a, bool b ) => AddSheet( name, sheet, icon, a, b, "" );
+	public PropertySheetItem? AddSheet( string name, Panel sheet, string? icon, bool a, bool b ) => AddSheet( name, sheet, icon, a, b, "" );
 
 	/// <summary>
 	/// Panel:SetCookie(name, value): without a cookie name nothing is stored; otherwise cookie.Set(cookiename.."."..name, value), and a nil value

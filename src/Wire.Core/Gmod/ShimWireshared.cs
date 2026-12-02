@@ -287,8 +287,10 @@ public sealed partial class GmodWorld
 	public Func<Entity, Entity?>? E2LibGetOwner;
 	/// <summary>The file locals and tables of wireshared.lua of this world.</summary>
 	public WireSharedState? WireSharedState;
-	/// <summary>WireLib.Debugger (wire_debugger.lua): nil until that file is loaded.</summary>
+	/// <summary>WireLib.Debugger (wire/server/debuggerlib.lua): nil until that file is loaded.</summary>
 	public Dictionary<string, object?>? WireLibDebugger;
+	/// <summary>The global e2_tostring_bone of E2's core/bone.lua (nil until that file is translated).</summary>
+	public Func<object?, string>? E2TostringBone;
 }
 
 public partial class Entity

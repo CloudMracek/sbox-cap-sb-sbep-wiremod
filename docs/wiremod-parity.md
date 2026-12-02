@@ -251,7 +251,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | wire/gates/unitconv.lua | 60 | Gates/UnitConvGates.cs | by-reading |
 | wire/gates/vector.lua | 718 | Gates/VectorGates.cs | by-reading |
 | wire/gpulib.lua | 869 | - | missing |
-| wire/server/debuggerlib.lua | 161 | Tools/WireDebuggerHud.cs | by-reading |
+| wire/server/debuggerlib.lua | 161 | Wiremod/Debuggerlib.cs | translated whole (WireLib.Debugger.formatPort with its __index default, registerDebuggerFormat; loaded by WireLoad after wirelib; formatPort.BONE is nil at load as in GMod, e2_tostring_bone is a world global nil until core/bone.lua is translated; the debugger stool still formats through its own copies in Tools/WireDebuggerHud.cs and Tools/GroupEWire.cs until wire_debugger.lua is translated) |
 | wire/server/wire_map_interface.lua | 63 | Entities/MapInterface.cs | by-reading |
 | wire/sh_modelplug.lua | 71 | Wiremod/ShModelplug.cs | translated whole (ModelPlug.ListAddModels/ListAddGenerics, the Wire_Socket_Models list, hook ModelPlugLuaRefresh; loaded first by WireLoad; the plug/socket entity and both tools read the list through WireSocketModels instead of their three hand copies; Menu/ModelMap.cs is the engine model resolver, not this file) |
 | wire/stools/7seg.lua | 112 | Tools/GroupATools1.cs | by-reading |
@@ -361,7 +361,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | wire/stools/weight.lua | 30 | Tools/ToolsGroupD.cs | by-reading |
 | wire/stools/wheel.lua | 120 | Tools/GroupDSpecial.cs | by-reading |
 | wire/timedpairs.lua | 94 | Wiremod/Timedpairs.cs | translated whole (server state WireLib.*, client state WireLib.Client.*, per world; loaded by WireLoad; WireTimers.cs is the GMod timer library, not this file; gap: nothing raises PostRenderVGUI yet, so the client table does not tick) |
-| wire/von.lua | 822 | - | missing |
+| wire/von.lua | 822 | Wiremod/Von.cs | translated whole (WireLib.von.serialize/deserialize with the jobstate and checkRecursion references; a deserialized table is a Dictionary<object, object?> with double number keys; errors carry "lua/wire/von.lua:LINE:"; E2Lib/SerializationLib.cs still holds its own by-reading vON reader/writer over E2 tables until core/serialization.lua is translated) |
 | wire/wiremonitors.lua | 271 | Entities/Screens.cs | by-reading |
 | entities/gmod_wire_expression2/base/compiler.lua | 2127 | intentional engine-free reimplementation: E2/E2Compiler.cs (see decision below) | by-reading |
 | entities/gmod_wire_expression2/base/debug.lua | 106 | intentional engine-free reimplementation: E2/Debug.cs (see decision below) | by-reading |

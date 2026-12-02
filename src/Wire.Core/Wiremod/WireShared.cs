@@ -541,7 +541,7 @@ public static partial class WireLib
 	const int CMD_DELETE = 0, CMD_PORT = 1, CMD_LINK = 2;
 	const int PORT_TYPE_INPUT = 0, PORT_TYPE_OUTPUT = 1;
 
-	/// <summary>WireLib.Debugger (wire_debugger.lua): nil until that file is loaded.</summary>
+	/// <summary>WireLib.Debugger (wire/server/debuggerlib.lua): nil until that file is loaded.</summary>
 	public static Dictionary<string, object?>? Debugger
 	{
 		get => GmodWorld.Current.WireLibDebugger;

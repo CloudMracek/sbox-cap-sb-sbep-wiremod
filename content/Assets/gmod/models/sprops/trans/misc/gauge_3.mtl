@@ -1,0 +1,9 @@
+newmtl light_plastic
+Kd 1 1 1
+
+newmtl g_speed
+Kd 1 1 1
+
+newmtl g_glass
+Kd 1 1 1
+

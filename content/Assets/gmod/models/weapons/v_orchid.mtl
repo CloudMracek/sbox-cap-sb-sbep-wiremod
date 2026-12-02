@@ -1,0 +1,9 @@
+newmtl v_irifle_core
+Kd 1 1 1
+
+newmtl v_irifle
+Kd 1 1 1
+
+newmtl v_hand_sheet
+Kd 1 1 1
+

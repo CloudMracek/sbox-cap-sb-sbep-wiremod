@@ -1,0 +1,9 @@
+newmtl wheel_d_s1
+Kd 1 1 1
+
+newmtl wheel_d_rim1
+Kd 1 1 1
+
+newmtl wheel_d_rotor1
+Kd 1 1 1
+

@@ -1,0 +1,12 @@
+newmtl train_metal3
+Kd 1 1 1
+
+newmtl train_metal1
+Kd 1 1 1
+
+newmtl train_metal2
+Kd 1 1 1
+
+newmtl train_metal4
+Kd 1 1 1
+

@@ -1,0 +1,15 @@
+newmtl rononsgun
+Kd 1 1 1
+
+newmtl barreltip
+Kd 1 1 1
+
+newmtl side
+Kd 1 1 1
+
+newmtl black
+Kd 1 1 1
+
+newmtl v_hand_sheet
+Kd 1 1 1
+

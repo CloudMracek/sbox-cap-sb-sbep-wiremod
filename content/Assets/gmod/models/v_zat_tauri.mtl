@@ -1,0 +1,21 @@
+newmtl bas1
+Kd 1 1 1
+
+newmtl milieu1
+Kd 1 1 1
+
+newmtl haut1
+Kd 1 1 1
+
+newmtl bec
+Kd 1 1 1
+
+newmtl hand
+Kd 1 1 1
+
+newmtl soldier_arm
+Kd 1 1 1
+
+newmtl arm2
+Kd 1 1 1
+

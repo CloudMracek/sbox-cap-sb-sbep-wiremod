@@ -1,0 +1,15 @@
+newmtl universering
+Kd 1 1 1
+
+newmtl universedetail
+Kd 1 1 1
+
+newmtl universechevronoff
+Kd 1 1 1
+
+newmtl symbols
+Kd 1 1 1
+
+newmtl universeinnerring
+Kd 1 1 1
+

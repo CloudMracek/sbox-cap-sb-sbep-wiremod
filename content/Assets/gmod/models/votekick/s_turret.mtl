@@ -1,0 +1,9 @@
+newmtl purple
+Kd 1 1 1
+
+newmtl purp_crystal
+Kd 1 1 1
+
+newmtl staff_surface
+Kd 1 1 1
+

@@ -1,0 +1,9 @@
+newmtl atl_screen
+Kd 1 1 1
+
+newmtl atl_transporter_wall
+Kd 1 1 1
+
+newmtl atl_transporter
+Kd 1 1 1
+

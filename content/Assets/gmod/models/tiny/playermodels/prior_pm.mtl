@@ -1,0 +1,30 @@
+newmtl underlayer
+Kd 1 1 1
+
+newmtl ropebelt
+Kd 1 1 1
+
+newmtl overlayer
+Kd 1 1 1
+
+newmtl mouth
+Kd 1 1 1
+
+newmtl hood2
+Kd 1 1 1
+
+newmtl head4
+Kd 1 1 1
+
+newmtl hand
+Kd 1 1 1
+
+newmtl eyeball_r
+Kd 1 1 1
+
+newmtl eyeball_l
+Kd 1 1 1
+
+newmtl boot
+Kd 1 1 1
+

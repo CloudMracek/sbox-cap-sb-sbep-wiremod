@@ -1,0 +1,15 @@
+newmtl grenadetop
+Kd 1 1 1
+
+newmtl handle
+Kd 1 1 1
+
+newmtl blackseal
+Kd 1 1 1
+
+newmtl grenade_body
+Kd 1 1 1
+
+newmtl rim
+Kd 1 1 1
+

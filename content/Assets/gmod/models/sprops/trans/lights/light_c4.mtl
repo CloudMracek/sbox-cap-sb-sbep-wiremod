@@ -1,0 +1,9 @@
+newmtl light_plastic
+Kd 1 1 1
+
+newmtl light_refl_a
+Kd 1 1 1
+
+newmtl light_glass_a
+Kd 1 1 1
+

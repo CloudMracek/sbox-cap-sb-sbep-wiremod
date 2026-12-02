@@ -1,0 +1,12 @@
+newmtl moto_s1
+Kd 1 1 1
+
+newmtl wheel_d_rim1
+Kd 1 1 1
+
+newmtl moto_spokes
+Kd 1 1 1
+
+newmtl moto_rotor
+Kd 1 1 1
+

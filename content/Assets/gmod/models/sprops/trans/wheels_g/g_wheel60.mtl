@@ -1,0 +1,9 @@
+newmtl tractor_wheel01
+Kd 1 1 1
+
+newmtl sprops_metal5
+Kd 1 1 1
+
+newmtl beam_side_nocolor
+Kd 1 1 1
+

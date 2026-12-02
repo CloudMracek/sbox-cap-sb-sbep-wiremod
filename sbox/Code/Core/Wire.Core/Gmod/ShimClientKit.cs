@@ -48,7 +48,7 @@ public partial class Panel
 }
 
 /// <summary>Matrix() with the Scale call the SWEP Construction Kit uses.</summary>
-public sealed class Matrix
+public sealed partial class Matrix
 {
 	public Vec3 ScaleVector = new( 1, 1, 1 );
 	public void Scale( Vec3 v ) => ScaleVector = new Vec3( ScaleVector.X * v.X, ScaleVector.Y * v.Y, ScaleVector.Z * v.Z );

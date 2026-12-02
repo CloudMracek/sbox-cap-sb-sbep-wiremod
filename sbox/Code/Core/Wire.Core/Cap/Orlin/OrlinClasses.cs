@@ -21,6 +21,8 @@ public static class OrlinClasses
 		w.Enter();
 		Wire.Cap.Ramps.RampClasses.Register( wire ); // ramp (lua/entities/ramp.lua) is spawned by SpawnFunction
 		w.Enter();
+		Wire.Cap.SgcMonitor.SgcMonitorClasses.Register( wire ); // sgc_monitor (lua/entities/sgc_monitor)
+		w.Enter();
 		list.Set( "CAP.Entity", new StargateOrlin().PrintName, "stargate_orlin" );
 		w.Register( "stargate_orlin", () => new StargateOrlin() );
 		w.Register( "stargate_orlin#cl", () => new StargateOrlinCl() );

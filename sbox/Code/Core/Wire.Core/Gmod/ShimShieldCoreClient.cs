@@ -196,6 +196,8 @@ public static partial class surface
 	public static void SetMaterial( MaterialRef m ) { drawMaterial = m; ClientDraw.Log( $"surface.SetMaterial({m.Name})" ); }
 	public static void SetDrawColor( WireColor c ) { drawColor = c; ClientDraw.Log( $"surface.SetDrawColor({c.R},{c.G},{c.B},{c.A})" ); }
 	public static void SetDrawColor( double r, double g, double b, double a ) => SetDrawColor( new WireColor( r, g, b, a ) );
+	/// <summary>surface.SetDrawColor(r, g, b): the alpha is 255.</summary>
+	public static void SetDrawColor( double r, double g, double b ) => SetDrawColor( r, g, b, 255 );
 	/// <summary>surface.DrawTexturedRect / DrawRect / DrawOutlinedRect: recorded; inside a PANEL:Paint the engine layer draws them (vgui.PaintCalls).</summary>
 	public static void DrawTexturedRect( double x, double y, double w, double h ) { ClientDraw.Log( $"surface.DrawTexturedRect({x},{y},{w},{h})" ); PaintCall( "TexturedRectUV", x, y, w, h, 0, 0, 1, 1, drawMaterial ); }
 	public static void DrawRect( double x, double y, double w, double h ) { ClientDraw.Log( $"surface.DrawRect({x},{y},{w},{h})" ); PaintCall( "DrawRect", x, y, w, h ); }

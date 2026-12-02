@@ -83,8 +83,6 @@ public static class EntityRegistry
 		Add( w => new WireDigitalScreen( w ) );
 		Add( w => new WireConsoleScreen( w ) );
 		Add( w => new WireCharacterLcd( w ) );
-		Add( w => new WireLamp( w ) );
-		Add( w => new WireLight( w ) );
 		Add( w => new WireThruster( w ) );
 		Add( w => new WireHoverball( w ) );
 		Add( w => new WireHydraulic( w ) );

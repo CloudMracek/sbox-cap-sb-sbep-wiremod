@@ -238,6 +238,8 @@ public static class list
 	public static void Set( string name, string key, object? value ) { lock ( writers ) { if ( !sets.TryGetValue( name, out var d ) ) sets[name] = d = new(); if ( value == null ) d.Remove( key ); else d[key] = value; } }
 	public static void Add( string name, object? value ) { lock ( writers ) { if ( !adds.TryGetValue( name, out var l ) ) adds[name] = l = new(); l.Add( value ); } }
 	public static IReadOnlyDictionary<string, object?> Get( string name ) => sets.TryGetValue( name, out var d ) ? d : new Dictionary<string, object?>();
+	/// <summary>list.GetForEdit(name): the list itself, not a copy (the shim's Get hands no copy either).</summary>
+	public static IReadOnlyDictionary<string, object?> GetForEdit( string name ) => Get( name );
 	/// <summary>`list.Get(name)[key] = nil`: the entry is removed.</summary>
 	public static void Remove( string name, string key ) { lock ( writers ) { if ( sets.TryGetValue( name, out var d ) ) d.Remove( key ); } }
 	public static IReadOnlyList<object?> GetAdded( string name ) => adds.TryGetValue( name, out var l ) ? l : new List<object?>();

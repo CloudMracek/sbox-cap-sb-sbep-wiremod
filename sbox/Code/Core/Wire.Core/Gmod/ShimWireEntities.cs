@@ -13,7 +13,12 @@ public partial class Entity
 	readonly Dictionary<string, object?> networkVarValues = new();
 
 	/// <summary>Entity:SetNetworkVar(name, value): the value behind the Set&lt;name&gt; that self:NetworkVar( type, slot, name ) made (GAP: kept by the shim, not sent to clients).</summary>
-	public void SetNetworkVar( string name, object? value ) => networkVarValues[name] = value;
+	public void SetNetworkVar( string name, object? value )
+	{
+		var old = GetNetworkVar( name );
+		networkVarValues[name] = value;
+		NotifyNetworkVar( name, old, value ); // the NetworkVarNotify callbacks
+	}
 
 	/// <summary>Entity:GetNetworkVar(name, fallback): the value behind Get&lt;name&gt;; before a Set it is the zero value of the type (false, 0, "", NULL ...).</summary>
 	public object? GetNetworkVar( string name, object? fallback = null )

@@ -20,6 +20,8 @@ public static class WireEntities
 		["gmod_wire_gps"] = GmodWireGps.Load,
 		["gmod_wire_gyroscope"] = GmodWireGyroscope.Load,
 		["gmod_wire_numpad"] = GmodWireNumpad.Load,
+		["gmod_wire_lamp"] = GmodWireLamp.Load,
+		["gmod_wire_light"] = GmodWireLight.Load,
 		["gmod_wire_speedometer"] = GmodWireSpeedometer.Load,
 		["gmod_wire_value"] = GmodWireValue.Load,
 	};

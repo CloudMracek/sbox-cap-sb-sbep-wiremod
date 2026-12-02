@@ -985,18 +985,6 @@ public static partial class WireLib
 		}
 	}
 
-	/// <summary>
-	/// WireLib.WireMapInterfaceLookup (wire_map_interface.lua, not translated yet): getBySpawnIDDuped / getBySpawnID.
-	/// GAP: nil until that file is ported, indexing it errors as in Lua.
-	/// </summary>
-	public sealed class WireMapInterfaceLookupTable
-	{
-		public Func<object?, Entity?> getBySpawnIDDuped = _ => null;
-		public Func<object?, Entity?> getBySpawnID = _ => null;
-	}
-
-	public static WireMapInterfaceLookupTable? WireMapInterfaceLookup { get => GmodWorld.Current.WireMapInterfaceLookup; set => GmodWorld.Current.WireMapInterfaceLookup = value; }
-
 	/// <summary>WireLib.CreateWirelinkOutput(ply, ent, data) / CreateEntityOutput(ply, ent, data) are defined by stools/wire_adv.lua (not translated yet): nil until then.</summary>
 	public static Action<Entity?, Entity, object?>? CreateWirelinkOutput, CreateEntityOutput;
 
@@ -1027,7 +1015,7 @@ public static partial class WireLib
 			return null;
 		}
 
-		var lookup = WireMapInterfaceLookup ?? throw new LuaError( "attempt to index field 'WireMapInterfaceLookup' (a nil value)" );
+		var lookup = WireMapInterfaceLookup ?? throw new LuaError( "attempt to index field 'WireMapInterfaceLookup' (a nil value)" ); // set by wire_map_interface.lua
 		ent = lookup.getBySpawnIDDuped( spawnId );
 		if ( ent != null )
 		{

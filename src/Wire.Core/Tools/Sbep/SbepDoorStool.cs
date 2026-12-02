@@ -82,10 +82,10 @@ public sealed class SbepDoorTool : SbepTool
 	public static Wire.Gmod.Entity MakeDoorController( Wire.Gmod.Entity Player, Dictionary<string, object?> Data )
 	{
 		var DoorController = ents.Create( "sbep_base_door_controller" );
-		// duplicator.DoGeneric( DoorController, Data ): GAP, the generic position/model of the dupe is applied by the engine layer
+		duplicator.DoGeneric( DoorController, Data );
 		DoorController.Spawn();
 
-		// duplicator.DoGenericPhysics( DoorController, Player, Data ): GAP, as above
+		duplicator.DoGenericPhysics( DoorController, Player, Data );
 
 		return DoorController;
 	}

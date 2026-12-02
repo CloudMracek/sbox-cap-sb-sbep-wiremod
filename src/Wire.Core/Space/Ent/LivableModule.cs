@@ -208,9 +208,9 @@ public class LivableModule : BaseSbEnvironment
 	public static Entity MakeLivableModule( Entity Player, Dictionary<string, object?> Data )
 	{
 		var ent = GmodWorld.Current.Create( (string)Data["Class"]! );
-		// duplicator.DoGeneric( ent, Data ): GAP, the generic position/model of the dupe is applied by the engine layer
+		duplicator.DoGeneric( ent, Data );
 		ent.Spawn();
-		// duplicator.DoGenericPhysics( ent, Player, Data ): GAP, as above
+		duplicator.DoGenericPhysics( ent, Player, Data );
 		ent.SetPlayer( Player );
 		var mod = (Dictionary<string, object?>)((Dictionary<string, object?>)Data["EntityMods"]!)["livable_module"]!;
 		((LivableModule)ent).damaged = (int)N( mod["damaged"] );

@@ -115,7 +115,7 @@ public partial class Entity
 	}
 	/// <summary>wire_rd GetWire(key, default) of a STRING input.</summary>
 	public string GetWireString( string name, string def ) => GetWire( name, (object?)def ) as string ?? def;
-	public void SetOverlayText( string text ) => SetNetworkedString( "GModOverlayText", text );
+	public virtual void SetOverlayText( string? text ) => SetNetworkedString( "GModOverlayText", text );
 	public void UpdateTransmitState() { }
 
 	// ---- resource distribution (GAP: no RD in S&box, the non-RD branches of the Lua run) ----

@@ -31,5 +31,9 @@ public static class WireLoad
 		// client includes
 		ClWirelib.LoadClient(); // include("wire/client/cl_wirelib.lua")
 		ModelPlug.LoadClient(); // include("wire/client/cl_modelplug.lua")
+
+		// lua/entities/base_wire_entity.lua: GMod registers the scripted entities after the autorun files; its file level runs in both realms
+		BaseWireEntity.Load();
+		BaseWireEntity.LoadClient();
 	}
 }

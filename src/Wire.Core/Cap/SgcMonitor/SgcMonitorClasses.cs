@@ -18,6 +18,9 @@ public static class SgcMonitorClasses
 		w.Enter();
 		w.Register( "sgc_monitor", () => new SgcMonitor() );
 		w.Register( "sgc_monitor#cl", () => new SgcMonitorCl() );
+		w.Register( "sgc_server", () => new SgcServer() ); // lua/entities/sgc_server.lua
+		w.Register( "sgc_server#cl", () => new SgcServerCl() );
+		SgcServer.Register( w );
 		return w;
 	}
 }

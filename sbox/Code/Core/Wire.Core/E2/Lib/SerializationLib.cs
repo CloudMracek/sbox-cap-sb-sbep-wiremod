@@ -786,6 +786,9 @@ public static class SerializationLib
 		return sb.ToString();
 	}
 
+	/// <summary>util.JSONToTable(str) for callers outside E2 (the reader is private): the table, or null when the text is not valid JSON or not a table.</summary>
+	public static LuaTable? JsonToTable( string s ) => JsonReader.Parse( s );
+
 	static void Indent( StringBuilder sb, int depth ) => sb.Append( '\t', depth );
 
 	static void WriteJson( StringBuilder sb, object? v, bool pretty, int depth )

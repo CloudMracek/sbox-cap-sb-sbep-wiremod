@@ -34,6 +34,7 @@ public sealed partial class GmodWorld
 		current = this;
 		wire.AddThinkHook( HookKey + "." + wire.GetHashCode(), Think );
 		RegisterBuiltins();
+		InstallToolgun();
 	}
 
 	public GmodWorld Enter() { current = this; return this; }
@@ -175,6 +176,7 @@ public sealed partial class GmodWorld
 		current = this;
 		var dt = Wire.TickInterval;
 		hook.Call( "Think" ); // GAMEMODE:Think (hook.Add("Think", ...) of the addons), every server tick
+		TickCountValue++; // engine.TickCount()
 		hook.Call( "Tick" ); // GAMEMODE:Tick, every server tick
 		foreach ( var e in all.ToArray() )
 		{

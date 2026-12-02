@@ -130,8 +130,14 @@ public sealed class SbepDoorTool : SbepTool
 
 		UndoCreate( "SBEP Door" );
 		UndoAddEntity( ent );
-		// if DoorController.DT then for _,door in ipairs( DoorController.DT ) do undo.AddEntity( door )
-		// GAP: the doors are entities of the shim without an engine entity, the undo list holds the controller; its OnRemove removes the doors.
+		if ( DoorController.DT != null )
+		{
+			foreach ( var door in DoorController.DT ) // ipairs
+			{
+				if ( door == null ) break;
+				UndoAddEntity( door ); // a door is an entity of the shim (no engine entity): the undo library of the shim removes it
+			}
+		}
 		UndoSetPlayer( ply );
 		UndoFinish();
 

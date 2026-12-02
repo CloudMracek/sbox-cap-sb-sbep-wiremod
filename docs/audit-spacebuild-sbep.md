@@ -20,6 +20,34 @@ Severity: high = player-visible behaviour differs from GMod; medium = a Lua stat
 
 Totals: 0 high, 5 medium, 12 low (counted as findings below; F-L entries group many files).
 
+## Resolution (2026-12-02, each finding re-read against the Lua)
+
+Fixed:
+- M1: the drip sound is played (`surface.PlaySound("ambient/water/drip"..math.random(1,4)..".wav")`) after the notification.
+- M2: partly a false positive. `SBEPDoc` is defined in no file of sources/ (grep), so in the original it is nil as well and the button is never made. The block is now translated behind the nil check (`SbepLiftDesignerTool.SBEPDoc`).
+- M3: the doors are added to the undo entry again (`UndoAddEntity( door )`, shim entities go to the undo library of the shim), tests updated.
+- M5, part DoGeneric / DoGenericPhysics: the calls are in MakeFunc of sbep_door, sbep_docking_clamp, sbep_lift_designer, livable_module, sbep_base_door (the shim has duplicator.DoGeneric / DoGenericPhysics since the wirelib migration).
+- L1: util.PrecacheSound lines are code again, in the static constructor of each entity (23 files); the shim function exists.
+- L2: the helpers ce() / cm() are inlined as `math.ceil(...)` in BaseClimateControl and LivableModule.
+- L5: gmod_version_required and the VERSION check are translated in both autostart files (the shim defines Gmod.VERSION).
+- L7: the unused `files` list of tool_manifest.lua is kept.
+
+False positives:
+- L6, second half: "Error making a profile for ..." is not silent in C#; it throws the nil-index error the Lua throws (SvCafAutostart.cs:177).
+- L8, strings: "CAF_UseTab" / "Custom Addon Framework" are in `RdLinkTool.SetTab`, which StartupTool and GravPlate call. The rest of L8 stays a documented host gap.
+- L10, strings: the AccessorFunc names are in the C# comments next to the properties; Derma_Hook is the Derma shim's.
+- L11: all error strings of json.lua are in Json.cs, built by concatenation (the mechanical pass saw only whole literals); the escape pattern `[%z%c\\"/]` is the regex at Json.cs:171 (0x7f included).
+
+Left as they are, with the reason:
+- M4, L12 (WireLib.CreateInputs / TriggerOutput names): wait for the wirelib migration (another thread), by order.
+- M5, order of SetModel / SetPos / SetPlayer before Spawn in the stools: the host spawns the entity (IToolEnv.MakeWireEnt); changing that is host work, not a stool edit. Open.
+- L3: the client and server halves of caf_autostart are one partial class CAF2 by design (ClCafAutostart.cs header); not split.
+- L4: a second return value (`return nil, "Missing Argument"`) has no C# form without a tuple on every caller; the callers ignore it. The comment names it.
+- L6, kickgarry: `kickgarry` is a constant false and the shim has no Player:Kick; the block stays a comment.
+- L9 (CPPI): another thread.
+- L10, Derma_Hook / `DFrame.Think(self)`: Derma shim thread.
+- L12: `ThinkClient` is the C# name for the client ENT:Think of a class that holds both realms; `AddNotify(text)` for the SendLua strings, `Chat(...)` for PrintMessage(HUD_PRINTTALK) (GyropodAdvancedStool.cs belongs to the toolgun thread) and `LSAddon` for CAF.GetAddon("Life Support") stay.
+
 ## Medium
 
 M1. caf/core/shared/tool_helpers.lua:462 -> Space/Caf/ToolHelpers.cs:513-515. Lua: `SendLua("GAMEMODE:AddNotify('Object cannot be repaired!', NOTIFY_GENERIC, 7); surface.PlaySound(\"ambient/water/drip"..math.random(1,4)..".wav\")")`. C#: `math.random(1, 4)` is called and its result thrown away, then `Env.Notify(...)`. The drip sound is never played. A discarded random call is the exact "stand-in effect" the rule forbids. Same pattern: every `GAMEMODE:AddNotify` SendLua in rd3_dev_link*.lua, grav_plate.lua (about 54 call sites) goes through `AddNotify(text)` / `Env.Notify(text, 0, 7)`; there the Lua has no sound, so only the call name differs (low), but M1 loses a real sound.

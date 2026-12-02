@@ -9,6 +9,9 @@ namespace Wire.Gmod;
 
 public static partial class Gmod
 {
+	/// <summary>VERSION: the GMod build number. GAP: the shim is a GMod 13 server, any build above the 145 the addons require.</summary>
+	public const double VERSION = 220;
+
 	/// <summary>RenderTargetCamera: the point_camera UpdateRenderTarget made.</summary>
 	public static Entity? RenderTargetCamera;
 	/// <summary>RenderTargetCameraProp: the entity the point_camera follows.</summary>

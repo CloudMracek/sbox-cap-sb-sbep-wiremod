@@ -21,14 +21,15 @@ public class GeneratorEnergySteamTurbine : BaseRd3Entity
 	static GeneratorEnergySteamTurbine()
 	{
 		list.Set( "LSEntOverlayText", "generator_energy_steam_turbine", new Dictionary<string, object?> { ["HasOOO"] = true, ["resnames"] = new List<object?> { "steam" }, ["genresnames"] = new List<object?> { "energy", "water" } } );
+		util.PrecacheSound( "Airboat_engine_idle" );
+		util.PrecacheSound( "Airboat_engine_stop" );
+		util.PrecacheSound( "apc_engine_start" );
 	}
 	public GeneratorEnergySteamTurbine() { PrintName = "Steam Turbine"; }
 
 	// AddCSLuaFile("cl_init.lua")
 	// AddCSLuaFile("shared.lua")
-	// util.PrecacheSound("Airboat_engine_idle")
-	// util.PrecacheSound("Airboat_engine_stop")
-	// util.PrecacheSound("apc_engine_start")
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 
 	// include('shared.lua')
 

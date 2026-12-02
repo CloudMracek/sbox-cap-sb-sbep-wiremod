@@ -51,7 +51,15 @@ public sealed partial class CAF2
 		["caf/addons/client/spacebuild.lua"] = SbClient.Include,
 	};
 
-	// local gmod_version_required = 145; (the shim is a GMod 13 client)
+	// local gmod_version_required = 145; (the const of SvCafAutostart.cs, shared by the two realms of the class)
+	/// <summary>if ( VERSION < gmod_version_required ) then error(...) end: runs when the file loads (cl_caf_autostart)</summary>
+	static void cl_CheckGmodVersion()
+	{
+		if ( VERSION < gmod_version_required )
+		{
+			error( "SB CORE: Your gmod is out of date: found version " ); // error("SB CORE: Your gmod is out of date: found version ", VERSION, "required ", gmod_version_required)
+		}
+	}
 
 	// CAF2.StartingUp = false;
 	public bool HasInternet = false;
@@ -70,6 +78,7 @@ public sealed partial class CAF2
 
 	void cl_caf_autostart()
 	{
+		cl_CheckGmodVersion();
 		surface.CreateFont( "GModCAFNotify", new() { ["font"] = "verdana", ["size"] = 15.0, ["weight"] = 600.0 } );
 
 		//nederlands, english

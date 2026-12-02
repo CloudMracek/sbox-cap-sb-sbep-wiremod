@@ -21,12 +21,13 @@ public class GeneratorLiquidNitrogen : BaseRd3Entity
 	static GeneratorLiquidNitrogen()
 	{
 		list.Set( "LSEntOverlayText", "generator_liquid_nitrogen", new Dictionary<string, object?> { ["HasOOO"] = true, ["resnames"] = new List<object?> { "energy", "nitrogen" }, ["genresnames"] = new List<object?> { "liquid nitrogen" } } );
+		util.PrecacheSound( "apc_engine_start" );
+		util.PrecacheSound( "apc_engine_stop" );
 	}
 	public GeneratorLiquidNitrogen() { PrintName = "Liquid Nitrogen Generator"; AutomaticFrameAdvance = true; }
 
 	// AddCSLuaFile("cl_init.lua") AddCSLuaFile("shared.lua")
-	// util.PrecacheSound("apc_engine_start")
-	// util.PrecacheSound("apc_engine_stop")
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 	// include('shared.lua')
 	const double Energy_Increment = 450;
 	const double Nitrogen_Increment = 60;

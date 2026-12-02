@@ -149,7 +149,7 @@ public class SbepToolTests
 		Assert.Equal( (string)((System.Collections.Generic.Dictionary<string, object?>)Wire.Gmod.list.Get( "SBEP_DockingClampModels" )[ClampModel.ToLowerInvariant()]!)["ALType"], c.ALType );
 		Assert.True( c.Usable );
 		Assert.Equal( new Vec3( 1, 2, 6 ), e.Pos );
-		Assert.Equal( 1, env.Undos.Single().Count ); // the doors are shim entities (GAP: no engine entity for the undo)
+		Assert.Equal( 1 + ( c.Doors?.Count ?? 0 ), env.Undos.Single().Count ); // undo.AddEntity( DockEnt ) and one per door, as the Lua
 	}
 
 	[Fact]
@@ -201,7 +201,7 @@ public class SbepToolTests
 		Assert.True( dc.EnableUse );
 		Assert.True( dc.EnableWire );
 		Assert.NotEmpty( dc.DT );
-		Assert.Equal( 1, env.Undos.Single().Count ); // the doors are shim entities (GAP: no engine entity for the undo)
+		Assert.Equal( 1 + dc.DT!.Count, env.Undos.Single().Count ); // undo.AddEntity( DoorController ) and one per door, as the Lua
 	}
 
 	[Fact]

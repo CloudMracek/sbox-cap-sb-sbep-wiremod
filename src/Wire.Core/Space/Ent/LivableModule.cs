@@ -24,12 +24,13 @@ public class LivableModule : BaseSbEnvironment
 	static LivableModule()
 	{
 		list.Set( "LSEntOverlayText", "livable_module", new Dictionary<string, object?> { ["HasOOO"] = true, ["resnames"] = new List<object?> { "oxygen", "energy", "water", "nitrogen" } } );
+		util.PrecacheSound( "apc_engine_start" );
+		util.PrecacheSound( "apc_engine_stop" );
+		util.PrecacheSound( "common/warning.wav" );
 	}
 	public LivableModule() { PrintName = "SBEP Habitable module"; }
 
-	// util.PrecacheSound( "apc_engine_start" )
-	// util.PrecacheSound( "apc_engine_stop" )
-	// util.PrecacheSound( "common/warning.wav" )
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 
 	public int damaged;
 	public double currentsize, maxsize, maxO2Level;
@@ -45,8 +46,6 @@ public class LivableModule : BaseSbEnvironment
 	object? environment => this["environment"];
 	/// <summary>self.Active == value</summary>
 	bool ActiveIs( double v ) => Lua.RawEq( this["Active"], v );
-	/// <summary>math.ceil(self.maxsize/1024)</summary>
-	double cm() => math.ceil( maxsize / 1024 );
 
 	public override void Initialize()
 	{
@@ -239,7 +238,7 @@ public class LivableModule : BaseSbEnvironment
 		if ( ActiveIs( 1 ) ) //Only do something if the device is on
 		{
 			energy = N( GetResourceAmount( "energy" ) );
-			if ( energy == 0 || energy < 3 * cm() ) //Don't have enough power to keep the controler\'s think process running, shut it all down
+			if ( energy == 0 || energy < 3 * math.ceil( maxsize / 1024 ) ) //Don't have enough power to keep the controler\'s think process running, shut it all down
 			{
 				TurnOff();
 				return;
@@ -255,7 +254,7 @@ public class LivableModule : BaseSbEnvironment
 				if ( F( air, "o2" ) < F( air, "max" ) * (maxO2Level / 100) )
 				{
 					//We need some energy to fire the pump!
-					var energyneeded = 5 * cm();
+					var energyneeded = 5 * math.ceil( maxsize / 1024 );
 					double mul = 1;
 					if ( energy < energyneeded )
 					{
@@ -300,7 +299,7 @@ public class LivableModule : BaseSbEnvironment
 				//Now let's check the pressure, if pressure is larger then 1 then we need some more power to keep the climate_controls environment stable. We don\' want any leaks do we?
 				if ( pressure > 1 )
 				{
-					ConsumeResource( "energy", (pressure - 1) * 2 * cm() );
+					ConsumeResource( "energy", (pressure - 1) * 2 * math.ceil( maxsize / 1024 ) );
 				}
 				if ( temperature < N( sbenvironment["temperature"] ) )
 				{
@@ -320,69 +319,69 @@ public class LivableModule : BaseSbEnvironment
 					//Msg("Heating up?\n")
 					if ( N( sbenvironment["temperature"] ) + 60 <= 303 )
 					{
-						ConsumeResource( "energy", 24 * cm() );
+						ConsumeResource( "energy", 24 * math.ceil( maxsize / 1024 ) );
 						energy = N( GetResourceAmount( "energy" ) );
-						if ( energy > 60 * cm() )
+						if ( energy > 60 * math.ceil( maxsize / 1024 ) )
 						{
 							//Msg("Enough energy\n")
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + 60;
-							ConsumeResource( "energy", 60 * cm() );
+							ConsumeResource( "energy", 60 * math.ceil( maxsize / 1024 ) );
 						}
 						else
 						{
 							//Msg("not Enough energy\n")
-							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + math.ceil( (energy / 60 * cm()) * 60 );
+							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + math.ceil( (energy / 60 * math.ceil( maxsize / 1024 )) * 60 );
 							ConsumeResource( "energy", energy );
 						}
 					}
 					else if ( N( sbenvironment["temperature"] ) + 30 <= 303 )
 					{
-						ConsumeResource( "energy", 12 * cm() );
+						ConsumeResource( "energy", 12 * math.ceil( maxsize / 1024 ) );
 						energy = N( GetResourceAmount( "energy" ) );
-						if ( energy > 30 * cm() )
+						if ( energy > 30 * math.ceil( maxsize / 1024 ) )
 						{
 							//Msg("Enough energy\n")
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + 30;
-							ConsumeResource( "energy", 30 * cm() );
+							ConsumeResource( "energy", 30 * math.ceil( maxsize / 1024 ) );
 						}
 						else
 						{
 							//Msg("not Enough energy\n")
-							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + math.ceil( (energy / 30 * cm()) * 30 );
+							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + math.ceil( (energy / 30 * math.ceil( maxsize / 1024 )) * 30 );
 							ConsumeResource( "energy", energy );
 						}
 					}
 					else if ( N( sbenvironment["temperature"] ) + 15 <= 303 )
 					{
-						ConsumeResource( "energy", 6 * cm() );
+						ConsumeResource( "energy", 6 * math.ceil( maxsize / 1024 ) );
 						energy = N( GetResourceAmount( "energy" ) );
-						if ( energy > 15 * cm() )
+						if ( energy > 15 * math.ceil( maxsize / 1024 ) )
 						{
 							//Msg("Enough energy\n")
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + 15;
-							ConsumeResource( "energy", 15 * cm() );
+							ConsumeResource( "energy", 15 * math.ceil( maxsize / 1024 ) );
 						}
 						else
 						{
 							//Msg("not Enough energy\n")
-							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + math.ceil( (energy / 15 * cm()) * 15 );
+							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + math.ceil( (energy / 15 * math.ceil( maxsize / 1024 )) * 15 );
 							ConsumeResource( "energy", energy );
 						}
 					}
 					else
 					{
-						ConsumeResource( "energy", 2 * cm() );
+						ConsumeResource( "energy", 2 * math.ceil( maxsize / 1024 ) );
 						energy = N( GetResourceAmount( "energy" ) );
-						if ( energy > 5 * cm() )
+						if ( energy > 5 * math.ceil( maxsize / 1024 ) )
 						{
 							//Msg("Enough energy\n")
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + 5;
-							ConsumeResource( "energy", 5 * cm() );
+							ConsumeResource( "energy", 5 * math.ceil( maxsize / 1024 ) );
 						}
 						else
 						{
 							//Msg("not Enough energy\n")
-							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + math.ceil( (energy / 5 * cm()) * 5 );
+							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) + math.ceil( (energy / 5 * math.ceil( maxsize / 1024 )) * 5 );
 							ConsumeResource( "energy", energy );
 						}
 					}
@@ -391,108 +390,108 @@ public class LivableModule : BaseSbEnvironment
 				{
 					if ( N( sbenvironment["temperature"] ) - 60 >= 288 )
 					{
-						ConsumeResource( "energy", 24 * cm() );
-						if ( coolant2 > 12 * cm() )
+						ConsumeResource( "energy", 24 * math.ceil( maxsize / 1024 ) );
+						if ( coolant2 > 12 * math.ceil( maxsize / 1024 ) )
 						{
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - 60;
-							ConsumeResource( "nitrogen", 12 * cm() );
+							ConsumeResource( "nitrogen", 12 * math.ceil( maxsize / 1024 ) );
 						}
-						else if ( coolant > 60 * cm() )
+						else if ( coolant > 60 * math.ceil( maxsize / 1024 ) )
 						{
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - 60;
-							ConsumeResource( "water", 60 * cm() );
+							ConsumeResource( "water", 60 * math.ceil( maxsize / 1024 ) );
 						}
 						else
 						{
 							if ( coolant2 > 0 )
 							{
-								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant2 / 12 * cm()) * 60 );
+								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant2 / 12 * math.ceil( maxsize / 1024 )) * 60 );
 								ConsumeResource( "nitrogen", coolant2 );
 							}
 							else if ( coolant > 0 )
 							{
-								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant / 60 * cm()) * 60 );
+								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant / 60 * math.ceil( maxsize / 1024 )) * 60 );
 								ConsumeResource( "water", coolant );
 							}
 						}
 					}
 					else if ( N( sbenvironment["temperature"] ) - 30 >= 288 )
 					{
-						ConsumeResource( "energy", 12 * cm() );
-						if ( coolant2 > 6 * cm() )
+						ConsumeResource( "energy", 12 * math.ceil( maxsize / 1024 ) );
+						if ( coolant2 > 6 * math.ceil( maxsize / 1024 ) )
 						{
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - 30;
-							ConsumeResource( "nitrogen", 6 * cm() );
+							ConsumeResource( "nitrogen", 6 * math.ceil( maxsize / 1024 ) );
 						}
-						else if ( coolant > 30 * cm() )
+						else if ( coolant > 30 * math.ceil( maxsize / 1024 ) )
 						{
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - 30;
-							ConsumeResource( "water", 30 * cm() );
+							ConsumeResource( "water", 30 * math.ceil( maxsize / 1024 ) );
 						}
 						else
 						{
 							if ( coolant2 > 0 )
 							{
-								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant2 / 6 * cm()) * 30 );
+								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant2 / 6 * math.ceil( maxsize / 1024 )) * 30 );
 								ConsumeResource( "nitrogen", coolant2 );
 							}
 							else if ( coolant > 0 )
 							{
-								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant / 30 * cm()) * 30 );
+								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant / 30 * math.ceil( maxsize / 1024 )) * 30 );
 								ConsumeResource( "water", coolant );
 							}
 						}
 					}
 					else if ( N( sbenvironment["temperature"] ) - 15 >= 288 )
 					{
-						ConsumeResource( "energy", 6 * cm() );
-						if ( coolant2 > 3 * cm() )
+						ConsumeResource( "energy", 6 * math.ceil( maxsize / 1024 ) );
+						if ( coolant2 > 3 * math.ceil( maxsize / 1024 ) )
 						{
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - 15;
-							ConsumeResource( "nitrogen", 3 * cm() );
+							ConsumeResource( "nitrogen", 3 * math.ceil( maxsize / 1024 ) );
 						}
-						else if ( coolant > 15 * cm() )
+						else if ( coolant > 15 * math.ceil( maxsize / 1024 ) )
 						{
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - 15;
-							ConsumeResource( "water", 15 * cm() );
+							ConsumeResource( "water", 15 * math.ceil( maxsize / 1024 ) );
 						}
 						else
 						{
 							if ( coolant2 > 0 )
 							{
-								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant2 / 3 * cm()) * 15 );
+								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant2 / 3 * math.ceil( maxsize / 1024 )) * 15 );
 								ConsumeResource( "nitrogen", coolant2 );
 							}
 							else if ( coolant > 0 )
 							{
-								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant / 15 * cm()) * 15 );
+								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant / 15 * math.ceil( maxsize / 1024 )) * 15 );
 								ConsumeResource( "water", coolant );
 							}
 						}
 					}
 					else
 					{
-						ConsumeResource( "energy", 2 * cm() );
-						if ( coolant2 > 1 * cm() )
+						ConsumeResource( "energy", 2 * math.ceil( maxsize / 1024 ) );
+						if ( coolant2 > 1 * math.ceil( maxsize / 1024 ) )
 						{
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - 5;
-							ConsumeResource( "nitrogen", 1 * cm() );
+							ConsumeResource( "nitrogen", 1 * math.ceil( maxsize / 1024 ) );
 						}
-						else if ( coolant > 5 * cm() )
+						else if ( coolant > 5 * math.ceil( maxsize / 1024 ) )
 						{
 							sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - 5;
-							ConsumeResource( "water", 5 * cm() );
+							ConsumeResource( "water", 5 * math.ceil( maxsize / 1024 ) );
 						}
 						else
 						{
 							if ( coolant2 > 0 )
 							{
-								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant2 / 1 * cm()) * 5 );
+								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant2 / 1 * math.ceil( maxsize / 1024 )) * 5 );
 								ConsumeResource( "nitrogen", coolant2 );
 							}
 							else if ( coolant > 0 )
 							{
-								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant / 5 * cm()) * 5 );
+								sbenvironment["temperature"] = N( sbenvironment["temperature"] ) - math.ceil( (coolant / 5 * math.ceil( maxsize / 1024 )) * 5 );
 								ConsumeResource( "water", coolant );
 							}
 						}

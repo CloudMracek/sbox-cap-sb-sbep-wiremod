@@ -21,13 +21,14 @@ public class OtherLamp : BaseRd3Entity
 	static OtherLamp()
 	{
 		list.Set( "LSEntOverlayText", "other_lamp", new Dictionary<string, object?> { ["HasOOO"] = true, ["resnames"] = new List<object?> { "energy" } } );
+		util.PrecacheSound( "Buttons.snd17" );
 	}
 	public OtherLamp() { PrintName = "Life Support Lamp"; }
 
 	// AddCSLuaFile("cl_init.lua")
 	// AddCSLuaFile("shared.lua")
 
-	// util.PrecacheSound("Buttons.snd17")
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 
 	// include('shared.lua')
 

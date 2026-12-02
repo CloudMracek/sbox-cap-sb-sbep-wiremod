@@ -37,13 +37,14 @@ public partial class RdPump : Entity
 	static RdPump()
 	{
 		list.Set( "LSEntOverlayText", "rd_pump", new Dictionary<string, object?> { ["HasOOO"] = true } );
+		util.PrecacheSound( "RD/pump/beep-4.wav" );
+		util.PrecacheSound( "RD/pump/beep-3.wav" );
+		util.PrecacheSound( "RD/pump/beep-5.wav" );
 	}
 
 	// AddCSLuaFile( "cl_init.lua" )
 	// AddCSLuaFile( "shared.lua" )
-	// util.PrecacheSound( "RD/pump/beep-4.wav" )
-	// util.PrecacheSound( "RD/pump/beep-3.wav" )
-	// util.PrecacheSound( "RD/pump/beep-5.wav" )
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 
 	// include('shared.lua')
 	static readonly List<object?> pumps = new();

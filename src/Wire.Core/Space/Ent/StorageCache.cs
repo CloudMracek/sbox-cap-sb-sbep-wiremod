@@ -20,12 +20,13 @@ public class StorageCache : BaseRd3Entity
 	static StorageCache()
 	{
 		list.Set( "LSEntOverlayText", "storage_cache", new Dictionary<string, object?> { ["num"] = -1.0 } );
+		util.PrecacheSound( "ambient.steam01" );
 	}
 	public StorageCache() { PrintName = "Storage Cache"; }
 
 	// AddCSLuaFile("cl_init.lua")
 	// AddCSLuaFile("shared.lua")
-	// util.PrecacheSound("ambient.steam01")
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 	//Extra Resources Added by DataSchmuck for the McBuild's Community
 	// include('shared.lua')
 

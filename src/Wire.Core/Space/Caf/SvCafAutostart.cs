@@ -36,7 +36,15 @@ public sealed partial class CAF2
 		return c;
 	}
 
-	// The gmod version check: `if ( VERSION < gmod_version_required ) then error(...)`: the shim is a GMod 13 server, nothing to check.
+	const double gmod_version_required = 145;
+	/// <summary>if ( VERSION < gmod_version_required ) then error(...) end: runs when the file loads (sv_caf_autostart)</summary>
+	static void sv_CheckGmodVersion()
+	{
+		if ( VERSION < gmod_version_required )
+		{
+			error( "CAF: Your gmod is out of date: found version " ); // error("CAF: Your gmod is out of date: found version ", VERSION, "required ", gmod_version_required)
+		}
+	}
 
 	// local net_pools = {"CAF_Addon_Construct", "CAF_Addon_Destruct", "CAF_Start_true", "CAF_Start_false", "CAF_Addon_POPUP"};
 	static readonly string[] net_pools = { "CAF_Addon_Construct", "CAF_Addon_Destruct", "CAF_Start_true", "CAF_Start_false", "CAF_Addon_POPUP" };
@@ -99,6 +107,7 @@ public sealed partial class CAF2
 
 	void sv_caf_autostart()
 	{
+		sv_CheckGmodVersion();
 		foreach ( var v in net_pools )
 		{
 			print( "Pooling ", v, " for net library" );

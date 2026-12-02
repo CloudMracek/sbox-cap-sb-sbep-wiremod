@@ -21,21 +21,22 @@ public class GeneratorEnergyFusion : BaseRd3Entity
 	static GeneratorEnergyFusion()
 	{
 		list.Set( "LSEntOverlayText", "generator_energy_fusion", new Dictionary<string, object?> { ["HasOOO"] = true, ["num"] = 2.0, ["resnames"] = new List<object?> { "water", "heavy water" }, ["genresnames"] = new List<object?> { "energy", "steam", "water" } } );
+		util.PrecacheSound( "explode_9" );
+		util.PrecacheSound( "ambient/levels/labs/electric_explosion4.wav" );
+		util.PrecacheSound( "ambient/levels/labs/electric_explosion3.wav" );
+		util.PrecacheSound( "ambient/levels/labs/electric_explosion1.wav" );
+		util.PrecacheSound( "ambient/explosions/exp2.wav" );
+		util.PrecacheSound( "k_lab.ambient_powergenerators" );
+		util.PrecacheSound( "ambient/machines/thumper_startup1.wav" );
+		util.PrecacheSound( "coast.siren_citizen" );
+		util.PrecacheSound( "common/warning.wav" );
 	}
 	public GeneratorEnergyFusion() { PrintName = "Fusion Reactor"; }
 
 	// AddCSLuaFile("cl_init.lua")
 	// AddCSLuaFile("shared.lua")
 
-	// util.PrecacheSound("explode_9")
-	// util.PrecacheSound("ambient/levels/labs/electric_explosion4.wav")
-	// util.PrecacheSound("ambient/levels/labs/electric_explosion3.wav")
-	// util.PrecacheSound("ambient/levels/labs/electric_explosion1.wav")
-	// util.PrecacheSound("ambient/explosions/exp2.wav")
-	// util.PrecacheSound("k_lab.ambient_powergenerators")
-	// util.PrecacheSound("ambient/machines/thumper_startup1.wav")
-	// util.PrecacheSound("coast.siren_citizen")
-	// util.PrecacheSound("common/warning.wav")
+	// util.PrecacheSound(...): in the static constructor, as the Lua runs them when the file loads
 
 	// include('shared.lua')
 	// Was 2200, increased

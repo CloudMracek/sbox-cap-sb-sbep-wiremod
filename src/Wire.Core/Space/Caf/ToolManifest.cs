@@ -11,10 +11,25 @@ namespace Wire.Space.Caf;
 /// <summary>
 /// lua/caf/core/shared/tool_manifest.lua: loads every stool of caf/stools (file.Find("CAF/Stools/*.lua")) through CAFToolSetup.
 /// GAP: file.Find / include of the Lua files is the table below (the stool files are compiled in); AddCSLuaFile is the host's.
-/// (The `files` list of the Lua, with its "ls3_other_ligths" typo, is not used by the loop and has no counterpart.)
+/// The Lua loop runs once at include time; here it runs per mode (Load1) when the tool registry loads the mode, a GAP of the registry.
 /// </summary>
 public static class ToolManifest
 {
+	/// <summary>local files = {...}: unused by the loop of the Lua (the typo "ls3_other_ligths" is the original's).</summary>
+	static readonly string[] files =
+	{
+		"ls3_energysystems",
+		"ls3_environmental_control",
+		"ls3_other",
+		"ls3_other_ligths",
+		"ls3_receptacles",
+		"pumps",
+		"resourcenodes",
+		"sb_dev_plants",
+		"sb_terraformer",
+		"valves",
+	};
+
 	/// <summary>file.Find("CAF/Stools/*.lua", "LUA"): the stool files by name (sorted as file.Find does).</summary>
 	static readonly (string File, Action<CafToolObj> Include)[] stools =
 	{

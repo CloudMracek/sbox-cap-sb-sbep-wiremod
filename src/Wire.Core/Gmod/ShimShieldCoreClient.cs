@@ -165,6 +165,12 @@ public static partial class vgui
 		"DPropertySheet" => new DPropertySheet(),
 		"DHorizontalScroller" => new DHorizontalScroller(),
 		"DDragBase" => new DDragBase(),
+		"DExpandButton" => new DExpandButton(),
+		"DProperty_Generic" => new DProperty_Generic(),
+		"DProperty_Boolean" => new DProperty_Boolean(),
+		"DProperties_Row" => new DPropertiesRow(),
+		"DProperties_Category" => new DPropertiesCategory(),
+		"DProperties" => new DProperties(),
 		_ => new Panel(),
 	};
 	public static Panel Create( string cls, Panel? parent = null )

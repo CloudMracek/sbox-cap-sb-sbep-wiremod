@@ -101,7 +101,7 @@ public sealed class ScriptedEntClass
 }
 
 /// <summary>scripted_ents.* of GMod.</summary>
-public static class scripted_ents
+public static partial class scripted_ents
 {
 	/// <summary>scripted_ents.GetStored(class): the ENT table of a registered class (the fields the Lua keeps in it, like InputAliases); nil for an unknown class.</summary>
 	public static ScriptedEntClass? GetStored( string cls )
@@ -226,4 +226,66 @@ public static class ShimWirelibExt
 	}
 	/// <summary>Panel:SetBackgroundBlur(blur): GAP, no Derma.</summary>
 	public static void SetBackgroundBlur( this Panel p, bool blur ) => ClientDraw.Log( $"Panel:SetBackgroundBlur({blur})" );
+}
+
+// The shim calls of the tail of wirelib.lua (NumModelSkins, CanModel, MakeWireEnt, the duplicator patch).
+public sealed partial class GmodWorld
+{
+	/// <summary>util.IsValidModel(model) of the engine layer. GAP: the shim has no model list; null answers true for a non-empty path.</summary>
+	public Func<string, bool>? IsValidModelEngine;
+	/// <summary>util.GetModelInfo(model).SkinCount of the engine layer; null (or a null answer) is the nil info.</summary>
+	public Func<string, int?>? ModelSkinCountEngine;
+	/// <summary>duplicator.Paste(player, entityList, constraintList) of the engine layer: { createdEntities, createdConstraints }. GAP: S&amp;box has no GMod duplicator; null until the engine layer has one.</summary>
+	public Func<Entity?, object?, object?, object?[], object?[]>? DuplicatorPaste;
+	/// <summary>duplicator.SetLocalPos(pos) of the engine layer.</summary>
+	public Action<object?, object?[]>? DuplicatorSetLocalPos;
+	/// <summary>The global NumModelSkins (a module function some servers have); nil in GMod by default.</summary>
+	public Func<string, int?>? NumModelSkins;
+	/// <summary>WireLib.PatchedDuplicator of wirelib.lua.</summary>
+	public bool WireLibPatchedDuplicator;
+}
+
+public sealed class ModelInfo
+{
+	/// <summary>info.SkinCount</summary>
+	public int SkinCount;
+}
+
+public static partial class util
+{
+	/// <summary>util.IsValidModel(model).</summary>
+	public static bool IsValidModel( string? model ) => model is { Length: > 0 } && (GmodWorld.Current.IsValidModelEngine?.Invoke( model ) ?? true);
+	/// <summary>util.GetModelInfo(model): the fields the Lua reads (SkinCount); nil when the engine layer has none.</summary>
+	public static ModelInfo? GetModelInfo( string model ) => GmodWorld.Current.ModelSkinCountEngine?.Invoke( model ) is int n ? new ModelInfo { SkinCount = n } : null;
+}
+
+public static partial class duplicator
+{
+	/// <summary>duplicator.Paste(player, entityList, constraintList, ...): the function a script may replace (wirelib.lua does).</summary>
+	public static object?[] Paste( Entity? player, object? entityList, object? constraintList, params object?[] rest )
+		=> GmodWorld.Current.DuplicatorPaste?.Invoke( player, entityList, constraintList, rest ) ?? new object?[] { null, null };
+	/// <summary>duplicator.SetLocalPos(pos, ...).</summary>
+	public static void SetLocalPos( object? pos, params object?[] rest ) => GmodWorld.Current.DuplicatorSetLocalPos?.Invoke( pos, rest );
+	/// <summary>duplicator.DoGeneric(ent, Data). GAP: the generic position/model/skin of the dupe is applied by the engine layer; the shim sets what it holds.</summary>
+	public static void DoGeneric( Entity ent, IDictionary<string, object?> Data )
+	{
+		if ( Data.TryGetValue( "Pos", out var p ) && p is Vec3 pos ) ent.SetPos( pos );
+		if ( Data.TryGetValue( "Angle", out var a ) && a is Ang ang ) ent.SetAngles( ang );
+		if ( Data.TryGetValue( "Model", out var m ) && m is string model ) ent.SetModel( model );
+		if ( Data.TryGetValue( "Skin", out var s ) && s is double skin ) ent.SetSkin( (int)skin );
+	}
+	/// <summary>duplicator.DoGenericPhysics(ent, ply, Data). GAP: duplicator.EntityPhysics.Load is the engine layer's.</summary>
+	public static void DoGenericPhysics( Entity ent, Entity? ply, IDictionary<string, object?> Data ) { }
+}
+
+public static partial class scripted_ents
+{
+	/// <summary>scripted_ents.Get(class): a copy of the ENT table of a registered class with ClassName set; nil for an unknown class.</summary>
+	public static Dictionary<string, object?>? Get( string cls )
+	{
+		var stored = GetStored( cls );
+		if ( stored == null ) return null;
+		var t = new Dictionary<string, object?>( stored.t ) { ["ClassName"] = cls };
+		return t;
+	}
 }

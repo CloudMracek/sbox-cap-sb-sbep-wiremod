@@ -784,6 +784,52 @@ public static partial class WireLib
 		return null; // the Lua function returns nothing after the loop; false on the early return
 	}
 
+	// do -- class OutputIterator
+	/// <summary>local OutputIterator = {} of wirelib.lua. The C# name carries "Lua" because Wire.OutputIterator is still the iterator of the typed
+	/// WireNode layer (WireLib.cs) until the families are migrated; the fields and methods are the Lua ones.</summary>
+	public sealed class LuaOutputIterator
+	{
+		public int first = 1, last = 0;
+		public bool? Processing;
+		readonly Dictionary<int, (Entity Entity, string IName, object? Value)> t = new();
+
+		public void Add( Entity ent, string iname, object? value )
+		{
+			var last = this.last + 1;
+
+			this.last = last;
+			t[last] = (ent, iname, value);
+		}
+
+		public void Process()
+		{
+			if ( Processing == true ) return; // should not occur
+			Processing = true;
+
+			while ( first <= last )
+			{
+				var first = this.first;
+				var nextelement = t[first];
+
+				t.Remove( first );
+				this.first = first + 1;
+
+				TriggerInput( nextelement.Entity, nextelement.IName, nextelement.Value, this );
+			}
+
+			first = 1;
+			last = 0;
+
+			Processing = null;
+		}
+	}
+
+	public static LuaOutputIterator CreateOutputIterator()
+	{
+		return new LuaOutputIterator { first = 1, last = 0 };
+	}
+	// end -- class OutputIterator
+
 	/// <summary>used for welding wired stuff, if trace is world, the ent is not welded and is frozen instead</summary>
 	public static Constraint? Weld( Entity? ent, Entity? traceEntity, int tracePhysicsBone, bool DOR, bool collision, bool AllowWorldWeld = false )
 	{
@@ -929,18 +975,10 @@ public static partial class WireLib
 	/// <summary>The file level of wirelib.lua that is not a function definition (hook.Add "Wire_ApplyDupeInfo").</summary>
 	public static void LoadWirelib()
 	{
-		concommand.Add( "wireversion", ( ply, cmd, args ) =>
+		duplicator.RegisterEntityModifier( "WireDupeInfo", ( ply, Ent, DupeInfo ) =>
 		{
-			var text = "Wiremod version: " + GetVersion().version_string;
-			if ( IsValid( ply ) )
-			{
-				ply.ChatPrint( text );
-			}
-			else
-			{
-				print( text );
-			}
-		} ); // "Prints the server's Wiremod version"
+			// this does nothing for now, we need the blank function to get the duplicator to copy the WireDupeInfo into the pasted ent
+		} );
 
 		hook.Add( "Wire_ApplyDupeInfo", "Wire_AddWirelink", a =>
 		{
@@ -965,6 +1003,51 @@ public static partial class WireLib
 			}
 			return null;
 		} );
+
+
+		concommand.Add( "wireversion", ( ply, cmd, args ) =>
+		{
+			var text = "Wiremod version: " + GetVersion().version_string;
+			if ( IsValid( ply ) )
+			{
+				ply.ChatPrint( text );
+			}
+			else
+			{
+				print( text );
+			}
+		} ); // "Prints the server's Wiremod version"
+
+		// if not WireLib.PatchedDuplicator then (the file level after WireLib.SetColor)
+		var w = GmodWorld.Current;
+		if ( !w.WireLibPatchedDuplicator )
+		{
+			w.WireLibPatchedDuplicator = true;
+
+			object? localPos = null;
+
+			var oldSetLocalPos = w.DuplicatorSetLocalPos;
+			w.DuplicatorSetLocalPos = ( pos, rest ) =>
+			{
+				localPos = pos;
+				oldSetLocalPos?.Invoke( pos, rest );
+			};
+
+			var oldPaste = w.DuplicatorPaste;
+			w.DuplicatorPaste = ( player, entityList, constraintList, rest ) =>
+			{
+				var result = oldPaste?.Invoke( player, entityList, constraintList, rest ) ?? new object?[] { null, null };
+				object? createdEntities = result.Length > 0 ? result[0] : null, createdConstraints = result.Length > 1 ? result[1] : null;
+				var data = new Dictionary<string, object?>
+				{
+					["EntityList"] = entityList, ["ConstraintList"] = constraintList,
+					["CreatedEntities"] = createdEntities, ["CreatedConstraints"] = createdConstraints,
+					["Player"] = player, ["HitPos"] = localPos,
+				};
+				hook.Run( "AdvDupe_FinishPasting", new List<object?> { data }, 1.0 );
+				return result;
+			};
+		}
 	}
 
 	public static void ApplyDupeInfo( Entity? ply, Entity inputEnt, Dictionary<string, object?> info, Func<object?, Entity?> GetEntByID )
@@ -1055,6 +1138,54 @@ public static partial class WireLib
 				Msg( "ApplyDupeInfo: Error, Could not find the output entity\n" );
 			}
 		}
+	}
+
+	public static int? NumModelSkins( string model )
+	{
+		if ( GmodWorld.Current.NumModelSkins is { } NumModelSkins_ )
+		{
+			return NumModelSkins_( model );
+		}
+		var info = util.GetModelInfo( model );
+		return info?.SkinCount;
+	}
+
+	/// <returns>Whether the given player can spawn an object with the given model and skin</returns>
+	public static bool CanModel( Entity? ply, string model, object? skin = null )
+	{
+		if ( !util.IsValidModel( model ) ) return false;
+		if ( IsValid( ply ) && ply!.IsPlayer() && !Lua.Truthy( hook.Run( "PlayerSpawnObject", ply, model, skin ?? 0.0 ) ) ) return false;
+
+		return true;
+	}
+
+	public static object MakeWireEnt( Entity? pl, Dictionary<string, object?> Data, params object?[] args )
+	{
+		Data["Class"] = (scripted_ents.Get( (string)Data["Class"]! ) ?? throw new LuaError( "attempt to index a nil value" ))["ClassName"];
+		if ( IsValid( pl ) && !pl!.CheckLimit( Lua.Sub( (string)Data["Class"]!, 6 ) + "s" ) ) return false;
+		if ( Lua.Truthy( Data.GetValueOrDefault( "Model" ) ) && !CanModel( pl, (string)Data["Model"]!, Data.GetValueOrDefault( "Skin" ) ) ) return false;
+
+		var ent = ents.Create( (string)Data["Class"]! );
+		if ( !IsValid( ent ) ) return false;
+
+		duplicator.DoGeneric( ent!, Data );
+		ent!.Spawn();
+		ent.Activate();
+		duplicator.DoGenericPhysics( ent, pl, Data ); // Is deprecated, but is the only way to access duplicator.EntityPhysics.Load (its local)
+
+		ent.SetPlayer( pl! );
+		if ( ent.Has( "Setup" ) ) ent.Call( "Setup", args );
+
+		if ( IsValid( pl ) ) pl!.AddCount( Lua.Sub( (string)Data["Class"]!, 6 ) + "s", ent );
+
+		var phys = ent.GetPhysicsObject();
+		if ( phys?.IsValid() ?? false )
+		{
+			if ( Lua.Truthy( Data.GetValueOrDefault( "frozen" ) ) ) phys!.EnableMotion( false );
+			if ( Lua.Truthy( Data.GetValueOrDefault( "nocollide" ) ) ) phys!.EnableCollisions( false );
+		}
+
+		return ent;
 	}
 
 	static double effectiveMass( object? ent )
@@ -1202,6 +1333,81 @@ public static partial class WireLib
 		var path = gmstring.StripExtension( gmstring.GetNormalizedFilepath( material.ToLowerInvariant() ) );
 		if ( material_blacklist.Contains( path ) ) return "";
 		return material;
+	}
+
+	// local ENTITY = FindMetaTable("Entity")
+	// GAP: the shim has no CPPI (no prop protection addon), so every `if CPPI and ENTITY.CPPI... then` takes its else branch, as GMod without one.
+
+	static readonly Vec3 zero = new Vec3( 0, 0, 0 );
+	static readonly Vec3 norm = new Vec3( 1, 0, 0 );
+
+	static readonly Dictionary<string, object?> tr = new() // TraceResult
+	{
+		["Hit"] = true, ["HitNonWorld"] = true, ["HitNoDraw"] = false, ["HitSky"] = false, ["AllSolid"] = true,
+		["HitNormal"] = zero, ["Normal"] = norm,
+
+		["Fraction"] = 1.0, ["FractionLeftSolid"] = 0.0,
+		["HitBox"] = 0.0, ["HitGroup"] = 0.0, ["HitTexture"] = "**studio**",
+		["MatType"] = 0.0, ["PhysicsBone"] = 0.0, ["SurfaceProps"] = 0.0, ["DispFlags"] = 0.0, ["Contents"] = 0.0,
+
+		["Entity"] = null, ["HitPos"] = zero, ["StartPos"] = zero,
+	};
+
+	/// <summary>Returns if given player can tool the given entity.</summary>
+	public static bool CanTool( Entity? player, Entity entity, string toolname )
+	{
+		var pos = entity.GetPos();
+		tr["Entity"] = entity; tr["HitPos"] = pos; tr["StartPos"] = pos;
+		return !Equals( hook.Run( "CanTool", player, tr, toolname ), false );
+	}
+
+	/// <summary>Returns if given player can physgun the given entity.</summary>
+	public static bool CanPhysgun( Entity? player, Entity target )
+	{
+		return !Equals( hook.Run( "PhysgunPickup", player, target ), false );
+	}
+
+	/// <summary>Returns if given player can pickup the given entity.</summary>
+	public static bool CanPickup( Entity? player, Entity target )
+	{
+		return !Equals( hook.Run( "GravGunPickupAllowed", player, target ), false );
+	}
+
+	/// <summary>Returns if given player can punt the given entity.</summary>
+	public static bool CanPunt( Entity? player, Entity target )
+	{
+		return !Equals( hook.Run( "GravGunPunt", player, target ), false );
+	}
+
+	/// <summary>Returns if given player can use the given entity.</summary>
+	public static bool CanUse( Entity? player, Entity target )
+	{
+		return !Equals( hook.Run( "PlayerUse", player, target ), false );
+	}
+
+	/// <summary>Returns if given player can damage the given entity. Uses PlayerShouldTakeDamage for players, CanTool for entities.</summary>
+	public static bool CanDamage( Entity? player, Entity target )
+	{
+		if ( target.IsPlayer() )
+		{
+			return !Equals( hook.Run( "PlayerShouldTakeDamage", target, player ), false );
+		}
+		else
+		{
+			return CanTool( player, target, "" );
+		}
+	}
+
+	/// <summary>Returns if given player can prop drive the given entity.</summary>
+	public static bool CanDrive( Entity? player, Entity target )
+	{
+		return !Equals( hook.Run( "CanDrive", player, target ), false );
+	}
+
+	/// <summary>Returns if the player can apply the given property to the target.</summary>
+	public static bool CanProperty( Entity? player, Entity target, string property )
+	{
+		return !Equals( hook.Run( "CanProperty", player, property, target ), false );
 	}
 
 	/// <summary>Returns if the player can modify the target's editable values. (CPPI.CPPICanEditVariable is not present: the hook form.)</summary>

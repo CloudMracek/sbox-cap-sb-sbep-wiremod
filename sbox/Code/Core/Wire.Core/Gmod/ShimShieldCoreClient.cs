@@ -227,7 +227,7 @@ public static partial class surface
 	public static void PlaySound( string path ) => GmodWorld.Current.RaiseSoundAt( path, Vec3.Zero, 75, 100 );
 }
 
-public static class draw
+public static partial class draw
 {
 	public static void DrawText( string text, string font, double x, double y, WireColor c, int align ) => ClientDraw.Log( $"draw.DrawText({text},{font},{x},{y})" );
 	/// <summary>draw.SimpleText(text, font, x, y, color, xalign, yalign): recorded (A = x y, W H = the aligns) for the engine layer; inside cam.Start3D2D it is drawn on that plane.</summary>

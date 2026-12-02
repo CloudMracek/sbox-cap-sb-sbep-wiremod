@@ -29,4 +29,20 @@ public class GateExtrasTests
 	{
 		Assert.Equal( 18, DestinyConsoleEntity.ButtonPos.Count );
 	}
+
+	[Fact]
+	public void ProtectedEntitiesRefusePhysgunAndToolUnlessLinkTools()
+	{
+		var w = new WireWorld();
+		GateExtrasClasses.Register( w ).Enter();
+		var e = ents.Create( "prop_physics" );
+		e.GateSpawnerProtected = true;
+		e.SetNWBool( "GateSpawnerProtected", true );
+		Assert.Equal( false, hook.Call( "PhysgunPickup", null, e ) );
+		var tr = new TraceRes { Entity = e };
+		Assert.Equal( false, hook.Call( "CanTool", null, tr, "weld" ) );
+		Assert.Null( hook.Call( "CanTool", null, tr, "wire_adv" ) );
+		e.SetNWBool( "GateSpawnerProtected", false );
+		Assert.Null( hook.Call( "PhysgunPickup", null, e ) );
+	}
 }

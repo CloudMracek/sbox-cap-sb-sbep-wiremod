@@ -9,7 +9,7 @@ namespace Wire.Cap.Stargate;
 // ======================================================================================================================================
 // lua/stargate/vgui/init.lua
 // ======================================================================================================================================
-// NOT YET TRANSLATED from this file: SHelpButton, SHTMLHelp, SKeyboardKey and DProperty_CapNumber (the panels below the custom groups sync).
+// NOT YET TRANSLATED from this file: SHelpButton, SHTMLHelp, SKeyboardKey (DProperty_CapNumber is in Cap/Vgui/DPropertyCapNumber.cs; the panels below the custom groups sync).
 
 /*
 	Stargate for GarrysMod10

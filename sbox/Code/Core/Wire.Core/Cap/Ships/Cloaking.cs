@@ -156,7 +156,21 @@ public sealed class Cloaking : Entity
 			}
 		}
 
-		// if CPPI then ... net.Start("Stargate.Cloak.Friends") ...: GAP, no CPPI in the shim (the friends list goes to the client's cloak colouring only)
+		if ( CPPI )
+		{
+			var owner = Parent!.GetVar( "Owner" ) as Entity;
+			if ( owner != null && owner.IsValid() && owner.IsPlayer() )
+			{
+				var tbl = owner.CPPIGetFriends();
+				if ( tbl != null )
+				{
+					net.Start( "Stargate.Cloak.Friends" );
+					net.WriteEntity( owner );
+					net.WriteTable( owner.CPPIGetFriends() );
+					net.Broadcast();
+				}
+			}
+		}
 
 		// The most important thing: Makes the cloak trigger Touch() events, even when it's not solid. Only call it here after we ran the shit above!
 		SetTrigger( true );

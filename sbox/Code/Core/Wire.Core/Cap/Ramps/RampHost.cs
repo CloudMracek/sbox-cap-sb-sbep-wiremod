@@ -74,7 +74,14 @@ public sealed class RampHost
 	{
 		if ( !Live ) return;
 		gw.Enter();
+		AdoptScripted();
 		Sync();
+	}
+
+	/// <summary>A ramp or bearing the gatespawner made with ents.Create: the engine stands a device on it (<see cref="ScriptedAdoption"/>), the Lua entity stays.</summary>
+	void AdoptScripted()
+	{
+		foreach ( var (e, d) in ScriptedAdoption.Stand( world, gw, Classes, owners.ContainsKey ) ) { scripted[d] = e; owners[e] = d; }
 	}
 
 	void Sync()

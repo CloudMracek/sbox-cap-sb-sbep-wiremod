@@ -125,6 +125,8 @@ public sealed class WireWorld
 	/// A scripted entity that ents.Create made (the gatespawner) is given its device through it.
 	/// </summary>
 	public Func<string, Vec3, Ang, Entities.WireDevice?>? SpawnDevice { get; set; }
+	/// <summary>Like <see cref="SpawnDevice"/> with the model the script gave the entity (ramps, rings: e:SetModel(v.model) of the gatespawner); null without an engine.</summary>
+	public Func<string, Vec3, Ang, string, Entities.WireDevice?>? SpawnDeviceModel { get; set; }
 	/// <summary><see cref="Game"/>, or <see cref="EmptyGameWorld"/> when there is none.</summary>
 	public IGameWorld GameOrEmpty => Game ?? EmptyGameWorld.Instance;
 	/// <summary>util.IsInWorld(pos): asks <see cref="Game"/> by default; without one every point counts as inside.</summary>

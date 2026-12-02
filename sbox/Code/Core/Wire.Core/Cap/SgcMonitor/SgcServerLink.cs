@@ -8,11 +8,9 @@ using Wire.Gmod;
 namespace Wire.Cap.SgcMonitor;
 
 /// <summary>
-/// What the monitor files reach on the sgc_server entity (lua/entities/sgc_server.lua, ported 1:1 in <see cref="SgcServer"/>). Its ENT fields are read
-/// through the entity table (SgcServer exposes them there), its methods are called directly on an <see cref="SgcServer"/> and through
-/// <c>World.EntityCall</c> with the Lua names on anything else (the gate's ActivateRing / AbortDialling). GAP: the host still spawns the simplified
-/// CapSgcServer of Entities/Cap/CapEntities.cs for "sgc_server". ENT:SolveHook and ENT:BindNW2Hook of sgc_server.lua are here for a server that is no
-/// <see cref="SgcServerCl"/>.
+/// What the monitor files reach on the sgc_server entity (lua/entities/sgc_server.lua). GAP: sgc_server.lua is a partial port (a simplified model in
+/// Entities/Cap/CapEntities.cs), not a 1:1 Entity class, so its ENT fields are read through <see cref="Entity.Tbl"/> and its methods through
+/// <c>World.EntityCall</c> with the Lua names. ENT:SolveHook and ENT:BindNW2Hook of sgc_server.lua (lines 956-979) are here because the monitor calls them.
 /// </summary>
 public static class SgcServerLink
 {
@@ -23,18 +21,7 @@ public static class SgcServerLink
 	public static Entity? Ent( Entity s, string k ) => s[k] as Entity;
 	public static object? Get( Entity s, string k ) => s[k];
 	/// <summary>server:Method(...): a method of sgc_server.lua.</summary>
-	public static object? Call( Entity s, string method, params object?[] args )
-	{
-		if ( s is SgcServer srv )
-		{
-			switch ( method )
-			{
-				case "ToggleIris": srv.ToggleIris(); return null;
-				case "Dial": srv.Dial( Lua.ToStr( args[0] ) ); return null;
-			}
-		}
-		return s.World.EntityCall?.Invoke( s, method, args );
-	}
+	public static object? Call( Entity s, string method, params object?[] args ) => s.World.EntityCall?.Invoke( s, method, args );
 
 	/// <summary>keyb.ActiveKeys: the keys held on the wire keyboard (keys of the table; the keyboard is a WireNode with the table as an output).</summary>
 	public static HashSet<int> ActiveKeys( Entity keyb )
@@ -69,7 +56,6 @@ public static class SgcServerLink
 	/// <summary>ENT:BindNW2Hook(ent, hookname, name, func) of sgc_server.lua.</summary>
 	public static void BindNW2Hook( Entity self, Entity ent, string hookname, string name, Action<Entity, string, object?, object?> func )
 	{
-		if ( self is SgcServerCl cl ) { cl.BindNW2Hook( ent, hookname, name, func ); return; }
 		if ( self["HookBinds"] == null )
 		{
 			self["HookBinds"] = new Dictionary<string, Dictionary<string, Bind>>();

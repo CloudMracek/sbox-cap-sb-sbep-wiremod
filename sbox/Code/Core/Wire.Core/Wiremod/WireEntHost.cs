@@ -35,7 +35,7 @@ public sealed class WireEntDevice : WireDevice
 	public override Dictionary<string, object> Settings => WireEntHost.For( World ).DupeData( this );
 
 	public override void TriggerInput( string name, object value, OutputIterator? iter ) => WireEntHost.For( World ).WireInput( this, name, value );
-	public override void Use( IGamePlayer? activator, IGameEntity? caller ) => WireEntHost.For( World ).Use( this, activator );
+	public override void Use( IGamePlayer? activator, IGameEntity? caller ) => WireEntHost.For( World ).Use( this, activator, caller );
 	protected override void OnRemove() => WireEntHost.For( World ).Untrack( this );
 }
 
@@ -155,12 +155,12 @@ public sealed class WireEntHost
 		WireLib.TriggerInput( e, name, value );
 	}
 
-	/// <summary>ENT:Use(activator).</summary>
-	public void Use( WireEntDevice d, IGamePlayer? ply )
+	/// <summary>ENT:Use(activator, caller).</summary>
+	public void Use( WireEntDevice d, IGamePlayer? ply, IGameEntity? caller )
 	{
 		if ( ply == null || EntityOf( d ) is not { } e ) return;
 		gw.Enter();
-		e.Use( gw.Wrap( ply ) );
+		e.Use( gw.Wrap( ply ), caller is { IsValid: true } ? gw.Wrap( caller ) : null );
 	}
 
 	public void Flush() => Sync();
@@ -244,7 +244,8 @@ public sealed class WireEntHost
 	void OnSetWire( Entity e, string name, object? value )
 	{
 		if ( !owners.TryGetValue( e, out var d ) || d.Outputs?.TryGetValue( name, out var port ) != true ) return;
-		if ( port!.Type != "NORMAL" || value is not (null or bool or IConvertible) ) { WireLib.TriggerOutput( d, name, value! ); return; }
+		if ( port!.Type == "ENTITY" ) { WireLib.TriggerOutput( d, name, WireEntityRef.Of( (value as Entity)?.Backing ) ); return; } // the device carries the engine entity
+		if ( port.Type != "NORMAL" || value is not (null or bool or IConvertible) ) { WireLib.TriggerOutput( d, name, value! ); return; }
 		WireLib.TriggerOutput( d, name, value is bool b ? (b ? 1.0 : 0.0) : Convert.ToDouble( value ?? 0.0 ) );
 	}
 }

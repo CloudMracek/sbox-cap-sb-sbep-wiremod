@@ -17,11 +17,9 @@ public static class EntityRegistry
 		Add( w => new WireGpu( w ) );
 		Add( w => new WireSpu( w ) );
 		Add( w => new WireFpga( w ) );
-		Add( w => new WireButton( w ) );
 		Add( w => new WireEgp( w ) );
 		Add( w => new WireEgpEmitter( w ) );
 		Add( w => new WireEgpHud( w ) );
-		Add( w => new WireDynamicButton( w ) );
 		Add( w => new WireValue( w ) );
 		Add( w => new WireInputKey( w ) );
 		Add( w => new WireOutputKey( w ) );

@@ -320,4 +320,92 @@ public class WireLibTests
 		WireLib.NotifyGroup( "admin", "hi", 1 );
 		Assert.Empty( got );
 	}
+	[Fact]
+	public void TheOutputIteratorRunsTheQueuedInputsBreadthFirst()
+	{
+		var w = Sp.W();
+		var a = Sp.Make<ResourceNode>( w, "resource_node" );
+		var b = Sp.Make<ResourceNode>( w, "resource_node" );
+		GmodWorld.For( w ).Enter();
+		WireLib.AdjustSpecialInputs( a, new List<string> { "A" } );
+		WireLib.AdjustSpecialInputs( b, new List<string> { "B" } );
+		var order = new List<string>();
+		a["TriggerInput"] = (Func<object?, object?, object?, object?>)( ( n, v, it ) =>
+		{
+			order.Add( "a" + v );
+			// a queued input of the next frame of the walk, not a nested call
+			((WireLib.LuaOutputIterator)it!).Add( b, "B", 2.0 );
+			order.Add( "a-done" );
+			return null;
+		} );
+		b["TriggerInput"] = (Func<object?, object?, object?, object?>)( ( n, v, it ) => { order.Add( "b" + v ); return null; } );
+		var iter = WireLib.CreateOutputIterator();
+		iter.Add( a, "A", 1.0 );
+		iter.Process();
+		Assert.Equal( new[] { "a1", "a-done", "b2" }, order );
+		Assert.Equal( 1, iter.first );
+		Assert.Equal( 0, iter.last );
+		Assert.Null( iter.Processing );
+		Assert.Equal( 2.0, P( b, "Inputs", "B" )["Value"] );
+	}
+
+	[Fact]
+	public void ThePermissionChecksAskTheHooksWithoutCppi()
+	{
+		var w = Sp.W();
+		var a = Sp.Make<ResourceNode>( w, "resource_node" );
+		GmodWorld.For( w ).Enter();
+		a.SetPos( new Vec3( 1, 2, 3 ) );
+		Dictionary<string, object?>? trace = null;
+		hook.Add( "CanTool", "t", args => { trace = (Dictionary<string, object?>)args[1]!; return (string)args[2]! == "no" ? false : null; } );
+		Assert.True( WireLib.CanTool( null, a, "wire" ) );
+		Assert.Same( a, trace!["Entity"] );
+		Assert.Equal( new Vec3( 1, 2, 3 ), trace["HitPos"] );
+		Assert.Equal( "**studio**", trace["HitTexture"] );
+		Assert.False( WireLib.CanTool( null, a, "no" ) );
+		hook.Add( "PhysgunPickup", "t", args => false );
+		Assert.False( WireLib.CanPhysgun( null, a ) );
+		Assert.True( WireLib.CanPickup( null, a ) );
+		// CanDamage on an entity that is not a player is CanTool with the empty tool name
+		hook.Add( "CanTool", "t", args => (string)args[2]! == "" ? false : null );
+		Assert.False( WireLib.CanDamage( null, a ) );
+		hook.Add( "CanProperty", "t", args => (string)args[1]! == "remover" ? false : null );
+		Assert.False( WireLib.CanProperty( null, a, "remover" ) );
+		Assert.True( WireLib.CanProperty( null, a, "skin" ) );
+	}
+
+	[Fact]
+	public void CanModelNeedsAValidModelAndNumModelSkinsReadsTheModelInfo()
+	{
+		var w = Sp.W();
+		var g = GmodWorld.For( w ).Enter();
+		Assert.False( WireLib.CanModel( null, "" ) );
+		g.IsValidModelEngine = m => m == "models/a.mdl";
+		Assert.True( WireLib.CanModel( null, "models/a.mdl" ) );
+		Assert.False( WireLib.CanModel( null, "models/b.mdl" ) );
+		Assert.Null( WireLib.NumModelSkins( "models/a.mdl" ) );
+		g.ModelSkinCountEngine = m => 3;
+		Assert.Equal( 3, WireLib.NumModelSkins( "models/a.mdl" ) );
+		g.NumModelSkins = m => 7;
+		Assert.Equal( 7, WireLib.NumModelSkins( "models/a.mdl" ) );
+	}
+
+	[Fact]
+	public void TheDuplicatorPatchRunsAdvDupeFinishPastingWithTheLocalPos()
+	{
+		var w = Sp.W();
+		var g = GmodWorld.For( w ).Enter();
+		g.DuplicatorPaste = ( ply, el, cl, rest ) => new object?[] { "ents", "cons" };
+		g.WireLibPatchedDuplicator = false;
+		WireLib.LoadWirelib();
+		List<object?>? got = null;
+		hook.Add( "AdvDupe_FinishPasting", "t", args => { got = (List<object?>)args[0]!; return null; } );
+		duplicator.SetLocalPos( new Vec3( 4, 5, 6 ) );
+		var r = duplicator.Paste( null, "el", "cl" );
+		Assert.Equal( new object?[] { "ents", "cons" }, r );
+		var data = (Dictionary<string, object?>)got![0]!;
+		Assert.Equal( "ents", data["CreatedEntities"] );
+		Assert.Equal( "el", data["EntityList"] );
+		Assert.Equal( new Vec3( 4, 5, 6 ), data["HitPos"] );
+	}
 }

@@ -93,6 +93,8 @@ public sealed class GateExtrasHost
 			var e = gw.Attach<Entity>( d.ClassName, ge );
 			scripted[d] = e; owners[e] = d;
 			e.Spawn();
+			// its children (the env_fire and gmod_light of a brazier ...) reach the clients as the parts of a gate do (GateHost.Snapshot)
+			Wire.Cap.Stargate.GateHost.For( world ).Adopt( d, e );
 		}
 	}
 

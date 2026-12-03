@@ -129,16 +129,3 @@ public class BrazierEntity : Entity
 	/// <summary>The file body at load: scripted_ents.Register of "brazier".</summary>
 	public static void Register( GmodWorld w ) => w.Register( "brazier", () => new BrazierEntity() );
 }
-
-/// <summary>
-/// gmod_light of the sandbox gamemode (<c>ents.Create("gmod_light")</c>): the lamp of the light tool. GAP: the sandbox Lua is not in sources/, so the
-/// members CAP calls (SetColor, SetBrightness, SetLightSize, Toggle) are recorded here and the engine layer draws the light from them.
-/// </summary>
-public sealed class GmodLight : Entity
-{
-	public double Brightness = 2, LightSize = 256;
-	public bool On;
-	public void SetBrightness( double b ) { Brightness = b; SetNetworkedFloat( "Brightness", b ); }
-	public void SetLightSize( double s ) { LightSize = s; SetNetworkedFloat( "LightSize", s ); }
-	public void Toggle() { On = !On; SetNetworkedBool( "On", On ); }
-}

@@ -49,6 +49,7 @@ public sealed class GateClient
 		DTextEntry.Register(); // the file level of garrysmod/lua/vgui/dtextentry.lua (GMod loads its vgui folder before the addons)
 		Wire.Gmod.Gmod.RegisterDermaMenus(); // the file level of garrysmod/lua/derma/derma_menus.lua
 		StargateMenus.Load(); // the file level of lua/stargate/vgui/stargatemenus.lua (and vgui/init.lua)
+		GmodLightCl.Register( gw ); // gamemodes/sandbox/entities/entities/gmod_light.lua (CLIENT), the lamp of brazier and goauld_ramp
 	}
 
 	/// <summary>A console command of this client for the server: (cmd, args).</summary>

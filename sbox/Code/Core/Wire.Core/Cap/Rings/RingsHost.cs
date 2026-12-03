@@ -190,9 +190,10 @@ public sealed class RingsHost
 				"ring_base_goauld" => gw.Attach<RingBaseGoauld>( d.ClassName, ge ),
 				"ring_base_ori" => gw.Attach<RingBaseOri>( d.ClassName, ge ),
 				"ring_panel_ancient" => gw.Attach<RingPanelAncient>( d.ClassName, ge ),
-				"ring_panel_goauld" or "ring_panel" => gw.Attach<RingPanelGoauld>( d.ClassName, ge ),
+				"ring_panel_goauld" => gw.Attach<RingPanelGoauld>( d.ClassName, ge ),
+				"ring_panel" => gw.Attach<RingPanelGoauld>( "ring_panel_goauld", ge ), // ring_panel.lua is the Base (Spawnable=false), only the three panels are registered
 				"ring_panel_ori" => gw.Attach<RingPanelOri>( d.ClassName, ge ),
-				_ => d.Kind == CapKind.Rings ? gw.Attach<RingBaseGoauld>( d.ClassName, ge ) : null,
+				_ => d.Kind == CapKind.Rings ? gw.Attach<RingBaseGoauld>( "ring_base_goauld", ge ) : null, // ring_base.lua is the Base: only the three ring_base_* are registered
 			};
 			if ( e == null ) continue;
 			scripted[d] = e; owners[e] = d;

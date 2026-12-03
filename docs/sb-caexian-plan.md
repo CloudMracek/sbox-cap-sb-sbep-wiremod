@@ -82,7 +82,7 @@ Analysis of `sb_caexian.vmf` (Hammer mapversion 332) and `sb_caexian.vmx` (autos
 | point_spotlight | 1 |  | no code mentions the class; no map loader |
 | water_lod_control | 1 |  | no code mentions the class; no map loader |
 
-There is no generic map entity loader and no entity I/O system in the port. Every engine class above that the port mentions is either created by translated CAP or SB Lua through the shim, or looked up by it.
+Update 2026-12-03: `MapLoader` (sbox/Code/Game/MapLoader.cs) now stands the lump's entities, see "Status" at the end. There is still no entity I/O system in the port. Every engine class above that the port mentions is either created by translated CAP or SB Lua through the shim, or looked up by it.
 
 ## Spacebuild, CAP, SBEP and Wire dependencies
 
@@ -104,7 +104,7 @@ The map works through the SB3 gamemode code, not through SB entities.
 | gion_env | Gion 6 | 2048 | .6 | 1 | .5 | 500 | 1000 | 0 | 0 | 0 | 100 | 0 |
 
   - Case14 is "Gion 6" on one of them. Case15 is empty on all four. Case16 is "0" on two.
-  - The port's `Spacebuild.cs` translates this loop and its `ents.FindByClass("logic_case")` call (line 379). In S&box nothing creates map logic_case entities, and `SboxEntity.GetKeyValues()` returns an empty list (sbox/Code/Game/SboxEntity.cs:258). **The planets would not exist until a map loader creates these entities with their keyvalues.**
+  - The port's `Spacebuild.cs` translates this loop and its `ents.FindByClass("logic_case")` call (line 379). In S&box nothing creates map logic_case entities, and `SboxEntity.GetKeyValues()` returns an empty list (sbox/Code/Game/SboxEntity.cs:258). **The planets would not exist until a map loader creates these entities with their keyvalues.** (Done 2026-12-03 by MapLoader + MapEntities.GetKeyValues, see "Status".)
 - **1 env_sun** (`caexian_sun`, angles 0 315 0, pitch -35, material `sprites/light_glow02_add_noz`). Register_Sun reads it at Spacebuild.cs:283. It has the same gap.
 - **4 sb_environment** (Skyrox's Hideaway EnvID 7, one unnamed EnvID 2, Station Theta 107 EnvID 1, Asuran City-Ship EnvID 3) and **4 caex_trigger** (sky_door_trig, h_sky_force, skyrox_hideaway, gion_6_trigger). All their brushes are `tools/toolstrigger`.
   - No Lua for either class exists in any source we have. They belong to the [Caex] gamemode.
@@ -262,8 +262,7 @@ The map works through the SB3 gamemode code, not through SB entities.
 - Counted: 29304 uses, made of 178 brush materials, entity keys (decals, overlay, ropes, sprites, smokestack), the 6 skybox faces and the detail sprite material.
 - 7 are deployed in S&box form.
 - 63 exist only in the map's pakfile, mostly cubemap-patched `maps/sb_caexian/...` copies, plus micropro, egypt, nature and the skybox.
-- 5 were found in no source:
-  - `/red` (5 faces) and `/rubber` (10). These are broken paths in the vmf itself, and the BSP texture table holds them too.
+- 5 were counted as found in no source. Correction 2026-12-03: `/red` and `/rubber` are `materials/red.vmt` and `materials/rubber.vmt` in garrysmod_dir.vpk (the leading slash is the vmf's), both converted. The 3 below stay missing:
   - `dm_stargate/atlantis3` and `dm_stargate/sga_floor2b`.
   - `zup/ground/blend_stone009_sand009` (330 faces). It exists only as a pak vtf plus a patch vmt with LightmappedGeneric base `Zup/ground/stone009`, so it needs converting from those.
 
@@ -516,3 +515,17 @@ Proposed route, none of it built or verified:
 
 Open: no step of this route has been tried. The first useful check is step 1 plus 2 on the world brushes alone, opened in the editor.
 
+## Status (2026-12-03)
+
+Assets (commit c9ec19332, not deployed; Honza deploys):
+- Models: 92 of 92 unmapped models extracted (tools/maps/extract-root.py, GMod mount order) and converted with tools/assets/build.py, 81 with a .phy hull. AssetManifest: 7114 models.
+- Materials: 194 of 197 converted (build.py --materials), AssetManifest.Materials. Missing everywhere: `dm_stargate/atlantis3`, `dm_stargate/sga_floor2b`, `zup/ground/blend_stone009_sand009` (only the pak patch vmt exists, its base vmt is gone).
+- Known losses in conversion: micropro screen materials and the textures `detail/wood_bark`, `yokko/light_cian` not found; the 4 WorldVertexTransition blends lose their second texture; water, sky, sprite and cable shaders fall back to the complex shader.
+
+Entity loader (commit bb0865f3f), route step 3 (entity props) and step 6:
+- tools/maps/ents.py writes sbox/Assets/maps/sb_caexian.ents (lump 0, 655 entities) and .props (576 static props, sprp v6).
+- src/Wire.Core/Gmod/MapEntities.cs: MapEntity_ParseToken, CBaseEntity::KeyValue order (angle/angles/origin/targetname before the datadesc), GetKeyValues from the CBaseEntity, CLogicCase and CSun datadesc keyfields, self-removal on spawn (unnamed lights, infodecal), prop_dynamic_override -> prop_dynamic.
+- sbox/Code/Game/MapLoader.cs (`GmodMap` component): one GameObject per kept entity, props with model, skin, colour, scale, shadows, collision and Rigidbody as props.cpp sets them, static props as non-entities, then CAF starts and the translated Spacebuild registers the planets.
+- Verified in the editor (throwaway scene, play scene untouched): 332 entities stood (323 removed on spawn), 4 logic_case, 1 env_sun with pitch -35 and angles 0 315 0, SunAngle (0.7071, -0.7071, 0), environments Amoria, Domito, Izone, Gion 6 (each twice in GetEnvironments, as in the Lua). 32 of 81 props and 571 of 576 static props had no converted model because the new models are not deployed.
+
+Open: geometry (steps 1, 2), lights (5), entity I/O and engine-class behaviour (7), the 3 missing materials, sb_environment and caex_trigger (Caex code). Not play-tested.

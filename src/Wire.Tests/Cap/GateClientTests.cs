@@ -56,6 +56,36 @@ public class GateClientTests
 	}
 
 	[Fact]
+	public void AGateSpawnedWhileTheHostsClientHearsTheServerKeepsItsRingAndChevrons()
+	{
+		// on the host CapNet delivers the server's net / usermessages to the local GateClient in place, inside the gate's ENT:Initialize
+		var r = new Rig();
+		var heard = 0;
+		System.Action<WireWorld, string, IGamePlayer?, bool, string> deliver = ( w, n, p, u, t ) =>
+		{
+			if ( w != r.W ) return;
+			heard++;
+			if ( u ) r.Client.ReceiveUmsg( n, t ); else r.Client.ReceiveNet( n, t );
+		};
+		GateHost.ToClients += deliver;
+		CapEntityDevice b;
+		try
+		{
+			b = (CapEntityDevice)EntityRegistry.Create( r.W, "stargate_sg1" )!;
+			var eb = (FakeEntity)r.Game.EntityOf( b )!;
+			r.Game.All.Add( eb );
+			r.Run( 1 );
+		}
+		finally { GateHost.ToClients -= deliver; }
+		Assert.True( heard > 0 );
+		var g = (Wire.Cap.Sg1.StargateSg1)r.Host.GateOf( b )!;
+		Assert.Same( g.World, g.Ring!.World );
+		var states = PartState.DecodeAll( r.Host.Snapshot( b ).Parts );
+		Assert.Contains( states, s => s.Class == "func_rotating" );
+		Assert.Equal( 9, states.Count( s => Is( s.Model, "chevron.mdl" ) ) );
+	}
+
+	[Fact]
 	public void StateRoundTripsThroughText()
 	{
 		var r = new Rig();

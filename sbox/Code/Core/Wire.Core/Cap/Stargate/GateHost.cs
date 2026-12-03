@@ -209,17 +209,17 @@ public sealed class GateHost
 	/// <summary>Player:ConCommand of a client: the command runs here as that player.</summary>
 	public void ClientConCommand( IGamePlayer ply, string cmd, string[] args )
 	{
-		gw.Enter();
-		gw.RunConCommand( gw.Wrap( ply ), cmd, args );
-		Publish();
+		var previous = gw.EnterFrom(); // on the host the client's Player:ConCommand runs here in place (see GmodWorld.EnterFrom)
+		try { gw.RunConCommand( gw.Wrap( ply ), cmd, args ); Publish(); }
+		finally { GmodWorld.Restore( previous ); }
 	}
 
 	/// <summary>net.SendToServer of a client: the net.Receive handler runs here with that player.</summary>
 	public void ClientNet( IGamePlayer ply, string name, string payload )
 	{
-		gw.Enter();
-		gw.ReceiveNet( name, gw.Wrap( ply ), NetWire.Decode( payload, GmodGlobals.Entity ) );
-		Publish();
+		var previous = gw.EnterFrom(); // on the host the client's net.SendToServer runs here in place
+		try { gw.ReceiveNet( name, gw.Wrap( ply ), NetWire.Decode( payload, GmodGlobals.Entity ) ); Publish(); }
+		finally { GmodWorld.Restore( previous ); }
 	}
 
 	/// <summary>net.Send / net.Broadcast: to the clients; "StarGate.VGUI.Menu" of the DHD / gate (WriteEntity, WriteInt(type, 8)) is also kept for the caller.</summary>

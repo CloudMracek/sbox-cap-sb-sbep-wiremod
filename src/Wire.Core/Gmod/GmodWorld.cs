@@ -38,6 +38,14 @@ public sealed partial class GmodWorld
 	public GmodWorld Enter() { current = this; return this; }
 	/// <summary>Leaves the world a <see cref="Enter"/> made current when none was (the load of a definition that needs the globals of CAF, before any world exists).</summary>
 	public static void Leave() => current = null;
+	/// <summary>
+	/// Enters the world for a call that comes from the code of another world on this machine and returns the world that was current, for <see cref="Restore"/>.
+	/// On the host a net message, usermessage or console command of the other realm runs synchronously (an Rpc to the host runs in place) inside the
+	/// caller's ENT:Initialize or vgui callback; in GMod the realms are separate Lua states, so the caller goes on in its own world afterwards.
+	/// </summary>
+	public GmodWorld? EnterFrom() { var previous = current; current = this; return previous; }
+	/// <summary>Makes the world <see cref="EnterFrom"/> returned current again (none: the entered world stays, as after <see cref="Enter"/>).</summary>
+	public static void Restore( GmodWorld? previous ) { if ( previous != null ) current = previous; }
 
 	public double CurTime => Wire.CurTime;
 
@@ -111,6 +119,12 @@ public sealed partial class GmodWorld
 	public Entity Create( string className )
 	{
 		if ( !classes.TryGetValue( className, out var make ) ) { make = () => new Entity(); }
+		return Create( className, make );
+	}
+
+	/// <summary>An entity of the given factory (the engine's CEntityFactory of a LINK_ENTITY_TO_CLASS, Wire.Source.Util), in this world's list.</summary>
+	public Entity Create( string className, Func<Entity> make )
+	{
 		var e = make();
 		e.World = this;
 		e.ClassName = className;

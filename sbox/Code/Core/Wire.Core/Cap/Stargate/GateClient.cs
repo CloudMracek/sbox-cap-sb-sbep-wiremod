@@ -28,9 +28,16 @@ public sealed class GateClient
 
 	public GateClient( IGameWorld? game, Func<IGameEntity?>? localPlayer = null )
 	{
+		var previous = GmodWorld.CurrentOrNull; // made on first use, which may be a net message of the server in place (see GmodWorld.EnterFrom)
 		wire = new WireWorld { Game = game };
 		gw = GateHost.RegisterAll( wire );
 		gw.Enter();
+		try { Load( localPlayer ); }
+		finally { GmodWorld.Restore( previous ); }
+	}
+
+	void Load( Func<IGameEntity?>? localPlayer )
+	{
 		gw.IsClient = true;
 		StarGateKeyBoard.LoadClient(); // the file level of stargate/client/keyboard.lua
 		gw.EnableClientEffects();
@@ -55,17 +62,19 @@ public sealed class GateClient
 	/// <summary>net.Send / net.Broadcast of the server reached this machine: the client net.Receive handler reads the values.</summary>
 	public void ReceiveNet( string name, string payload )
 	{
-		gw.Enter();
+		var previous = gw.EnterFrom(); // on the host the server's net.Send runs here in place (see GmodWorld.EnterFrom)
 		try { gw.ReceiveNetClient( name, NetWire.Decode( payload, ByIndex ) ); }
 		catch ( Exception ex ) { wire.Log?.Invoke( $"net.Receive {name} failed: {ex.Message}" ); }
+		finally { GmodWorld.Restore( previous ); }
 	}
 
 	/// <summary>A usermessage of the server reached this machine: the usermessage.Hook function reads the values.</summary>
 	public void ReceiveUmsg( string name, string payload )
 	{
-		gw.Enter();
+		var previous = gw.EnterFrom();
 		try { gw.RunUserMessage( name, NetWire.Decode( payload, ByIndex )! ); }
 		catch ( Exception ex ) { wire.Log?.Invoke( $"usermessage {name} failed: {ex.Message}" ); }
+		finally { GmodWorld.Restore( previous ); }
 	}
 
 	public GmodWorld World => gw;

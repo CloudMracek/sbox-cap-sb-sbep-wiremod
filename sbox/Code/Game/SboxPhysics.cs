@@ -48,6 +48,8 @@ sealed class SboxPhysics : IGamePhysics
 	public Vec3 GetMassCenter() => ToW( body.MassCenter );
 	public Vec3 GetInertia() => body.PhysicsBody is { } b && b.IsValid() ? ToW( b.Inertia ) : Vec3.Zero;
 	public bool IsMoveable() => body.MotionEnabled;
+	/// <summary>PhysObj:EnableMotion(enable): false freezes the body where it is (the interface default did nothing, so a Lua freeze such as CartersRampsDHD's ramp was lost).</summary>
+	public void EnableMotion( bool enable ) => body.MotionEnabled = enable;
 
 	public Vec3 LocalToWorld( Vec3 local ) => ToW( Unscaled( body.GameObject ).PointToWorld( ToS( local ) ) );
 	public Vec3 WorldToLocal( Vec3 world ) => ToW( Unscaled( body.GameObject ).PointToLocal( ToS( world ) ) );

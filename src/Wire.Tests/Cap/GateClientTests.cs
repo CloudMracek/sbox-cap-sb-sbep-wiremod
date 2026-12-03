@@ -44,6 +44,27 @@ public class GateClientTests
 	}
 
 	[Fact]
+	public void ABraziersLampLightsOnTheClient()
+	{
+		// brazier.lua ENT:Light: ents.Create("gmod_light"), Color(255,128,0), SetBrightness(2), SetLightSize(200), Toggle; gmod_light.lua's CLIENT ENT:Think makes the DynamicLight
+		var r = new Rig();
+		var b = (CapEntityDevice)EntityRegistry.Create( r.W, "brazier" )!;
+		var eb = (FakeEntity)r.Game.EntityOf( b )!;
+		eb.Pos = new Vec3( 0, 300, 0 );
+		r.Game.All.Add( eb );
+		r.Run( 1 );
+		var states = PartState.DecodeAll( r.Host.Snapshot( b ).Parts );
+		Assert.Contains( states, s => s.Class == "gmod_light" );
+		Assert.Contains( states, s => s.Class == "env_fire" );
+		r.Sync( b, eb );
+		r.Frame();
+		var l = Assert.Single( r.Client.DynamicLights );
+		Assert.Equal( (255, 128, 0), ((int)l.r, (int)l.g, (int)l.b) );
+		Assert.Equal( 2, l.Brightness );
+		Assert.Equal( 200, l.Size );
+	}
+
+	[Fact]
 	public void TheSnapshotListsTheGateAndItsProps()
 	{
 		var r = new Rig();

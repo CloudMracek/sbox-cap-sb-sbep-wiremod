@@ -51,4 +51,20 @@ public class CapSpawnTests
 			Assert.True( EntityRegistry.Has( cls ), cls );
 		Assert.Equal( "models/Madman07/ancient_rings/cover.mdl", CapCatalog.ModelOf( "ring_base_ancient" ) );
 	}
+
+	[Fact]
+	public void ModelOfFollowsTheLuaEntityEvenForClassesTheMenuDoesNotList()
+	{
+		// ENT.Model of the vehicles (the generated specs had the last model literal of the file, or none)
+		Assert.Equal( "models/Iziraider/shuttle/shuttle.mdl", CapCatalog.ModelOf( "sg_vehicle_shuttle" ) );
+		Assert.Equal( "models/James/teltac/teltac.mdl", CapCatalog.ModelOf( "sg_vehicle_teltac" ) );
+		Assert.Equal( "models/Madman07/F302/body.mdl", CapCatalog.ModelOf( "sg_vehicle_f302" ) );
+		Assert.Equal( "models/Madman07/wraith_dart/wraith_dart.mdl", CapCatalog.ModelOf( "sg_vehicle_dart" ) );
+		// projectiles are not in the menu but their Initialize SetModel()s
+		Assert.Equal( "models/Madman07/F302/missile.mdl", CapCatalog.ModelOf( "302missile" ) );
+		Assert.Equal( "models/miriam/minidrone/minidrone.mdl", CapCatalog.ModelOf( "mini_drone" ) );
+		// wire entities with a model of their own in Initialize
+		Assert.Equal( "models/props_lab/tpplug.mdl", CapCatalog.ModelOf( "gmod_wire_fx_emitter" ) );
+		Assert.Equal( "", CapCatalog.ModelOf( "no_such_class" ) );
+	}
 }

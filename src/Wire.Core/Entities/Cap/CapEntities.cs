@@ -280,7 +280,7 @@ public sealed class CapDakaraWave : CapEntityDevice
 
 public sealed class CapDartHarvester : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Wraith Harvester", CapKind.Prop, "base_gmodentity", "models/props_c17/pottery03a.mdl", System.Array.Empty<string>(), System.Array.Empty<string>() );
+	static readonly CapSpec S = new( "Wraith Harvester", CapKind.Prop, "base_gmodentity", "", System.Array.Empty<string>(), System.Array.Empty<string>() );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "dart_harvester";
 	public CapDartHarvester( WireWorld w ) : base( w ) { }
@@ -368,7 +368,7 @@ public sealed class CapDrone : CapEntityDevice
 
 public sealed class CapDroneLauncher : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Drone Launcher", CapKind.Turret, "base_gmodentity", "models/props_phx/box_amraam.mdl", new[] { "Launch", "Lock", "X", "Y", "Z", "LockTime", "Kill", "Disable Use" }, new[] { "Active", "Drones In Air", "Drones Remaining" } );
+	static readonly CapSpec S = new( "Drone Launcher", CapKind.Turret, "base_gmodentity", "", new[] { "Launch", "Lock", "X", "Y", "Z", "LockTime", "Kill", "Disable Use" }, new[] { "Active", "Drones In Air", "Drones Remaining" } );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "drone_launcher";
 	public CapDroneLauncher( WireWorld w ) : base( w ) { }
@@ -873,7 +873,7 @@ public sealed class CapSgVehicleDaedalus : CapEntityDevice
 
 public sealed class CapSgVehicleDart : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Wraith Dart", CapKind.Vehicle, "sg_vehicle_base", "models/miriam/minidrone/minidrone.mdl", System.Array.Empty<string>(), new[] { "Health" } );
+	static readonly CapSpec S = new( "Wraith Dart", CapKind.Vehicle, "sg_vehicle_base", "models/Madman07/wraith_dart/wraith_dart.mdl", System.Array.Empty<string>(), new[] { "Health" } );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_vehicle_dart";
 	public CapSgVehicleDart( WireWorld w ) : base( w ) { }
@@ -881,7 +881,7 @@ public sealed class CapSgVehicleDart : CapEntityDevice
 
 public sealed class CapSgVehicleF302 : CapEntityDevice
 {
-	static readonly CapSpec S = new( "F-302", CapKind.Vehicle, "sg_vehicle_base", "models/props_junk/PopCan01a.mdl", new[] { "X", "Y", "Z" }, new[] { "Health" } );
+	static readonly CapSpec S = new( "F-302", CapKind.Vehicle, "sg_vehicle_base", "models/Madman07/F302/body.mdl", new[] { "X", "Y", "Z" }, new[] { "Health" } );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_vehicle_f302";
 	public CapSgVehicleF302( WireWorld w ) : base( w ) { }
@@ -889,7 +889,7 @@ public sealed class CapSgVehicleF302 : CapEntityDevice
 
 public sealed class CapSgVehicleGateGlider : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Gate Glider", CapKind.Vehicle, "sg_vehicle_base", "", System.Array.Empty<string>(), new[] { "Health" } );
+	static readonly CapSpec S = new( "Gate Glider", CapKind.Vehicle, "sg_vehicle_base", "models/Iziraider/gateglider/gateglider.mdl", System.Array.Empty<string>(), new[] { "Health" } );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_vehicle_gate_glider";
 	public CapSgVehicleGateGlider( WireWorld w ) : base( w ) { }
@@ -897,7 +897,7 @@ public sealed class CapSgVehicleGateGlider : CapEntityDevice
 
 public sealed class CapSgVehicleGlider : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Death Glider", CapKind.Vehicle, "sg_vehicle_base", "", System.Array.Empty<string>(), new[] { "Health" } );
+	static readonly CapSpec S = new( "Death Glider", CapKind.Vehicle, "sg_vehicle_base", "models/Iziraider/Deathglider/deathglider.mdl", System.Array.Empty<string>(), new[] { "Health" } );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_vehicle_glider";
 	public CapSgVehicleGlider( WireWorld w ) : base( w ) { }
@@ -905,7 +905,7 @@ public sealed class CapSgVehicleGlider : CapEntityDevice
 
 public sealed class CapSgVehicleShuttle : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Destiny Shuttle", CapKind.Vehicle, "sg_vehicle_base", "models/props_phx/carseat2.mdl", new[] { "Shield" }, new[] { "Health", "Shield Strength", "Shield Enabled" } );
+	static readonly CapSpec S = new( "Destiny Shuttle", CapKind.Vehicle, "sg_vehicle_base", "models/Iziraider/shuttle/shuttle.mdl", new[] { "Shield" }, new[] { "Health", "Shield Strength", "Shield Enabled" } );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_vehicle_shuttle";
 	public CapSgVehicleShuttle( WireWorld w ) : base( w ) { }
@@ -913,7 +913,7 @@ public sealed class CapSgVehicleShuttle : CapEntityDevice
 
 public sealed class CapSgVehicleTeltac : CapEntityDevice
 {
-	static readonly CapSpec S = new( "TelTak", CapKind.Vehicle, "sg_vehicle_base", "models/props_c17/door01_left.mdl", new[] { "Hyperspace [VECTOR]", "Hyperspace X", "Hyperspace Y", "Hyperspace Z", "Cloak" }, new[] { "Health" } );
+	static readonly CapSpec S = new( "TelTak", CapKind.Vehicle, "sg_vehicle_base", "models/James/teltac/teltac.mdl", new[] { "Hyperspace [VECTOR]", "Hyperspace X", "Hyperspace Y", "Hyperspace Z", "Cloak" }, new[] { "Health" } );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "sg_vehicle_teltac";
 	public CapSgVehicleTeltac( WireWorld w ) : base( w ) { }
@@ -1003,7 +1003,7 @@ public sealed class CapShieldGenerator : CapEntityDevice
 
 public sealed class CapShieldIdentifier : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Shield Identifier", CapKind.Shield, "base_anim", "models/props_lab/reciever01b.mdl", new[] { "Activate", "Frequency", "Disable Use" }, new[] { "Activated", "ActiveFrequency" } );
+	static readonly CapSpec S = new( "Shield Identifier", CapKind.Shield, "base_anim", "", new[] { "Activate", "Frequency", "Disable Use" }, new[] { "Activated", "ActiveFrequency" } );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "shield_identifier";
 	public CapShieldIdentifier( WireWorld w ) : base( w ) { }
@@ -1083,7 +1083,7 @@ public sealed class CapStaffStationaryPart : CapEntityDevice
 
 public sealed class CapStaffWeaponGlider : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Death Glider Staff Weapon", CapKind.Prop, "base_gmodentity", "models/props_combine/combine_binocular01.mdl", new[] { "Fire", "Distance", "Explode", "Dir_X", "Dir_Y", "Dir_Z", "X", "Y", "Z", "Disable Use" }, new[] { "Can Fire", "Shots Remaining" } );
+	static readonly CapSpec S = new( "Death Glider Staff Weapon", CapKind.Prop, "base_gmodentity", "", new[] { "Fire", "Distance", "Explode", "Dir_X", "Dir_Y", "Dir_Z", "X", "Y", "Z", "Disable Use" }, new[] { "Can Fire", "Shots Remaining" } );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "staff_weapon_glider";
 	public CapStaffWeaponGlider( WireWorld w ) : base( w ) { }
@@ -1275,7 +1275,7 @@ public sealed class CapWraithBomb : CapEntityDevice
 
 public sealed class CapWraithHarvester : CapEntityDevice
 {
-	static readonly CapSpec S = new( "Wraith Harvester", CapKind.Prop, "base_gmodentity", "models/props_c17/pottery03a.mdl", new[] { "on", "spit" }, new[] { "Objects" } );
+	static readonly CapSpec S = new( "Wraith Harvester", CapKind.Prop, "base_gmodentity", "", new[] { "on", "spit" }, new[] { "Objects" } );
 	protected override CapSpec Spec => S;
 	public override string ClassName => "wraith_harvester";
 	public CapWraithHarvester( WireWorld w ) : base( w ) { }

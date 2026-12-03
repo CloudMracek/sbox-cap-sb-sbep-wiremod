@@ -174,6 +174,20 @@ public class RingsHostTests
 	}
 
 	[Fact]
+	public void PlainRingPanelAndRingBaseClassesAttachWithoutCastFailure()
+	{
+		// ring_panel / ring_base are the Lua Base classes: only the three variants are registered, the host must attach through a registered one
+		foreach ( var cls in new[] { "ring_panel", "ring_base" } )
+		{
+			var game = new FakeWorld(); var w = new WireWorld { Game = game, TickInterval = 0.05 };
+			var d = (CapEntityDevice)EntityRegistry.Create( w, cls )!;
+			var host = RingsHost.For( w );
+			host.Flush(); w.Tick();
+			Assert.NotNull( cls == "ring_panel" ? host.PanelOf( d ) : (object?)host.BaseOf( d ) );
+		}
+	}
+
+	[Fact]
 	public void PanelButtonsTypeAnAddressAndDialDials()
 	{
 		var (w, _, a, b, panel, ply) = PanelSetup();

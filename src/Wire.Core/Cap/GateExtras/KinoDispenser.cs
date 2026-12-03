@@ -189,5 +189,5 @@ public class KinoDispenserEntity : Entity
 	// end
 
 	/// <summary>The file body at load: scripted_ents.Register of "kino_dispenser", the convar of its limit and the language strings.</summary>
-	public static void Register( GmodWorld w ) => w.Register( "kino_dispenser", () => new KinoDispenserEntity() );
+	public static void Register( GmodWorld w ) => w.Register( "kino_dispenser", () => new KinoDispenserEntity(), KinoDispenserEntity.SpawnFunction );
 }

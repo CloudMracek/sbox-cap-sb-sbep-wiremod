@@ -346,6 +346,7 @@ public sealed class GateHost
 		foreach ( var d in devices.ToList() )
 		{
 			if ( scripted.ContainsKey( d ) || !Handles( d ) || d.GameEntity is not { IsValid: true } ge ) continue;
+			if ( gw.MadeOn( ge ) is { } made ) { scripted[d] = made; owners[made] = d; continue; } // ENT:SpawnFunction made it on this engine entity (CAP_Spawn_SENT of the spawn menu): book it, do not stand a second one
 			var e = Make( d, ge );
 			if ( e == null ) continue;
 			scripted[d] = e; owners[e] = d;

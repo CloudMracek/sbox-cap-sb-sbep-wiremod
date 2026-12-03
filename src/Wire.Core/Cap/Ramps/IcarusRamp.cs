@@ -428,7 +428,7 @@ public class IcarusRamp : Entity
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "icarus_ramp", () => new IcarusRamp() );
+		w.Register( "icarus_ramp", () => new IcarusRamp(), IcarusRamp.SpawnFunction );
 		w.Register( "icarus_ramp#cl", () => new IcarusRampCl() );
 		language.Add( "ramp", SGLanguage.GetMessage( "ramp_kill" ) );
 		language.Add( "icarus_ramp", SGLanguage.GetMessage( "ramp_kill" ) );

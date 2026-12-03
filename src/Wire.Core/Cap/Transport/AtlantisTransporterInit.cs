@@ -21,7 +21,7 @@ public partial class AtlantisTransporter
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "atlantis_transporter", () => new AtlantisTransporter() );
+		w.Register( "atlantis_transporter", () => new AtlantisTransporter(), AtlantisTransporter.SpawnFunction );
 		util.AddNetworkString( "UpdateAtlTP" );
 		util.AddNetworkString( "atlantis_transport" );
 		net.Receive( "atlantis_transport", ServerReceive );

@@ -47,7 +47,7 @@ public partial class ShieldCore : ShieldParent, IShieldCoreTrueUse
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "shield_core", () => new ShieldCore() );
+		w.Register( "shield_core", () => new ShieldCore(), ShieldCore.SpawnFunction );
 		duplicator.RegisterEntityModifier( "SCDupeInfo", ( ply, ent, data ) => { } );
 		numpad.Register( "Toggle_Shield_Core",
 			( p, e ) =>

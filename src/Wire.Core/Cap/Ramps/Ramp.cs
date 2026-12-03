@@ -69,7 +69,7 @@ public class Ramp : Entity
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "ramp", () => new Ramp() );
+		w.Register( "ramp", () => new Ramp(), Ramp.SpawnFunction );
 		language.Add( "ramp", SGLanguage.GetMessage( "ramp_kill" ) );
 	}
 }

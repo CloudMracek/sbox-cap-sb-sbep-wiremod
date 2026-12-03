@@ -96,6 +96,8 @@ public sealed class ScriptedEntClass
 {
 	/// <summary>The ENT table of the class (the fields the files read: PrintName).</summary>
 	public readonly Dictionary<string, object?> t = new();
+	/// <summary>ENT:SpawnFunction(ply, tr) of the class (sent.t:SpawnFunction in CAP_Spawn_SENT); null when the ENT defines none.</summary>
+	public Func<Entity, TraceRes, Entity?>? SpawnFunction;
 }
 
 /// <summary>scripted_ents.* of GMod.</summary>

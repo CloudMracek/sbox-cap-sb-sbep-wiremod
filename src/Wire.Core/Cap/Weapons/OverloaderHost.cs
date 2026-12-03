@@ -87,6 +87,7 @@ public sealed class OverloaderHost
 		foreach ( var d in devices.ToList() )
 		{
 			if ( scripted.ContainsKey( d ) || d.GameEntity is not { IsValid: true } ge ) continue;
+			if ( gw.MadeOn( ge ) is GateOverloader made ) { scripted[d] = made; owners[made] = d; continue; } // ENT:SpawnFunction made it on this engine entity (CAP_Spawn_SENT of the spawn menu): book it, do not stand a second one
 			var e = gw.Attach<GateOverloader>( d.ClassName, ge );
 			scripted[d] = e; owners[e] = d;
 			e.Owner = d.Ply is { } p ? gw.Wrap( p ) : null;

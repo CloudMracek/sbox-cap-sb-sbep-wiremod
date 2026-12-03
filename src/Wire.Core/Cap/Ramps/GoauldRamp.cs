@@ -174,7 +174,7 @@ public class GoauldRamp : Entity
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "goauld_ramp", () => new GoauldRamp() );
+		w.Register( "goauld_ramp", () => new GoauldRamp(), GoauldRamp.SpawnFunction );
 		language.Add( "goauld_ramp", SGLanguage.GetMessage( "ramp_kill" ) );
 	}
 }

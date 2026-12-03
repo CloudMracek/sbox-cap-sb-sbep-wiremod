@@ -615,7 +615,7 @@ public class StationaryRailgun : Entity
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "stationary_railgun", () => new StationaryRailgun() );
+		w.Register( "stationary_railgun", () => new StationaryRailgun(), StationaryRailgun.SpawnFunction );
 		list.Set( "CAP.Entity", new StationaryRailgun().PrintName, "stationary_railgun" );
 		duplicator.RegisterEntityModifier( "StatRailDupeInfo", ( ply, ent, data ) => { } );
 		StationaryRailgunCl.Load( w );

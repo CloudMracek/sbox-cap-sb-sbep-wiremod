@@ -864,7 +864,7 @@ public partial class PuddleJumper : Entity, IDroneParent
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "puddle_jumper", () => new PuddleJumper() );
+		w.Register( "puddle_jumper", () => new PuddleJumper(), PuddleJumper.SpawnFunction );
 		list.Set( "CAP.Entity", new PuddleJumper().PrintName, "puddle_jumper" );
 
 		hook.Add( "PlayerDeath", "JumperPlayerDeath", JumperPlayerDeath );

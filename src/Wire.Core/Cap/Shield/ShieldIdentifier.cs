@@ -188,7 +188,7 @@ public class ShieldIdentifier : Entity
 	/// <summary>The file body: scripted_ents.Register of "shield_identifier", util.AddNetworkString and net.Receive (server).</summary>
 	public static void Register( GmodWorld w )
 	{
-		w.Register( "shield_identifier", () => new ShieldIdentifier() );
+		w.Register( "shield_identifier", () => new ShieldIdentifier(), ShieldIdentifier.SpawnFunction );
 		w.Enter();
 		util.AddNetworkString( "shieldid_sendinfo" );
 		net.Receive( "shieldid_sendinfo", ReceiveNewInfos );

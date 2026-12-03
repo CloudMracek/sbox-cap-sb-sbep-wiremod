@@ -1056,7 +1056,7 @@ public class GateOverloader : Entity, IFiringSource
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "gate_overloader", () => new GateOverloader() );
+		w.Register( "gate_overloader", () => new GateOverloader(), GateOverloader.SpawnFunction );
 		list.Set( "CAP.Entity", new GateOverloader().PrintName, "gate_overloader" );
 	}
 }

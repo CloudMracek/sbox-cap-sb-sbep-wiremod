@@ -18,7 +18,7 @@ public static class AtlantisClasses
 		wire.Globals[Key] = true;
 		w.Enter();
 		list.Set( "CAP.Entity", new StargateAtlantis().PrintName, "stargate_atlantis" );
-		w.Register( "stargate_atlantis", () => new StargateAtlantis() );
+		w.Register( "stargate_atlantis", () => new StargateAtlantis(), StargateAtlantis.SpawnFunction );
 		w.Register( "stargate_atlantis#cl", () => new StargateAtlantisCl() );
 		return w;
 	}

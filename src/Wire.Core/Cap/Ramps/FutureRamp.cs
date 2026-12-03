@@ -131,7 +131,7 @@ public class FutureRamp : Entity
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "future_ramp", () => new FutureRamp() );
+		w.Register( "future_ramp", () => new FutureRamp(), FutureRamp.SpawnFunction );
 		language.Add( "future_ramp", SGLanguage.GetMessage( "ramp_kill" ) );
 	}
 }

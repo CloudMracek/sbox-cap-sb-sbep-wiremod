@@ -44,7 +44,8 @@ The arithmetic is float, as in the SDK.
 ## 3. Spawn placement
 
 - `ScriptedDevices.Stand(cls, pos, ang)` puts the root at exactly `pos` / `ang`. Measured: 33 classes at Angle(10, 30, 5), position and angles equal to the request to 0.01.
-- The spawn menu (`CapCreator.CAP_Spawn_SENT`) does not call the translated `ENT:SpawnFunction`. It places with the `CapSpawn` rules table (lift, normal lift, aim yaw + offset, pitch) instead, and this is marked `GAP` in the code. The table matches the Lua for the common cases. The special cases are not in it, e.g. `CartersRampsDHD` snapping a DHD onto a ramp, or a gate overloader snapping onto a gate.
+- The spawn menu (`CapCreator.CAP_Spawn_SENT`) calls the translated `ENT:SpawnFunction` through `scripted_ents.GetStored(class).SpawnFunction`, like the Lua. 42 classes register theirs (`GmodWorld.Register(cls, factory, X.SpawnFunction)`); `ents.Create` inside it stands the engine entity at once (`GmodWorld.StandOnCreate`), and the hosts book that entity instead of attaching a second one (`GmodWorld.MadeOn`). So `CartersRampsDHD` (DHD on a ramp) and the other special cases run as in GMod. Tests: `CapCreatorSpawnFunctionTests`.
+- GAP: 54 CAP classes whose entity file is not translated yet (zpm_mk3, naquadah_generator, drone_launcher, ...) still place through the `CapSpawn` rules table.
 
 ## 4. Model geometry (the cause found)
 

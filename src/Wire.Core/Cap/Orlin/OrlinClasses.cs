@@ -26,7 +26,7 @@ public static class OrlinClasses
 		Wire.Cap.Settings.CapSettings.Load( w ); // stargate/shared/cap_settings.lua (the server half; a client world loads its own half)
 		w.Enter();
 		list.Set( "CAP.Entity", new StargateOrlin().PrintName, "stargate_orlin" );
-		w.Register( "stargate_orlin", () => new StargateOrlin() );
+		w.Register( "stargate_orlin", () => new StargateOrlin(), StargateOrlin.SpawnFunction );
 		w.Register( "stargate_orlin#cl", () => new StargateOrlinCl() );
 		return w;
 	}

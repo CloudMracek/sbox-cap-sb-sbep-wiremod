@@ -32,7 +32,7 @@ public class Transporter : Entity
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "transporter", () => new Transporter() );
+		w.Register( "transporter", () => new Transporter(), Transporter.SpawnFunction );
 		util.AddNetworkString( "CAP.AsgardTransporter" );
 		net.Receive( "CAP.AsgardTransporter", ServerReceive );
 	}

@@ -125,7 +125,8 @@ public static class MapSource
 	{
 		await Sandbox.Mounting.Directory.Mount( "gmod" );
 		var path = $"mount://gmod/maps/{map}.bsp.scene";
-		var file = ResourceLibrary.Get<SceneFile>( path );
+		// Get answers null for a mount scene nothing has loaded yet in this session (a fresh editor or game)
+		var file = await ResourceLibrary.LoadAsync<SceneFile>( path );
 		if ( file == null ) return $"MapSource {map}: {path} not found (is GMod mounted and the map's GMA patched with tools/maps/bsppatch.py?)";
 		var before = scene.Children.ToHashSet();
 		var options = new SceneLoadOptions();
@@ -139,7 +140,7 @@ public static class MapSource
 		int removed = 0, stripped = 0;
 		foreach ( var root in added.ToList() )
 		{
-			if ( root.Components.Get<ScreenPanel>() != null || root.Components.Get<CameraComponent>() != null || root.Components.Get<Prop>() != null )
+			if ( root.Components.Get<ScreenPanel>( FindMode.EverythingInSelf ) != null || root.Components.Get<CameraComponent>( FindMode.EverythingInSelf ) != null || root.Components.Get<Prop>( FindMode.EverythingInSelf ) != null )
 			{
 				root.Destroy(); added.Remove( root ); removed++;
 				continue;
@@ -208,9 +209,10 @@ public static class MapSource
 	/// <summary>N of the mount's brush_N.vmdl / model_N.vphys on the object itself, or null.</summary>
 	static int? ModelIndex( GameObject go )
 	{
-		var r = go.Components.Get<ModelRenderer>()?.Model?.ResourcePath;
+		// a brush that starts off (a ToggleBrush with StartDisabled) has its renderer disabled: the default lookup skips it
+		var r = go.Components.Get<ModelRenderer>( FindMode.EverythingInSelf )?.Model?.ResourcePath;
 		if ( Index( r, "/brush_", ".vmdl" ) is int a ) return a;
-		return Index( go.Components.Get<PhysicsCollider>()?.Physics?.ResourcePath, "/model_", ".vphys" );
+		return Index( go.Components.Get<PhysicsCollider>( FindMode.EverythingInSelf )?.Physics?.ResourcePath, "/model_", ".vphys" );
 	}
 
 	static int? Index( string path, string prefix, string suffix )

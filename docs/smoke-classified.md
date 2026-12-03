@@ -38,10 +38,15 @@ In AssetManifest since 1e0b3c6a4 but not in the live content addon:
 - `models/player/charple.mdl`: sat_blast_wave.lua:119, gate_nuke.lua:84 (seen on the recheck)
 - `models/props_phx/carseat2.mdl`: sg_vehicle_shuttle.lua:259 seats
 - `models/props_c17/door01_left.mdl`: sg_vehicle_teltac.lua:453 door
+- `models/props_phx/box_amraam.mdl`: drone_launcher (console of the 12:04 rerun)
+- `models/props_junk/popcan01a.mdl`: sg_vehicle_f302 in the 12:04 rerun (the editor still holds the pre-542f5e5db static spec, as with shuttle/teltac)
 
 Not in AssetManifest:
 
 - `models/props_lab/tpplug.mdl`: gmod_wire_fx_emitter.lua:93
+- `models/props_lab/binderblue.mdl`: gmod_wire_radio (local MODEL; Stand passes it since 542f5e5db)
+
+Not listed: `models/props_wasteland/tram_leverbase01.mdl` is set only by ConvertFromOldLever (gmod_wire_lever.lua:176), never on spawn. 9da1f9672 (the parallel thread's version of this file) listed `models/props_junk/tpplug.mdl`; the Lua path is props_lab. Its deciding lines took the first Initialize of a file, which is the client one in several entities (e.g. cloaking.lua:36; the server one is :112). This version replaces it.
 
 ## Rows
 

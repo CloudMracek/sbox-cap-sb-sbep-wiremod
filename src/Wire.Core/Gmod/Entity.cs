@@ -457,6 +457,14 @@ public partial class Entity
 		PhysicsSimulate( phys, dt );
 	}
 
+	/// <summary>The entities this one touches now (the engine's touchlink list, GetDataObject( TOUCHLINK )).</summary>
+	internal IReadOnlyCollection<Entity> Touching => touching;
+	/// <summary>PhysicsTouchTriggers after a trigger lost FSOLID_TRIGGER: the engine unlinks its touches and calls EndTouch for each.</summary>
+	internal void EndAllTouches()
+	{
+		foreach ( var e in touching.ToArray() ) { touching.Remove( e ); if ( DummyCallbacks?.Contains( "EndTouch" ) != true ) EndTouch( e ); }
+	}
+
 	internal void ProbeTouch()
 	{
 		if ( !(trigger || WantsTouch) || World.TouchProbe == null ) return;

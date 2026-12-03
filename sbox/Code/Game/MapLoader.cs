@@ -31,8 +31,8 @@ public sealed class MapStaticProp : Component
 /// prop_dynamic(_override) and prop_physics(_multiplayer) get their model, skin, color, scale, shadows and collision as props.cpp sets them.
 /// Then CAF starts (sv_caf_autostart: hook InitPostEntity), which runs Spacebuild's Register_Sun and Register_Environments over them, like a
 /// GMod server starting on the map.
-/// GAP: brush geometry (model "*N") is not built: brush entities stand as points. GAP: there is no entity I/O (outputs, inputs) and no
-/// behaviour for the engine classes (func_door, func_button, triggers, lights, logic_relay, ambient_generic...); they only carry their keyvalues.
+/// The engine classes the SDK links (func_door, func_button, triggers, logic_relay, ambient_generic...) are made, spawned and adopted onto these
+/// objects by <see cref="MapSource.SpawnEntities"/>, with their I/O; the BSP's brush geometry and lights come from <see cref="MapSource.LoadGeometry"/>.
 /// GAP: prop_dynamic DefaultAnim / RandomAnimation are not played (CDynamicProp::PropSetAnim). GAP: static prop lighting flags (0x40, 0x80)
 /// and fade distances have no S&amp;box counterpart. GAP: a model missing from AssetManifest stands without a renderer (GMod draws its ERROR
 /// model), and a model without a .phy hull is not solid.
@@ -60,8 +60,11 @@ public static class MapLoader
 		system.Game.LoadedMap = map;
 
 		int ents = 0, removed = 0, props = 0, noModel = 0, noHull = 0;
-		foreach ( var e in MapEntities.Parse( FileSystem.Mounted.ReadAllText( entsPath ) ) )
+		var lump = MapEntities.Parse( FileSystem.Mounted.ReadAllText( entsPath ) );
+		var objects = new GameObject[lump.Count];
+		for ( int i = 0; i < lump.Count; i++ )
 		{
+			var e = lump[i];
 			if ( MapEntities.RemovedOnSpawn( e ) ) { removed++; continue; }
 			var cls = MapEntities.SpawnedClassName( e );
 			var go = new GameObject( true, e.TargetName.Length > 0 ? $"{cls} {e.TargetName}" : cls );
@@ -69,6 +72,7 @@ public static class MapLoader
 			go.WorldPosition = ToS( e.Origin );
 			go.WorldRotation = Rot( e.Angles );
 			go.AddComponent<MapEntity>().Data = e;
+			objects[i] = go;
 			ents++;
 			if ( e.ClassName is "prop_dynamic" or "prop_dynamic_override" or "prop_physics" or "prop_physics_override" or "prop_physics_multiplayer" )
 			{
@@ -125,6 +129,9 @@ public static class MapLoader
 			}
 		}
 
+		// the engine classes of the lump (func_*, trigger_*, logic_*, ambient_generic...) spawn with the map, before InitPostEntity
+		var source = MapSource.SpawnEntities( scene, map, lump, objects );
+
 		// sv_caf_autostart.lua runs when the server starts, after the map's entities: CAF.Start, Spacebuild __AutoStart (Register_Sun, Register_Environments)
 		string caf;
 		if ( world.Globals.ContainsKey( Wire.Space.Caf.CAF2.GlobalKey ) )
@@ -136,12 +143,14 @@ public static class MapLoader
 			caf = "CAF started";
 		}
 		return $"MapLoader {map}: {ents} entities ({removed} removed on spawn), {props} props ({noModel} without a converted model), "
-			+ $"{statics} static props ({staticNoModel} without a converted model), {noHull} solid without a hull; {caf}";
+			+ $"{statics} static props ({staticNoModel} without a converted model), {noHull} solid without a hull; {caf}. {source}";
 	}
 
 	/// <summary>Destroys what <see cref="Load"/> stood (tag <see cref="Tag"/>). -> the number of objects.</summary>
 	public static int Unload( Scene scene )
 	{
+		// UTIL_Remove of the engine classes MapSource stood on the objects, so they leave the entity list with them
+		foreach ( var sync in scene.GetAllComponents<MapSourceSync>().ToList() ) sync.Entity?.Remove();
 		var gone = scene.GetAllObjects( false ).Where( g => g.Parent == scene && g.Tags.Has( Tag ) ).ToList();
 		foreach ( var g in gone ) g.Destroy();
 		scene.GetSystem<WireSystem>().Game.LoadedMap = null;
@@ -184,9 +193,13 @@ public sealed class GmodMap : Component
 	/// <summary>The map name: Assets/maps/&lt;Map&gt;.ents and .props.</summary>
 	[Property] public string Map { get; set; } = "sb_caexian";
 
-	protected override void OnStart()
+	/// <summary>Whether to load the BSP's world, brush models and lights from the gmod mount (<see cref="MapSource.LoadGeometry"/>).</summary>
+	[Property] public bool Geometry { get; set; } = true;
+
+	protected override async void OnStart()
 	{
 		if ( !Networking.IsHost ) return;
 		Log.Info( MapLoader.Load( Scene, Map ) );
+		if ( Geometry ) Log.Info( await MapSource.LoadGeometry( Scene, Map ) );
 	}
 }

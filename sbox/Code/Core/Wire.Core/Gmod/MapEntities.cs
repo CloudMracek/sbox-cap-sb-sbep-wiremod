@@ -327,4 +327,19 @@ public static class MapEntities
 		}
 		return list;
 	}
+
+	/// <summary>One dmodel_t of the model lump (tools/maps/ents.py .models): line N is brush model "*N", bounds relative to its origin.</summary>
+	public sealed record BrushModel( Vec3 Mins, Vec3 Maxs, Vec3 Origin );
+
+	public static List<BrushModel> ParseBrushModels( string text )
+	{
+		var list = new List<BrushModel>();
+		foreach ( var line in text.Split( '\n' ) )
+		{
+			if ( line.Length == 0 ) continue;
+			var f = line.Split( '\t' );
+			list.Add( new BrushModel( ToVec( StringToVector( f[0] ) ), ToVec( StringToVector( f[1] ) ), ToVec( StringToVector( f[2] ) ) ) );
+		}
+		return list;
+	}
 }

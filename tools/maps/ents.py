@@ -6,6 +6,9 @@
   <out dir>/<map>.ents   the entity lump (lump 0) as the engine reads it (MapEntity_ParseAllEntities), byte for byte
   <out dir>/<map>.props  the static props of the sprp game lump, one per line, tab separated:
                          model  origin(x y z)  angles(p y r)  skin  solid  flags
+  <out dir>/<map>.models the brush models of the model lump (lump 14, dmodel_t), one per line, tab separated, line N is "*N":
+                         mins(x y z)  maxs(x y z)  origin(x y z)
+                         what modelinfo->GetModelBounds gives SetModel( "*N" ) for the collision bounds (CollisionProp()->OBBSize())
 Static props are not entities in Source (the engine draws them and gives them collision); the loader stands them as plain
 scene objects that ents.* does not return. Versions 4 to 6 of the sprp lump are read (sb_caexian is 6)."""
 import os, struct, sys
@@ -61,4 +64,10 @@ for i in range(struct.unpack_from("<i", g, 0)[0]):
         x, y, z, p, yw, r, ptype, fl, lc, solid, pflags, skin = struct.unpack_from("<6fHHHBBi", d, o + j * size)
         props.append("%s\t%g %g %g\t%g %g %g\t%d\t%d\t%d" % (names[ptype], x, y, z, p, yw, r, skin, solid, pflags))
 open(os.path.join(OUT, name + ".props"), "w").write("".join(l + "\n" for l in props))
-print("%s: %d bytes of entities, %d static props" % (name, len(ents), len(props)))
+m = lump(14); models = []
+assert len(m) % 48 == 0, "dmodel_t lump size %d" % len(m)
+for j in range(len(m) // 48):
+    v = struct.unpack_from("<9f", m, j * 48)
+    models.append("%g %g %g\t%g %g %g\t%g %g %g" % v)
+open(os.path.join(OUT, name + ".models"), "w").write("".join(l + "\n" for l in models))
+print("%s: %d bytes of entities, %d static props, %d brush models" % (name, len(ents), len(props), len(models)))

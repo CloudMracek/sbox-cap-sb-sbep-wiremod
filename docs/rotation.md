@@ -1,0 +1,73 @@
+# Positions and angles: GMod -> S&box
+
+Every ported entity places itself with the Lua's own math, so a wrong pose comes from one of four places:
+
+1. the angle convention between GMod and S&box,
+2. the translated Lua math in `src/Wire.Core/SourceMath.cs`,
+3. the spawn placement (`ENT:SpawnFunction` or the tool),
+4. the converted model's geometry.
+
+The 2026-12-03 audit measured all four in the editor. Only 4, the model geometry, was wrong. Tests: `src/Wire.Tests/Source/SourceMathRotationTests.cs`.
+
+## 1. Convention
+
+Both engines use the same frame:
+
+- x forward, y left, z up;
+- `Angle(pitch, yaw, roll)` in degrees, pitch positive looking down, yaw counter-clockwise seen from above, roll positive with the right side down.
+
+S&box `Rotation.From(new Angles(p, y, r))` builds the same basis as Source `AngleMatrix(Angle(p, y, r))`: its columns are forward, left (= -`Angle:Right()`) and up. So `SboxConvert.Rot(Ang a) => Rotation.From(ToS(a))` and `ToS(Vec3)` / `ToW(Vector3)` copy the components with no swap or sign.
+
+Measured in the editor on 2000 random angles:
+
+- `Rotation.From` against `AngleMatrix`: largest difference 4e-7;
+- `Rotation.Angles()` round trip: within 2e-5.
+
+## 2. Lua call -> C#
+
+| Lua (GMod) | C# (Wire.Core) | Source SDK function it translates |
+|---|---|---|
+| `Angle:Forward()` / `:Right()` / `:Up()` | `SourceMath.AngleVectors(a)` | `AngleVectors` (mathlib.cpp) |
+| `Entity:GetForward()` / `GetRight()` / `GetUp()` | `Entity.GetForward()` ... via `AngleVectors(GetAngles())` | `CBaseEntity::GetVectors` |
+| `Vector:Rotate(ang)` | `SourceMath.Rotate(v, a)` | `VectorRotate(v, AngleMatrix(a))` |
+| `LocalToWorld(lpos, lang, opos, oang)` | `SourceMath.LocalToWorld` | `ConcatTransforms(AngleMatrix(oang, opos), AngleMatrix(lang, lpos))` -> `MatrixAngles` |
+| `WorldToLocal(pos, ang, opos, oang)` | `SourceMath.WorldToLocal` | `ConcatTransforms(MatrixInvert(AngleMatrix(oang, opos)), AngleMatrix(ang, pos))` |
+| `Entity:LocalToWorld(v)` / `WorldToLocal(v)` / `LocalToWorldAngles(a)` | `Entity.LocalToWorld` ... | the same, with the entity's `GetPos()` / `GetAngles()` |
+| `Angle:RotateAroundAxis(axis, deg)` | `SourceMath.RotateAroundAxis` | `MatrixBuildRotationAboutAxis` (right-handed) then `ConcatTransforms` |
+| `Vector:Angle()` | `SourceMath.VectorAngles(v)` | `VectorAngles`, pitch and yaw in [0, 360) |
+| `Vector:AngleEx(up)` | `SourceMath.VectorAngles(f, up)` | `VectorAngles(forward, pseudoup)` |
+| `Entity:SetPos` / `SetAngles` on a parented entity | `Entity` keeps `localPos` / local angle | `CBaseEntity::SetAbsOrigin` / `SetAbsAngles` through the parent's matrix |
+| world pose -> engine | `SboxConvert.ToS(pos)`, `SboxConvert.Rot(ang)` | `GameObject.WorldTransform` |
+
+The arithmetic is float, as in the SDK.
+
+## 3. Spawn placement
+
+- `ScriptedDevices.Stand(cls, pos, ang)` puts the root at exactly `pos` / `ang`. Measured: 33 classes at Angle(10, 30, 5), position and angles equal to the request to 0.01.
+- The spawn menu (`CapCreator.CAP_Spawn_SENT`) does not call the translated `ENT:SpawnFunction`. It places with the `CapSpawn` rules table (lift, normal lift, aim yaw + offset, pitch) instead, and this is marked `GAP` in the code. The table matches the Lua for the common cases. The special cases are not in it, e.g. `CartersRampsDHD` snapping a DHD onto a ramp, or a gate overloader snapping onto a gate.
+
+## 4. Model geometry (the cause found)
+
+- `tools/assets/srcmodel.py` writes the converted OBJ in the pose GMod draws: sequence 0, frame 0, by `idle_skin`. The axes go through `yup(p) = (p[1], p[2], p[0])`, which the S&box OBJ importer maps back.
+- The VMDL is written with `import_rotation = [0, 0, 0]`.
+
+Since commit 335461ab2 (2026-11-14), the converted models show the idle pose rather than the raw VVD bind pose. Many CAP, SBEP and Wire models have a root bone at -90 deg about z.
+
+The live content addon was never redeployed after that commit. Measured on 2026-12-03: 612 of 6963 loaded models had bounds different from the GMod idle pose, and 516 of them were exactly -90 deg yaw.
+
+How to check a model:
+
+1. Take its idle-pose AABB from the VVD and bone data.
+2. Read the engine bounds: `Model.Load(path).Bounds` in the editor.
+3. Compare them. The scripts are `tools/assets/rotcheck/`.
+
+Fixed on 2026-12-03:
+
+- The 1330 changed models from the current converter output were copied into the live addon (.obj, .phys.obj, .mtl, .vmdl). Each replaced file was backed up first, nothing was deleted, and 265 missing materials were added.
+- Those models, plus 7 whose `.vmdl_c` was older than their OBJ, were force-compiled with `Compile(true)`. Afterwards all 1337 match the source bounds.
+- In the editor, 41 entity parts with converted models (CAP, SB, SBEP, Wire, SProps), stood at Angle(10, 30, 5), now match GMod. Before the fix, 19 of them were off.
+
+Still open:
+
+- `srcphy.align` picks the physics rotation by bounds, which is wrong for some multi-bone models. Example: the daedalus turret's physics is offset.
+- Classes without a model given fall back to a dev shape, e.g. drone_launcher and the HL2 props `props_c17/lampshade001a` and `props_lab/monitor01b`.

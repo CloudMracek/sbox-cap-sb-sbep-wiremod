@@ -542,7 +542,12 @@ Engine classes, geometry and lights (commits e8f73e6a7, 6ddff4aea, 123fee622), s
 - Verified in the editor (throwaway scene): world, 254 + 1 lights, 0 mount entity components left, 160 SDK entities adopted,
   sky_door_relay_open drives sky_door_1 to TS_AT_TOP and its brush moves with it (z -11168.4 -> -11302.4), triggers have trigger colliders.
 
-Open: the lights are the mount's bake (CLight / CEnvLight not linked: TurnOn/TurnOff of a named light do nothing), soundscript names are not
+Re-verified after 73bd9075d (editor, throwaway scene, 2026-12-04 00:19): 113 brush models on their entities, the 4 trigger_physics_trap
+boxes, 0 mount entity components left. The brush entities still without a model are those the mount builds none for: sb_environment
+*22 *54 *55 *128 and caex_trigger *78 *85 *90 *92 (Caex code), func_precipitation izone_snow *56 and gion_ash *58 (no precipitation
+system yet), and func_rotating amoria_sky_rot *57 (no visible faces; the mount hangs the habitable_sky prop under it).
+
+Open: func_precipitation, the lights are the mount's bake (CLight / CEnvLight not linked: TurnOn/TurnOff of a named light do nothing), soundscript names are not
 resolved, triggers have no brush-exact shape where the mount builds none (trigger_physics_trap gets its box, exact for this map), geometry is
 host-only (no networking), point_tesla, env_spark, func_physbox, the 3 missing materials, sb_environment and caex_trigger (Caex code).
 Not play-tested.

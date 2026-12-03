@@ -65,7 +65,8 @@ public sealed partial class SboxGameWorld : IGameWorld
 	{
 		if ( !go.IsValid() ) return null;
 		go = Canonical( go );
-		if ( !go.IsValid() || go.Components.Get<MapInstance>() != null ) return null;
+		// a static prop of a loaded map is not an entity in Source either (MapLoader)
+		if ( !go.IsValid() || go.Components.Get<MapInstance>() != null || go.Components.Get<MapStaticProp>() != null ) return null;
 		if ( byObject.TryGetValue( go, out var e ) ) return e;
 		if ( byObject.Count >= pruneAt ) Prune();
 		int index = nextIndex++;
@@ -280,7 +281,10 @@ public sealed partial class SboxGameWorld : IGameWorld
 
 	public string GetHostName() => Networking.ServerName ?? "";
 	public string GetIPAddress() => Connection.Host?.Address ?? "loopback";
-	public string GetMap() => Networking.MapName ?? "";
+	/// <summary>The map MapLoader stood in this scene, else S&amp;box's map name.</summary>
+	public string GetMap() => LoadedMap ?? Networking.MapName ?? "";
+	/// <summary>The GMod map whose entities <see cref="MapLoader"/> loaded into this scene (game.GetMap() is the BSP's name).</summary>
+	public string LoadedMap;
 	public int MaxPlayers() => Networking.MaxPlayers;
 	public bool IsDedicated() => Application.IsDedicatedServer;
 	public string ActiveGamemode() => "sandbox";

@@ -34,7 +34,7 @@ partial class SboxEntity : IGameEntity
 	public int EntIndex { get; }
 
 	/// <summary>
-	/// Approximate GetClass(): "player" for players, "gmod_wire_gate" for gates, "prop_physics" for props,
+	/// Approximate GetClass(): the class of a map entity (MapLoader), "player" for players, "gmod_wire_gate" for gates, "prop_physics" for props,
 	/// the weapon class for weapons (see SboxGameWorld), otherwise the GameObject's name.
 	/// </summary>
 	public string ClassName
@@ -42,6 +42,7 @@ partial class SboxEntity : IGameEntity
 		get
 		{
 			if ( !IsValid ) return "";
+			if ( Get<MapEntity>() is { } map ) return map.ClassName;
 			if ( Get<Player>() != null ) return "player";
 			if ( Get<GateEntity>() != null ) return "gmod_wire_gate";
 			if ( Get<DeviceEntity>() is { } dev ) return dev.ClassKey;
@@ -252,10 +253,12 @@ partial class SboxEntity : IGameEntity
 	/// <summary>Approximate: the wire clock when wire first saw this object, not when it was created.</summary>
 	public double GetCreationTime() => creationTime;
 	readonly double creationTime;
-	public string GetName() => IsValid ? Go.Name : "";
+	public string GetName() => !IsValid ? "" : Get<MapEntity>() is { } map ? map.Data.TargetName : Go.Name;
 
 	/// <summary>No Source keyvalues or NetworkVar editing in S&amp;box: nothing to list, nothing editable.</summary>
-	public IReadOnlyList<KeyValuePair<string, object>> GetKeyValues() => Array.Empty<KeyValuePair<string, object>>();
+	/// <summary>A map entity's datadesc keyfields (<see cref="Wire.Gmod.MapEntities.GetKeyValues"/>); none for anything else.</summary>
+	public IReadOnlyList<KeyValuePair<string, object>> GetKeyValues()
+		=> Get<MapEntity>() is { } map ? Wire.Gmod.MapEntities.GetKeyValues( map.Data ) : Array.Empty<KeyValuePair<string, object>>();
 	public bool IsEditable() => false;
 	public IReadOnlyList<KeyValuePair<string, string>> GetEditingData() => Array.Empty<KeyValuePair<string, string>>();
 	public bool SetNetworkKeyValue( string key, string value ) => false;

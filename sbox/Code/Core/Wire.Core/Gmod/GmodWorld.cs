@@ -121,6 +121,12 @@ public sealed partial class GmodWorld
 	public Entity Create( string className )
 	{
 		if ( !classes.TryGetValue( className, out var make ) ) { make = () => new Entity(); }
+		return Create( className, make );
+	}
+
+	/// <summary>An entity of the given factory (the engine's CEntityFactory of a LINK_ENTITY_TO_CLASS, Wire.Source.Util), in this world's list.</summary>
+	public Entity Create( string className, Func<Entity> make )
+	{
 		var e = make();
 		e.World = this;
 		e.ClassName = className;

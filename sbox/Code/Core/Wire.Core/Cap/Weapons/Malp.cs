@@ -837,7 +837,7 @@ public class Malp : Entity
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "malp", () => new Malp() );
+		w.Register( "malp", () => new Malp(), Malp.SpawnFunction );
 		list.Set( "CAP.Entity", new Malp().PrintName, "malp" );
 	}
 }

@@ -90,10 +90,34 @@ public sealed class CapCreatorTool : StargateBaseTool
 
 		IGameEntity? entity = null;
 		string? PrintName = null;
-		// GAP: local sent = scripted_ents.GetStored( EntityName ); if sent then entity = sent:SpawnFunction( player, tr ) ...
-		// The SpawnFunction of the class is CapSpawn's rule of the class (HitPos + lift, aim yaw, frozen where the Lua freezes).
-		if ( CapSpawn.RuleOf( EntityName ) is { } rule )
+		var gw = Wire.Cap.CapSentClasses.Load( Env.World ); // the lua/entities files are loaded at start in GMod
+		var sent = scripted_ents.GetStored( EntityName );
+		if ( sent?.SpawnFunction is { } SpawnFunction )
 		{
+			// local sent = sent.t
+			// ClassName = EntityName   (the translated SpawnFunctions name their class in ents.Create)
+
+			// ents.Create makes the engine entity at once in GMod: the stool's entity stands for the one the SpawnFunction creates, at the origin
+			// until the SpawnFunction sets its pose (ents.Create + SetPos), with the owner and the undo tracking of the tool
+			gw.StandOnCreate( EntityName, cls => Env.MakeWireEnt( cls, new Vec3( 0, 0, 0 ), new Ang( 0, 0, 0 ), "", NoSettings2 ) );
+			Entity? made;
+			try { made = SpawnFunction( gw.Wrap( (IGameEntity)player ), ToTraceRes( gw, tr ) ); }
+			finally { gw.StandOnCreate( null, null ); }
+
+			// ClassName = nil
+
+			PrintName = sent.t.TryGetValue( "PrintName", out var pn ) ? pn as string : null;
+
+			if ( made != null && made.IsValid() && made.Backing != null )
+			{
+				entity = made.Backing;
+				hook.Call( "PlayerSpawnedSENT", gw.Wrap( (IGameEntity)player ), made ); // gamemode.Call( "PlayerSpawnedSENT", player, entity ): the hooks of the addons (cap.lua RandomGateName)
+			}
+		}
+		else if ( CapSpawn.RuleOf( EntityName ) is { } rule )
+		{
+			// GAP: the ENT of this class is not translated yet (data-driven port), so its SpawnFunction is CapSpawn's rule of the class
+			// (HitPos + lift, aim yaw, frozen where the Lua freezes).
 			var aim = SourceMath.VectorAngles( player.GetAimVector() );
 			var (pos, ang) = CapSpawn.Place( rule, tr.HitPos, tr.HitNormal, aim.Y );
 			entity = Env.MakeWireEnt( EntityName, pos, ang, "", NoSettings2 );
@@ -102,7 +126,6 @@ public sealed class CapCreatorTool : StargateBaseTool
 				Env.SetPos( entity, pos );
 				if ( rule.Freeze ) entity.GetPhysicsObject()?.EnableMotion( false );
 			}
-			// PrintName = sent.PrintName   GAP: no PrintName of the stored entity
 		}
 		else
 		{
@@ -116,7 +139,7 @@ public sealed class CapCreatorTool : StargateBaseTool
 
 		if ( entity is { IsValid: true } )
 		{
-			// if ( IsValid( player ) ) then gamemode.Call( "PlayerSpawnedSENT", player, entity ) end   GAP: no gamemode hook
+			// if ( IsValid( player ) ) then gamemode.Call( "PlayerSpawnedSENT", player, entity ) end   (above for a SpawnFunction entity; GAP: the gamemode's own function is the engine's)
 
 			// undo.Create("SENT") SetPlayer AddEntity; GAP: undo.SetCustomUndoText( "Undone "..PrintName ) when PrintName; undo.Finish( "Scripted Entity ("..EntityName..")" )
 			_ = PrintName;
@@ -126,6 +149,13 @@ public sealed class CapCreatorTool : StargateBaseTool
 			// entity:SetVar( "Player", player )   GAP: no entity vars
 		}
 	}
+
+	/// <summary>The tool's trace as the TraceResult table the Lua passes on (tr of CAP_Spawn_SENT).</summary>
+	static TraceRes ToTraceRes( GmodWorld gw, TraceResult tr ) => new TraceRes
+	{
+		Hit = tr.Hit, HitWorld = tr.HitWorld, HitNonWorld = tr.HitNonWorld, StartPos = tr.StartPos, HitPos = tr.HitPos, HitNormal = tr.HitNormal,
+		Entity = gw.WrapOrNull( tr.Entity ), Fraction = tr.Fraction, Normal = tr.Normal,
+	};
 
 	/// <summary>Spawn_Vehicle(player, vname, tr) of the gamemode. GAP: the vehicle list (list.Get("Vehicles")) is not in the shim.</summary>
 	void Spawn_Vehicle( IGamePlayer player, string name, TraceResult trace ) { }

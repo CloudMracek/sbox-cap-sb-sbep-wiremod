@@ -87,6 +87,7 @@ public sealed class AsuranHost
 		foreach ( var d in devices.ToList() )
 		{
 			if ( scripted.ContainsKey( d ) || d.GameEntity is not { IsValid: true } ge ) continue;
+			if ( gw.MadeOn( ge ) is StargateAsuran made ) { scripted[d] = made; GateHost.For( world ).Adopt( d, made ); continue; } // ENT:SpawnFunction made it on this engine entity (CAP_Spawn_SENT of the spawn menu): book it, do not stand a second one
 			var ply = d.Ply is { } p ? gw.Wrap( (IGameEntity)p ) : null;
 			// ENT:SpawnFunction from the trace on, on the engine entity the device stands on
 			var e = StargateAsuran.SpawnFunctionAt( ge.GetPos(), ge.GetAngles(), ply, ge );

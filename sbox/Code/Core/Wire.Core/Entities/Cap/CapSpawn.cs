@@ -9,6 +9,8 @@ namespace Wire.Entities;
 /// How a class's ENT:SpawnFunction places the entity (lua/entities/*): the position is HitPos + Lift + HitNormal * NormalLift,
 /// the angle is the player's aim yaw plus YawAdd (pitch Pitch, roll 0) or no angle at all (YawAdd null: the entity keeps angle zero).
 /// Freeze is the physics object's EnableMotion(false).
+/// GAP: cap_creator runs the translated ENT:SpawnFunction of a class (scripted_ents.GetStored); this table only stands in for the classes whose
+/// entity file is not translated yet.
 /// </summary>
 public readonly record struct CapSpawnRule( double Lift = 0, double NormalLift = 0, double? YawAdd = 180, double Pitch = 0, bool Freeze = false, Vec3 Back = default );
 

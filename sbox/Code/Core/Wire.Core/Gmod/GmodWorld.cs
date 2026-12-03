@@ -112,6 +112,27 @@ public sealed partial class GmodWorld
 	/// <summary>scripted_ents.Register: the class an <c>ents.Create(class)</c> makes.</summary>
 	public void Register( string className, Func<Entity> factory ) => classes[className] = factory;
 
+	/// <summary>scripted_ents.Register of an ENT that defines ENT:SpawnFunction: scripted_ents.GetStored(class).t:SpawnFunction is that function.</summary>
+	public void Register( string className, Func<Entity> factory, Func<Entity, TraceRes, Entity?> spawnFunction )
+	{
+		classes[className] = factory;
+		if ( !StoredEnts.TryGetValue( className, out var t ) ) StoredEnts[className] = t = new ScriptedEntClass();
+		t.SpawnFunction = spawnFunction;
+	}
+
+	(string Class, Func<string, IGameEntity?> Stand)? standOnCreate;
+	readonly HashSet<IGameEntity> madeBacked = new();
+
+	/// <summary>
+	/// ents.Create in GMod makes the engine entity at once. A scripted entity of the shim has none, so a caller that needs it (the spawn menu running
+	/// ENT:SpawnFunction) names the class here: the next ents.Create of that class gets the engine entity <paramref name="stand"/> makes, before the
+	/// SpawnFunction sets its pose and spawns it. Null clears it.
+	/// </summary>
+	public void StandOnCreate( string? className, Func<string, IGameEntity?>? stand ) => standOnCreate = className != null && stand != null ? (className, stand) : null;
+
+	/// <summary>The scripted entity ents.Create made on this engine entity through <see cref="StandOnCreate"/>; the host books it instead of attaching a second one.</summary>
+	public Entity? MadeOn( IGameEntity ge ) => madeBacked.Contains( ge ) && wrapped.TryGetValue( ge, out var e ) && e.Backing == ge ? e : null;
+
 	/// <summary>Whether scripted_ents.Register knows the class (the client classes are registered as "&lt;class&gt;#cl").</summary>
 	public bool HasClass( string className ) => classes.ContainsKey( className );
 
@@ -132,6 +153,16 @@ public sealed partial class GmodWorld
 		e.ClassName = className;
 		e.Index = nextIndex++;
 		all.Add( e );
+		if ( standOnCreate is { } s && s.Class == className )
+		{
+			standOnCreate = null;
+			if ( s.Stand( className ) is { } ge )
+			{
+				e.Backing = ge;
+				wrapped[ge] = e;
+				madeBacked.Add( ge );
+			}
+		}
 		return e;
 	}
 

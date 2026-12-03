@@ -20,7 +20,7 @@ public static class Sg1Classes
 		wire.Globals[Key] = true;
 		w.Enter();
 		list.Set( "CAP.Entity", new StargateSg1().PrintName, "stargate_sg1" );
-		w.Register( "stargate_sg1", () => new StargateSg1() );
+		w.Register( "stargate_sg1", () => new StargateSg1(), StargateSg1.SpawnFunction );
 		w.Register( "stargate_sg1#cl", () => new StargateSg1Cl() );
 		return w;
 	}

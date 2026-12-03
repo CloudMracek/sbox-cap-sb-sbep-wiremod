@@ -20,7 +20,7 @@ public static class TollanClasses
 		wire.Globals[Key] = true;
 		w.Enter();
 		list.Set( "CAP.Entity", new StargateTollan().PrintName, "stargate_tollan" );
-		w.Register( "stargate_tollan", () => new StargateTollan() );
+		w.Register( "stargate_tollan", () => new StargateTollan(), StargateTollan.SpawnFunction );
 		w.Register( "stargate_tollan#cl", () => new StargateTollanCl() );
 		return w;
 	}

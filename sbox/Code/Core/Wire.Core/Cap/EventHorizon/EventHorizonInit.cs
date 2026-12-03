@@ -179,7 +179,7 @@ public partial class EventHorizonEntity
 	/// <summary>Registers event_horizon and its client class "event_horizon#cl" (the hooks of the modules and the cl_init.lua).</summary>
 	public static void Register( GmodWorld w )
 	{
-		w.Register( "event_horizon", () => new EventHorizonEntity() );
+		w.Register( "event_horizon", () => new EventHorizonEntity(), EventHorizonEntity.SpawnFunction );
 		w.Register( "event_horizon#cl", () => new EventHorizonCl() );
 		EventHorizonBullets.Register();
 		EventHorizonCollision.Register();

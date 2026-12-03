@@ -20,7 +20,7 @@ public static class MovieClasses
 		wire.Globals[Key] = true;
 		w.Enter();
 		list.Set( "CAP.Entity", new StargateMovie().PrintName, "stargate_movie" );
-		w.Register( "stargate_movie", () => new StargateMovie() );
+		w.Register( "stargate_movie", () => new StargateMovie(), StargateMovie.SpawnFunction );
 		w.Register( "stargate_movie#cl", () => new StargateMovieCl() );
 		return w;
 	}

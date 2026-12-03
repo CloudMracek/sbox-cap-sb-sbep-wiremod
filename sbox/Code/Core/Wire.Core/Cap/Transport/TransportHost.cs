@@ -151,7 +151,12 @@ public sealed class TransportHost
 			if ( d.GameEntity is not { IsValid: true } e ) continue;
 			if ( d.Kind == CapKind.AtlTransporter )
 			{
-				if ( !atl.TryGetValue( d, out var a ) )
+				if ( !atl.TryGetValue( d, out var a ) && Gm.MadeOn( e ) is AtlantisTransporter madeA )
+				{
+					atl[d] = a = madeA; owners[a] = d; // ENT:SpawnFunction made it on this engine entity (CAP_Spawn_SENT of the spawn menu): book it, do not stand a second one
+					synced[d] = (a.TName, a.TGroup, a.TPrivate, a.TLocal);
+				}
+				if ( a == null )
 				{
 					a = Gm.Attach<AtlantisTransporter>( "atlantis_transporter", e );
 					atl[d] = a; owners[a] = d;
@@ -168,7 +173,8 @@ public sealed class TransportHost
 			}
 			else if ( d.ClassName == "transporter" )
 			{
-				if ( !asgard.TryGetValue( d, out var t ) )
+				if ( !asgard.TryGetValue( d, out var t ) && Gm.MadeOn( e ) is Transporter madeT ) { asgard[d] = t = madeT; owners[t] = d; } // ENT:SpawnFunction made it on this engine entity (CAP_Spawn_SENT of the spawn menu): book it, do not stand a second one
+				if ( t == null )
 				{
 					t = Gm.Attach<Transporter>( "transporter", e );
 					asgard[d] = t; owners[t] = d;

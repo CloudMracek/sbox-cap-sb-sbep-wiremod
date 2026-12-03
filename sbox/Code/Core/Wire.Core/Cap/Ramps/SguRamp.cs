@@ -125,7 +125,7 @@ public class SguRamp : Entity
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "sgu_ramp", () => new SguRamp() );
+		w.Register( "sgu_ramp", () => new SguRamp(), SguRamp.SpawnFunction );
 		language.Add( "sgu_ramp", SGLanguage.GetMessage( "ramp_kill" ) );
 	}
 }

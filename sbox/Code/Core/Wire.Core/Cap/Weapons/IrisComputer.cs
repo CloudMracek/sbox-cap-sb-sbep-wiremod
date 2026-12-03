@@ -599,7 +599,7 @@ public class IrisComputer : Entity
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "iris_computer", () => new IrisComputer() );
+		w.Register( "iris_computer", () => new IrisComputer(), IrisComputer.SpawnFunction );
 		list.Set( "CAP.Entity", new IrisComputer().PrintName, "iris_computer" );
 		duplicator.RegisterEntityModifier( "StarGateIrisCompInfo", ( ply, ent, data ) => { } );
 		util.AddNetworkString( "gdopc_sendinfo" );

@@ -26,15 +26,15 @@ public static class DhdClasses
 		list.Set( "CAP.Entity", new DhdCity().PrintName, "dhd_city" );
 		list.Set( "CAP.Entity", new DhdConcept().PrintName, "dhd_concept" );
 		list.Set( "CAP.Entity", new DhdInfinity().PrintName, "dhd_infinity" );
-		w.Register( "dhd_sg1", () => new DhdSg1() );
+		w.Register( "dhd_sg1", () => new DhdSg1(), DhdSg1.SpawnFunction );
 		w.Register( "dhd_sg1#cl", () => new DhdSg1Cl() );
-		w.Register( "dhd_atlantis", () => new DhdAtlantis() );
+		w.Register( "dhd_atlantis", () => new DhdAtlantis(), DhdAtlantis.SpawnFunction );
 		w.Register( "dhd_atlantis#cl", () => new DhdAtlantisCl() );
-		w.Register( "dhd_city", () => new DhdCity() );
+		w.Register( "dhd_city", () => new DhdCity(), DhdCity.SpawnFunction );
 		w.Register( "dhd_city#cl", () => new DhdCityCl() );
-		w.Register( "dhd_concept", () => new DhdConcept() );
+		w.Register( "dhd_concept", () => new DhdConcept(), DhdConcept.SpawnFunction );
 		w.Register( "dhd_concept#cl", () => new DhdConceptCl() );
-		w.Register( "dhd_infinity", () => new DhdInfinity() );
+		w.Register( "dhd_infinity", () => new DhdInfinity(), DhdInfinity.SpawnFunction );
 		w.Register( "dhd_infinity#cl", () => new DhdInfinityCl() );
 		return w;
 	}

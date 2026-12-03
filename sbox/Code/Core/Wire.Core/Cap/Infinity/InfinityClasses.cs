@@ -21,7 +21,7 @@ public static class InfinityClasses
 		w.Enter();
 		StargateInfinity.RegisterEventHorizon();
 		list.Set( "CAP.Entity", new StargateInfinity().PrintName, "stargate_infinity" );
-		w.Register( "stargate_infinity", () => new StargateInfinity() );
+		w.Register( "stargate_infinity", () => new StargateInfinity(), StargateInfinity.SpawnFunction );
 		w.Register( "stargate_infinity#cl", () => new StargateInfinityCl() );
 		return w;
 	}

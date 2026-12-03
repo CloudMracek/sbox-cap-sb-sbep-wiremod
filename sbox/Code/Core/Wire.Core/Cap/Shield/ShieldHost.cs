@@ -90,6 +90,7 @@ public sealed class ShieldHost
 		gmod.Enter();
 		if ( ents.TryGetValue( d, out var e ) ) return e.IsValid() ? e : null;
 		if ( !d.IsValid || d.GameEntity is not { IsValid: true } g ) return null;
+		if ( gmod.MadeOn( g ) is { } made ) { ents[d] = made; owners[made] = d; return made; } // ENT:SpawnFunction made it on this engine entity (CAP_Spawn_SENT of the spawn menu): book it, do not stand a second one
 		e = d.ClassName switch
 		{
 			"shield_generator" => gmod.Attach<ShieldGenerator>( "shield_generator", g ),

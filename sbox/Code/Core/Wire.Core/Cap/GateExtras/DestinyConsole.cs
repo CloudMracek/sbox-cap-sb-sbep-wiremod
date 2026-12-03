@@ -638,7 +638,7 @@ public class DestinyConsoleEntity : Entity
 	/// <summary>The file body at load: scripted_ents.Register of "destiny_console" and net.Receive.</summary>
 	public static void Register( GmodWorld w )
 	{
-		w.Register( "destiny_console", () => new DestinyConsoleEntity() );
+		w.Register( "destiny_console", () => new DestinyConsoleEntity(), DestinyConsoleEntity.SpawnFunction );
 		net.Receive( "destiny_console", Receive );
 	}
 }

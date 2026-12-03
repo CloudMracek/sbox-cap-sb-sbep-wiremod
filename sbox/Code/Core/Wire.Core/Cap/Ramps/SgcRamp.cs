@@ -212,7 +212,7 @@ public class SgcRamp : Entity
 	public static void Register( GmodWorld w )
 	{
 		w.Enter();
-		w.Register( "sgc_ramp", () => new SgcRamp() );
+		w.Register( "sgc_ramp", () => new SgcRamp(), SgcRamp.SpawnFunction );
 		w.Register( "sgc_ramp#cl", () => new SgcRampCl() );
 		language.Add( "ramp", SGLanguage.GetMessage( "ramp_kill" ) );
 		language.Add( "sgc_ramp", SGLanguage.GetMessage( "ramp_kill" ) );

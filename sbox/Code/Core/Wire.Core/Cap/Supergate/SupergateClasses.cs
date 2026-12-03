@@ -20,7 +20,7 @@ public static class SupergateClasses
 		wire.Globals[Key] = true;
 		w.Enter();
 		list.Set( "CAP.Entity", new StargateSupergate().PrintName, "stargate_supergate" );
-		w.Register( "stargate_supergate", () => new StargateSupergate() );
+		w.Register( "stargate_supergate", () => new StargateSupergate(), StargateSupergate.SpawnFunction );
 		w.Register( "stargate_supergate#cl", () => new StargateSupergateCl() );
 		return w;
 	}

@@ -22,7 +22,7 @@ public static class AsuranClasses
 		ShieldHost.For( wire ); // the shield entity the satellite spawns
 		w.Enter();
 		list.Set( "CAP.Entity", new StargateAsuran().PrintName, "stargate_asuran" );
-		w.Register( "stargate_asuran", () => new StargateAsuran() );
+		w.Register( "stargate_asuran", () => new StargateAsuran(), StargateAsuran.SpawnFunction );
 		return w;
 	}
 }

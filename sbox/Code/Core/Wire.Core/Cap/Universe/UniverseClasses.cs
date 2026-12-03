@@ -21,9 +21,9 @@ public static class UniverseClasses
 		StargateUniverse.RegisterEventHorizon();
 		list.Set( "CAP.Entity", new StargateUniverse().PrintName, "stargate_universe" );
 		list.Set( "CAP.Entity", new DhdUniverse().PrintName, "dhd_universe" );
-		w.Register( "stargate_universe", () => new StargateUniverse() );
+		w.Register( "stargate_universe", () => new StargateUniverse(), StargateUniverse.SpawnFunction );
 		w.Register( "stargate_universe#cl", () => new StargateUniverseCl() );
-		w.Register( "dhd_universe", () => new DhdUniverse() );
+		w.Register( "dhd_universe", () => new DhdUniverse(), DhdUniverse.SpawnFunction );
 		w.Register( "dhd_universe#cl", () => new DhdUniverseCl() );
 		return w;
 	}

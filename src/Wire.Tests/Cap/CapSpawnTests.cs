@@ -67,4 +67,12 @@ public class CapSpawnTests
 		Assert.Equal( "models/props_lab/tpplug.mdl", CapCatalog.ModelOf( "gmod_wire_fx_emitter" ) );
 		Assert.Equal( "", CapCatalog.ModelOf( "no_such_class" ) );
 	}
+
+	[Fact]
+	public void ModelOfDoesNotRunTheRemoveOfAClassItOnlyLooksAt()
+	{
+		// base_sb_star1 ENT:Remove: table.remove(TrueSun, self:GetPos()) is a Lua argument error; reading the model must not call it
+		Assert.Equal( "", CapCatalog.ModelOf( "base_sb_star1" ) );
+		Assert.Equal( "", CapCatalog.ModelOf( "base_sb_star2" ) );
+	}
 }

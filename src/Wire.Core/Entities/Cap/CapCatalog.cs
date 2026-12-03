@@ -67,8 +67,9 @@ public static class CapCatalog
 		if ( e != null ) return e.Model;
 		if ( !EntityRegistry.Has( cls ) ) return "";
 		var dev = EntityRegistry.Create( new WireWorld(), cls );
-		var model = dev is CapEntityDevice { Model.Length: > 0 } d ? d.Model : InitModels.GetValueOrDefault( cls, "" );
-		dev?.Remove();
+		if ( dev is not CapEntityDevice d ) return InitModels.GetValueOrDefault( cls, "" ); // the probe of another device is dropped with its world: its Remove is the ENT:Remove of the Lua (base_sb_star: a Lua error)
+		var model = d.Model.Length > 0 ? d.Model : InitModels.GetValueOrDefault( cls, "" );
+		d.Remove();
 		return model;
 	}
 

@@ -38,14 +38,24 @@ public sealed class ConVar
 /// <summary>timer.* of GMod (names, creation order and semantics of <see cref="WireTimers"/>).</summary>
 public static partial class timer
 {
-	public static void Simple( double delay, Action fn ) => GmodWorld.Current.Wire.Timers.Simple( delay, fn );
-	public static void Create( string name, double delay, double reps, Action fn ) => GmodWorld.Current.Wire.Timers.Create( name, delay, reps, fn );
+	/// <summary>
+	/// A timer callback runs in the WireWorld's timer pass, where <see cref="GmodWorld.Current"/> is whatever world entered last (any other world on the
+	/// thread: a throwaway world of the catalog, another scene). CurTime() / timer.* / ents.* inside the callback then read the wrong world (the
+	/// ring_base ReadyChecks saw a later clock, so WaitTime had run out and the rings went straight back). The callback re-enters the world it was set in.
+	/// </summary>
+	static Action InWorld( Action fn )
+	{
+		var gw = GmodWorld.Current;
+		return () => { gw.Enter(); fn(); };
+	}
+	public static void Simple( double delay, Action fn ) => GmodWorld.Current.Wire.Timers.Simple( delay, InWorld( fn ) );
+	public static void Create( string name, double delay, double reps, Action fn ) => GmodWorld.Current.Wire.Timers.Create( name, delay, reps, InWorld( fn ) );
 	public static bool Exists( string name ) => GmodWorld.Current.Wire.Timers.Exists( name );
 	public static void Destroy( string name ) => GmodWorld.Current.Wire.Timers.Remove( name );
 	public static void Remove( string name ) => Destroy( name );
 	/// <summary>timer.Stop(name): the timer does not run until timer.Start. GAP: WireTimers pauses it; the reset of its repetitions is not modelled.</summary>
 	public static bool Stop( string name ) => GmodWorld.Current.Wire.Timers.Pause( name );
-	public static bool Adjust( string name, double delay, double? reps = null, Action? fn = null ) => GmodWorld.Current.Wire.Timers.Adjust( name, delay, reps, fn );
+	public static bool Adjust( string name, double delay, double? reps = null, Action? fn = null ) => GmodWorld.Current.Wire.Timers.Adjust( name, delay, reps, fn == null ? null : InWorld( fn ) );
 }
 
 /// <summary>ents.* of GMod.</summary>

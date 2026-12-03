@@ -1,61 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" role="img" aria-labelledby="t">
-<title id="t">Translation progress: Lua lines translated 1:1 into C#</title>
-<style>text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#e6edf3}.m{fill:#8b949e}.s{font-size:13px}.n{font-size:15px;font-weight:600}.big{font-size:44px;font-weight:700}</style>
-<rect width="800" height="560" rx="14" fill="#0d1117"/>
-<text x="40" y="50" class="n" style="font-size:20px">GMod to S&amp;box: translation progress</text>
-<text x="40" y="72" class="s m">Lua lines translated 1:1 into C#, of all Lua lines in the original addons</text>
-<text x="40" y="135" class="big">35.8%</text>
-<text x="210" y="115" class="n">Overall, translated 1:1</text>
-<text x="210" y="135" class="s m">87.9% implemented (1:1 plus by reading)</text>
-<text x="210" y="153" class="s m">116,068 of 323,976 Lua lines, 557 of 1,291 files translated 1:1</text>
-<rect x="40" y="170" width="720" height="22" rx="11.0" fill="#30363d"/>
-<clipPath id="c170"><rect x="40" y="170" width="720" height="22" rx="11.0"/></clipPath>
-<g clip-path="url(#c170)">
-<rect x="40" y="170" width="632.5" height="22" fill="#2d6a3e"/>
-<rect x="40" y="170" width="257.9" height="22" fill="#3fb950"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="770" viewBox="0 0 800 770" role="img" aria-labelledby="t">
+<title id="t">Port status: measured counts, not play-tested</title>
+<style>text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#e6edf3}.m{fill:#8b949e}.s{font-size:13px}.n{font-size:15px;font-weight:600}.w{fill:#f0883e}</style>
+<rect width="800" height="770" rx="14" fill="#0d1117"/>
+<text x="40" y="50" class="n" style="font-size:20px">GMod to S&amp;box: port status, measured counts only</text>
+<text x="40" y="76" class="n w">Not play-tested. No behaviour has been verified in an S&amp;box play session.</text>
+<text x="40" y="98" class="s m">Unit tests: 5,902 passing (dotnet test, src/Wire.Tests). They test the C# against the Lua as read, not the game.</text>
+<text x="40" y="118" class="s m">Editor spawn smoke (docs/smoke-classified.md): 225 FAIL rows = 203 by design (Lua sets no model or hides it),</text>
+<text x="40" y="136" class="s m">7 models missing or not deployed, 15 port bugs. Smoke checks spawn, model and console, not behaviour.</text>
+<text x="40" y="172" class="s m">Lua lines of each addon by status (files in brackets). The status is a document claim with the source named below each bar.</text>
+<text x="40" y="205" class="n">CAP</text>
+<text x="760" y="205" class="s m" text-anchor="end">146,776 Lua lines, 609 files</text>
+<rect x="40" y="215" width="720" height="12" rx="6.0" fill="#30363d"/>
+<clipPath id="c215"><rect x="40" y="215" width="720" height="12" rx="6.0"/></clipPath>
+<g clip-path="url(#c215)">
+<rect x="40" y="215" width="720.0" height="12" fill="#2d6a3e"/>
+<rect x="40" y="215" width="457.0" height="12" fill="#3fb950"/>
 </g>
-<text x="40" y="225" class="n">CAP</text>
-<text x="760" y="225" class="n" text-anchor="end">49.5% 1:1<tspan class="m" font-weight="400" dx="8">90.6% implemented</tspan></text>
-<rect x="40" y="235" width="720" height="12" rx="6.0" fill="#30363d"/>
-<clipPath id="c235"><rect x="40" y="235" width="720" height="12" rx="6.0"/></clipPath>
-<g clip-path="url(#c235)">
-<rect x="40" y="235" width="652.1" height="12" fill="#2d6a3e"/>
-<rect x="40" y="235" width="356.0" height="12" fill="#3fb950"/>
+<text x="40" y="247" class="s">marked 1:1 93,152 (411)<tspan class="m" dx="10">partial / by reading 53,624 (198)</tspan><tspan class="m" dx="10">missing 0 (0)</tspan></text>
+<text x="40" y="265" class="s m">docs/cap-line-ledger.md: name check (file cited, every function name present), not a body comparison</text>
+<text x="40" y="295" class="n">Spacebuild</text>
+<text x="760" y="295" class="s m" text-anchor="end">28,873 Lua lines, 186 files</text>
+<rect x="40" y="305" width="720" height="12" rx="6.0" fill="#30363d"/>
+<clipPath id="c305"><rect x="40" y="305" width="720" height="12" rx="6.0"/></clipPath>
+<g clip-path="url(#c305)">
+<rect x="40" y="305" width="720.0" height="12" fill="#2d6a3e"/>
+<rect x="40" y="305" width="720.0" height="12" fill="#3fb950"/>
 </g>
-<text x="40" y="267" class="s m">1:1 72,582 lines / 323 files, by reading 60,353 / 225, missing 13,841 / 61</text>
-<text x="40" y="287" class="n">Spacebuild</text>
-<text x="760" y="287" class="n" text-anchor="end">100.0% 1:1<tspan class="m" font-weight="400" dx="8">100.0% implemented</tspan></text>
-<rect x="40" y="297" width="720" height="12" rx="6.0" fill="#30363d"/>
-<clipPath id="c297"><rect x="40" y="297" width="720" height="12" rx="6.0"/></clipPath>
-<g clip-path="url(#c297)">
-<rect x="40" y="297" width="720.0" height="12" fill="#2d6a3e"/>
-<rect x="40" y="297" width="720.0" height="12" fill="#3fb950"/>
+<text x="40" y="337" class="s">marked 1:1 28,873 (186)<tspan class="m" dx="10">partial / by reading 0 (0)</tspan><tspan class="m" dx="10">missing 0 (0)</tspan></text>
+<text x="40" y="355" class="s m">docs/spacebuild-parity.md status column, audited by script in docs/audit-spacebuild-sbep.md</text>
+<text x="40" y="385" class="n">SBEP</text>
+<text x="760" y="385" class="s m" text-anchor="end">12,366 Lua lines, 44 files</text>
+<rect x="40" y="395" width="720" height="12" rx="6.0" fill="#30363d"/>
+<clipPath id="c395"><rect x="40" y="395" width="720" height="12" rx="6.0"/></clipPath>
+<g clip-path="url(#c395)">
+<rect x="40" y="395" width="720.0" height="12" fill="#2d6a3e"/>
+<rect x="40" y="395" width="720.0" height="12" fill="#3fb950"/>
 </g>
-<text x="40" y="329" class="s m">1:1 28,873 lines / 186 files, by reading 0 / 0, missing 0 / 0</text>
-<text x="40" y="349" class="n">SBEP</text>
-<text x="760" y="349" class="n" text-anchor="end">100.0% 1:1<tspan class="m" font-weight="400" dx="8">100.0% implemented</tspan></text>
-<rect x="40" y="359" width="720" height="12" rx="6.0" fill="#30363d"/>
-<clipPath id="c359"><rect x="40" y="359" width="720" height="12" rx="6.0"/></clipPath>
-<g clip-path="url(#c359)">
-<rect x="40" y="359" width="720.0" height="12" fill="#2d6a3e"/>
-<rect x="40" y="359" width="720.0" height="12" fill="#3fb950"/>
+<text x="40" y="427" class="s">marked 1:1 12,366 (44)<tspan class="m" dx="10">partial / by reading 0 (0)</tspan><tspan class="m" dx="10">missing 0 (0)</tspan></text>
+<text x="40" y="445" class="s m">docs/sbep-parity.md status column, audited by script in docs/audit-spacebuild-sbep.md</text>
+<text x="40" y="475" class="n">Wiremod</text>
+<text x="760" y="475" class="s m" text-anchor="end">135,961 Lua lines, 452 files</text>
+<rect x="40" y="485" width="720" height="12" rx="6.0" fill="#30363d"/>
+<clipPath id="c485"><rect x="40" y="485" width="720" height="12" rx="6.0"/></clipPath>
+<g clip-path="url(#c485)">
+<rect x="40" y="485" width="593.2" height="12" fill="#2d6a3e"/>
+<rect x="40" y="485" width="32.4" height="12" fill="#3fb950"/>
 </g>
-<text x="40" y="391" class="s m">1:1 12,366 lines / 44 files, by reading 0 / 0, missing 0 / 0</text>
-<text x="40" y="411" class="n">Wiremod</text>
-<text x="760" y="411" class="n" text-anchor="end">1.7% 1:1<tspan class="m" font-weight="400" dx="8">81.2% implemented</tspan></text>
-<rect x="40" y="421" width="720" height="12" rx="6.0" fill="#30363d"/>
-<clipPath id="c421"><rect x="40" y="421" width="720" height="12" rx="6.0"/></clipPath>
-<g clip-path="url(#c421)">
-<rect x="40" y="421" width="584.9" height="12" fill="#2d6a3e"/>
-<rect x="40" y="421" width="11.9" height="12" fill="#3fb950"/>
-</g>
-<text x="40" y="453" class="s m">1:1 2,247 lines / 4 files, by reading 108,205 / 393, missing 25,509 / 55</text>
-<rect x="40" y="482" width="12" height="12" rx="2" fill="#3fb950"/>
-<text x="58" y="492" class="s m">translated 1:1 from the Lua</text>
-<rect x="270" y="482" width="12" height="12" rx="2" fill="#2d6a3e"/>
-<text x="288" y="492" class="s m">implemented by reading, or partly translated</text>
-<rect x="560" y="482" width="12" height="12" rx="2" fill="#30363d"/>
-<text x="578" y="492" class="s m">missing, not started</text>
-<text x="40" y="518" class="s m">Metric: Lua lines of the original addons (files in the second figure). The by-reading part works in tests but is not a 1:1 translation.</text>
-<text x="40" y="536" class="s m">Empty and comment-only files are excluded. Not play-tested. Generated 2026-12-02 by tools/progress-image.py.</text>
+<text x="40" y="517" class="s">marked 1:1 6,119 (20)<tspan class="m" dx="10">partial / by reading 105,896 (379)</tspan><tspan class="m" dx="10">missing 23,946 (53)</tspan></text>
+<text x="40" y="535" class="s m">docs/wiremod-parity.md status column</text>
+<rect x="40" y="559" width="12" height="12" rx="2" fill="#3fb950"/>
+<text x="58" y="569" class="s m">marked 1:1</text>
+<rect x="170" y="559" width="12" height="12" rx="2" fill="#2d6a3e"/>
+<text x="188" y="569" class="s m">partial, uncited or written by reading</text>
+<rect x="470" y="559" width="12" height="12" rx="2" fill="#30363d"/>
+<text x="488" y="569" class="s m">missing</text>
+<text x="40" y="603" class="n">Known missing</text>
+<text x="40" y="625" class="s m">- CAP content-pack models (madman07, zup, micropro, markjaw): 10 paths, not on disk (tools/smoke/cap-missing-models.txt)</text>
+<text x="40" y="643" class="s m">- Ring platform up/down animation sequences: rings are static models (docs/cap-stargate-parity.md)</text>
+<text x="40" y="661" class="s m">- 45 CAP classes run only as simplified data shells, no translated Lua entity (src/Wire.Core/Entities/Cap/CapEntities.cs)</text>
+<text x="40" y="679" class="s m">- sg_vehicle_daedalus: Box3D assert det &gt;= 0 on the converted physics hull (docs/smoke-classified.md)</text>
+<text x="40" y="697" class="s m">- Converted HL2/GMod models in AssetManifest but not deployed to the content addon (docs/smoke-classified.md, bucket b)</text>
+<text x="40" y="752" class="s m">Generated 2026-12-03 by tools/progress-image.py. Details in README.md and docs/.</text>
 </svg>

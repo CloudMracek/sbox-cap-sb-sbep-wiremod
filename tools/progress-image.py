@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Translation progress image: writes docs/progress.svg.
+"""Port status image: writes docs/progress.svg. Measured counts only, no percent-complete figure.
 
-Usage: python3 -I tools/progress-image.py [--date YYYY-MM-DD]
+Usage: python3 -I tools/progress-image.py --tests N [--date YYYY-MM-DD]
+  N is the passed count of the last `dotnet test` run in src/Wire.Tests.
 
-Metric: Lua files and Lua lines of the original addons, in three classes:
-  translated 1:1   whole translation of the Lua file (headline percent)
-  by reading       C# exists but was written from reading the Lua, or is only partly translated
+Shows: not play-tested, the test count, the smoke FAIL buckets of docs/smoke-classified.md, and per addon the
+Lua files and lines in three classes as the docs record them:
+  marked 1:1       CAP: ledger "whole" (a name check, not a body comparison); others: parity doc status "translated"
+  partial          CAP: ledger partial + uncited; others: written by reading or partly translated
   missing          nothing yet
-Files marked n/a (empty or comment only) are left out of the denominator.
+Files marked n/a (empty or comment only) are left out. The "Known missing" list at the bottom is kept by hand.
 
 Inputs:
   CAP        docs/cap-line-ledger.md   summary table: whole = 1:1; partial + uncited = by reading; missing
@@ -68,34 +70,48 @@ def cap_ledger(path):
     return list(rows["whole"]), read, list(rows["missing"])
 
 
+def smoke_counts(path):
+    """Bucket table of docs/smoke-classified.md: {'a': total, 'b': ..., 'c': ..., 'all': ...}."""
+    out = {}
+    for line in open(path, encoding="utf-8"):
+        c = cells(line) if line.startswith("|") else []
+        if len(c) == 6 and c[0] in ("a", "b", "c", "all"):
+            out[c[0]] = int(c[5])
+    if set(out) != {"a", "b", "c", "all"}:
+        raise SystemExit(f"{path}: bucket table not found")
+    return out
+
+
 def main():
     date = datetime.date.today().isoformat()
     if "--date" in sys.argv:
         date = sys.argv[sys.argv.index("--date") + 1]
+    if "--tests" not in sys.argv:
+        raise SystemExit("usage: progress-image.py --tests N [--date YYYY-MM-DD]  (N = passed count of the last dotnet test run)")
+    tests = int(sys.argv[sys.argv.index("--tests") + 1])
     d = lambda n: os.path.join(ROOT, "docs", n)
     addons = [
-        ("CAP", cap_ledger(d("cap-line-ledger.md")), ["cap"]),
-        ("Spacebuild", parity_table(d("spacebuild-parity.md")), ["spacebuild"]),
-        ("SBEP", parity_table(d("sbep-parity.md")), ["sbep"]),
-        ("Wiremod", parity_table(d("wiremod-parity.md")), ["wire"]),
+        ("CAP", cap_ledger(d("cap-line-ledger.md")), "docs/cap-line-ledger.md: name check (file cited, every function name present), not a body comparison"),
+        ("Spacebuild", parity_table(d("spacebuild-parity.md")), "docs/spacebuild-parity.md status column, audited by script in docs/audit-spacebuild-sbep.md"),
+        ("SBEP", parity_table(d("sbep-parity.md")), "docs/sbep-parity.md status column, audited by script in docs/audit-spacebuild-sbep.md"),
+        ("Wiremod", parity_table(d("wiremod-parity.md")), "docs/wiremod-parity.md status column"),
     ]
-    sums = lambda cls, i: sum(a[1][cls][i] for a in addons)
-    all_done = [sums(0, i) for i in (0, 1)]
-    all_read = [sums(1, i) for i in (0, 1)]
-    all_total = [sum(sums(c, i) for c in (0, 1, 2)) for i in (0, 1)]
-    pct = lambda done, total: 100.0 * done / total if total else 0.0
+    smoke = smoke_counts(d("smoke-classified.md"))
 
-    W, H = 800, 560
+    W, H = 800, 770
     x0, bw = 40, 720
     out = []
     a = out.append
     a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t">')
-    a('<title id="t">Translation progress: Lua lines translated 1:1 into C#</title>')
+    a('<title id="t">Port status: measured counts, not play-tested</title>')
     a('<style>text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#e6edf3}'
-      '.m{fill:#8b949e}.s{font-size:13px}.n{font-size:15px;font-weight:600}.big{font-size:44px;font-weight:700}</style>')
+      '.m{fill:#8b949e}.s{font-size:13px}.n{font-size:15px;font-weight:600}.w{fill:#f0883e}</style>')
     a(f'<rect width="{W}" height="{H}" rx="14" fill="#0d1117"/>')
-    a(f'<text x="{x0}" y="50" class="n" style="font-size:20px">GMod to S&amp;box: translation progress</text>')
-    a(f'<text x="{x0}" y="72" class="s m">Lua lines translated 1:1 into C#, of all Lua lines in the original addons</text>')
+    a(f'<text x="{x0}" y="50" class="n" style="font-size:20px">GMod to S&amp;box: port status, measured counts only</text>')
+    a(f'<text x="{x0}" y="76" class="n w">Not play-tested. No behaviour has been verified in an S&amp;box play session.</text>')
+    a(f'<text x="{x0}" y="98" class="s m">Unit tests: {tests:,} passing (dotnet test, src/Wire.Tests). They test the C# against the Lua as read, not the game.</text>')
+    a(f'<text x="{x0}" y="118" class="s m">Editor spawn smoke (docs/smoke-classified.md): {smoke["all"]} FAIL rows = {smoke["a"]} by design (Lua sets no model or hides it),</text>')
+    a(f'<text x="{x0}" y="136" class="s m">{smoke["b"]} models missing or not deployed, {smoke["c"]} port bugs. Smoke checks spawn, model and console, not behaviour.</text>')
 
     def bar(y, h, done, read, total):
         a(f'<rect x="{x0}" y="{y}" width="{bw}" height="{h}" rx="{h/2}" fill="#30363d"/>')
@@ -107,44 +123,47 @@ def main():
         a(f'<rect x="{x0}" y="{y}" width="{wd:.1f}" height="{h}" fill="{SOLID}"/>')
         a('</g>')
 
-    def figures(done, read, total):
-        d, r = pct(done[1], total[1]), pct(read[1], total[1])
-        return d, d + r
-
     SOLID, LIGHT = "#3fb950", "#2d6a3e"
-    d, impl = figures(all_done, all_read, all_total)
-    a(f'<text x="{x0}" y="135" class="big">{d:.1f}%</text>')
-    a(f'<text x="{x0+170}" y="115" class="n">Overall, translated 1:1</text>')
-    a(f'<text x="{x0+170}" y="135" class="s m">{impl:.1f}% implemented (1:1 plus by reading)</text>')
-    a(f'<text x="{x0+170}" y="153" class="s m">{all_done[1]:,} of {all_total[1]:,} Lua lines, {all_done[0]:,} of {all_total[0]:,} files translated 1:1</text>')
-    bar(170, 22, all_done, all_read, all_total)
-
-    y = 225
-    for name, (done, read, miss), _ in addons:
+    a(f'<text x="{x0}" y="172" class="s m">Lua lines of each addon by status (files in brackets). The status is a document claim with the source named below each bar.</text>')
+    y = 205
+    for name, (done, read, miss), src in addons:
         total = [done[i] + read[i] + miss[i] for i in (0, 1)]
-        d, impl = figures(done, read, total)
         a(f'<text x="{x0}" y="{y}" class="n">{name}</text>')
-        a(f'<text x="{x0+bw}" y="{y}" class="n" text-anchor="end">{d:.1f}% 1:1<tspan class="m" font-weight="400" dx="8">{impl:.1f}% implemented</tspan></text>')
+        a(f'<text x="{x0+bw}" y="{y}" class="s m" text-anchor="end">{total[1]:,} Lua lines, {total[0]:,} files</text>')
         bar(y + 10, 12, done, read, total)
-        a(f'<text x="{x0}" y="{y+42}" class="s m">1:1 {done[1]:,} lines / {done[0]:,} files, by reading {read[1]:,} / {read[0]:,}, missing {miss[1]:,} / {miss[0]:,}</text>')
-        y += 62
-    ly = H - 68
+        a(f'<text x="{x0}" y="{y+42}" class="s">marked 1:1 {done[1]:,} ({done[0]:,})<tspan class="m" dx="10">partial / by reading {read[1]:,} ({read[0]:,})</tspan><tspan class="m" dx="10">missing {miss[1]:,} ({miss[0]:,})</tspan></text>')
+        a(f'<text x="{x0}" y="{y+60}" class="s m">{escape(src)}</text>')
+        y += 90
+    ly = y + 4
     a(f'<rect x="{x0}" y="{ly-10}" width="12" height="12" rx="2" fill="{SOLID}"/>')
-    a(f'<text x="{x0+18}" y="{ly}" class="s m">translated 1:1 from the Lua</text>')
-    a(f'<rect x="{x0+230}" y="{ly-10}" width="12" height="12" rx="2" fill="{LIGHT}"/>')
-    a(f'<text x="{x0+248}" y="{ly}" class="s m">implemented by reading, or partly translated</text>')
-    a(f'<rect x="{x0+520}" y="{ly-10}" width="12" height="12" rx="2" fill="#30363d"/>')
-    a(f'<text x="{x0+538}" y="{ly}" class="s m">missing, not started</text>')
-    a(f'<text x="{x0}" y="{H-42}" class="s m">Metric: Lua lines of the original addons (files in the second figure). The by-reading part works in tests but is not a 1:1 translation.</text>')
-    a(f'<text x="{x0}" y="{H-24}" class="s m">Empty and comment-only files are excluded. Not play-tested. Generated {escape(date)} by tools/progress-image.py.</text>')
+    a(f'<text x="{x0+18}" y="{ly}" class="s m">marked 1:1</text>')
+    a(f'<rect x="{x0+130}" y="{ly-10}" width="12" height="12" rx="2" fill="{LIGHT}"/>')
+    a(f'<text x="{x0+148}" y="{ly}" class="s m">partial, uncited or written by reading</text>')
+    a(f'<rect x="{x0+430}" y="{ly-10}" width="12" height="12" rx="2" fill="#30363d"/>')
+    a(f'<text x="{x0+448}" y="{ly}" class="s m">missing</text>')
+    gy = ly + 34
+    a(f'<text x="{x0}" y="{gy}" class="n">Known missing</text>')
+    for i, t in enumerate(MISSING):
+        a(f'<text x="{x0}" y="{gy+22+18*i}" class="s m">- {escape(t)}</text>')
+    a(f'<text x="{x0}" y="{H-18}" class="s m">Generated {escape(date)} by tools/progress-image.py. Details in README.md and docs/.</text>')
     a("</svg>")
     path = os.path.join(ROOT, "docs", "progress.svg")
     open(path, "w", encoding="utf-8").write("\n".join(out) + "\n")
 
-    print(f"overall 1:1 {pct(all_done[1], all_total[1]):.1f}% impl {pct(all_done[1]+all_read[1], all_total[1]):.1f}% lines {all_done[1]}+{all_read[1]}/{all_total[1]} files {all_done[0]}+{all_read[0]}/{all_total[0]}")
-    for name, (done, read, miss), keys in addons:
+    print(f"tests {tests} smoke FAIL {smoke}")
+    for name, (done, read, miss), _ in addons:
         total = [done[i] + read[i] + miss[i] for i in (0, 1)]
-        print(f"{name:<11}1:1 {pct(done[1], total[1]):5.1f}% impl {pct(done[1]+read[1], total[1]):5.1f}% lines {done[1]}+{read[1]}+{miss[1]}={total[1]} files {done[0]}+{read[0]}+{miss[0]}={total[0]}")
+        print(f"{name:<11}marked 1:1 {done[1]}/{done[0]}  partial/by reading {read[1]}/{read[0]}  missing {miss[1]}/{miss[0]}  total {total[1]}/{total[0]}")
+
+
+# Gaps known from the docs; each line names where it is recorded. Edit by hand when one closes.
+MISSING = [
+    "CAP content-pack models (madman07, zup, micropro, markjaw): 10 paths, not on disk (tools/smoke/cap-missing-models.txt)",
+    "Ring platform up/down animation sequences: rings are static models (docs/cap-stargate-parity.md)",
+    "45 CAP classes run only as simplified data shells, no translated Lua entity (src/Wire.Core/Entities/Cap/CapEntities.cs)",
+    "sg_vehicle_daedalus: Box3D assert det >= 0 on the converted physics hull (docs/smoke-classified.md)",
+    "Converted HL2/GMod models in AssetManifest but not deployed to the content addon (docs/smoke-classified.md, bucket b)",
+]
 
 
 main()

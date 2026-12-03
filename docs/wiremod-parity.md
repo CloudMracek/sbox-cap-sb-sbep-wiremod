@@ -4,7 +4,7 @@ Rule (CLAUDE.md, docs/PORTING.md): one C# file per Lua file, Lua names, order, c
 
 ## Inventory
 
-464 Lua files, 137380 lines: by-reading 393 files / 109681 lines, missing 59 files / 26280 lines, n/a 12 files / 1419 lines.
+464 Lua files, 137380 lines. Counted from the table below on 2026-12-03: translated 20 files / 6119 lines, by-reading 377 / 103989, partial 2 / 1907, missing 53 / 23946, n/a 12 / 1419. (At the start of the inventory: by-reading 393 / 109681, missing 59 / 26280.)
 
 ## State of the existing C#
 

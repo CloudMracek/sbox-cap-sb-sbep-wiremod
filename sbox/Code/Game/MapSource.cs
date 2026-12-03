@@ -154,39 +154,70 @@ public static class MapSource
 				if ( Replaced.Contains( c.GetType().Name ) ) { c.Destroy(); stripped++; }
 		}
 
-		// Brush model of each lump entity: the mount names its object by targetname (else classname), at the entity's origin
-		var candidates = new List<GameObject>();
+		// Brush model "*N" of each lump entity: the mount's object whose own renderer is .../brush_N.vmdl or whose collider is .../model_N.vphys
+		// (it names objects by targetname and nests a child entity's model under its parent's, so the index is the key)
+		var byModel = new Dictionary<int, GameObject>();
 		foreach ( var root in added )
-		{
-			candidates.Add( root );
-			if ( root.Name != "worldspawn" ) continue;
-			// the world's children: the triggers and the other models of named entities, and under "brushes" those of unnamed func_brush
-			candidates.AddRange( root.Children.Where( c => c.Name != "world" && c.Name != "brushes" ) );
-			candidates.AddRange( root.Children.Where( c => c.Name == "brushes" ).SelectMany( c => c.Children ) );
-		}
-		int paired = 0, unpaired = 0;
-		var used = new HashSet<GameObject>();
+			foreach ( var go in Tree( root ) )
+				if ( ModelIndex( go ) is int n && !byModel.ContainsKey( n ) ) byModel[n] = go;
+		var mountWorld = byModel.ToDictionary( kv => kv.Key, kv => kv.Value.WorldTransform ); // before any is moved under its entity
+		var models = CEventQueue.For( GmodWorld.For( scene.GetSystem<WireSystem>().World ) ).gEntList.BrushModels;
+		int paired = 0, boxes = 0, unpaired = 0;
 		foreach ( var me in scene.GetAllComponents<MapEntity>().ToList() )
 		{
 			var d = me.Data;
 			var model = d?.Get( "model" ) ?? "";
-			if ( !model.StartsWith( '*' ) || model == "*0" ) continue;
-			var name = d.TargetName.Length > 0 ? d.TargetName : d.ClassName;
-			var origin = ToS( d.Origin );
-			var brush = candidates.Where( c => c.IsValid() && !used.Contains( c ) && c.Name == name )
-				.OrderBy( c => c.WorldPosition.Distance( origin ) ).FirstOrDefault();
-			if ( brush == null || brush.WorldPosition.Distance( origin ) > 1f ) { unpaired++; continue; }
-			used.Add( brush );
+			if ( !model.StartsWith( '*' ) || !int.TryParse( model.AsSpan( 1 ), out var index ) || index <= 0 ) continue;
 			// placed relative to the entity as the lump spawned it, wherever the entity has moved since
-			var spawn = new Transform( origin, Rot( d.Angles ) );
-			var world = brush.WorldTransform;
-			brush.SetParent( me.GameObject, false );
-			brush.LocalTransform = spawn.ToLocal( world );
-			paired++;
+			var spawn = new Transform( ToS( d.Origin ), Rot( d.Angles ) );
+			if ( byModel.TryGetValue( index, out var brush ) )
+			{
+				brush.SetParent( me.GameObject, false );
+				brush.LocalTransform = spawn.ToLocal( mountWorld[index] );
+				paired++;
+			}
+			else if ( d.ClassName.StartsWith( "trigger_" ) && index < models.Count )
+			{
+				// GAP: the mount makes no model for a brush entity class it does not know (trigger_physics_trap). Its touch volume is built
+				// from the model lump's bounds: exact for sb_caexian, whose *83, *87, *88, *89 are each one 6-sided axial brush equal to those
+				// bounds (measured in the BSP); a brush of another shape would need its planes exported by tools/maps.
+				var bm = models[index];
+				var go = new GameObject( me.GameObject, true, "brush " + model );
+				go.LocalTransform = Transform.Zero;
+				var box = go.AddComponent<BoxCollider>();
+				box.Static = true;
+				box.IsTrigger = true;
+				box.Center = ToS( SourceMath.Mul( SourceMath.Add( bm.Mins, bm.Maxs ), 0.5 ) );
+				box.Scale = ToS( SourceMath.Sub( bm.Maxs, bm.Mins ) );
+				boxes++;
+			}
+			else unpaired++;
 		}
 		foreach ( var sync in scene.GetAllComponents<MapSourceSync>() ) sync.Refresh();
 		return $"MapSource {map}: {added.Count} objects from {path} ({removed} removed, {stripped} entity components replaced), "
-			+ $"{paired} brush models on their entities, {unpaired} brush entities without a model object";
+			+ $"{paired} brush models on their entities, {boxes} trigger boxes from the model lump, {unpaired} brush entities without a model";
+	}
+
+	static IEnumerable<GameObject> Tree( GameObject go )
+	{
+		yield return go;
+		foreach ( var c in go.Children )
+			foreach ( var x in Tree( c ) ) yield return x;
+	}
+
+	/// <summary>N of the mount's brush_N.vmdl / model_N.vphys on the object itself, or null.</summary>
+	static int? ModelIndex( GameObject go )
+	{
+		var r = go.Components.Get<ModelRenderer>()?.Model?.ResourcePath;
+		if ( Index( r, "/brush_", ".vmdl" ) is int a ) return a;
+		return Index( go.Components.Get<PhysicsCollider>()?.Physics?.ResourcePath, "/model_", ".vphys" );
+	}
+
+	static int? Index( string path, string prefix, string suffix )
+	{
+		if ( path == null || !path.EndsWith( suffix ) ) return null;
+		var i = path.LastIndexOf( prefix );
+		return i >= 0 && int.TryParse( path.AsSpan( i + prefix.Length, path.Length - suffix.Length - i - prefix.Length ), out var n ) ? n : null;
 	}
 }
 

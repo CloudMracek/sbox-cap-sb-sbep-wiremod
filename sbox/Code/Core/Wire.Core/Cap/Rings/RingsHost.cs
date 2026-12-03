@@ -37,6 +37,7 @@ public sealed class RingsHost
 	{
 		world = w;
 		gw = RingClasses.Register( w );
+		Wire.Cap.Stargate.GateHost.For( w ); // the network channel of the server (usermessages and util.Effect to the clients) is the gate host's
 		gw.OnEmitSound += OnEmitSound;
 		gw.OnEffect += OnEffect;
 		gw.OnUmsg += OnUmsg;
@@ -261,7 +262,6 @@ public sealed class RingsHost
 				// two effects per teleport (both ends): the device that owns the effect origin counts it once
 				var owner = scripted.Where( kv => kv.Value is RingBase rb && (rb.LocalToWorld( rb.EndPos ) - fx.Origin).Length < 1 ).Select( kv => kv.Key ).FirstOrDefault();
 				if ( owner != null ) { if ( countedPair.Add( owner ) ) owner.Teleports++; else countedPair.Remove( owner ); }
-				if ( owner != null ) CapFxBus.For( world ).Raise( owner, "ring_core", fx.Origin, fx.Origin );
 				break;
 			case "ONeillBeam":
 			case "GateWeapon_Out":
@@ -274,11 +274,6 @@ public sealed class RingsHost
 	{
 		switch ( name )
 		{
-			case "RingTransporterTele":
-				// usermessage "RingTransporterTele" to the teleported player: the white screen flash (client)
-				if ( ply != null && scripted.Where( kv => kv.Value is RingBase ).OrderBy( kv => (kv.Value.GetPos() - ply.GetPos()).Length ).Select( kv => kv.Key ).FirstOrDefault() is { } near )
-					CapFxBus.For( world ).Raise( near, "ring_flash", ply.GetPos() );
-				break;
 			case "RingTransporterShowWindowCap":
 				if ( inUse ) useResult = RingPanelUse.Menu;
 				break;

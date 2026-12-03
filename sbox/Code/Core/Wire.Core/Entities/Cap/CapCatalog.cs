@@ -15,6 +15,10 @@ public static class CapCatalog
 	/// <summary>SetModel(self.Models.Base) and the like, read from lua/entities/*.</summary>
 	static readonly Dictionary<string, string> InitModels = new( StringComparer.Ordinal )
 	{
+		// the wire entities whose Initialize sets a model of its own (wire_sensor / wire_radio: local MODEL, wire_fx_emitter: SetModel in Initialize)
+		["gmod_wire_sensor"] = "models/props_lab/huladoll.mdl",
+		["gmod_wire_radio"] = "models/props_lab/binderblue.mdl",
+		["gmod_wire_fx_emitter"] = "models/props_lab/tpplug.mdl",
 		["bearing"] = "models/iziraider/gatebearing/bearing.mdl",
 		["control_chair"] = "models/MarkJaw/drone_chair/chair_base.mdl",
 		["dhd_atlantis"] = "models/MarkJaw/dhd_new/dhd_base.mdl",
@@ -53,13 +57,22 @@ public static class CapCatalog
 	/// <summary>Every CAP class the Q menu spawns (no projectiles, no abstract base classes).</summary>
 	public static IReadOnlyList<CapEntry> Entries => entries ??= Build();
 
-	public static string ModelOf( string cls )
-		=> Entries.FirstOrDefault( e => e.Class == cls )?.Model ?? (InitModels.TryGetValue( cls, out var m ) ? m : "");
-
 	static readonly HashSet<string> NotSpawnable = new( StringComparer.Ordinal )
 	{
 		"stargate_base", "dhd_base", "ring_ring", "sg_turret_base", "sg_turret_part", "sg_vehicle_base", "staff_stationary_part", "kawoosh_hurt", "shield_core_buble", "energy_pulse", "energy_pulse_stun", "energy_beam", "energy_beam2", "energy_laser", "event_horizon", "drone", "mini_drone", "302missile",
 	};
+
+	/// <summary>The model of any registered class, also the ones the spawn menu does not list (projectiles, the NotSpawnable bases): the spec's ENT.Model, else the one Initialize sets.</summary>
+	public static string ModelOf( string cls )
+	{
+		var e = Entries.FirstOrDefault( x => x.Class == cls );
+		if ( e != null ) return e.Model;
+		if ( !EntityRegistry.Has( cls ) ) return "";
+		var dev = EntityRegistry.Create( new WireWorld(), cls );
+		var model = dev is CapEntityDevice { Model.Length: > 0 } d ? d.Model : InitModels.GetValueOrDefault( cls, "" );
+		dev?.Remove();
+		return model;
+	}
 
 	static List<CapEntry> Build()
 	{

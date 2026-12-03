@@ -269,6 +269,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--root", action="append", required=True, help="NAME=DIR (extracted addon with models/ and materials/)")
     ap.add_argument("--convert", action="append", help="only convert models of these root NAMEs (all roots are still searched for materials)")
+    ap.add_argument("--materials", help="file with one material path per line (as a map or Lua names it, under materials/, no extension): "
+                    "each is converted on its own and recorded in the manifest as materials/<path>.vmt")
     ap.add_argument("--only", default="")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--manifest", help="manifest json (default: <out>/../asset-manifest.json)")
@@ -302,6 +304,16 @@ def main():
                 r = dict(status="failed", error="%s: %s" % (type(e).__name__, e), addon=name); n_fail += 1
             man[orig.lower()] = r
             if i % 200 == 0: print(name, i, len(files), flush=True); json.dump(man, open(mpath, "w"), indent=0, sort_keys=True)
+    if a.materials:
+        for line in open(a.materials):
+            m = re.sub(r"\.vmt$", "", line.strip().lower().replace("\\", "/")).strip("/")
+            if not m: continue
+            m = re.sub(r"/+", "/", m)
+            got = convert_vmt(R, a.out, san("materials/" + m))
+            man["materials/" + m + ".vmt"] = dict(status="ok", sbox=got, addon=next((n for n, d in roots if os.path.exists(os.path.join(d, "materials", m + ".vmt"))), "")) if got \
+                else dict(status="failed", error="no .vmt in any root")
+            if got: n_ok += 1
+            else: n_fail += 1
     json.dump(man, open(mpath, "w"), indent=0, sort_keys=True)
     print("done ok=%d failed=%d manifest=%s" % (n_ok, n_fail, mpath))
 

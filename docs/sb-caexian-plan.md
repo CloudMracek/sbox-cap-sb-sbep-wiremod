@@ -528,4 +528,21 @@ Entity loader (commit bb0865f3f), route step 3 (entity props) and step 6:
 - sbox/Code/Game/MapLoader.cs (`GmodMap` component): one GameObject per kept entity, props with model, skin, colour, scale, shadows, collision and Rigidbody as props.cpp sets them, static props as non-entities, then CAF starts and the translated Spacebuild registers the planets.
 - Verified in the editor (throwaway scene, play scene untouched): 332 entities stood (323 removed on spawn), 4 logic_case, 1 env_sun with pitch -35 and angles 0 315 0, SunAngle (0.7071, -0.7071, 0), environments Amoria, Domito, Izone, Gion 6 (each twice in GetEnvironments, as in the Lua). 32 of 81 props and 571 of 576 static props had no converted model because the new models are not deployed.
 
-Open: geometry (steps 1, 2), lights (5), entity I/O and engine-class behaviour (7), the 3 missing materials, sb_environment and caex_trigger (Caex code). Not play-tested.
+Engine classes, geometry and lights (commits e8f73e6a7, 6ddff4aea, 123fee622), steps 1, 2, 5, 7:
+- src/Wire.Core/Source: the Source SDK server classes the lump uses, one file per .cpp (util.cpp factory, mapentities.cpp, cbase.cpp
+  outputs and CEventQueue, logicrelay, logicauto, logicentities, subs, doors, buttons, bmodels, func_movelinear, triggers, sound, beam_shared),
+  with their datadescs, inputs and outputs. tools/maps/ents.py also writes the model lump (maps/sb_caexian.models) for SetModel("*N").
+- MapLoader runs MapEntity_ParseAllEntities before CAF starts; sbox/Code/Game/MapSource.cs adopts the 160 entities onto their MapEntity
+  objects, loads mount://gmod/maps/sb_caexian.bsp.scene additively (world model with collision and its lightmapped materials, brush models
+  brush_N.vmdl / model_N.vphys, 254 baked PointLight and 1 DirectionalLight, decals, 2D sky, water, ladders), removes the mount's own entity
+  components (BrushDoor, Button, PlayerTrigger, MapRelay...), its prop copies, HUD and camera, puts each brush model under its entity by
+  model index, and MapSourceSync applies EF_NODRAW, render colour and the solid type / FSOLID_TRIGGER to renderers and colliders every frame.
+  Trigger touches: the trigger colliders' Touching. MapSourceSound plays CBaseEntity::EmitSound / UTIL_EmitAmbientSound.
+- The mount needs the BSP patched by tools/maps/bsppatch.py (159 NaN dispvert alphas) in GarrysMod/garrysmod/cache/workshop.
+- Verified in the editor (throwaway scene): world, 254 + 1 lights, 0 mount entity components left, 160 SDK entities adopted,
+  sky_door_relay_open drives sky_door_1 to TS_AT_TOP and its brush moves with it (z -11168.4 -> -11302.4), triggers have trigger colliders.
+
+Open: the lights are the mount's bake (CLight / CEnvLight not linked: TurnOn/TurnOff of a named light do nothing), soundscript names are not
+resolved, triggers have no brush-exact shape where the mount builds none (trigger_physics_trap gets its box, exact for this map), geometry is
+host-only (no networking), point_tesla, env_spark, func_physbox, the 3 missing materials, sb_environment and caex_trigger (Caex code).
+Not play-tested.

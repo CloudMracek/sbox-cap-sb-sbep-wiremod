@@ -34,7 +34,12 @@ public static class MapSourceSound
 	}
 
 	/// <summary>CBaseEntity::GetSoundDuration: the wave's length, 0 when it cannot be read.</summary>
-	public static float Duration( string name ) => File( name ) is { } f && f.IsValid() ? f.Duration : 0f;
+	public static float Duration( string name )
+	{
+		// a mount wave that has not loaded yet throws ("VSound_t was null when calling Duration")
+		try { return File( name ) is { } f && f.IsValid() ? f.Duration : 0f; }
+		catch ( System.NullReferenceException ) { return 0f; }
+	}
 
 	public static void Emit( CBaseEntity e, EmitSound_t ep )
 	{

@@ -159,7 +159,10 @@ public static class MapSource
 		foreach ( var root in added )
 		{
 			candidates.Add( root );
-			if ( root.Name == "worldspawn" ) candidates.AddRange( root.Children.Where( c => c.Name != "world" && c.Name != "brushes" ) );
+			if ( root.Name != "worldspawn" ) continue;
+			// the world's children: the triggers and the other models of named entities, and under "brushes" those of unnamed func_brush
+			candidates.AddRange( root.Children.Where( c => c.Name != "world" && c.Name != "brushes" ) );
+			candidates.AddRange( root.Children.Where( c => c.Name == "brushes" ).SelectMany( c => c.Children ) );
 		}
 		int paired = 0, unpaired = 0;
 		var used = new HashSet<GameObject>();

@@ -48,6 +48,8 @@ public sealed class GateClient
 		Wire.Gmod.Gmod.RegisterDermaMenus(); // the file level of garrysmod/lua/derma/derma_menus.lua
 		StargateMenus.Load(); // the file level of lua/stargate/vgui/stargatemenus.lua (and vgui/init.lua)
 		GmodLightCl.Register( gw ); // gamemodes/sandbox/entities/entities/gmod_light.lua (CLIENT), the lamp of brazier and goauld_ramp
+		Wire.Cap.Rings.TransportCore.Load( gw ); // lua/effects/transportcore.lua, the light of a ring teleport
+		Wire.Cap.Rings.RingBase.LoadClient(); // the file level of entities/ring_base/cl_init.lua: the white flash of a ring teleport
 	}
 
 	/// <summary>A console command of this client for the server: (cmd, args).</summary>
@@ -73,6 +75,29 @@ public sealed class GateClient
 		var previous = gw.EnterFrom();
 		try { gw.RunUserMessage( name, NetWire.Decode( payload, ByIndex )! ); }
 		catch ( Exception ex ) { wire.Log?.Invoke( $"usermessage {name} failed: {ex.Message}" ); }
+		finally { GmodWorld.Restore( previous ); }
+	}
+
+	/// <summary>
+	/// util.Effect of the server reached this machine: the EFFECT table of that name runs here (EFFECT:Init with the data, then Think and
+	/// Render every frame). Names the client has no EFFECT for do nothing, as in GMod.
+	/// </summary>
+	public void ReceiveEffect( string name, string payload )
+	{
+		var previous = gw.EnterFrom();
+		try
+		{
+			var v = NetWire.Decode( payload, ByIndex )!;
+			var d = new EffectData
+			{
+				Origin = (Vec3)v[0]!, Start = (Vec3)v[1]!, Normal = (Vec3)v[2]!,
+				Magnitude = Convert.ToDouble( v[3], CultureInfo.InvariantCulture ), Scale = Convert.ToDouble( v[4], CultureInfo.InvariantCulture ),
+				Radius = Convert.ToDouble( v[5], CultureInfo.InvariantCulture ), Entity = v[6] as Entity, Flags = Convert.ToInt32( v[7], CultureInfo.InvariantCulture ),
+				Angles = (Ang)v[8]!,
+			};
+			gw.StartClientEffect( name, d );
+		}
+		catch ( Exception ex ) { wire.Log?.Invoke( $"util.Effect {name} failed: {ex.Message}" ); }
 		finally { GmodWorld.Restore( previous ); }
 	}
 
@@ -215,7 +240,18 @@ public sealed class GateClient
 			try { e.Draw(); }
 			catch ( Exception ex ) { wire.Log?.Invoke( $"ENT:Draw of {e.ClassName} failed: {ex.Message}" ); }
 		}
+		// GAMEMODE:HUDPaint, after the world is drawn: the surface calls of the hooks are kept for the engine layer's HUD
+		hudCalls.Clear();
+		var old = vgui.PaintCalls;
+		vgui.PaintCalls = hudCalls;
+		try { hook.Call( "HUDPaint" ); }
+		catch ( Exception ex ) { wire.Log?.Invoke( $"HUDPaint failed: {ex.Message}" ); }
+		finally { vgui.PaintCalls = old; }
 	}
+
+	readonly List<RenderCall> hudCalls = new();
+	/// <summary>The surface calls (DrawRect ...) the HUDPaint hooks made this frame, in screen pixels of ScrW() x ScrH().</summary>
+	public IReadOnlyList<RenderCall> HudCalls => hudCalls;
 
 	public IReadOnlyList<RenderCall> RenderCalls => gw.RenderCalls;
 	public IReadOnlyList<DLight> DynamicLights => gw.DynamicLights;

@@ -509,8 +509,16 @@ public sealed class GateHost
 
 	void OnEmitSound( Entity e, string path, double level, double pitch ) => Raise( e, "snd:" + path, e.GetPos(), f: pitch / 100 );
 
+	/// <summary>
+	/// util.Effect of the server for the clients: (world, effect name, the EffectData as <see cref="NetWire"/> text: Origin, Start, Normal, Magnitude,
+	/// Scale, Radius, Entity, Flags, Angles). <see cref="GateClient.ReceiveEffect"/> runs it there. GAP: GMod sends an effect to the clients whose
+	/// PVS holds its origin; the engine layer sends it to every machine.
+	/// </summary>
+	public static event Action<WireWorld, string, string>? EffectToClients;
+
 	void OnEffect( string name, EffectData fx )
 	{
+		EffectToClients?.Invoke( world, name, NetWire.Encode( new object?[] { fx.Origin, fx.Start, fx.Normal, fx.Magnitude, fx.Scale, fx.Radius, fx.Entity, fx.Flags, fx.Angles } ) );
 		var src = fx.Entity;
 		if ( src != null && DeviceOf( src ) is { } d ) CapFxBus.For( world ).Raise( d, "fx:" + name, fx.Origin, fx.Start, fx.Magnitude );
 	}

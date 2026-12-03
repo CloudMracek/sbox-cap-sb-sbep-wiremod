@@ -87,9 +87,7 @@ public sealed partial class CapVisual
 			// CSoundPatch of the translated Lua (CreateSound): "loop:<action>:<path>", f = pitch / 100
 			case var n when n.StartsWith( "loop:" ): SoundPatch( n, f ); break;
 			case var n when n.StartsWith( "snd:" ): CapSound.Play( n.Substring( 4 ), WorldPosition, 1f, f ); break;
-			case "ring_core": Flash( a, 600, new Color( 244 / 255f, 247 / 255f, 172 / 255f ), 1.0f, 1f ); break; // util.Effect("transportcore")
 			case var n when n.StartsWith( "ringmat:" ): RingMaterial( n ); break; // ring_ring:ChangeMaterial
-			case "ring_flash": if ( Scene.Camera is { } rcam && (rcam.WorldPosition - a).Length < 250 ) CapScreenFx.Teleport(); break;
 			case "ring_laser": RingLaser( a, b, f ); break;
 		}
 	}

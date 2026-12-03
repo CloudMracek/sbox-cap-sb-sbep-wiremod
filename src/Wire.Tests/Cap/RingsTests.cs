@@ -48,6 +48,69 @@ public class RingsHostTests
 		Assert.Equal( 1.0, b.Outputs["Usable"].Value );
 	}
 
+	/// <summary>The client of a ring pair with a player on base a: what the server sends to the clients reaches it as on the host (CapNet).</summary>
+	static (WireWorld w, CapEntityDevice a, Wire.Cap.Stargate.GateClient client, System.Collections.Generic.List<string> heard) ClientOfPair()
+	{
+		var (w, game, a, _) = Pair();
+		var fp = new FakePlayer( 1, "p" ) { Pos = new Vec3( 5, 0, 10 ), Phys = new FakePhysics() };
+		game.Entities[1] = fp; game.Players.Add( fp ); game.All.Add( fp ); game.Found.Add( fp );
+		var client = new Wire.Cap.Stargate.GateClient( game, () => fp );
+		return (w, a, client, new());
+	}
+
+	[Fact]
+	public void ATeleportShinesOnTheClient()
+	{
+		// ring_base ReadyChecks: util.Effect("transportcore") at both EndPos, Magnitude 1; effects/transportcore.lua: DynamicLight 250 211 169, Brightness 10,
+		// Size 150, and the light_ignorez sprite 600 x 600 in 244 247 172
+		var (w, a, client, heard) = ClientOfPair();
+		System.Action<WireWorld, string, string> fx = ( x, n, t ) => { if ( x != w ) return; heard.Add( n ); client.ReceiveEffect( n, t ); };
+		Wire.Cap.Stargate.GateHost.EffectToClients += fx;
+		try
+		{
+			a.TriggerInput( "Dial Address", "22", null );
+			for ( var i = 0; i < 200 && !heard.Contains( "transportcore" ); i++ ) w.Tick();
+		}
+		finally { Wire.Cap.Stargate.GateHost.EffectToClients -= fx; }
+		Assert.Equal( 2, heard.Count( n => n == "transportcore" ) );
+		Assert.Equal( 2, client.World.ActiveEffects.Count( e => e is TransportCore ) );
+		client.Frame( 0.05, 0.05 );
+		Assert.Equal( 2, client.DynamicLights.Count );
+		var l = client.DynamicLights[0];
+		Assert.Equal( (250, 211, 169), ((int)l.r, (int)l.g, (int)l.b) );
+		Assert.Equal( 10, l.Brightness );
+		Assert.Equal( 150, l.Size );
+		var sprite = client.RenderCalls.First( c => c.Name == "DrawSprite" );
+		Assert.Equal( 600, sprite.W );
+		Assert.Equal( "sprites/light_ignorez", sprite.Material!.Name );
+		Assert.Equal( (244, 247, 172, 16), ((int)sprite.Color.R, (int)sprite.Color.G, (int)sprite.Color.B, (int)sprite.Color.A) ); // Alpha 1 + 15
+	}
+
+	[Fact]
+	public void ThePlayerOnTheBaseSeesTheWhiteFlash()
+	{
+		// ring_base/cl_init.lua: usermessage "RingTransporterTele" true starts the HUDPaint rectangle over the screen, alpha (CurTime() - start) * 2000
+		var (w, a, client, heard) = ClientOfPair();
+		System.Action<WireWorld, string, IGamePlayer?, bool, string> um = ( x, n, p, u, t ) => { if ( x != w || !u ) return; heard.Add( n ); client.ReceiveUmsg( n, t ); };
+		Wire.Cap.Stargate.GateHost.ToClients += um;
+		try
+		{
+			a.TriggerInput( "Dial Address", "22", null );
+			for ( var i = 0; i < 200 && !heard.Contains( "RingTransporterTele" ); i++ ) w.Tick();
+		}
+		finally { Wire.Cap.Stargate.GateHost.ToClients -= um; }
+		Assert.Contains( "RingTransporterTele", heard );
+		Assert.Empty( client.HudCalls ); // the client has not drawn a frame since: start = CurTime() of its last frame
+		client.Frame( 0.05, 0.05 );
+		var rect = Assert.Single( client.HudCalls, c => c.Name == "DrawRect" );
+		Assert.Equal( (0, 0, Gmod.Gmod.ScrW(), Gmod.Gmod.ScrH()), (rect.A.X, rect.A.Y, rect.W, rect.H) );
+		var start = 0.0; // CurTime() of the client when the message came: it had drawn no frame
+		Assert.InRange( rect.Color.A, 1, 254 );
+		Assert.Equal( ( client.World.CurTime - start ) * 2000, rect.Color.A, 3 );
+		client.Frame( 0.2, 0.05 );
+		Assert.Equal( 255, Assert.Single( client.HudCalls, c => c.Name == "DrawRect" ).Color.A );
+	}
+
 	// regression: the translation passed GAMEMODE/nil as the first argument of the shim's hook.Call (which has no gamemode parameter), so the
 	// hooks got (nil, ent, self) instead of (ent, self)
 	[Fact]

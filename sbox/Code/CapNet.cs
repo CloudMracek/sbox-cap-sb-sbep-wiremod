@@ -7,7 +7,8 @@ namespace Wire.Sbox;
 /// <summary>
 /// GMod's network channel between the server world and the client worlds of the machines: net.Send / net.Broadcast and the usermessages of the
 /// server (<see cref="GateHost.ToClients"/>) reach the <see cref="GateClient"/> of the player's machine (every machine for a broadcast); Player:ConCommand
-/// and net.SendToServer of a client run on the host as that player. The values travel as <see cref="Wire.Gmod.NetWire"/> text.
+/// and net.SendToServer of a client run on the host as that player. util.Effect of the server (<see cref="GateHost.EffectToClients"/>) runs the EFFECT
+/// table on every machine. The values travel as <see cref="Wire.Gmod.NetWire"/> text.
 /// </summary>
 public static class CapNet
 {
@@ -19,6 +20,21 @@ public static class CapNet
 		if ( hooked ) return;
 		hooked = true;
 		GateHost.ToClients += ToClients;
+		GateHost.EffectToClients += EffectToClients;
+	}
+
+	/// <summary>util.Effect of the server: every machine runs the EFFECT table (GAP: GMod sends it to the clients whose PVS holds the origin).</summary>
+	static void EffectToClients( WireWorld world, string name, string payload )
+	{
+		if ( Game.ActiveScene?.GetSystem<WireSystem>() is not { } sys || sys.World != world ) return;
+		DeliverEffect( name, payload );
+	}
+
+	[Rpc.Broadcast]
+	static void DeliverEffect( string name, string payload )
+	{
+		if ( Game.ActiveScene?.GetSystem<GateClientSystem>() is not { } sys ) return;
+		sys.Client.ReceiveEffect( name, payload );
 	}
 
 	static void ToClients( WireWorld world, string name, IGamePlayer ply, bool umsg, string payload )

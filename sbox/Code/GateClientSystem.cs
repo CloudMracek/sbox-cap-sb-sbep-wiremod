@@ -75,6 +75,16 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 		DermaHost.Frame(); // the vgui panels of the client Lua, inside the client world client.Frame entered
 		foreach ( var v in visuals ) Root( v );
 		Replay();
+		Hud();
+	}
+
+	CapHudPanel hud;
+
+	/// <summary>GAMEMODE:HUDPaint of the client Lua: the rectangles its hooks drew this frame.</summary>
+	void Hud()
+	{
+		if ( client.HudCalls.Count > 0 && !hud.IsValid() ) hud = CapHudPanel.Create( Scene );
+		if ( hud.IsValid() ) hud.Set( client.HudCalls );
 	}
 
 	// ---- the root entity: the model the engine draws for the device takes the skin and colour of the Lua entity ----

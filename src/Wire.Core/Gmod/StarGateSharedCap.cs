@@ -11,6 +11,9 @@ public static partial class util
 	public static double SharedRandom( string name, double min, double max ) => min + sharedRandom.NextDouble() * (max - min);
 }
 
+/// <summary>The entities that have a SplodePos field (gate_nuke), which StarGate.LOS traces from.</summary>
+public interface IHasSplodePos { Vec3 SplodePos { get; } }
+
 /// <summary>lua/stargate/shared/cap.lua: a global library with bunch of usefull functions often used in entities on both sides. Copyright (C) 2011 Madman07</summary>
 public static partial class StarGate
 {
@@ -373,6 +376,48 @@ public static partial class StarGate
 		}
 
 		return tr;
+	}
+
+	/// <summary>
+	/// StarGate.LOS(ent1, enttab, postab) (shared/cap.lua): the entities (and their positions) ent1 (its SplodePos) has line of sight to, minus those inside a shield.
+	/// The ones inside a shield are nil holes in the Lua tables (hitent[i] = nil), kept as null here so that the index of an entity and of its position stay the same.
+	/// </summary>
+	public static (List<Entity?> hitent, List<Vec3?> hitentpos) LOS( Entity ent1, List<Entity> enttab, List<Vec3> postab )
+	{
+		var num = enttab.Count;
+		var hitent = new List<Entity?>();
+		var hitentpos = new List<Vec3?>();
+		var trace = new Wire.Gmod.Trace
+		{
+			start = ( (IHasSplodePos)ent1 ).SplodePos, // ent1.SplodePos
+			filter = new List<Entity> { ent1 },
+			mask = GmodConst.MASK_NPCWORLDSTATIC
+		};
+
+		for ( int i = 0; i < num; i++ )
+		{
+			trace.endpos = postab[i];
+			var tr = util.TraceLine( trace );
+			if ( tr.Fraction > 0.99 )
+			{
+				hitent.Add( enttab[i] );
+				hitentpos.Add( postab[i] );
+			}
+		}
+
+		var size = hitent.Count;
+		var inshield = ArePointsInsideAShield( hitentpos.Select( p => p!.Value ).ToArray() );
+
+		for ( int i = 0; i < size; i++ )
+		{
+			if ( inshield[i] )
+			{
+				hitent[i] = null;
+				hitentpos[i] = null;
+			}
+		}
+
+		return (hitent, hitentpos);
 	}
 
 	public static bool[] ArePointsInsideAShield( Vec3[] points ) // Thanks PyroSpirit for the help :})<<<(P.S. It has a moustache).

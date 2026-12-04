@@ -465,17 +465,13 @@ public static partial class StarGate
 
 			if ( gate["use_nuke"] == null || gate["use_nuke"] is true )
 			{
-				// gate_nuke is not translated yet (docs/cap-line-ledger.md): ents.Create of an unknown class answers NULL in GMod, and the Lua guards with nuke and nuke:IsValid()
-				if ( GmodWorld.Current.IsRegistered( "gate_nuke" ) )
-				{
-					var nuke = ents.Create( "gate_nuke" );
+				var nuke = (Wire.Cap.Ents.GateNuke?)ents.Create( "gate_nuke" );
 
-					if ( nuke != null && nuke.IsValid() )
-					{
-						// nuke:Setup(StarGate.GetEntityCentre(gate), 100)
-						nuke.Spawn();
-						nuke.Activate();
-					}
+				if ( nuke != null && nuke.IsValid() )
+				{
+					nuke.Setup( GetEntityCentre( gate )!.Value, 100 );
+					nuke.Spawn();
+					nuke.Activate();
 				}
 			}
 			else

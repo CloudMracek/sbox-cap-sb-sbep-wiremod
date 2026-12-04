@@ -284,6 +284,8 @@ public static partial class Gmod
 {
 	/// <summary>EyeAngles() of the local player (the client global).</summary>
 	public static Ang EyeAngles() => LocalPlayer().EyeAngles();
+	/// <summary>EyeVector() (client global): the view direction of the local player, EyeAngles():Forward().</summary>
+	public static Vec3 EyeVector() => EyeAngles().Forward();
 
 	/// <summary>Vector:ToScreen(). GAP: the engine layer owns the camera; <see cref="ToScreenProvider"/> answers, without one the point is off screen.</summary>
 	public static Func<Vec3, ScreenPos>? ToScreenProvider;

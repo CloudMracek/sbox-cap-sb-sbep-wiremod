@@ -72,6 +72,8 @@ public static partial class input
 public static partial class render
 {
 	/// <summary>render.DrawQuadEasy(pos, normal, width, height, color, rotation): GAP, the engine layer draws the quad of the current material.</summary>
+	public static void DrawQuadEasy( Vec3 pos, Vec3 normal, double width, double height ) => DrawQuadEasy( pos, normal, width, height, Gmod.color_white, 0 );
+	/// <summary>render.DrawQuadEasy(pos, normal, width, height, color, rotation): GAP, the engine layer draws the quad of the current material.</summary>
 	public static void DrawQuadEasy( Vec3 pos, Vec3 normal, double width, double height, WireColor color, double rotation )
 		=> ClientDraw.Log( $"render.DrawQuadEasy({pos},{normal},{width},{height},{rotation})" );
 }

@@ -244,7 +244,7 @@ public class Drone : Entity
 	}
 
 	//################# The blast @aVoN
-	public void Blast( Vec3 pos )
+	public virtual void Blast( Vec3 pos )
 	{
 		var fx = new EffectData();
 		fx.SetOrigin( pos );

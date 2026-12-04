@@ -65,15 +65,6 @@ public static partial class constraint
 	}
 }
 
-public partial class Entity
-{
-	/// <summary>
-	/// ent:Setup(start, dir, length, duration, type) of energy_beam2 (energy_beam2.lua, ENT:Setup). GAP: energy_beam2 has no scripted class yet (only the
-	/// spec shell of CapEntities), so the call is kept and does nothing; the entity that asgard_beam spawns is created, owned and positioned as in the Lua.
-	/// </summary>
-	public void SetupEnergyBeam2( Vec3 start, Vec3 dir, double length, double duration, string type ) { }
-}
-
 public static partial class GmodConst
 {
 	public const int NPC_STATE_DEAD = 7;

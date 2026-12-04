@@ -15,6 +15,7 @@ public class OriSatelliteTests
 		var w = new WireWorld();
 		var gw = GateExtrasClasses.Register( w );
 		Wire.Cap.Shield.Shield.Register( gw );
+		Wire.Cap.Ents.EnergyBeam2.Register( gw );
 		var s = (OriSatelliteEntity)ents.Create( "ori_satellite" );
 		s.Spawn();
 		Assert.NotNull( s.Light );

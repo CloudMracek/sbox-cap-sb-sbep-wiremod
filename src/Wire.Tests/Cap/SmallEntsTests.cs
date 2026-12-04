@@ -236,4 +236,72 @@ public class SmallEntsTests
 		btn.Use( null );
 		Assert.False( door.Open );
 	}
+
+	[Fact]
+	public void TheControlPanelLightsTheButtonForAQuarterSecondAndTakesTheSkinOffAfterIt()
+	{
+		var r = new Rig();
+		Wire.Cap.GateExtras.GateExtrasClasses.Register( r.W ).Enter();
+		var p = (ControlPanel)r.Gw.Create( "control_panel" );
+		p.SetModel( "models/madman07/ring_panel/ancient_panel.mdl" );
+		p.Spawn();
+		Assert.Equal( 10, p.SkinOff );
+		Assert.Equal( 9, p.Buttons.Length );
+		p.TriggerInput( "Press Button", 3.0 );
+		Assert.Equal( "3", p.GetNWString( "ADDRESS", "" ) );
+		Assert.True( p.CantDial );
+		p.TriggerInput( "Press Button", 4.0 ); // busy
+		Assert.Equal( "3", p.GetNWString( "ADDRESS", "" ) );
+		for ( int i = 0; i < 20; i++ ) r.W.Tick();
+		Assert.False( p.CantDial );
+		Assert.Equal( "", p.GetNWString( "ADDRESS", "" ) );
+		p.TriggerInput( "Press Button", 12.0 ); // not a button of the ancient panel
+		Assert.False( p.CantDial );
+	}
+
+	[Fact]
+	public void TheAncientPanelRegistersItsCommandOnThinkAndRunsTheFiveAnimsForThePower()
+	{
+		var r = new Rig();
+		Wire.Cap.GateExtras.GateExtrasClasses.Register( r.W ).Enter();
+		var p = r.Make<AncientControlPanel>( "ancient_control_panel" );
+		Assert.False( p.AnimRunning );
+		p.Think();
+		Assert.True( r.Gw.ConCommands.ContainsKey( "AP" + p.EntIndex() ) );
+		r.Gw.ConCommands["AP" + p.EntIndex()]( p, "AP" + p.EntIndex(), new[] { "2", "1", "0", "0", "0", "0" } );
+		Assert.True( p.AnimRunning );
+		for ( int i = 0; i < 20 * 21; i++ ) r.W.Tick(); // 20 + power/2 seconds
+		Assert.False( p.AnimRunning );
+	}
+
+	[Fact]
+	public void TheBeamAdvancesItsEndByTheSpeedEachThinkAndTheStartFollowsAfterTheSetupTime()
+	{
+		var r = new Rig();
+		var b = r.Make<EnergyBeam2>( "energy_beam2" );
+		Assert.NotNull( b.EndEntity );
+		Assert.NotNull( b.StartEntity );
+		b.Setup( new Vec3( 0, 0, 0 ), new Vec3( 1, 0, 0 ), 100, 1.5, "Ori" );
+		Assert.True( b.UpdateEnd && !b.UpdateStart );
+		b.Think();
+		Assert.Equal( new Vec3( 100, 0, 0 ), b.EndPos );
+		Assert.Equal( 100, b.Length );
+		for ( int i = 0; i < 40; i++ ) r.W.Tick(); // 1.5 s: the Start timer fired
+		Assert.True( b.UpdateStart );
+		b.Remove();
+		Assert.False( b.EndEntity!.IsValid() );
+		Assert.False( b.StartEntity!.IsValid() );
+	}
+	[Fact]
+	public void TheMiniDroneIsTheDroneWithTheMiniNumbersAndItsOwnClientClass()
+	{
+		var r = new Rig();
+		Wire.Cap.Weapons.WeaponClasses.Register( r.W );
+		var d = r.Gw.Create( "mini_drone" );
+		d.Spawn();
+		Assert.IsType<Wire.Cap.Ships.MiniDrone>( d );
+		Assert.IsAssignableFrom<Wire.Cap.Ships.Drone>( d );
+		Assert.IsType<Wire.Cap.Ships.MiniDroneCl>( r.Gw.Create( "mini_drone#cl" ) );
+		d.Remove();
+	}
 }

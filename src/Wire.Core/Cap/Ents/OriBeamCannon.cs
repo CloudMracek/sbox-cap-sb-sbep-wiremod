@@ -201,7 +201,7 @@ public class OriBeamCannonEntity : Entity
 			ent.Spawn();
 			ent.Activate();
 			ent.SetOwner( this );
-			ent.SetupEnergyBeam2( FiringPos, ShootDir, 1200, 1.5, "Ori" ); // ent:Setup(FiringPos, ShootDir, 1200, 1.5, "Ori") (GAP, see the shim)
+			((EnergyBeam2)ent).Setup( FiringPos, ShootDir, 1200, 1.5, "Ori" ); // ent:Setup(FiringPos, ShootDir, 1200, 1.5, "Ori")
 
 			var glow = new EffectData();
 			glow.SetEntity( this );

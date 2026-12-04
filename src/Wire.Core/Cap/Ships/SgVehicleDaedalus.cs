@@ -291,7 +291,7 @@ public partial class SgVehicleDaedalus : Entity
 			ent.Spawn();
 			ent.Activate();
 			ent.SetOwner( this );
-			ent.SetupEnergyBeam2( data.Pos, ShootDir, 1200, 1.5, "Asgard" ); // ent:Setup(data.Pos, ShootDir, 1200, 1.5, "Asgard") (GAP, see the shim)
+			((EnergyBeam2)ent).Setup( data.Pos, ShootDir, 1200, 1.5, "Asgard" ); // ent:Setup(data.Pos, ShootDir, 1200, 1.5, "Asgard")
 		}
 	}
 

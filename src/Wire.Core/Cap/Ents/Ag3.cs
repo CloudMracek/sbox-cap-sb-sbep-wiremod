@@ -381,7 +381,7 @@ public class Ag3Entity : Entity
 		ent.Spawn();
 		ent.Activate();
 		ent.SetOwner( this );
-		ent.SetupEnergyBeam2( AimPoint, GetForward(), 400, 1.5, "AG3" ); // ent:Setup(self.AimPoint, self.Entity:GetForward(), 400, 1.5, "AG3") (GAP, see the shim)
+		((EnergyBeam2)ent).Setup( AimPoint, GetForward(), 400, 1.5, "AG3" ); // ent:Setup(self.AimPoint, self.Entity:GetForward(), 400, 1.5, "AG3")
 	}
 
 	public void RemoveSmallLasers()

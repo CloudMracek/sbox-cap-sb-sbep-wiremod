@@ -10,7 +10,7 @@ namespace Wire.Cap.Ents;
 /// lua/entities/ori_satellite.lua (Ori Satellite, Copyright (C) 2010 Madman07): SERVER block.
 /// Derives from <see cref="ShieldParent"/> because the shield it carries reads self.Parent.Strength / ShieldColor / DrawBubble (the Lua's duck typing).
 /// GAPS: ENT:PhysicsUpdate(phys, deltatime) has no engine caller; the shim's motion controller (<see cref="PhysicsSimulate"/>) drives it;
-/// Entity:SetGravity has no engine counterpart; ent:Setup of energy_beam2 is <c>SetupEnergyBeam2</c>; the effect old_propspawn is a Source effect.
+/// Entity:SetGravity has no engine counterpart; the effect old_propspawn is a Source effect.
 /// </summary>
 public class OriSatelliteEntity : ShieldParent
 {
@@ -423,7 +423,7 @@ public class OriSatelliteEntity : ShieldParent
 		ent.Spawn();
 		ent.Activate();
 		ent.SetOwner( this );
-		ent.SetupEnergyBeam2( pos, -1 * GetUp(), 400, 1.5, "Ori" ); // ent:Setup(pos, -1*self.Entity:GetUp(), 400, 1.5, "Ori") (GAP, see the shim)
+		((EnergyBeam2)ent).Setup( pos, -1 * GetUp(), 400, 1.5, "Ori" ); // ent:Setup(pos, -1*self.Entity:GetUp(), 400, 1.5, "Ori")
 
 		EmitSound( Sounds["Shoot"], 100, 100 );
 

@@ -214,6 +214,7 @@ def convert_model(roots, out, root_dir, mdl, force):
     dirs = [d.replace("\\", "/").strip("/") for d in info["cdmaterials"]] or [""]
     remaps = []
     matnames = {}
+    defaults = {}  # mesh material name -> the vmat the default group gives it
     missing = 0
     for tex in groups:
         found = None
@@ -223,8 +224,12 @@ def convert_model(roots, out, root_dir, mdl, force):
             if found: break
         if not found: missing += 1; found = ref(FALLBACK)
         matnames[tex] = san(tex)
+        defaults[matnames[tex]] = found
         remaps.append('\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\tfrom = "%s.vmat"\n\t\t\t\t\t\t\t\tto = "%s"\n\t\t\t\t\t\t\t},' % (matnames[tex], found))
-    # extra material groups = the mdl's other skin families ("skin1", "skin2"...): only the textures that differ from family 0
+    # extra material groups = the mdl's other skin families ("skin1", "skin2"...): only the textures that differ from family 0.
+    # ModelDoc matches a non-default group's "from" against the material the default group resolved, not the mesh's own name
+    # (a bare "light_off_sg1.vmat" matched nothing and every skinN drew skin 0). Every family is written, also one equal to
+    # family 0, because the entity picks the group by index (SetSkin(n) -> GetMaterialGroupName(n)), as Source picks the family.
     resolved = {}
     def vmat_for(tex):
         if tex in resolved: return resolved[tex]
@@ -241,8 +246,8 @@ def convert_model(roots, out, root_dir, mdl, force):
         for r in range(min(len(sk[0]), len(sk[f]))):
             a, b = info["textures"][sk[0][r]], info["textures"][sk[f][r]]
             if a != b and a in groups and matnames[a] not in rm: rm[matnames[a]] = vmat_for(b)
-        if not rm: continue
-        items = "\n".join('\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\tfrom = "%s.vmat"\n\t\t\t\t\t\t\t\tto = "%s"\n\t\t\t\t\t\t\t},' % kv for kv in rm.items())
+        if not rm: rm = {k: v for k, v in list(defaults.items())[:1]}  # same as family 0: identity remap keeps the index
+        items = "\n".join('\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\tfrom = "%s"\n\t\t\t\t\t\t\t\tto = "%s"\n\t\t\t\t\t\t\t},' % (defaults[k], v) for k, v in rm.items())
         gtxt.append('\t\t\t\t\t{\n\t\t\t\t\t\t_class = "MaterialGroup"\n\t\t\t\t\t\tname = "skin%d"\n\t\t\t\t\t\tremaps = \n\t\t\t\t\t\t[\n%s\n\t\t\t\t\t\t]\n\t\t\t\t\t},' % (f, items))
     os.makedirs(os.path.dirname(vmdl), exist_ok=True)
     # obj with material names as written in usemtl

@@ -36,6 +36,13 @@ public static class GateExtrasClasses
 		Wire.Cap.Ents.VirusEntity.Register( w );
 		Wire.Cap.Ents.MinidronePlatformEntity.Register( w );
 		Wire.Cap.Ents.NaquadahBottleEntity.Register( w );
+		Wire.Cap.Ents.SgTurretTollanEntity.Register( w );
+		Wire.Cap.Ents.SgTurretShiprailEntity.Register( w );
+		Wire.Cap.Ents.SgTurretDestmainEntity.Register( w );
+		Wire.Cap.Ents.SgTurretDestmedEntity.Register( w );
+		Wire.Cap.Ents.SgTurretDestsmallEntity.Register( w );
+		Wire.Cap.Ents.SgTurretPartEntity.Register( w );
+		Wire.Cap.Ents.SgTurretBaseEntity.Register( w );
 		Wire.Cap.Ents.LanteanHoloEntity.Register( w );
 		Wire.Cap.Ents.DirectionalNukeEntity.Register( w );
 		Wire.Cap.Ents.OriBeamCannonEntity.Register( w );

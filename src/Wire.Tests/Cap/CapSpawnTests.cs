@@ -29,7 +29,6 @@ public class CapSpawnTests
 	[Fact]
 	public void TurretsKeepTheAimYawAndRingPanelsStandOffTheSurface()
 	{
-		Assert.Equal( 45, CapSpawn.Place( CapSpawn.RuleOf( "sg_turret_destmed" )!.Value, Vec3.Zero, Up, 45 ).Ang.Y );
 		var (pos, _) = CapSpawn.Place( CapSpawn.RuleOf( "ring_panel_goauld" )!.Value, Vec3.Zero, new Vec3( 1, 0, 0 ), 0 );
 		Assert.Equal( new Vec3( 50, 0, 0 ), pos );
 		Assert.True( CapSpawn.RuleOf( "ring_panel_goauld" )!.Value.Freeze );
@@ -47,7 +46,7 @@ public class CapSpawnTests
 	public void EveryRuleNamesARegisteredClass()
 	{
 		foreach ( var e in CapCatalog.Entries ) _ = CapSpawn.RuleOf( e.Class );
-		foreach ( var cls in new[] { "stargate_sg1", "dhd_sg1", "sg_turret_destmain", "stationary_railgun", "staff_stationary", "drone_launcher", "launcher_drones" } )
+		foreach ( var cls in new[] { "stargate_sg1", "dhd_sg1", "sg_turret_destmain", "sg_turret_base", "sg_turret_part", "stationary_railgun", "staff_stationary", "drone_launcher", "launcher_drones" } )
 			Assert.True( EntityRegistry.Has( cls ), cls );
 		Assert.Equal( "models/Madman07/ancient_rings/cover.mdl", CapCatalog.ModelOf( "ring_base_ancient" ) );
 	}

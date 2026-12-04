@@ -16,11 +16,7 @@ public sealed class TurretSim
 {
 	public static TurretParams? ParamsOf( string cls ) => cls switch
 	{
-		"sg_turret_destsmall" => new( 0.5, -35, 0, TurretShot.Bolt, 10, 0.8, 1.2, 0 ),
-		"sg_turret_destmed" => new( 0.5, -35, -10, TurretShot.Bolt, 15, 1.0, 1.6, 0 ),
-		"sg_turret_destmain" => new( 0.2, -20, 0, TurretShot.Bolt, 20, 1.8, 2.4, 0 ),
-		"sg_turret_tollan" => new( 0.25, -60, 0, TurretShot.Bolt, 30, 2.0, 4.0, 0 ),
-		"sg_turret_shiprail" => new( 0.5, -50, -5, TurretShot.Bullet, 0, 0.02, 0.03, 10 ),
+		// sg_turret_destsmall, destmed, destmain, tollan and shiprail are the translated entities (Cap/Ents/SgTurret*.cs)
 		"sg_turret_daedalus" => new( 0.5, 0, 60, TurretShot.Bullet, 0, 0.03, 0.03, 10 ),
 		_ => null,
 	};

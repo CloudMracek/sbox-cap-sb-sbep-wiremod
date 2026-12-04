@@ -22,6 +22,9 @@ public class Constraint
 	public bool Valid = true;
 	public Action? OnRemoved;
 	public bool IsValid() => Valid;
+	/// <summary>The constraint entity's parent (turnaxis:SetParent(stand)); kept, the engine layer has no constraint entity to parent.</summary>
+	public Entity? Parent;
+	public void SetParent( Entity? p ) { Parent = p; }
 	public void Remove() { if ( !Valid ) return; Valid = false; OnRemoved?.Invoke(); }
 }
 

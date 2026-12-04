@@ -28,8 +28,8 @@ public static class CapSpawn
 		["ring_panel_ancient"] = new( NormalLift: 50, Freeze: true ), ["ring_panel_goauld"] = new( NormalLift: 50, Freeze: true ), ["ring_panel_ori"] = new( NormalLift: 50, Freeze: true ),
 		["transporter"] = new( Freeze: true ), ["atlantis_transporter"] = new( Lift: 7 ),
 		// turrets and stationary weapons: the aim yaw as is
-		["sg_turret_tollan"] = new( YawAdd: 0 ), ["sg_turret_destsmall"] = new( YawAdd: 0 ), ["sg_turret_destmed"] = new( YawAdd: 0 ),
-		["sg_turret_destmain"] = new( YawAdd: 0 ), ["sg_turret_shiprail"] = new( YawAdd: 0 ),
+		
+		
 		["staff_stationary"] = new( YawAdd: 0, Freeze: true ), ["stationary_railgun"] = new( YawAdd: 0, Freeze: true ),
 		["gate_overloader"] = new( YawAdd: 0 ), ["asuran_gate_weapon"] = new( YawAdd: 0, Freeze: true ),
 		["launcher_drones"] = new( Freeze: true ), ["drone_launcher"] = new( YawAdd: null, NormalLift: 16 ),

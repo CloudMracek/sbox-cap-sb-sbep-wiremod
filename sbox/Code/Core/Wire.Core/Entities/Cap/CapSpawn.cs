@@ -54,7 +54,7 @@ public static class CapSpawn
 		["malp"] = new( Lift: 20, YawAdd: 0 ), 
 		// vehicles
 		["puddle_jumper"] = new( Lift: 60, YawAdd: 0 ), ["sg_vehicle_f302"] = new( Lift: 115, YawAdd: 0 ), ["sg_vehicle_teltac"] = new( Lift: 180, YawAdd: null ),
-		["sg_vehicle_shuttle"] = new( Lift: 90, YawAdd: null ), 
+		
 		
 	};
 

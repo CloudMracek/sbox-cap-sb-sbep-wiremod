@@ -68,7 +68,7 @@ Analysis of `sb_caexian.vmf` (Hammer mapversion 332) and `sb_caexian.vmx` (autos
 | env_steam | 3 |  | no code mentions the class; no map loader |
 | info_player_start | 3 |  | read by CAP FindGates (ents.FindByClass); no map loader creates it |
 | prop_dynamic | 3 |  | created by CAP Lua through the shim (DhdBaseInit, EventHorizonInit); no map loader |
-| func_precipitation | 2 | yes | no code mentions the class; no map loader |
+| func_precipitation | 2 | yes | ported 1:1: effects.cpp CPrecipitation (server) and c_effects.cpp CClient_Precipitation, ash and snowfall (src/Wire.Core/Source/CEffects.cs); GAPs in its header |
 | info_particle_system | 2 |  | created by CAP Lua (StargateAsuran) only; no map loader |
 | info_teleport_destination | 2 |  | no code mentions the class; no map loader |
 | logic_auto | 2 |  | no code mentions the class; no map loader |
@@ -545,10 +545,9 @@ Engine classes, geometry and lights (commits e8f73e6a7, 6ddff4aea, 123fee622), s
 
 Re-verified after 73bd9075d (editor, throwaway scene, 2026-12-04 00:19): 113 brush models on their entities, the 4 trigger_physics_trap
 boxes, 0 mount entity components left. The brush entities still without a model are those the mount builds none for: sb_environment
-*22 *54 *55 *128 and caex_trigger *78 *85 *90 *92 (Caex code), func_precipitation izone_snow *56 and gion_ash *58 (no precipitation
-system yet), and func_rotating amoria_sky_rot *57 (no visible faces; the mount hangs the habitable_sky prop under it).
+*22 *54 *55 *128 and caex_trigger *78 *85 *90 *92 (Caex code), func_precipitation izone_snow *56 and gion_ash *58 (precipitation ported, see below), and func_rotating amoria_sky_rot *57 (no visible faces; the mount hangs the habitable_sky prop under it).
 
-Open: func_precipitation, the lights are the mount's bake (CLight / CEnvLight not linked: TurnOn/TurnOff of a named light do nothing), soundscript names are not
+Open: func_precipitation GAPs (no DT_Precipitation networking, no FX_WaterRipple, no PVS culling, no atlas, rain material not converted, hull traces are lines; list in the CEffects.cs header), the lights are the mount's bake (CLight / CEnvLight not linked: TurnOn/TurnOff of a named light do nothing), soundscript names are not
 resolved, triggers have no brush-exact shape where the mount builds none (trigger_physics_trap gets its box, exact for this map), geometry is
-host-only (no networking), point_tesla, env_spark, func_physbox, the 3 missing materials, sb_environment and caex_trigger (Caex code).
+host-only (no networking), point_tesla, env_spark, func_physbox, the 3 missing materials, sb_environment and caex_trigger: GAP, data-only, no Lua exists in sources for them (Caex gamemode code).
 Not play-tested.

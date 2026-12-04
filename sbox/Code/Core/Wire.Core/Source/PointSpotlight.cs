@@ -12,7 +12,7 @@ namespace Wire.Source;
 // event, so a parent set after Activate is not seen; Activate's GetMoveParent() test and PassParentToChildren are translated and run from there.
 // GAP: AddEFlags( EFL_FORCE_ALLOW_MOVEPARENT ), PrecacheModel of the sprites (ModelStringTable only), SetMoveType( MOVETYPE_FLY ) movement of the end point
 // (the end point's velocity is set, the port's physics does not integrate a MOVETYPE_FLY entity without a body).
-// GAP: the beam the spotlight makes is drawn by C_Beam::DrawModel -> beams->DrawBeam (not translated, see BeamShared.cs), so the cone is held but not drawn.
+// the beam the spotlight makes is drawn by C_Beam::DrawModel -> beams->DrawBeam (ViewBeams.cs); its sprites sprites/glow_test02 and sprites/light_glow03 (HL2) are not in the content.
 // GAP: effects->CL_AllocDlight( index ) of C_SpotlightEnd: the dlight is held in C_SpotlightEnd.m_pDynamicLight with the engine fields beside it.
 
 public class CSpotlightEnd : CBaseEntity

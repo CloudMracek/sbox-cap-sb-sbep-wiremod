@@ -18,6 +18,8 @@ namespace Wire.Source;
 public class DrawnMesh
 {
 	public string? m_pMaterial;
+	/// <summary>The sprite's render mode was kRenderTransAdd / kRenderGlow: the engine's sprite material adds (GAP, see CEngineSprite in BeamDraw.cs).</summary>
+	public bool m_bAdditive;
 	public readonly List<ParticleVertex> m_Verts = new();
 	public readonly List<int> m_Indices = new();
 }
@@ -33,22 +35,40 @@ public static class MeshSink
 public class IMesh
 {
 	public readonly DrawnMesh m_Mesh = new();
-	public IMesh( string? pMaterial ) { m_Mesh.m_pMaterial = pMaterial; }
+	public IMesh( string? pMaterial, bool bAdditive = false ) { m_Mesh.m_pMaterial = pMaterial; m_Mesh.m_bAdditive = bAdditive; }
 	public void Draw() => MeshSink.Drawn.Add( m_Mesh );
 }
 
-/// <summary>IMatRenderContext, only GetDynamicMesh.</summary>
+/// <summary>BeamMaterial of a sprite: the material name and whether its blend adds (the engine sprite material of the render mode, see CEngineSprite in BeamDraw.cs).</summary>
+public class BeamMaterial : IMaterial
+{
+	public int? FindVarInt( string name ) => null;
+	public string Name = "";
+	public bool Additive;
+}
+
+/// <summary>IMatRenderContext, GetDynamicMesh and Bind.</summary>
 public class IMatRenderContext
 {
-	public IMesh GetDynamicMesh( bool buffered, IMesh? pVertexOverride, IMesh? pIndexOverride, string? pAutoBind ) => new( pAutoBind );
+	/// <summary>pRenderContext->Bind( material ): the material of the next dynamic mesh (CEngineSprite material of Draw_SetSpriteTexture).</summary>
+	public static string? s_Bound;
+	public static bool s_BoundAdditive;
+	public void Bind( string? pMaterial, bool bAdditive = false ) { s_Bound = pMaterial; s_BoundAdditive = bAdditive; }
+	public void Bind( BeamMaterial? pMaterial ) { s_Bound = pMaterial?.Name; s_BoundAdditive = pMaterial?.Additive ?? false; }
+
+	public IMesh GetDynamicMesh( bool buffered = true, IMesh? pVertexOverride = null, IMesh? pIndexOverride = null, string? pAutoBind = null )
+		=> pAutoBind != null ? new( pAutoBind, pAutoBind == s_Bound && s_BoundAdditive ) : new( s_Bound, s_BoundAdditive );
 }
 
 public class CBeamSegDraw
 {
 	/// <summary>CurrentViewOrigin() of view.cpp: set by the renderer glue before the frame is drawn.</summary>
 	public static Vector s_CurrentViewOrigin;
+	public static Vector s_CurrentViewForward = Vector.UnitY, s_CurrentViewRight = Vector.UnitX, s_CurrentViewUp = Vector.UnitZ;
 
 	protected CMeshBuilder? m_pMeshBuilder;
+	protected readonly CMeshBuilder m_Mesh = new();
+	IMesh? m_pOwnMesh;
 	protected int m_nMeshVertCount;
 
 	protected BeamSeg_t m_Seg = new();
@@ -68,6 +88,19 @@ public class CBeamSegDraw
 
 		m_nTotalSegs = nSegs;
 		m_nSegsDrawn = 0;
+
+		if ( m_pMeshBuilder == null )
+		{
+			// no builder given: the segments go to a dynamic mesh of the material that is already bound
+			m_pOwnMesh = m_pRenderContext!.GetDynamicMesh( true, null, null, pMaterial );
+			m_Mesh.Begin( m_pOwnMesh, CMeshBuilder.MATERIAL_TRIANGLES, nSegs * 2, (nSegs - 1) * 6 );
+			m_pMeshBuilder = m_Mesh;
+			m_nMeshVertCount = 0;
+		}
+		else
+		{
+			m_pOwnMesh = null;
+		}
 	}
 
 	public virtual void NextSeg( BeamSeg_t pSeg )
@@ -107,6 +140,12 @@ public class CBeamSegDraw
 
 	public void End()
 	{
+		if ( m_pOwnMesh != null )
+		{
+			m_Mesh.End();
+			m_pOwnMesh.Draw();
+			m_pOwnMesh = null;
+		}
 		m_pMeshBuilder = null;
 	}
 

@@ -59,11 +59,24 @@ public sealed class CMeshBuilder
 	List<ParticleVertex> v;
 	List<int>? idx;
 	ParticleVertex cur;
-	public const int MATERIAL_TRIANGLES = 3;
+	public const int MATERIAL_TRIANGLES = 3, MATERIAL_TRIANGLE_STRIP = 4, MATERIAL_QUADS = 7;
+	int type, firstVert;
 	public CMeshBuilder() { v = null!; cur = default; }
 	public CMeshBuilder( List<ParticleVertex> l ) { v = l; cur = default; }
-	public void Begin( IMesh pMesh, int type, int nVertexCount, int nIndexCount ) { v = pMesh.m_Mesh.m_Verts; idx = pMesh.m_Mesh.m_Indices; cur = default; }
-	public void End() { }
+	public void Begin( IMesh pMesh, int type, int nVertexCount, int nIndexCount ) { v = pMesh.m_Mesh.m_Verts; idx = pMesh.m_Mesh.m_Indices; cur = default; this.type = type; firstVert = v.Count; }
+	public void End()
+	{
+		// MATERIAL_QUADS: every 4 vertices are one quad (perimeter order) -> two triangles
+		if ( type == MATERIAL_QUADS )
+			for ( int q = firstVert; q + 3 < v.Count; q += 4 ) { idx!.Add( q ); idx.Add( q + 1 ); idx.Add( q + 2 ); idx.Add( q ); idx.Add( q + 2 ); idx.Add( q + 3 ); }
+		// MATERIAL_TRIANGLE_STRIP: triangle i is (i, i+1, i+2), every second one with the winding flipped
+		if ( type == MATERIAL_TRIANGLE_STRIP )
+			for ( int q = firstVert; q + 2 < v.Count; q++ ) { bool odd = ((q - firstVert) & 1) != 0; idx!.Add( q ); idx.Add( odd ? q + 2 : q + 1 ); idx.Add( odd ? q + 1 : q + 2 ); }
+		type = 0;
+	}
+	public void Color3ubv( byte[] c ) => Color4ub( c[0], c[1], c[2], 255 );
+	public void Color3f( float r, float g, float b ) => Color4f( r, g, b, 1.0f );
+	public void Color3fv( float[] c ) => Color4f( c[0], c[1], c[2], 1.0f );
 	public void FastIndex( int nIndex ) { idx!.Add( nIndex ); }
 	public void Position3fv( Vector p ) { cur.pos = p; }
 	public void Color4f( float r, float g, float b, float a ) { cur.r = ToByte( r ); cur.g = ToByte( g ); cur.b = ToByte( b ); cur.a = ToByte( a ); }

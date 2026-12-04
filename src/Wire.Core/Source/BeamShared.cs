@@ -6,9 +6,8 @@ namespace Wire.Source;
 // beam_shared.cpp / beam_shared.h (Source SDK 2013, !CLIENT_DLL part): CInfoTarget and CBeam with its inline accessors.
 // GAP: DECLARE_NETWORKCLASS / IMPLEMENT_NETWORKCLASS_ALIASED( Beam, DT_Beam ) / CNetworkVar, the predictable id (BeamCreatePredictable), UpdateTransmitState /
 // SetTransmit / ShouldTransmit (FL_EDICT_FULLCHECK with a move parent) and EFL_FORCE_CHECK_TRANSMIT: no DT networking and no PVS transmit; the fields are plain members.
-// GAP: the CLIENT_DLL half (C_Beam::DrawModel -> beams->DrawBeam( this ), OnDataChanged, ComputeBounds, AddEntity, ShouldDraw's DX level) draws through
-// CViewRenderBeams (view_beams.cpp, beamdraw.cpp, not translated; ViewRenderBeams in ClientTesla.cs holds only the BeamInfo_t list), so no beam is drawn:
-//     C_Beam::DrawModel: beams->DrawBeam( this ); and C_Beam::ComputeBounds, which only feeds the render bounds.
+// the CLIENT_DLL half (C_Beam::DrawModel -> beams->DrawBeam( this )) is C_Beam in ViewBeams.cs.
+// GAP: C_Beam::ShouldDraw's DX level, OnDataChanged, ComputeBounds, AddEntity (render bounds only).
 // GAP: PrecacheModel of a sprite returns the string table index (ModelStringTable), the sprite itself is a client material the client has no loader for.
 // GAP: BeamDamage's CTakeDamageInfo / CalculateMeleeDamageForce / DispatchTraceAttack / ApplyMultiDamage / UTIL_DecalTrace and DoSparks' g_pEffects->Sparks
 // have no translated counterpart that the callers (env_beam, env_laser, not in the map) need: the calls sit beside the translated flow as comments.
@@ -113,7 +112,31 @@ public class CBeam : CBaseEntity
 		AddEffects( EF_NOSHADOW | EF_NORECEIVESHADOW );
 
 		Precache();
+		Networked();
 	}
+
+	/// <summary>The entity becomes known to the client (DATA_UPDATE_CREATED of a C_Beam); the client reads the fields of this entity every frame.</summary>
+	public static event Action<CBeam>? OnNetworkCreated, OnNetworkRemoved;
+	bool m_bNetworked;
+
+	void Networked()
+	{
+		if ( m_bNetworked ) return;
+		m_bNetworked = true;
+		OnNetworkCreated?.Invoke( this );
+	}
+
+	public override void UpdateOnRemove()
+	{
+		if ( m_bNetworked ) { m_bNetworked = false; OnNetworkRemoved?.Invoke( this ); }
+		base.UpdateOnRemove();
+	}
+
+	// the recv table fields C_Beam reads (DT_Beam: m_nHaloIndex, m_fHaloScale, m_fStartFrame, m_flFrameRate, m_nNumBeamEnts, m_hAttachEntity, m_nAttachIndex, m_nMinDXLevel)
+	public int GetNumBeamEnts() => m_nNumBeamEnts;
+	public CBaseEntity? GetAttachEntity( int i ) => m_hAttachEntity[i];
+	public int GetAttachIndex( int i ) => m_nAttachIndex[i];
+	public float GetFrameRate() => m_flFrameRate;
 
 	public virtual void Precache()
 	{

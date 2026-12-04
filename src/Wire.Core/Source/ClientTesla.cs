@@ -11,9 +11,8 @@ namespace Wire.Source;
 // GAP: IMPLEMENT_CLIENTCLASS_DT( C_Tesla, DT_Tesla ) and entity messages: no DT networking. ReceiveMessage is called with the fields of the
 // CTesla.DoSparkMessage (the same fields in the same order as the bf_read it reads), and the recv table (m_SoundName, m_iszSpriteName) is read
 // from the server entity when the message arrives.
-// GAP: beams->CreateBeamPoints (view_beams.cpp, CViewRenderBeams, 2358 lines, the TE_BEAMTESLA noise beam drawn by beamdraw.cpp) is not translated:
-// ViewRenderBeams.CreateBeamPoints stores the BeamInfo_t it is given (and raises OnCreateBeamPoints), so the arcs are made with every parameter
-// of the SDK but nothing draws them.
+// beams->CreateBeamPoints is CViewRenderBeams (ViewBeams.cs), drawn by beamdraw.cpp (BeamDraw.cs); ViewRenderBeams also keeps the BeamInfo_t it is given
+// (Created, OnCreateBeamPoints) for the tests.
 // GAP: g_pEffects->EnergySplash( vecFlash, -vecForward, false ) (CEffectsClient, the engine "EnergySplash" effect) and EffectOccluded
 // (the engine's occlusion query): EnergySplash is raised as OnEnergySplash, EffectOccluded is false.
 // GAP: the material "effects/tesla_glow_noz" and "sprites/physbeam" are not in the gmod content addon, the glow quad is made but not drawn.
@@ -27,7 +26,7 @@ public static class FBEAM
 
 public class BeamInfo_t
 {
-	public const int TE_BEAMPOINTS = 0, TE_BEAMTESLA = 24;	// te_shared / const.h temp entity types used here
+	public const int TE_BEAMPOINTS = BeamDraw.TE_BEAMPOINTS, TE_BEAMTESLA = BeamDraw.TE_BEAMTESLA;	// te_shared / const.h temp entity types used here
 
 	public int m_nType;
 
@@ -94,12 +93,13 @@ public static class ViewRenderBeams
 	public static readonly List<BeamInfo_t> Created = new();
 	public static event Action<BeamInfo_t>? OnCreateBeamPoints;
 
-	/// <summary>beams->CreateBeamPoints( beamInfo ): GAP, the beam list of CViewRenderBeams is not translated.</summary>
+	/// <summary>beams->CreateBeamPoints( beamInfo )</summary>
 	public static void CreateBeamPoints( BeamInfo_t beamInfo )
 	{
 		Created.Add( beamInfo );
 		if ( Created.Count > 256 ) Created.RemoveAt( 0 );
 		OnCreateBeamPoints?.Invoke( beamInfo );
+		ViewBeams.s_ViewRenderBeams.CreateBeamPoints( beamInfo );
 	}
 }
 

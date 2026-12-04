@@ -1628,9 +1628,23 @@ public static class ClientEffects
 		MeshSink.Reset();
 		var pm = CParticleMgr.ParticleMgr();
 		CBeamSegDraw.s_CurrentViewOrigin = pm.m_ViewOrigin;	// CurrentViewOrigin() / CurrentViewForward() of view.cpp
+		CBeamSegDraw.s_CurrentViewForward = pm.m_ViewForward;
+		CBeamSegDraw.s_CurrentViewRight = pm.m_ViewRight;
+		CBeamSegDraw.s_CurrentViewUp = pm.m_ViewUp;
 		C_RopeKeyframe.RopeManager().m_ViewOrigin = pm.m_ViewOrigin;
 		C_RopeKeyframe.RopeManager().m_ViewForward = pm.m_ViewForward;
 		C_RopeKeyframe.RopeManager().DrawRenderCache( false );	// the renderer's rope pass (CRopeManager::DrawRenderCache( bShadowDepth ))
+		ViewBeams.DrawAll();	// the renderer's translucent pass for the beams: temp entity beams and the C_Beam entities
 		pm.UpdateAllEffects( frametime );
+	}
+
+	/// <summary>DATA_UPDATE_CREATED of a C_Beam on the client.</summary>
+	public static void CreateBeam( CBeam e ) => new C_Beam( e );
+
+	/// <summary>~C_Beam</summary>
+	public static void RemoveBeam( CBeam e )
+	{
+		foreach ( var c in C_Beam.s_Beams.ToArray() )
+			if ( c.ServerEntity == e ) c.Release();
 	}
 }

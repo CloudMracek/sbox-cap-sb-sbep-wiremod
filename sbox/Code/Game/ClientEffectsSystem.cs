@@ -43,6 +43,10 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 		CRopeKeyframe.OnNetworkRemoved -= ClientEffects.RemoveRope;
 		CRopeKeyframe.OnNetworkCreated += ClientEffects.CreateRope;
 		CRopeKeyframe.OnNetworkRemoved += ClientEffects.RemoveRope;
+		CBeam.OnNetworkCreated -= ClientEffects.CreateBeam;
+		CBeam.OnNetworkRemoved -= ClientEffects.RemoveBeam;
+		CBeam.OnNetworkCreated += ClientEffects.CreateBeam;
+		CBeam.OnNetworkRemoved += ClientEffects.RemoveBeam;
 		CFireSmoke.OnNetworkCreated -= ClientEffects.CreateFireSmoke;
 		CFireSmoke.OnNetworkRemoved -= ClientEffects.RemoveFireSmoke;
 		CFireSmoke.OnNetworkCreated += ClientEffects.CreateFireSmoke;
@@ -88,6 +92,17 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 		mgr.m_ViewRight = Cv( rot.Right );
 		mgr.m_ViewUp = Cv( rot.Up );
 
+		// engine->WorldToScreenMatrix() (FrustumTransform of view_scene.cpp): x, y and w rows of the camera's view-projection
+		{
+			float tx = MathF.Tan( cam.FieldOfView * MathF.PI / 360.0f ), ty = tx / MathF.Max( Screen.Aspect, 0.01f );
+			void Row( int r, Vector3 axis, float scale )
+			{
+				BeamDraw.s_WorldToScreen[r, 0] = axis.x / scale; BeamDraw.s_WorldToScreen[r, 1] = axis.y / scale; BeamDraw.s_WorldToScreen[r, 2] = axis.z / scale;
+				BeamDraw.s_WorldToScreen[r, 3] = -Vector3.Dot( axis, cam.WorldPosition ) / scale;
+			}
+			Row( 0, rot.Right, tx ); Row( 1, rot.Up, ty ); Row( 3, rot.Forward, 1.0f );
+		}
+
 		ClientEffects.Frame( (float)Time.Delta );
 
 		var sets = new Dictionary<string, List<ParticleVertex>>();
@@ -99,7 +114,7 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 		} );
 		mgr.PostRender();	// CParticleMgr::PostRender: each effect learns whether it was drawn
 		frame = sets.Where( kv => kv.Value.Count > 0 ).Select( kv => (kv.Key, kv.Value.ToArray()) ).ToList();
-		meshes = MeshSink.Drawn.ToList();	// IMesh::Draw() of the rope strips (CRopeManager::DrawRenderCache)
+		meshes = MeshSink.Drawn.ToList();	// IMesh::Draw() of the rope strips (CRopeManager::DrawRenderCache) and the beams
 
 		if ( frame.Count == 0 && meshes.Count == 0 ) { if ( so != null ) so.RenderingEnabled = false; return; }
 		if ( so == null || !so.IsValid() )
@@ -155,7 +170,7 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 			}
 			var mra = new RenderAttributes();
 			mra.Set( "TextureColor", mt );
-			Graphics.Draw( mv.AsSpan(), mv.Length, alphaMat, mra, Graphics.PrimitiveType.Triangles );
+			Graphics.Draw( mv.AsSpan(), mv.Length, mesh.m_bAdditive ? addMat : alphaMat, mra, Graphics.PrimitiveType.Triangles );
 		}
 		foreach ( var (name, verts) in frame )
 		{

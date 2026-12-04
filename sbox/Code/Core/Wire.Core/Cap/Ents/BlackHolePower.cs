@@ -281,7 +281,7 @@ public class BlackHolePowerCl : Entity
 
 		render.SetMaterial( Mat );
 		render.DrawSprite( pos, mass, mass, Color );
-		var mat = new Matrix();
+		var mat = new Wire.Gmod.Matrix();
 		mat.Scale( new Vec3( 1, 1, 1 ) * mass );
 		EnableMatrix( "RenderMultiply", mat );
 	}

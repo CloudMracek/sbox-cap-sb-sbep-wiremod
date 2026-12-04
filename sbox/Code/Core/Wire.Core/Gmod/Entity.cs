@@ -265,6 +265,8 @@ public partial class Entity
 	public void SetNetworkedFloat( string k, double v ) => SetNW( k, v );
 	void SetNW( string k, object? v ) { nw[k] = v; World.RaiseNetworked( this, k, v ); }
 	T GetNW<T>( string k, T def ) => nw.TryGetValue( k, out var v ) && v is T t ? t : def;
+	/// <summary>Whether the networked var is set: GetNWBool(k, NULL) of the Lua answers NULL (not the default) for an unset var, and the Lua compares it with NULL.</summary>
+	public bool HasNW( string k ) => nw.ContainsKey( k );
 	public int GetNWInt( string k, int def = 0 ) => GetNW( k, def );
 	public double GetNWFloat( string k, double def = 0 ) => GetNW( k, def );
 	public bool GetNWBool( string k, bool def = false ) => GetNW( k, def );

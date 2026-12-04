@@ -1513,6 +1513,16 @@ public static class ClientEffects
 		c.OnDataChanged( true );
 	}
 
+	/// <summary>DATA_UPDATE_CREATED of a C_ParticleSystem on the client.</summary>
+	public static void CreateParticleSystem( CParticleSystem e ) => Clients.Add( new C_ParticleSystem( e ) );
+
+	/// <summary>~C_ParticleSystem</summary>
+	public static void RemoveParticleSystem( CParticleSystem e )
+	{
+		foreach ( var c in Clients.ToArray() )
+			if ( c.ServerEntity == e ) { c.Release(); Clients.Remove( c ); }
+	}
+
 	/// <summary>DATA_UPDATE_CREATED of a C_Tesla on the client.</summary>
 	public static void CreateTesla( CTesla e ) => Clients.Add( new C_Tesla( e ) );
 

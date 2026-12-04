@@ -820,6 +820,14 @@ public partial class CBaseEntity : Entity
 	/// <summary>CBaseEntity::UpdateOnRemove: called by the shim's ENT:OnRemove when the entity goes away.</summary>
 	public override void OnRemove() => UpdateOnRemove();
 	public virtual void UpdateOnRemove() { }
+
+	/// <summary>CBaseEntity::GetNextTarget (baseentity.cpp)</summary>
+	public CBaseEntity? GetNextTarget()
+	{
+		if ( string.IsNullOrEmpty( m_target ) )
+			return null;
+		return gEntList.FindEntityByName( null, m_target );
+	}
 	public static void UTIL_Remove( CBaseEntity e ) { if ( e.IsValid() ) e.Remove(); }
 
 	/// <summary>CBaseEntity::NameMatchesComplex.</summary>
@@ -938,6 +946,41 @@ public sealed class CGlobalEntityList
 	{
 		var p = System.Linq.Enumerable.ToList( world.Game.GetAllPlayers() );
 		return p.Count >= i ? world.Wrap( p[i - 1] ) : null;
+	}
+
+	/// <summary>FindEntityByClassnameWithin( pStartEntity, szName, vecSrc, flRadius ) (entitylist.cpp): the next entity of the class within the radius.</summary>
+	public CBaseEntity? FindEntityByClassnameWithin( CBaseEntity? pStartEntity, string szName, Vec3 vecSrc, float flRadius )
+	{
+		//
+		// Check for matching class names within the search radius.
+		//
+		CBaseEntity? pEntity = pStartEntity;
+		float flMaxDist2 = flRadius * flRadius;
+		if ( flMaxDist2 == 0 )
+		{
+			return FindEntityByClassname( pEntity, szName );
+		}
+
+		while ( (pEntity = FindEntityByClassname( pEntity, szName )) != null )
+		{
+			float flDist2 = (float)SourceMath.DistToSqr( pEntity.GetAbsOrigin(), vecSrc );
+
+			if ( flMaxDist2 > flDist2 )
+			{
+				return pEntity;
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>FindEntityGeneric (entitylist.cpp): by name, then by classname.</summary>
+	public CBaseEntity? FindEntityGeneric( CBaseEntity? pStartEntity, string szName, CBaseEntity? pSearchingEntity = null, CBaseEntity? pActivator = null, CBaseEntity? pCaller = null )
+	{
+		CBaseEntity? pEntity = FindEntityByName( pStartEntity, szName, pSearchingEntity, pActivator, pCaller );
+		if ( pEntity == null )
+			pEntity = FindEntityByClassname( pStartEntity, szName );
+		return pEntity;
 	}
 
 	/// <summary>FindEntityByClassname: the next map entity after pStartEntity whose class matches.</summary>

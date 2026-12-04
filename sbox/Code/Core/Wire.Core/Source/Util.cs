@@ -127,6 +127,13 @@ public sealed class CEntityFactoryDictionary
 		_ = new CEntityFactory<CParticleLight>( "env_particlelight" );
 		// func_occluder.cpp
 		_ = new CEntityFactory<CFuncOccluder>( "func_occluder" );
+		// func_ladder.cpp
+		_ = new CEntityFactory<CFuncLadder>( "func_useableladder" );
+		_ = new CEntityFactory<CInfoLadderDismount>( "info_ladder_dismount" );
+		// particle_system.cpp
+		_ = new CEntityFactory<CParticleSystem>( "info_particle_system" );
+		// func_areaportalwindow.cpp
+		_ = new CEntityFactory<CFuncAreaPortalWindow>( "func_areaportalwindow" );
 		// beam_shared.cpp
 		_ = new CEntityFactory<CInfoTarget>( "info_target" );
 		// effects.cpp

@@ -28,6 +28,7 @@ public class MapLogicTests
 		for ( var t = 0.0; t < seconds; t += w.TickInterval ) w.Tick();
 	}
 
+	static variant_t FloatV( float f ) { var v = new variant_t(); v.SetFloat( f ); return v; }
 	static T Named<T>( List<CBaseEntity> ents, string name ) where T : CBaseEntity => (T)ents.First( e => e.GetEntityName() == name );
 
 	[Fact]
@@ -270,5 +271,50 @@ public class MapLogicTests
 			Assert.Equal( n, msgs.Count );
 		}
 		finally { CTesla.OnDoSpark -= On; }
+	}
+
+	[Fact]
+	public void AreaPortalWindowStealsItsTargetsModelAndFadesByDistance()
+	{
+		var (w, _, ents) = Load( "{\n\"classname\" \"func_brush\"\n\"targetname\" \"glass\"\n\"model\" \"*2\"\n}\n{\n\"classname\" \"func_areaportalwindow\"\n\"targetname\" \"win\"\n\"target\" \"glass\"\n\"portalnumber\" \"7\"\n\"FadeStartDist\" \"88\"\n\"FadeDist\" \"186\"\n}\n",
+			new MapEntities.BrushModel( new Vec3( 0, 0, 0 ), new Vec3( 1, 1, 1 ), new Vec3( 0, 0, 0 ) ),
+			new MapEntities.BrushModel( new Vec3( -50, -50, -50 ), new Vec3( 50, 50, 50 ), new Vec3( 0, 0, 0 ) ) );
+		var win = Named<CFuncAreaPortalWindow>( ents, "win" );
+		var glass = Named<CBaseEntity>( ents, "glass" );
+		Assert.Equal( 1, AreaPortalEngine.AreaPortalState[7] );
+		Assert.True( glass.IsEffectActive( CBaseEntity.EF_NODRAW ) );
+		Assert.Equal( glass.GetModelName(), win.GetModelName() );
+		Assert.Contains( win, CFuncAreaPortalBase.g_AreaPortals );
+		bool open = true;
+		Assert.True( win.IsWindowOpen( new Vec3( 200, 0, 0 ), 1 ) );	// 150 from the bounds <= 186 + 10
+		Assert.False( win.IsWindowOpen( new Vec3( 300, 0, 0 ), 1 ) );
+		Assert.False( win.UpdateVisibility( new Vec3( 300, 0, 0 ), 1, ref open ) );
+		Assert.False( open );
+		win.AcceptInput( "SetFadeEndDistance", null, null, FloatV( 400 ), 0 );
+		Assert.Equal( 400f, win.m_flFadeDist );
+	}
+
+	[Fact]
+	public void LadderCollectsItsDismountPointsAndKeepsItsEndPointsRelativeToItsOrigin()
+	{
+		var before = CInfoLadderDismount.GetDismountCount();
+		var (w, _, ents) = Load( "{\n\"point1\" \"6284.01 -7846 -10114\"\n\"point0\" \"6284.01 -7846 -9846\"\n\"origin\" \"6284.63 -7847.3 -10113\"\n\"classname\" \"func_useableladder\"\n\"targetname\" \"lad\"\n}\n"
+			+ "{\n\"origin\" \"6332 -7854 -9882\"\n\"classname\" \"info_ladder_dismount\"\n}\n"
+			+ "{\n\"origin\" \"6284 -7898 -10114\"\n\"classname\" \"info_ladder_dismount\"\n}\n"
+			+ "{\n\"origin\" \"0 0 0\"\n\"classname\" \"info_ladder_dismount\"\n}\n"
+			+ "{\n\"origin\" \"6284 -7890 -9990\"\n\"classname\" \"info_ladder_dismount\"\n\"target\" \"other\"\n}\n" );
+		var lad = Named<CFuncLadder>( ents, "lad" );
+		Assert.Equal( before + 4, CInfoLadderDismount.GetDismountCount() );
+		Assert.Equal( 2, lad.GetDismountCount() );	// the far one is out of the radius, the targeted one targets another entity
+		lad.GetTopPosition( out var top );
+		lad.GetBottomPosition( out var bottom );
+		Assert.True( top.Z > bottom.Z );
+		lad.ComputeLadderDir( out var dir );
+		Assert.Equal( top - bottom, dir );
+		Assert.True( lad.IsEnabled() );
+		lad.AcceptInput( "Disable", null, null, new variant_t(), 0 );
+		Assert.False( lad.IsEnabled() );
+		Assert.Equal( "ladder", CFuncLadder.FuncLadder_GetSurfaceprops( lad ) );
+		Assert.False( lad.DontGetOnLadder() );
 	}
 }

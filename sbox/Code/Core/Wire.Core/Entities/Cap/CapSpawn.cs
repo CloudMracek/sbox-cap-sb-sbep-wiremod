@@ -53,7 +53,7 @@ public static class CapSpawn
 		["sgc_monitor"] = new( Lift: 20, Freeze: true ), ["sgc_server"] = new( Lift: 20, YawAdd: 0, Freeze: true ), 
 		["malp"] = new( Lift: 20, YawAdd: 0 ), 
 		// vehicles
-		["puddle_jumper"] = new( Lift: 60, YawAdd: 0 ), ["sg_vehicle_f302"] = new( Lift: 115, YawAdd: 0 ), ["sg_vehicle_teltac"] = new( Lift: 180, YawAdd: null ),
+		["puddle_jumper"] = new( Lift: 60, YawAdd: 0 ), ["sg_vehicle_f302"] = new( Lift: 115, YawAdd: 0 ), 
 		
 		
 	};

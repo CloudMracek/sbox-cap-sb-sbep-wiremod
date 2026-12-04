@@ -243,8 +243,14 @@ public static partial class draw
 		if ( vgui.PaintCalls != null ) vgui.PaintCalls.Add( call );
 		else GmodWorld.CurrentOrNull?.RaiseRender( call );
 	}
-	/// <summary>draw.WordBox(bordersize, x, y, text, font, boxcolor, textcolor): GAP, recorded for the engine layer like the other draw calls.</summary>
-	public static void WordBox( double bordersize, double x, double y, string text, string font, WireColor boxcolor, WireColor textcolor ) => ClientDraw.Log( $"draw.WordBox({bordersize},{x},{y},{text},{font})" );
+	/// <summary>draw.WordBox(bordersize, x, y, text, font, boxcolor, textcolor): GAP, recorded for the engine layer like the other draw calls. Returns the width of the box
+	/// (the Lua returns w, h: surface.SetFont(font); w,h = surface.GetTextSize(text); ... return w+bordersize*2, h+bordersize*2).</summary>
+	public static double WordBox( double bordersize, double x, double y, string text, string font, WireColor boxcolor, WireColor textcolor )
+	{
+		ClientDraw.Log( $"draw.WordBox({bordersize},{x},{y},{text},{font})" );
+		surface.SetFont( font );
+		return surface.GetTextSize( text ).W + bordersize * 2;
+	}
 	/// <summary>draw.RoundedBox(r, x, y, w, h, color): recorded; inside a PANEL:Paint the engine layer draws it on the panel (vgui.PaintCalls: A = x y, W H, B.X = the radius).</summary>
 	public static void RoundedBox( double r, double x, double y, double w, double h, WireColor c )
 	{

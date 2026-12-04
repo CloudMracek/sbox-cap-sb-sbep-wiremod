@@ -72,7 +72,7 @@ public abstract class SgVehicleBase : Entity
 		NextLand = CurTime();
 	}
 
-	public void Bang( Entity? p = null ) //######## The effect, and killing the player if they're flying @RononDex
+	public virtual void Bang( Entity? p = null ) //######## The effect, and killing the player if they're flying @RononDex
 	{
 		EmitSound( Sound( "jumper/JumperExplosion.mp3" ), 100, 100 ); //Play the jumper's explosion sound(Only good explosion sound i have)
 		var fx = new EffectData();
@@ -127,7 +127,7 @@ public abstract class SgVehicleBase : Entity
 		return false;
 	}
 
-	public void Enter( Entity p ) //####### Get in @RononDex
+	public virtual void Enter( Entity p ) //####### Get in @RononDex
 	{
 		if ( !Inflight && CanUse )
 		{

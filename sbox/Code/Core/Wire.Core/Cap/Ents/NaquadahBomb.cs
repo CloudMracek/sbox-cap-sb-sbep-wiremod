@@ -294,18 +294,14 @@ public class NaquadahBomb : Entity
 	// Detonate warhead
 	public void Detonate()
 	{
-		// gate_nuke is not translated yet (docs/cap-line-ledger.md): ents.Create of an unknown class answers NULL in GMod, and the Lua guards with warhead ~= nil and warhead:IsValid()
-		if ( GmodWorld.Current.IsRegistered( "gate_nuke" ) )
-		{
-			var warhead = ents.Create( "gate_nuke" );
+		var warhead = (GateNuke?)ents.Create( "gate_nuke" );
 
-			if ( warhead != null && warhead.IsValid() )
-			{
-				// warhead:Setup(self.Entity:GetPos(), self.yield)
-				warhead.SetVar( "owner", Owner );
-				warhead.Spawn();
-				warhead.Activate();
-			}
+		if ( warhead != null && warhead.IsValid() )
+		{
+			warhead.Setup( GetPos(), yield );
+			warhead.SetVar( "owner", Owner );
+			warhead.Spawn();
+			warhead.Activate();
 		}
 
 		Remove();

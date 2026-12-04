@@ -47,6 +47,21 @@ public sealed class Particle
 	public Vec3 Gravity;
 	/// <summary>CLuaParticle:SetGravity(vec).</summary>
 	public void SetGravity( Vec3 g ) => Gravity = g;
+	public double LifeTime, Bounce;
+	public bool Collide;
+	readonly double born = GmodWorld.Current.CurTime;
+	/// <summary>CLuaParticle:SetLifeTime(t): the age of the particle.</summary>
+	public void SetLifeTime( double t ) => LifeTime = t;
+	/// <summary>CLuaParticle:SetCollide(b). GAP: the engine layer collides the particle.</summary>
+	public void SetCollide( bool b ) => Collide = b;
+	/// <summary>CLuaParticle:SetBounce(b). GAP: the engine layer bounces the particle.</summary>
+	public void SetBounce( double b ) => Bounce = b;
+	/// <summary>CLuaParticle:GetPos(). GAP: the engine layer moves the particle; here it is where velocity and gravity put it since it was added (no collision, no air resistance).</summary>
+	public Vec3 GetPos()
+	{
+		var t = Math.Max( 0, GmodWorld.Current.CurTime - born );
+		return Pos + Velocity * t + Gravity * ( 0.5 * t * t );
+	}
 }
 
 /// <summary>ParticleEmitter(pos).</summary>
@@ -150,6 +165,8 @@ public static partial class render
 		w.RaiseRender( new RenderCall( "DrawBeam", w.CurrentMaterial, w.CurrentOverride, start, end, width, 0, texStart, texEnd, color, null ) );
 		ClientDraw.Log( $"render.DrawBeam({w.CurrentMaterial?.Name})" );
 	}
+	/// <summary>render.DrawSprite(pos, width, height): the color is optional in GMod, white.</summary>
+	public static void DrawSprite( Vec3 pos, double width, double height ) => DrawSprite( pos, width, height, Gmod.color_white );
 	/// <summary>render.DrawSprite(pos, width, height, color [, visibility]): the pixel visibility is handed on to the engine layer.</summary>
 	public static void DrawSprite( Vec3 pos, double width, double height, WireColor color, double? visibility = null )
 	{

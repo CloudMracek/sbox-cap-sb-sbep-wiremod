@@ -102,16 +102,11 @@ public class HorizonMissileEnt : Drone
 			// ent:Spawn();
 			// ent:Activate();
 			// ent:SetOwner(self.Entity);
-			// GAP: gate_nuke (lua/entities/gate_nuke.lua) is not translated yet. In GMod ents.Create of an unknown class answers NULL and the next line errors; here the warhead
-			// is skipped (the missile still removes itself) until the class exists.
-			if ( GmodWorld.Current.IsRegistered( "gate_nuke" ) )
-			{
-				var warhead = ents.Create( "gate_nuke" );
-				// warhead:Setup(self.Entity:GetPos(), 100)
-				warhead.SetVar( "owner", Owner );
-				warhead.Spawn();
-				warhead.Activate();
-			}
+			var warhead = (GateNuke)ents.Create( "gate_nuke" );
+			warhead.Setup( GetPos(), 100 );
+			warhead.SetVar( "owner", Owner );
+			warhead.Spawn();
+			warhead.Activate();
 			Remove();
 		}
 	}

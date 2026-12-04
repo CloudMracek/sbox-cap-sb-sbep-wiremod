@@ -299,17 +299,13 @@ public class TamperedZpmEntity : Entity, IZpmEntity
 
 	public void Detonate()
 	{
-		// gate_nuke is not translated yet (docs/cap-line-ledger.md): ents.Create of an unknown class answers NULL in GMod, and the Lua guards with bomb ~= nil and bomb:IsValid()
-		if ( GmodWorld.Current.IsRegistered( "gate_nuke" ) )
+		var bomb = (GateNuke?)ents.Create( "gate_nuke" );
+		if ( bomb != null && bomb.IsValid() )
 		{
-			var bomb = ents.Create( "gate_nuke" );
-			if ( bomb != null && bomb.IsValid() )
-			{
-				// bomb:Setup(self.Entity:GetPos(), 200)
-				bomb.SetVar( "owner", this["Owner"] );
-				bomb.Spawn();
-				bomb.Activate();
-			}
+			bomb.Setup( GetPos(), 200 );
+			bomb.SetVar( "owner", this["Owner"] );
+			bomb.Spawn();
+			bomb.Activate();
 		}
 		Remove();
 	}

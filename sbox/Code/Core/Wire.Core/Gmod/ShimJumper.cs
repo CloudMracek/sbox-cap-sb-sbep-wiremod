@@ -28,6 +28,9 @@ public partial class Entity
 	public Entity? Vehicle_;
 	/// <summary>Player:Kill().</summary>
 	public void Kill() => AsPlayer?.Kill();
+	/// <summary>Vehicle:SetCameraDistance(d) (prop_vehicle_prisoner_pod). GAP: the engine layer's seat; recorded.</summary>
+	public void SetCameraDistance( double d ) => cameraDistance = d;
+	double cameraDistance;
 	/// <summary>Vehicle:SetThirdPersonMode(b). GAP: the engine layer's seat.</summary>
 	public void SetThirdPersonMode( bool b ) => thirdPersonMode = b;
 	bool thirdPersonMode;

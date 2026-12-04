@@ -1511,6 +1511,34 @@ public static class ClientEffects
 		c.OnDataChanged( true );
 	}
 
+	/// <summary>The client entities of the particle entities (C_BaseParticleEntity and its subclasses): the client think list.</summary>
+	public static readonly List<IClientEntity> Clients = new();
+
+	/// <summary>The client class of each server class (IMPLEMENT_CLIENTCLASS_DT( C_SteamJet, DT_SteamJet, CSteamJet ) ...).</summary>
+	static readonly Dictionary<Type, Func<CBaseParticleEntity, C_BaseParticleEntity>> s_ClientClasses = new()
+	{
+		[typeof( CSteamJet )] = e => new C_SteamJet( (CSteamJet)e ),
+	};
+
+	/// <summary>DATA_UPDATE_CREATED of a CBaseParticleEntity on the client: its client class, put on the client think list.</summary>
+	public static void CreateParticleEntity( CBaseParticleEntity e )
+	{
+		if ( !s_ClientClasses.TryGetValue( e.GetType(), out var make ) )
+			return;
+		if ( Clients.Count == 0 )
+			ImpactEffects.FX_CacheMaterialHandles();	// the client's level init
+		var c = make( e );
+		Clients.Add( c );
+		c.ClientThink( 0 );	// the first update: DATA_UPDATE_CREATED
+	}
+
+	/// <summary>The destructor of the client class of a particle entity.</summary>
+	public static void RemoveParticleEntity( CBaseParticleEntity e )
+	{
+		foreach ( var c in Clients.ToArray() )
+			if ( c.ServerEntity == e ) { c.Release(); Clients.Remove( c ); }
+	}
+
 	/// <summary>~CClient_Precipitation</summary>
 	public static void Remove( CPrecipitation e )
 	{
@@ -1527,7 +1555,9 @@ public static class ClientEffects
 	{
 		foreach ( var c in CClient_Precipitation.g_Precipitations.ToArray() )
 			if ( c.ServerEntity.World == world ) c.Release();
-		if ( CClient_Precipitation.g_Precipitations.Count == 0 )
+		foreach ( var c in Clients.ToArray() )
+			if ( c.ServerEntity.World == world ) { c.Release(); Clients.Remove( c ); }
+		if ( CClient_Precipitation.g_Precipitations.Count == 0 && Clients.Count == 0 )
 		{
 			CSnowFallManager.SnowFallManagerDestroy();
 			CParticleMgr.ParticleMgr().Term();
@@ -1539,6 +1569,8 @@ public static class ClientEffects
 		foreach ( var c in CClient_Precipitation.g_Precipitations.ToArray() )
 			c.ClientThink( frametime );
 		Manager?.ClientThink( frametime );
+		foreach ( var c in Clients.ToArray() )
+			c.ClientThink( frametime );
 		CParticleMgr.ParticleMgr().UpdateAllEffects( frametime );
 	}
 }

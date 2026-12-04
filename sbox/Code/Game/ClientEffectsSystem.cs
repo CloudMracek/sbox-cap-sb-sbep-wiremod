@@ -30,6 +30,8 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 			hooked = true;
 			CPrecipitation.OnNetworkCreated += ClientEffects.Create;
 			CPrecipitation.OnNetworkRemoved += ClientEffects.Remove;
+			CBaseParticleEntity.OnNetworkCreated += ClientEffects.CreateParticleEntity;
+			CBaseParticleEntity.OnNetworkRemoved += ClientEffects.RemoveParticleEntity;
 		}
 		Listen( Stage.FinishUpdate, 41, Tick, "ClientEffects" );
 	}
@@ -59,7 +61,7 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 		if ( system?.World == null || Scene.Camera is not { } cam ) return;
 		var g = world = GmodWorld.For( system.World );
 		g.Enter();
-		if ( CClient_Precipitation.g_Precipitations.Count == 0 && ClientEffects.Manager == null ) { if ( so != null ) so.RenderingEnabled = false; return; }
+		if ( CClient_Precipitation.g_Precipitations.Count == 0 && ClientEffects.Clients.Count == 0 && ClientEffects.Manager == null ) { if ( so != null ) so.RenderingEnabled = false; return; }
 
 		var mgr = CParticleMgr.ParticleMgr();
 		var rot = cam.WorldRotation;
@@ -77,6 +79,7 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 			if ( !sets.TryGetValue( name, out var l ) ) sets[name] = l = new List<ParticleVertex>();
 			return l;
 		} );
+		mgr.PostRender();	// CParticleMgr::PostRender: each effect learns whether it was drawn
 		frame = sets.Where( kv => kv.Value.Count > 0 ).Select( kv => (kv.Key, kv.Value.ToArray()) ).ToList();
 
 		if ( frame.Count == 0 ) { if ( so != null ) so.RenderingEnabled = false; return; }

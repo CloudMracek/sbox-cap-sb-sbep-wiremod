@@ -8,6 +8,7 @@ using Xunit;
 namespace Wire.Tests.Source;
 
 /// <summary>c_effects.cpp: the client precipitation over a synthetic collision (one box brush model, model 5) and the particle manager under it.</summary>
+[Xunit.Collection( "ParticleMgr" )]
 public class PrecipitationTests
 {
 	static byte[] Kcol( Vec3 min, Vec3 max )

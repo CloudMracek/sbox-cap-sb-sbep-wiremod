@@ -46,7 +46,7 @@ public class CEffectMaterial
 }
 
 /// <summary>One vertex of a quad in view space (x right, y up, -z forward) as pBuilder->Position3f/Color4ubv/TexCoord2f writes it.</summary>
-public struct ParticleVertex { public Vector pos; public byte r, g, b, a; public float u, v; }
+public struct ParticleVertex { public Vector pos, normal; public byte r, g, b, a; public float u, v; }
 
 public class ParticleDraw
 {
@@ -63,6 +63,7 @@ public sealed class CMeshBuilder
 	public CMeshBuilder( List<ParticleVertex> l ) { v = l; cur = default; }
 	public void Position3f( float x, float y, float z ) { cur.pos = new Vector( x, y, z ); }
 	public void Color4ubv( byte[] c ) { cur.r = c[0]; cur.g = c[1]; cur.b = c[2]; cur.a = c[3]; }
+	public void Normal3fv( Vector n ) { cur.normal = n; }
 	public void Color4ub( byte r, byte g, byte b, byte a ) { cur.r = r; cur.g = g; cur.b = b; cur.a = a; }
 	public void TexCoord2f( int stage, float s, float t ) { cur.u = s; cur.v = t; }
 	public void AdvanceVertex() { v.Add( cur ); }
@@ -196,7 +197,7 @@ public class CParticleEffectBinding
 	int m_FrameCode;
 	bool m_bRemove, m_bAutoUpdateBBox = true, m_bFirstFrame = true, m_bNeedsBBoxUpdate = true;
 	public bool m_bAlwaysSimulate = true, m_bCameraSpace = true;
-	bool m_bDrawn;
+	bool m_bDrawn, m_bDrawnPrevFrame;
 
 	public void Init( CParticleMgr pMgr, IParticleEffect pSim ) { m_pSim = pSim; m_pParticleMgr = pMgr; }
 
@@ -209,6 +210,10 @@ public class CParticleEffectBinding
 	public bool GetFirstFrameFlag() => m_bFirstFrame;
 	public void SetFirstFrameFlag( bool b ) { m_bFirstFrame = b; }
 	public void SetDrawn( bool b ) { m_bDrawn = b; }
+	public bool WasDrawn() => m_bDrawn;
+	public bool WasDrawnPrevFrame() => m_bDrawnPrevFrame;
+	public void SetWasDrawnPrevFrame( bool b ) { m_bDrawnPrevFrame = b; }
+	public void SetAlwaysSimulate( bool b ) { m_bAlwaysSimulate = b; }
 	public int GetNumActiveParticles() => m_nActiveParticles;
 
 	public PMaterialHandle FindOrAddMaterial( string pMaterialName )
@@ -578,6 +583,16 @@ public class CParticleMgr
 	}
 
 	public void IncrementFrameCode() { ++m_FrameCode; }
+
+	/// <summary>CParticleMgr::PostRender: tell each effect whether it was drawn, then clear its first-frame flag.</summary>
+	public void PostRender()
+	{
+		foreach ( var pEffect in m_Effects )
+		{
+			pEffect.SetWasDrawnPrevFrame( pEffect.WasDrawn() );
+			pEffect.SetFirstFrameFlag( false );
+		}
+	}
 
 	public void UpdateAllEffects( float flTimeDelta )
 	{

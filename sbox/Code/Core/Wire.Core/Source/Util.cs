@@ -118,6 +118,9 @@ public sealed class CEntityFactoryDictionary
 		_ = new CEntityFactory<CWaterLODControl>( "water_lod_control" );
 		// tesla.cpp
 		_ = new CEntityFactory<CTesla>( "point_tesla" );
+		// steamjet.cpp
+		_ = new CEntityFactory<CSteamJet>( "env_steam" );
+		_ = new CEntityFactory<CSteamJet>( "env_steamjet" ); // For support of legacy env_steamjet, which faced left instead of forward.
 		// func_occluder.cpp
 		_ = new CEntityFactory<CFuncOccluder>( "func_occluder" );
 		// beam_shared.cpp

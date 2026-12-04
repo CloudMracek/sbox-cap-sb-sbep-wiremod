@@ -45,5 +45,14 @@ public static class EffectClasses
 		DestinyLaunch.Load( w );
 		EnergyGlow.Load( w );
 		TamperedZpmNuke.Load( w );
+		EventhorizonRefract.Load( w );
+		EventhorizonOpen.Load( w );
+		EventhorizonCollapse.Load( w );
+		EnergyExplosion.Load( w );
+		EnergyImpact.Load( w );
+		DakaraCharging.Load( w );
+		EnergyMuzzleAsuran.Load( w );
+		GateweaponOut.Load( w );
+		Ag3Beams.Load( w );
 	}
 }

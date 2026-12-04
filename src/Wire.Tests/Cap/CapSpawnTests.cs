@@ -38,7 +38,7 @@ public class CapSpawnTests
 	public void ClassesWithoutAnAngleStayAtZeroAndWrapNegativeYaw()
 	{
 		Assert.Equal( new Ang( 0, 0, 0 ), CapSpawn.Place( CapSpawn.RuleOf( "future_ramp" )!.Value, Vec3.Zero, Up, 123 ).Ang );
-		Assert.Equal( 300, CapSpawn.Place( CapSpawn.RuleOf( "apple_core" )!.Value, Vec3.Zero, Up, 0 ).Ang.Y );
+		Assert.Equal( 300, CapSpawn.Place( new CapSpawnRule( YawAdd: -60 ), Vec3.Zero, Up, 0 ).Ang.Y );
 		Assert.Null( CapSpawn.RuleOf( "no_such_class" ) );
 	}
 

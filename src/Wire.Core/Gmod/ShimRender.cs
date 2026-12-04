@@ -42,6 +42,9 @@ public sealed class Particle
 	public void SetRoll( double r ) => Roll = r;
 	public void SetRollDelta( double r ) => RollDelta = r;
 	public void SetColor( double r, double g, double b ) { R = r; G = g; B = b; }
+	public Vec3 Gravity;
+	/// <summary>CLuaParticle:SetGravity(vec).</summary>
+	public void SetGravity( Vec3 g ) => Gravity = g;
 }
 
 /// <summary>ParticleEmitter(pos).</summary>
@@ -189,6 +192,8 @@ public static partial class Gmod
 		GmodWorld.Current.RaiseDynamicLight( d );
 		return d;
 	}
+	/// <summary>DynamicLight("5light"): GAP, the engine takes a number; a string that is no number reads as 0 (apple_core passes self:EntIndex().."light"), measured nowhere, stated here.</summary>
+	public static DLight DynamicLight( string index ) => DynamicLight( double.TryParse( index, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var n ) ? (int)n : 0 );
 	/// <summary>FrameTime().</summary>
 	public static double FrameTime() => GmodWorld.Current.FrameTimeValue;
 	/// <summary>ParticleEmitter(pos).</summary>

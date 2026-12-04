@@ -49,7 +49,7 @@ public static class CapSpawn
 		["destiny_timer"] = new( Freeze: true ), ["destiny_console"] = new( Lift: 5, Freeze: true ),
 		["sodan_obelisk"] = new( Freeze: true ), ["arthur_mantle"] = new( Freeze: true ),
 		["apple_core"] = new( YawAdd: -60, Freeze: true ), ["telchak"] = new(), 
-		["ship_hangar"] = new( Lift: 100, Freeze: true ), ["ag_3"] = new( Lift: 500, YawAdd: null ),
+		["ship_hangar"] = new( Lift: 100, Freeze: true ), 
 		["sgc_monitor"] = new( Lift: 20, Freeze: true ), ["sgc_server"] = new( Lift: 20, YawAdd: 0, Freeze: true ), ["control_chair"] = new( Lift: 10, YawAdd: -90 ),
 		["dakara_building"] = new( Lift: -15, Freeze: true, Back: new Vec3( 2000, 0, 0 ) ),
 		["malp"] = new( Lift: 20, YawAdd: 0 ), ["horizon"] = new( Lift: 80, YawAdd: null ), ["ori_satellite"] = new( Lift: 800, YawAdd: null ),

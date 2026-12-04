@@ -260,6 +260,8 @@ public static partial class StarGate
 	public static bool NotSpawnable( string cls, Entity? ply ) => false;
 	/// <summary>StarGate.NotSpawnable(class, ply, type): the same list (nothing is listed).</summary>
 	public static bool NotSpawnable( string cls, Entity? ply, string type ) => false;
+	/// <summary>StarGate.NotSpawnable(class, ply, type, tool): the same list (nothing is listed).</summary>
+	public static bool NotSpawnable( string cls, Entity? ply, string type, bool tool ) => false;
 	/// <summary>StarGate.WireRD.PostEntityPaste(self, ply, ent, created): GAP, the wire / resource distribution paste hook is the engine layer's.</summary>
 	public static void WireRDPostEntityPaste( Entity self, Entity? ply, Entity ent, object? created ) { }
 }

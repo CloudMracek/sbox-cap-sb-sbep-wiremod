@@ -53,7 +53,7 @@ public static class CapSpawn
 		// vehicles
 		["puddle_jumper"] = new( Lift: 60, YawAdd: 0 ), ["sg_vehicle_f302"] = new( Lift: 115, YawAdd: 0 ), ["sg_vehicle_teltac"] = new( Lift: 180, YawAdd: null ),
 		["sg_vehicle_shuttle"] = new( Lift: 90, YawAdd: null ), ["sg_vehicle_glider"] = new( Lift: 90, YawAdd: null ), ["sg_vehicle_gate_glider"] = new( Lift: 80, YawAdd: null ),
-		["sg_vehicle_dart"] = new( Lift: 90, YawAdd: 0 ),
+		
 	};
 
 	/// <summary>The class's own SpawnFunction placement, null when it has none (the engine default applies).</summary>

@@ -6,6 +6,12 @@ namespace Wire.Gmod;
 /// <summary>The Entity methods the ring and laser scripts use that the base shim file does not have (names of the GMod Entity metatable).</summary>
 public partial class Entity
 {
+	/// <summary>Entity:SetModelScale(scale, deltaTime) / GetModelScale(). GAP: an engine entity is not scaled yet (IGameEntity has a getter only); the scale is recorded here.</summary>
+	double modelScale = 1;
+	public void SetModelScale( double scale, double deltaTime = 0 ) { modelScale = scale; }
+	public double GetModelScale() => Backing != null && modelScale == 1 ? Backing.GetModelScale() : modelScale;
+	/// <summary>Entity:IsConstrained(): the entity has constraints (constraint.HasConstraints).</summary>
+	public bool IsConstrained() => constraint.HasConstraints( this );
 	string entName = "";
 	readonly Dictionary<string, object?> vars = new();
 	/// <summary>Local collision box of a scripted entity (Entity:OBBMins / OBBMaxs); an engine entity answers from its model.</summary>

@@ -30,7 +30,7 @@ public sealed class MolecularConstructionDeviceCl : Entity
 		["Idle"] = Sound( "tech/mcd_idle.wav" ),
 	};
 
-	public ParticleEmitter Emitter = null!, Emitter2 = null!;
+	public Wire.Gmod.ParticleEmitter Emitter = null!, Emitter2 = null!;
 	public CSoundPatch? IdleSound;
 	public double KillTime, RefractSize, Aplha, Timer;
 	public bool AlTr;
@@ -39,8 +39,8 @@ public sealed class MolecularConstructionDeviceCl : Entity
 
 	public override void Initialize()
 	{
-		Emitter = new ParticleEmitter( new Vec3( 0, 0, 0 ) );
-		Emitter2 = new ParticleEmitter( new Vec3( 0, 0, 0 ) );
+		Emitter = new Wire.Gmod.ParticleEmitter( new Vec3( 0, 0, 0 ) );
+		Emitter2 = new Wire.Gmod.ParticleEmitter( new Vec3( 0, 0, 0 ) );
 		IdleSound ??= CreateSound( this, Sounds["Idle"] );
 		SetNetworkedInt( "Advance", 0 );
 		KillTime = 0;

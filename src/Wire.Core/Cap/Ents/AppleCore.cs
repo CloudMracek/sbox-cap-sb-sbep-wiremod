@@ -269,7 +269,7 @@ public class AppleCoreCl : Entity
 		return true;
 	}
 
-	public ParticleEmitter? Emitter;
+	public Wire.Gmod.ParticleEmitter? Emitter;
 	public int Wire;
 	public string NameA = "", NameB = "", NameC = "", NameD = "", NameE = "", NameF = "", NameG = "", NameH = "";
 	public int ValueA, ValueB, ValueC, ValueD, ValueE, ValueF, ValueG, ValueH;
@@ -288,7 +288,7 @@ public class AppleCoreCl : Entity
 
 	public override void Initialize()
 	{
-		Emitter = new ParticleEmitter( GetPos() );
+		Emitter = new Wire.Gmod.ParticleEmitter( GetPos() );
 		Wire = 0;
 
 		NameA = "";

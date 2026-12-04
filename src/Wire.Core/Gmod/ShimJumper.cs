@@ -33,6 +33,8 @@ public partial class Entity
 	/// <summary>Player:Flashlight(b).</summary>
 	public void Flashlight( bool b ) => FlashlightOn = b; // GAP: ply:Flashlight(b) switches the flashlight impulse; recorded
 	public bool FlashlightOn;
+	/// <summary>Player:FlashlightIsOn(): the flashlight state recorded by Player:Flashlight(b).</summary>
+	public bool FlashlightIsOn() => FlashlightOn;
 }
 
 public static partial class ents

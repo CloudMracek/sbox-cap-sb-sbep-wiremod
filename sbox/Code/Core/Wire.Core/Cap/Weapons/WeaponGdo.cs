@@ -29,7 +29,7 @@ public sealed class SwepElement
 	public ClientModel? modelEnt;
 	public string? createdModel, createdSprite;
 	public MaterialRef? spriteMaterial;
-	public Action<WeaponGdo>? draw_func;
+	public Action<Swep>? draw_func;
 
 	/// <summary>The copy table.FullCopy makes: Vectors and Angles are new values, the entity reference is kept.</summary>
 	public SwepElement FullCopy() => new()

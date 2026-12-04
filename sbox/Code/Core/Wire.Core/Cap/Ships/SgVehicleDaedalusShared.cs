@@ -6,7 +6,7 @@ using static Wire.Gmod.Gmod;
 namespace Wire.Cap.Ships;
 
 /// <summary>lua/entities/sg_vehicle_daedalus/shared.lua: the properties of the BC-304 Daedalus; init.lua and cl_init.lua are the parts of this class.</summary>
-public abstract partial class SgVehicleDaedalus : Entity
+public partial class SgVehicleDaedalus : Entity
 {
 	// if (StarGate!=nil and StarGate.LifeSupportAndWire!=nil) then StarGate.LifeSupportAndWire(ENT); end
 	// ENT.Type = "anim"
@@ -20,5 +20,5 @@ public abstract partial class SgVehicleDaedalus : Entity
 
 	public bool IsSGVehicleCustomView = true;
 	// list.Set("CAP.Entity", ENT.PrintName, ENT);
-	public static void ListSet( SgVehicleDaedalus ent ) => list.Set( "CAP.Entity", ent.PrintName, "sg_vehicle_daedalus" );
+	public static void ListSet() => list.Set( "CAP.Entity", "BC-304 Daedalus", "sg_vehicle_daedalus" );
 }

@@ -36,6 +36,7 @@ public static class GateExtrasClasses
 		Wire.Cap.Ents.VirusEntity.Register( w );
 		Wire.Cap.Ents.MinidronePlatformEntity.Register( w );
 		Wire.Cap.Ents.NaquadahBottleEntity.Register( w );
+		Wire.Cap.Ents.ControlChairEntity.Register( w );
 		Wire.Cap.Ents.AppleCoreEntity.Register( w );
 		Wire.Cap.Ents.Ag3Entity.Register( w );
 		Wire.Cap.Ents.LucianDoorOpenerEntity.Register( w );

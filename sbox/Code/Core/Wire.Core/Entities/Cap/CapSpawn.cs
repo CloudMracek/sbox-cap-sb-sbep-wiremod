@@ -32,7 +32,7 @@ public static class CapSpawn
 		// turrets and stationary weapons: the aim yaw as is
 		
 		
-		["staff_stationary"] = new( YawAdd: 0, Freeze: true ), ["stationary_railgun"] = new( YawAdd: 0, Freeze: true ),
+		["stationary_railgun"] = new( YawAdd: 0, Freeze: true ),
 		["gate_overloader"] = new( YawAdd: 0 ), ["asuran_gate_weapon"] = new( YawAdd: 0, Freeze: true ),
 		
 		

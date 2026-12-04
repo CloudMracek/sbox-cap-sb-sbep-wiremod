@@ -30,5 +30,9 @@ public static partial class ModelAttachments
 		{
 			( "Fire", new Vec3( 35.0, 0.0, 0.0 ), new Ang( 0.0, 0.0, 89.9999 ) ),
 		},
+		["models/iziraider/staffweapon/weapon.mdl"] = new[]
+		{
+			( "Fire", new Vec3( 40.0, 0.0, 56.0938 ), new Ang( 0.0, 179.8062, 0.0 ) ),
+		},
 	};
 }

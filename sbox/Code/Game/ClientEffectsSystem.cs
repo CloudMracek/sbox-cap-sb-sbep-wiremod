@@ -22,7 +22,7 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 	readonly Dictionary<string, (Texture Tex, bool Add)> textures = new();
 	List<(string Name, ParticleVertex[] V)> frame = new();
 	List<DrawnMesh> meshes = new();
-	readonly Dictionary<string, Texture> meshTextures = new();
+	readonly Dictionary<string, (Texture Tex, bool Translucent)> meshTextures = new();
 
 	public ClientEffectsSystem( Scene scene ) : base( scene )
 	{
@@ -115,21 +115,26 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 		so.RenderingEnabled = true;
 	}
 
-	/// <summary>The texture of a mesh material: the .vmt's $basetexture (materials->FindMaterial( name ) of the strips; GAP: no shader, the texture only).</summary>
-	Texture MeshTex( string name )
+	/// <summary>The texture of a mesh material: the .vmt's $basetexture, and whether it is $translucent / $vertexalpha (materials->FindMaterial( name ) of the strips;
+	/// GAP: no shader, the texture and the blend flag only: an opaque material ignores the vertex alpha, which BeamSeg_t::m_flAlpha is).</summary>
+	(Texture Tex, bool Translucent) MeshTex( string name )
 	{
 		if ( meshTextures.TryGetValue( name, out var t ) ) return t;
+		Texture tex = null;
+		bool translucent = false;
 		var vmt = "gmod/materials/" + name + ".vmt";
 		if ( FileSystem.Mounted.FileExists( vmt ) )
 		{
-			var m = System.Text.RegularExpressions.Regex.Match( FileSystem.Mounted.ReadAllText( vmt ), "\"\\$basetexture\"\\s+\"([^\"]+)\"" );
+			var text = FileSystem.Mounted.ReadAllText( vmt );
+			translucent = System.Text.RegularExpressions.Regex.IsMatch( text, "\"\\$(translucent|vertexalpha)\"\\s+\"?1" );
+			var m = System.Text.RegularExpressions.Regex.Match( text, "\"\\$basetexture\"\\s+\"([^\"]+)\"" );
 			if ( m.Success )
 			{
 				var png = "gmod/materials/" + m.Groups[1].Value.Replace( '\\', '/' ).ToLowerInvariant() + ".png";
-				if ( FileSystem.Mounted.FileExists( png ) ) t = Texture.Load( FileSystem.Mounted, png, false );
+				if ( FileSystem.Mounted.FileExists( png ) ) tex = Texture.Load( FileSystem.Mounted, png, false );
 			}
 		}
-		return meshTextures[name] = t;
+		return meshTextures[name] = (tex, translucent);
 	}
 
 	static System.Numerics.Vector3 Cv( Vector3 v ) => new( v.x, v.y, v.z );
@@ -140,13 +145,13 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 		var mgr = CParticleMgr.ParticleMgr();
 		foreach ( var mesh in meshes )
 		{
-			var mt = mesh.m_pMaterial == null ? null : MeshTex( mesh.m_pMaterial );
+			var (mt, translucent) = mesh.m_pMaterial == null ? (null, false) : MeshTex( mesh.m_pMaterial );
 			if ( mt == null || mesh.m_Indices.Count == 0 ) continue;
 			var mv = new Vertex[mesh.m_Indices.Count];
 			for ( int i = 0; i < mv.Length; i++ )
 			{
 				var v = mesh.m_Verts[mesh.m_Indices[i]];
-				mv[i] = new Vertex( new Vector3( v.pos.X, v.pos.Y, v.pos.Z ), new Vector4( v.u, v.v, 0, 0 ), new Color32( v.r, v.g, v.b, v.a ) );
+				mv[i] = new Vertex( new Vector3( v.pos.X, v.pos.Y, v.pos.Z ), new Vector4( v.u, v.v, 0, 0 ), new Color32( v.r, v.g, v.b, translucent ? v.a : (byte)255 ) );
 			}
 			var mra = new RenderAttributes();
 			mra.Set( "TextureColor", mt );

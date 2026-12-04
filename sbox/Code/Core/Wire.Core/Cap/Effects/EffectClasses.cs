@@ -33,5 +33,19 @@ public static class EffectClasses
 		ShieldCoreHit.Load( w );
 		Wraithbeam.Load( w );
 		ShieldCorePreview.Load( w );
+		DakaraWave.Load( w );
+		GateEnter.Load( w );
+		GateEnterSuper.Load( w );
+		GateEnterKawoosh.Load( w );
+		ArthurCloak.Load( w );
+		SodanCloakEffect.Load( w );
+		Hyperspace.Load( w );
+		McdSpawn.Load( w );
+		Oneillbeam.Load( w );
+		DirectionalNuke.Load( w );
+		EventhorizonStabilize.Load( w );
+		DestinyLaunch.Load( w );
+		EnergyGlow.Load( w );
+		TamperedZpmNuke.Load( w );
 	}
 }

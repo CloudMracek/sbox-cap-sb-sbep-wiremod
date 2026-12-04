@@ -66,3 +66,31 @@ public partial class Entity
 	/// </summary>
 	public (Vec3 Mins, Vec3 Maxs) GetRenderBounds() => renderMins == Vec3.Zero && renderMaxs == Vec3.Zero ? (ObbMins, ObbMaxs) : (renderMins, renderMaxs);
 }
+
+public static partial class render
+{
+	/// <summary>render.DrawBeam(start, end, width, textureStart, textureEnd): the color is optional in GMod, white.</summary>
+	public static void DrawBeam( Vec3 start, Vec3 end, double width, double texStart, double texEnd ) => DrawBeam( start, end, width, texStart, texEnd, Gmod.color_white );
+	/// <summary>render.DrawQuadEasy(pos, normal, width, height, color): the rotation is optional in GMod, 0.</summary>
+	public static void DrawQuadEasy( Vec3 pos, Vec3 normal, double width, double height, WireColor color ) => DrawQuadEasy( pos, normal, width, height, color, 0 );
+}
+
+public static partial class StarGate
+{
+	/// <summary>StarGate.LOSVector(startpos, endpos, filter, radius) with a filter table (the Lua takes an entity or a table).</summary>
+	public static bool LOSVector( Vec3? startpos, Vec3? endpos, System.Collections.Generic.IEnumerable<Entity?> filter, double radius )
+	{
+		if ( startpos == null || endpos == null ) return false;
+		var list = new System.Collections.Generic.List<Entity>();
+		foreach ( var f in filter ) if ( f != null ) list.Add( f );
+		var tracedata = new Wire.Gmod.Trace
+		{
+			start = startpos.Value,
+			endpos = endpos.Value,
+			filter = list,
+			mask = GmodConst.CONTENTS_SOLID + GmodConst.CONTENTS_MOVEABLE + GmodConst.CONTENTS_OPAQUE + GmodConst.CONTENTS_DEBRIS + GmodConst.CONTENTS_HITBOX + GmodConst.CONTENTS_MONSTER + GmodConst.CONTENTS_WINDOW, // clever tracer, we can see trough glass
+		};
+		var trace = util.TraceLine( tracedata );
+		return Math.Abs( endpos.Value.X - trace.HitPos.X ) < radius && Math.Abs( endpos.Value.Y - trace.HitPos.Y ) < radius && Math.Abs( endpos.Value.Z - trace.HitPos.Z ) < radius;
+	}
+}

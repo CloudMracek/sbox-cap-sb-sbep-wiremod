@@ -22,6 +22,11 @@ public static partial class Gmod
 
 public partial class Entity
 {
+	/// <summary>ent.Use = function(...) end on an entity instance (zpmhub sets one on each ZPM that slots in): it replaces ENT:Use of the class for that entity.</summary>
+	public Action<Entity?>? UseFn;
+	/// <summary>The engine's call of ent:Use(activator): the instance's own function when a script set one, ENT:Use otherwise.</summary>
+	public void CallUse( Entity? activator ) { if ( UseFn != null ) UseFn( activator ); else Use( activator ); }
+
 	/// <summary>Player:ExitVehicle(). GAP: the engine layer's seat; the player's vehicle is cleared.</summary>
 	public void ExitVehicle() { Vehicle_ = null; }
 	/// <summary>Player:GiveAmmo(amount, type, hidePopUp). GAP: S&amp;box has no ammo types, the engine entity of the player answers when there is one.</summary>
@@ -34,4 +39,24 @@ public partial class Panel
 	public void SetFloatValue( double v ) { Value = v; }
 	/// <summary>DNumberWang:SetMinMax(min, max).</summary>
 	public void SetMinMax( double min, double max ) { Min = min; Max = max; }
+}
+
+public static partial class StarGate
+{
+	public static partial class WireRD
+	{
+		/// <summary>StarGate.WireRD.GetEntListTable(ent) (wire_rd.lua): the entities of the resource network of <paramref name="ent"/>. GAP: Resource Distribution is not part of S&amp;box, the Lua of it starts with "if(self.HasRD)" and returns nil without.</summary>
+		public static List<Entity>? GetEntListTable( Entity? ent ) => null;
+	}
+}
+
+public static partial class constraint
+{
+	/// <summary>constraint.FindConstraint(ent, type): the first constraint of the type on the entity, null (nil) when there is none; Ent1 / Ent2 are constr.Entity[1].Entity / constr.Entity[2].Entity.</summary>
+	public static ConstraintInfo? FindConstraint( Entity e, string type )
+	{
+		if ( e == null || !e.IsValid() ) return null;
+		var l = FindConstraints( e, type );
+		return l.Count > 0 ? l[0] : null;
+	}
 }

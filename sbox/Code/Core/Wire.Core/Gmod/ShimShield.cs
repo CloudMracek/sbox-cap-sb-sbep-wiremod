@@ -187,7 +187,7 @@ public static partial class StarGate
 	public static bool CheckModule( string name ) => true;
 
 	/// <summary>StarGate.WireRD (lua/stargate/server/wire_rd.lua): the entity-copy side of the wire / RD bridge.</summary>
-	public static class WireRD
+	public static partial class WireRD
 	{
 		public static void PreEntityCopy( Entity self ) { }
 		public static void PostEntityPaste( Entity self, Entity? ply, Entity ent, object? created ) { }

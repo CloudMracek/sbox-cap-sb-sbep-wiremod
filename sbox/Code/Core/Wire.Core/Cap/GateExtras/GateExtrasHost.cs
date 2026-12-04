@@ -18,7 +18,7 @@ public sealed class GateExtrasHost
 	const string Key = "cap.gateextras.host";
 	static readonly HashSet<string> Classes = new() { "floorchevron", "brazier", "kino_dispenser", "mobile_dhd", "gravitycontroller", "destiny_console",
 		// lua/entities of Cap/Ents
-		"sg_adrenaline_thrown", "call_forwarding_device", "comstones_stone", "comstones_tablet", "virus", "minidrone_platform", "naquadah_bottle" };
+		"sg_adrenaline_thrown", "call_forwarding_device", "comstones_stone", "comstones_tablet", "virus", "minidrone_platform", "naquadah_bottle", "zpm_mk3", "naquadah_generator", "naq_gen_mk2", "tampered_zpm", "zpmhub", "asuran_zpm_hub", "sgc_zpm_hub" };
 
 	readonly WireWorld world;
 	readonly GmodWorld gw;
@@ -66,6 +66,15 @@ public sealed class GateExtrasHost
 		if ( Of( d ) is not { } e ) return false;
 		gw.Enter();
 		e.TriggerInput( name, value );
+		return true;
+	}
+
+	/// <summary>ENT:Use(activator) of the scripted entity (the +use key on the engine entity), through its own ent.Use = function() override when a script set one.</summary>
+	public bool Use( CapEntityDevice d, IGamePlayer? ply )
+	{
+		if ( Of( d ) is not { } e || ply == null ) return false;
+		gw.Enter();
+		e.CallUse( gw.Wrap( ply ) );
 		return true;
 	}
 

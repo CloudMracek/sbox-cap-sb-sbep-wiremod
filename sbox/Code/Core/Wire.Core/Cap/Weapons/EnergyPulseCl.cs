@@ -11,7 +11,7 @@ namespace Wire.Cap.Weapons;
 /// lua/entities/energy_pulse.lua, the <c>if CLIENT then</c> half (aVoN): the glow and the shaft of the bolt and its flyby sounds. The engine layer
 /// makes one per networked energy_pulse, calls Draw every frame and Think as the entity thinks; the server class is <see cref="EnergyPulse"/>.
 /// </summary>
-public sealed class EnergyPulseCl : Entity
+public class EnergyPulseCl : Entity
 {
 	// if (StarGate==nil or StarGate.MaterialFromVMT==nil) then return end
 	public static readonly MaterialRef Glow = StarGate.MaterialFromVMT(
@@ -35,9 +35,9 @@ public sealed class EnergyPulseCl : Entity
 	public static void Load( GmodWorld w ) => w.Register( "energy_pulse#cl", () => new EnergyPulseCl() );
 
 	double Created, Last;
-	bool DrawShaft, InstantEffect;
+	protected bool DrawShaft, InstantEffect;
 	string[] Sounds = Array.Empty<string>();
-	double[] Sizes = Array.Empty<double>();
+	protected double[] Sizes = Array.Empty<double>();
 	Vec3? StartPos;
 
 	//################### Init @aVoN

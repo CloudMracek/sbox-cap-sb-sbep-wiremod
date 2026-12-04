@@ -11,7 +11,7 @@ namespace Wire.Gmod;
 public static partial class GmodConst
 {
 	// ACT_VM_*: the numbers of the GMod enum (wiki "Enums/ACT"); the engine layer maps the animation by it.
-	public const int ACT_VM_DRAW = 171, ACT_VM_HOLSTER = 172, ACT_VM_IDLE = 173, ACT_VM_PRIMARYATTACK = 180, ACT_VM_SECONDARYATTACK = 181, ACT_VM_RELOAD = 182, ACT_VM_HITCENTER = 190, ACT_VM_PRIMARYATTACK_1 = 569, ACT_VM_PRIMARYATTACK_2 = 568, ACT_VM_RECOIL1 = 206; /* wiki.facepunch.com/gmod/Enums/ACT */ // the enum continues in the order of the Lua ACT list (the engine layer maps the id)
+	public const int ACT_VM_DRAW = 171, ACT_VM_HOLSTER = 172, ACT_VM_IDLE = 173, ACT_VM_PRIMARYATTACK = 180, ACT_VM_SECONDARYATTACK = 181, ACT_VM_RELOAD = 182, ACT_VM_HITCENTER = 190, ACT_VM_PRIMARYATTACK_1 = 569, ACT_VM_PRIMARYATTACK_2 = 568, ACT_VM_RECOIL1 = 205; /* wiki.facepunch.com/gmod/Enums/ACT */ // the enum continues in the order of the Lua ACT list (the engine layer maps the id)
 	/// <summary>KEY_N (wiki.facepunch.com/gmod/Enums/KEY: KEY_A = 11, so KEY_N = 24).</summary>
 	public const int KEY_N = 24;
 	// ACT_DRIVE_AIRBOAT, ACT_HL2MP_SIT: the engine layer maps the activity by name; the numbers only tell them apart.
@@ -32,7 +32,7 @@ public sealed class SwepSide
 	/// <summary>SWEP.Primary.Delay: a field of the script (weapon_gdo), not of the engine.</summary>
 	public double Delay;
 	/// <summary>SWEP.Primary / Secondary.Damage, NumberofShots, Cone, Force, Spread, Recoil, TakeAmmo, Sound: fields of the script, the engine reads none of them.</summary>
-	public double Damage, NumberofShots, Cone, Force, Spread, Recoil, TakeAmmo;
+	public double Damage, NumberofShots, NumShots, Cone, Force, Spread, Recoil, TakeAmmo, FirstDeploy;
 	public string Sound = "";
 }
 
@@ -40,7 +40,7 @@ public sealed class SwepSide
 /// The SWEP table (<c>weapon_base</c>): a scripted weapon derives from it and overrides <c>Initialize</c>, <c>Deploy</c>, <c>Holster</c>,
 /// <c>PrimaryAttack</c>, <c>SecondaryAttack</c> ... under the Lua names. <c>self.Weapon</c> is the weapon itself, <c>self.Owner</c> the holder.
 /// </summary>
-public abstract class Swep : Entity
+public abstract partial class Swep : Entity
 {
 	public string PrintName = "", Category = "", Author = "", Contact = "", Purpose = "", Instructions = "", Base = "weapon_base";
 	public string ViewModel = "", WorldModel = "", HoldType = "";

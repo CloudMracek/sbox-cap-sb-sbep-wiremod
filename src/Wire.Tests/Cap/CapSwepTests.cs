@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Wire.Cap.Weapons;
 using Wire.Entities;
@@ -301,5 +302,42 @@ public class CapSwepTests
 		Assert.True( g.Weapon.Clip1() <= c - 20 + 5 );
 		g.SecondaryAttack();
 		Assert.Equal( 2, g.AttackMode );
+	}
+
+	[Fact]
+	public void Fnp90FiresOneBulletTakesOneRoundAndReloadsFromTheReserve()
+	{
+		var r = new Rig();
+		var g = r.Give<Fnp90>( "fnp90" );
+		g.SetClip1( 50 );
+		r.Owner.Ammo["pistol"] = 250;
+		var bullets = new List<GameBullet>();
+		r.Gw.OnFireBullets += ( e, bl ) => bullets.Add( bl );
+		g.PrimaryAttack();
+		Assert.Equal( 49, g.Weapon.Clip1() );
+		var b = Assert.Single( bullets );
+		Assert.Equal( 20, b.Damage );
+		Assert.Equal( 0.65 * 20, b.Force );
+		Assert.True( g.Weapon.GetNextPrimaryFire() > 0 );
+		g.SetClip1( 0 );
+		g.Reloadaftershoot = null;
+		g.Reload();
+		Assert.Equal( 50, g.Weapon.Clip1() );
+		Assert.Equal( 200, r.Owner.Ammo["pistol"] );
+	}
+
+	[Fact]
+	public void Fnp90SemiModeIsChosenWithUseAndRightClick()
+	{
+		var r = new Rig();
+		var g = r.Give<Fnp90>( "fnp90" );
+		Assert.Equal( "auto", g.mode );
+		Assert.True( g.Primary.Automatic );
+		r.Owner.Keys.Add( GmodConst.IN_USE );
+		r.Run( 0.5 );
+		g.SecondaryAttack();
+		Assert.Equal( "semi", g.mode );
+		Assert.False( g.Primary.Automatic );
+		Assert.Equal( 3, g.Weapon.GetNetworkedInt( "firemode" ) );
 	}
 }

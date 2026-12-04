@@ -110,6 +110,14 @@ public static partial class gmstring
 {
 	/// <summary>string.format(fmt, ...) of LuaJIT.</summary>
 	public static string format( string fmt, params object?[] args ) => Wire.Gates.G.Fmt( fmt, args );
+
+	/// <summary>string.ToMinutesSeconds(TimeInSeconds) of lua/includes/extensions/string.lua: "%02d:%02d" of floor(t/60) and floor(t - minutes*60).</summary>
+	public static string ToMinutesSeconds( double TimeInSeconds )
+	{
+		var minutes = System.Math.Floor( TimeInSeconds / 60 );
+		var seconds = System.Math.Floor( TimeInSeconds - minutes * 60 );
+		return format( "%02d:%02d", minutes, seconds );
+	}
 }
 
 public static partial class math

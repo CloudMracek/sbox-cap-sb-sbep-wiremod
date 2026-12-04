@@ -46,7 +46,7 @@ public static class CapSpawn
 		
 		
 		["kino_dispenser"] = new( Freeze: true ), 
-		["destiny_timer"] = new( Freeze: true ), ["destiny_console"] = new( Lift: 5, Freeze: true ),
+		["destiny_console"] = new( Lift: 5, Freeze: true ),
 		
 		
 		

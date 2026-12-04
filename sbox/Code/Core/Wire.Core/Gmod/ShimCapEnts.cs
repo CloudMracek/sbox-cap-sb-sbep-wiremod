@@ -110,3 +110,39 @@ public static partial class Gmod
 		} );
 	}
 }
+
+public partial class Entity
+{
+	/// <summary>Entity:WorldToLocalAngles(ang): the angle relative to the frame of the entity.</summary>
+	public Ang WorldToLocalAngles( Ang a ) => SourceMath.WorldToLocal( Vec3.Zero, a, GetPos(), GetAngles() ).Ang;
+}
+
+public static partial class constraint
+{
+	/// <summary>
+	/// constraint.Axis(e1, e2, bone1, bone2, localpos1, localpos2, forcelimit, torquelimit, friction, nocollide). GAP: the engine layer has no
+	/// hinge constraint (IGameWorld makes welds and nocollides only); the constraint is kept as a relation (ent.Constraints) like the Ballsocket.
+	/// </summary>
+	public static Constraint? Axis( Entity a, Entity b, int bone1, int bone2, Vec3 localpos1, Vec3 localpos2, double forcelimit, double torquelimit, double friction, double nocollide )
+	{
+		var w = GmodWorld.Current;
+		if ( a == null || b == null || a == b ) return null;
+		if ( !(a.IsValid() || a.IsWorld()) || !(b.IsValid() || b.IsWorld()) ) return null;
+		var rel = w.AddRelation( "Axis", a, b, null );
+		if ( nocollide == 1 ) NoCollide( a, b, bone1, bone2 );
+		var c = new Constraint();
+		c.OnRemoved = () => w.RemoveRelation( rel );
+		return c;
+	}
+}
+
+public static class construct
+{
+	/// <summary>construct.SetPhysProp(ply, ent, bone, phys, {GravityToggle = ...}): the gravity of the physics object of the entity.</summary>
+	public static void SetPhysProp( Entity? ply, Entity ent, int bone, PhysObj? phys, bool? GravityToggle = null )
+	{
+		var po = phys ?? ent.GetPhysicsObject();
+		if ( po == null || !po.IsValid() ) return;
+		if ( GravityToggle != null ) po.EnableGravity( GravityToggle.Value );
+	}
+}

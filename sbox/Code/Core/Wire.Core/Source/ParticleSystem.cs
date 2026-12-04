@@ -210,8 +210,15 @@ public class IParticleProp
 	/// <summary>ParticleProp()->Create( pszName, PATTACH_ABSORIGIN_FOLLOW ): no pcf system, null.</summary>
 	public object? Create( string pszName ) { Calls.Add( $"Create( \"{pszName}\", PATTACH_ABSORIGIN_FOLLOW )" ); return null; }
 
+	/// <summary>ParticleProp()->Create( pszName, iAttachType ): no pcf system, null.</summary>
+	public object? Create( string pszName, string iAttachType ) { Calls.Add( $"Create( \"{pszName}\", {iAttachType} )" ); return null; }
+
 	/// <summary>ParticleProp()->StopEmission()</summary>
 	public void StopEmission() => Calls.Add( "StopEmission()" );
+
+	/// <summary>ParticleProp()->StopEmission( pEffect, bWakeOnStop, bDestroyAsleepSystems, bForceRemoveInstantly ): see C_FireSmoke::~C_FireSmoke.</summary>
+	public void StopEmission( object? pEffect, bool bWakeOnStop, bool bDestroyAsleepSystems, bool bForceRemoveInstantly )
+		=> Calls.Add( $"StopEmission( pEffect, {(bWakeOnStop ? "true" : "false")}, {(bDestroyAsleepSystems ? "true" : "false")}, {(bForceRemoveInstantly ? "true" : "false")} )" );
 }
 
 /// <summary>C_ParticleSystem: CParticleSystem on the client.</summary>

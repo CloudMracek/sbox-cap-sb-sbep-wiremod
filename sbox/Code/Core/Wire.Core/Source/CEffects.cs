@@ -1526,6 +1526,26 @@ public static class ClientEffects
 	/// <summary>DATA_UPDATE_CREATED of a C_Tesla on the client.</summary>
 	public static void CreateTesla( CTesla e ) => Clients.Add( new C_Tesla( e ) );
 
+	/// <summary>DATA_UPDATE_CREATED of a C_RopeKeyframe on the client.</summary>
+	public static void CreateRope( CRopeKeyframe e ) => Clients.Add( new C_RopeKeyframe( e ) );
+
+	/// <summary>DATA_UPDATE_CREATED of a C_FireSmoke on the client.</summary>
+	public static void CreateFireSmoke( CFireSmoke e ) => Clients.Add( new C_FireSmoke( e ) );
+
+	/// <summary>~C_FireSmoke</summary>
+	public static void RemoveFireSmoke( CFireSmoke e )
+	{
+		foreach ( var c in Clients.ToArray() )
+			if ( c.ServerEntity == e ) { c.Release(); Clients.Remove( c ); }
+	}
+
+	/// <summary>~C_RopeKeyframe</summary>
+	public static void RemoveRope( CRopeKeyframe e )
+	{
+		foreach ( var c in Clients.ToArray() )
+			if ( c.ServerEntity == e ) { c.Release(); Clients.Remove( c ); }
+	}
+
 	/// <summary>~C_Tesla</summary>
 	public static void RemoveTesla( CTesla e )
 	{
@@ -1602,6 +1622,7 @@ public static class ClientEffects
 		foreach ( var c in CClient_Precipitation.g_Precipitations.ToArray() )
 			c.ClientThink( frametime );
 		Manager?.ClientThink( frametime );
+		C_RopeKeyframe.RopeManager().ResetRenderCache();	// CRopeManager::ResetRenderCache: the renderer's frame start
 		foreach ( var c in Clients.ToArray() )
 			c.ClientThink( frametime );
 		CParticleMgr.ParticleMgr().UpdateAllEffects( frametime );

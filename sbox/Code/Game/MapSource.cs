@@ -237,7 +237,7 @@ public sealed class MapSourceSync : Component
 
 	List<ModelRenderer> renderers = new();
 	List<Collider> colliders = new();
-	int lastEffects = -1, lastSolid = -1, lastFlags = -1, lastMode = -1;
+	int lastEffects = -1, lastSolid = -1, lastFlags = -1, lastMode = -1, lastSkin = -1;
 	color32 lastColor;
 
 	/// <summary>Picks up the renderers and colliders under the object (after the brush model was put under it).</summary>
@@ -245,7 +245,7 @@ public sealed class MapSourceSync : Component
 	{
 		renderers = GameObject.GetComponentsInChildren<ModelRenderer>( true ).ToList();
 		colliders = GameObject.GetComponentsInChildren<Collider>( true ).ToList();
-		lastEffects = lastSolid = lastFlags = lastMode = -1;
+		lastEffects = lastSolid = lastFlags = lastMode = lastSkin = -1;
 	}
 
 	protected override void OnUpdate()
@@ -263,6 +263,17 @@ public sealed class MapSourceSync : Component
 				if ( !r.IsValid() ) continue;
 				r.Enabled = draw;
 				r.Tint = tint;
+			}
+		}
+		// m_nSkin of a CBaseAnimating (the Skin input): the model's material group of that index, as MapLoader.Stand sets it at spawn
+		if ( e is CBaseAnimating anim && anim.m_nSkin != lastSkin )
+		{
+			lastSkin = anim.m_nSkin;
+			foreach ( var r in renderers )
+			{
+				var mdl = r.IsValid() ? r.Model : null;
+				if ( mdl == null || mdl.IsError || mdl.MaterialGroupCount == 0 ) continue;
+				if ( lastSkin >= 0 && lastSkin < mdl.MaterialGroupCount ) r.MaterialGroup = mdl.GetMaterialGroupName( lastSkin );
 			}
 		}
 		if ( e.GetSolid() != lastSolid || e.m_usSolidFlags != lastFlags )

@@ -80,6 +80,23 @@ public sealed class CEntityFactoryDictionary
 	/// <summary>The LINK_ENTITY_TO_CLASS lines of the translated .cpp files.</summary>
 	static void LinkEntitiesToClasses()
 	{
+		// rope.cpp
+		_ = new CEntityFactory<CRopeKeyframe>( "move_rope" );
+		_ = new CEntityFactory<CRopeKeyframe>( "keyframe_rope" );
+		// point_spotlight.cpp, spotlightend.cpp
+		_ = new CEntityFactory<CPointSpotlight>( "point_spotlight" );
+		_ = new CEntityFactory<CFire>( "env_fire" );
+		_ = new CEntityFactory<CFireSmoke>( "_firesmoke" );
+		_ = new CEntityFactory<CPlasma>( "_plasma" );
+		_ = new CEntityFactory<CEnvFireSource>( "env_firesource" );
+		_ = new CEntityFactory<CEnvFireSensor>( "env_firesensor" );
+		_ = new CEntityFactory<CSpotlightEnd>( "spotlight_end" );
+		// beam_shared.cpp
+		_ = new CEntityFactory<CBeam>( "beam" );
+		// props.cpp
+		_ = new CEntityFactory<CDynamicProp>( "dynamic_prop" );
+		_ = new CEntityFactory<CDynamicProp>( "prop_dynamic" );
+		_ = new CEntityFactory<CDynamicProp>( "prop_dynamic_override" );
 		// doors.cpp
 		_ = new CEntityFactory<CBaseDoor>( "func_door" );
 		_ = new CEntityFactory<CBaseDoor>( "func_water" );

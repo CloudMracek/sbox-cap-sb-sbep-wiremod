@@ -317,4 +317,40 @@ public class MapLogicTests
 		Assert.Equal( "ladder", CFuncLadder.FuncLadder_GetSurfaceprops( lad ) );
 		Assert.False( lad.DontGetOnLadder() );
 	}
+
+	[Fact]
+	public void PointSpotlightWithoutNameOrParentLeavesOnlyItsBeam()
+	{
+		// the map's point_spotlight: spawnflags 3, no targetname, no parent -> efficient path, Activate removes spotlight and end, the beam stays
+		var (w, g, ents) = Load( "{\n\"origin\" \"6284 -9166 -10164\"\n\"angles\" \"75 90 -90\"\n\"spotlightwidth\" \"80\"\n\"spotlightlength\" \"800\"\n\"spawnflags\" \"3\"\n\"classname\" \"point_spotlight\"\n}\n" );
+		Assert.DoesNotContain( ents, e => e is CPointSpotlight && !e.IsMarkedForDeletion() );
+		Assert.DoesNotContain( ents, e => e is CSpotlightEnd && !e.IsMarkedForDeletion() );
+		var beam = CEventQueue.For( g ).gEntList.FindEntityByClassnameWithin( null, "beam", new Vec3( 6284, -9166, -10164 ), 100 );
+		Assert.IsType<CBeam>( beam );
+		Assert.Equal( CBeam.BEAM_POINTS, ((CBeam)beam!).m_nBeamType );
+	}
+
+	[Fact]
+	public void PropDynamicTakesTheSkinInputAndTheOverrideKeepsItsClassname()
+	{
+		var (w, _, ents) = Load( "{\n\"origin\" \"6150 -8034 -10113.3\"\n\"targetname\" \"console\"\n\"solid\" \"6\"\n\"skin\" \"1\"\n\"health\" \"50\"\n\"model\" \"models/zsdaniel/atlantis_console/console.mdl\"\n\"classname\" \"prop_dynamic_override\"\n}\n"
+			+ "{\n\"origin\" \"0 0 0\"\n\"targetname\" \"ghost\"\n\"solid\" \"0\"\n\"model\" \"models/x.mdl\"\n\"classname\" \"prop_dynamic\"\n}\n"
+			+ "{\n\"origin\" \"0 0 0\"\n\"targetname\" \"nomodel\"\n\"classname\" \"prop_dynamic\"\n}\n" );
+		var c = Named<CDynamicProp>( ents, "console" );
+		Assert.Equal( 1, c.m_nSkin );
+		Assert.Equal( "prop_dynamic_override", c.GetClassname() );
+		Assert.Equal( 0, c.m_iHealth );	// CBreakableProp::Spawn: no chunks and no interaction (no propdata): health 0, DAMAGE_EVENTS_ONLY
+		c.AcceptInput( "Skin", null, null, FloatV( 0 ), 0 );
+		Assert.Equal( 0, c.m_nSkin );
+		c.AcceptInput( "Skin", null, null, FloatV( 1 ), 0 );
+		Assert.Equal( 1, c.m_nSkin );
+		Assert.Equal( CBaseEntity.SOLID_VPHYSICS, c.GetSolid() );
+		var g = Named<CDynamicProp>( ents, "ghost" );
+		Assert.Equal( CBaseEntity.SOLID_OBB, g.GetSolid() );	// not solid prop_dynamic: OBB + FSOLID_NOT_SOLID
+		Assert.True( g.IsSolidFlagSet( CBaseEntity.FSOLID_NOT_SOLID ) );
+		g.AcceptInput( "TurnOff", null, null, new variant_t(), 0 );
+		Assert.True( g.IsEffectActive( CBaseEntity.EF_NODRAW ) );
+		g.AcceptInput( "TurnOn", null, null, new variant_t(), 0 );
+		Assert.False( g.IsEffectActive( CBaseEntity.EF_NODRAW ) );
+	}
 }

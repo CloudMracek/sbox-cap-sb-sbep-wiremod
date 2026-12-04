@@ -37,6 +37,14 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 		CTesla.OnNetworkRemoved -= ClientEffects.RemoveTesla;
 		CTesla.OnNetworkCreated += ClientEffects.CreateTesla;
 		CTesla.OnNetworkRemoved += ClientEffects.RemoveTesla;
+		CRopeKeyframe.OnNetworkCreated -= ClientEffects.CreateRope;
+		CRopeKeyframe.OnNetworkRemoved -= ClientEffects.RemoveRope;
+		CRopeKeyframe.OnNetworkCreated += ClientEffects.CreateRope;
+		CRopeKeyframe.OnNetworkRemoved += ClientEffects.RemoveRope;
+		CFireSmoke.OnNetworkCreated -= ClientEffects.CreateFireSmoke;
+		CFireSmoke.OnNetworkRemoved -= ClientEffects.RemoveFireSmoke;
+		CFireSmoke.OnNetworkCreated += ClientEffects.CreateFireSmoke;
+		CFireSmoke.OnNetworkRemoved += ClientEffects.RemoveFireSmoke;
 		CPrecipitation.OnNetworkCreated += ClientEffects.Create;
 		CPrecipitation.OnNetworkRemoved += ClientEffects.Remove;
 		CBaseParticleEntity.OnNetworkCreated += ClientEffects.CreateParticleEntity;

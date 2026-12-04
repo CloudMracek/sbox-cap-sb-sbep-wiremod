@@ -1,4 +1,4 @@
-// smoke (throwaway scene): each class in KQ_CLASSES is spawned through the cap_creator tool in a Scene of its own (never the active play scene),
+// smoke (throwaway scene; a class entry "label:stool" runs that stool with its default convars instead of cap_creator): each class in KQ_CLASSES is spawned through the cap_creator tool in a Scene of its own (never the active play scene),
 // a console marker before each, then per class: devices made, models (ok / ERROR / none), missing components, exception. One screenshot of the lot
 // (KQ_SHOT) is rendered to F:/ and the scene is destroyed. Substituted by tools/smoke-scene.sh.
 var classes = "KQ_CLASSES".Split( ',', StringSplitOptions.RemoveEmptyEntries );
@@ -22,7 +22,8 @@ using ( s.Push() ) {
     string ex = "";
     try {
       var pt = new ToolMode.SelectionPoint { GameObject = g, LocalTransform = g.WorldTransform.ToLocal( new Transform( new Vector3( x, y, 0 ), Rotation.LookAt( Vector3.Up ) * Rotation.FromPitch( 90 ) ) ) };
-      tool.Run( pt, global::ToolInput.Primary, "name=" + c, "cap_creator" );
+      var cp = c.Split( ':' ); var sname = cp.Length > 1 ? cp[1] : "cap_creator"; var sset = cp.Length > 1 ? "" : "name=" + c;  // "label:stool" runs that stool with its default convars
+      tool.Run( pt, global::ToolInput.Primary, sset, sname );
       for ( int i = 0; i < 10; i++ ) s.GameTick( 0.02 );
     } catch ( System.Exception e ) { ex = e.GetType().Name + ": " + e.Message.Replace( '|', '/' ).Replace( '\n', ' ' ); }
     var made = s.GetAllObjects( true ).Where( o => !before.Contains( o.Id ) ).ToList();

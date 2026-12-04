@@ -435,14 +435,14 @@ public class HorizonCl : Entity
 		["Flyby"] = "weapons/horizon_missle_Flyby.wav",
 	};
 
-	public ParticleEmitter FXEmitter = null!;
+	public Wire.Gmod.ParticleEmitter FXEmitter = null!;
 	public double Created, Last;
 	public bool Flying;
 
 	public override void Initialize()
 	{
 		//self:SetShouldDrawInViewMode( true );
-		FXEmitter = new ParticleEmitter( GetPos() );
+		FXEmitter = new Wire.Gmod.ParticleEmitter( GetPos() );
 		Created = CurTime();
 		Last = CurTime();
 		Flying = false;

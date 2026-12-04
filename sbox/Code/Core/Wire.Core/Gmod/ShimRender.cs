@@ -13,7 +13,7 @@ namespace Wire.Gmod;
 
 /// <summary>One immediate mode call (render.DrawBeam, render.DrawSprite, Entity:DrawModel) the engine layer replays.</summary>
 /// <remarks>Text and Font are the string arguments of draw.SimpleText.</remarks>
-public sealed record RenderCall( string Name, MaterialRef? Material, MaterialRef? Override, Vec3 A, Vec3 B, double W, double H, double TexStart, double TexEnd, WireColor Color, Entity? Entity, string? Text = null, string? Font = null, WireColor? Color2 = null, WireColor? Color3 = null );
+public sealed record RenderCall( string Name, MaterialRef? Material, MaterialRef? Override, Vec3 A, Vec3 B, double W, double H, double TexStart, double TexEnd, WireColor Color, Entity? Entity, string? Text = null, string? Font = null, WireColor? Color2 = null, WireColor? Color3 = null, double? Visibility = null );
 
 /// <summary>DynamicLight(index): the light table (dlight.Pos, .r .g .b, .Brightness, .Decay, .Size, .DieTime).</summary>
 public sealed class DLight
@@ -150,11 +150,11 @@ public static partial class render
 		w.RaiseRender( new RenderCall( "DrawBeam", w.CurrentMaterial, w.CurrentOverride, start, end, width, 0, texStart, texEnd, color, null ) );
 		ClientDraw.Log( $"render.DrawBeam({w.CurrentMaterial?.Name})" );
 	}
-	/// <summary>render.DrawSprite(pos, width, height, color).</summary>
-	public static void DrawSprite( Vec3 pos, double width, double height, WireColor color )
+	/// <summary>render.DrawSprite(pos, width, height, color [, visibility]): the pixel visibility is handed on to the engine layer.</summary>
+	public static void DrawSprite( Vec3 pos, double width, double height, WireColor color, double? visibility = null )
 	{
 		var w = GmodWorld.Current;
-		w.RaiseRender( new RenderCall( "DrawSprite", w.CurrentMaterial, w.CurrentOverride, pos, Vec3.Zero, width, height, 0, 0, color, null ) );
+		w.RaiseRender( new RenderCall( "DrawSprite", w.CurrentMaterial, w.CurrentOverride, pos, Vec3.Zero, width, height, 0, 0, color, null, Visibility: visibility ) );
 		ClientDraw.Log( $"render.DrawSprite({w.CurrentMaterial?.Name})" );
 	}
 }

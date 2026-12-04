@@ -41,6 +41,8 @@ public static class WeaponClasses
 		GateOverloader.Register( w );
 		Wire.Cap.Ships.PuddleJumper.Register( w );
 		Wire.Cap.Ships.PuddleJumperCl.Load( w );
+		Wire.Cap.Ships.SgVehicleBase.Register( w );
+		Wire.Cap.Ships.SgVehicleDart.Register( w );
 		Wire.Cap.Ships.Drone.Register( w );
 		Wire.Cap.Ships.Cloaking.Register( w );
 		Wire.Cap.Ships.JumperButton.Register( w );

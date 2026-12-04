@@ -58,5 +58,14 @@ public static partial class ModelAttachments
 			( "emitter3", new Vec3( 52.1357, 21.979, 76.7803 ), new Ang( -0.0027, 0.0013, -90.0002 ) ),
 			( "emitter4", new Vec3( 52.1354, -22.6607, 77.7089 ), new Ang( -0.0027, -0.0015, 89.9999 ) ),
 		},
+		["models/madman07/wraith_dart/wraith_dart.mdl"] = new[]
+		{
+			( "Engine", new Vec3( -132.875, 0.0, 18.2344 ), new Ang( -0.099, 179.901, -89.9999 ) ),
+			( "FireR", new Vec3( 109.75, -29.9844, -12.0234 ), new Ang( 0.0, 0.0, 0.0 ) ),
+			( "FireL", new Vec3( 110.125, 30.0, -12.0234 ), new Ang( 0.0, 0.0, 0.0 ) ),
+			( "Cocpit", new Vec3( 62.125, 0.0, 22.0625 ), new Ang( 0.0, 0.0, 177.4359 ) ),
+			( "Suck", new Vec3( 78.0625, 0.0, -32.1875 ), new Ang( 84.7564, -6.2167, -3.6561 ) ),
+			( "SuckB", new Vec3( -113.125, 0.4829, -12.4922 ), new Ang( 9.9999, 179.8116, -0.0165 ) ),
+		},
 	};
 }

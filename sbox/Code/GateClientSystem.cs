@@ -114,6 +114,17 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 	readonly List<SpriteRenderer> sprites = new();
 	readonly Dictionary<int, LightPart> lights = new();
 	readonly Dictionary<string, (Texture Tex, bool NoZ)> spriteTex = new();
+	readonly List<(Texture Tex, Vertex V)> glow = new();
+	(Texture Tex, Vertex V)[] glowFrame = Array.Empty<(Texture, Vertex)>();
+	SceneCustomObject glowSo;
+	static Material glowMat;
+
+	public override void Dispose()
+	{
+		glowSo?.Delete();
+		glowSo = null;
+		base.Dispose();
+	}
 
 	GameObject NewGo( string name ) => new GameObject( true, name ) { Flags = GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked };
 
@@ -121,6 +132,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 	{
 		var shown = new HashSet<Entity>();
 		int sprite = 0;
+		glow.Clear();
 		foreach ( var c in client.RenderCalls )
 		{
 			switch ( c.Name )
@@ -130,7 +142,9 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 					if ( c.Entity is { } e && !client.IsRoot( e ) && e.GetModel().Length > 0 && shown.Add( e ) ) ShowModel( e, c.Color );
 					break;
 				case "DrawSprite":
-					ShowSprite( sprite++, c );
+					var sm = SpriteMaterial( c.Material );
+					if ( sm.NoZ ) Glow( c, sm.Tex );
+					else ShowSprite( sprite++, c, sm.Tex );
 					break;
 				case "Start3D2D": plane = c; break;
 				case "End3D2D": plane = null; break;
@@ -140,6 +154,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 			}
 		}
 		for ( int i = sprite; i < sprites.Count; i++ ) if ( sprites[i].IsValid() ) sprites[i].GameObject.Enabled = false;
+		ShowGlow();
 		foreach ( var (e, p) in models.ToArray() )
 			if ( !shown.Contains( e ) || !e.IsValid() ) { if ( p.Go.IsValid() ) p.Go.Destroy(); models.Remove( e ); }
 		foreach ( var (root, v) in known )
@@ -186,9 +201,8 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 	/// render.SetMaterial(Material(name)) of a sprite: the texture is gmod/materials/&lt;name&gt;.png (its $basetexture, tools/assets/sprites.py) and the
 	/// original &lt;name&gt;.vmt next to it gives $spriterendermode / $ignorez. kRenderGlow (5) and kRenderWorldGlow (9) are "src*a+dest -- No Z buffer
 	/// checks" (public/const.h), which is why CAP tests StarGate.LOSVector itself before it draws; S&amp;box's SpriteRenderer has no depth-test switch, so a
-	/// sprite without Z is drawn in the Overlay layer. GAP: measured in a RenderToBitmap of a throwaway scene, the Overlay layer is still depth-tested (the
-	/// chevron glow shows only above the chevron's edge); drawing it through the model needs a custom shader with the depth test off. A sprite material
-	/// not converted yet falls back to the soft generated glow.
+	/// sprite without Z goes to <see cref="Glow"/> (shaders/gmod_sprite_glow.shader, depth test off) instead. GAP: a sprite material not converted yet
+	/// falls back to the soft generated glow on a depth-tested SpriteRenderer.
 	/// </summary>
 	(Texture Tex, bool NoZ) SpriteMaterial( MaterialRef m )
 	{
@@ -212,7 +226,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 		return spriteTex[name] = (tex ?? CapVisual.Glow(), tex != null && noz);
 	}
 
-	void ShowSprite( int i, RenderCall c )
+	void ShowSprite( int i, RenderCall c, Texture tex )
 	{
 		// render.SetMaterial(mat) + render.DrawSprite(pos, w, h, color)
 		while ( sprites.Count <= i )
@@ -223,14 +237,54 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 			sprites.Add( s );
 		}
 		var sp = sprites[i];
-		if ( !sp.IsValid() ) { sprites.RemoveAt( i ); ShowSprite( i, c ); return; }
+		if ( !sp.IsValid() ) { sprites.RemoveAt( i ); ShowSprite( i, c, tex ); return; }
 		sp.GameObject.Enabled = true;
 		sp.GameObject.WorldPosition = SboxConvert.ToS( c.A );
-		var sm = SpriteMaterial( c.Material );
-		sp.Sprite = Sprite.FromTexture( sm.Tex );
-		if ( sp.RenderOptions.Overlay != sm.NoZ ) { sp.RenderOptions.Overlay = sm.NoZ; sp.RenderOptions.Game = !sm.NoZ; }
+		sp.Sprite = Sprite.FromTexture( tex );
 		sp.Size = new Vector2( (float)c.W, (float)c.H );
 		sp.Color = new Color( (float)( c.Color.R / 255 ), (float)( c.Color.G / 255 ), (float)( c.Color.B / 255 ), (float)( c.Color.A / 255 ) );
+	}
+
+	/// <summary>
+	/// render.SetMaterial(mat) + render.DrawSprite(pos, w, h, color) of a kRenderGlow / kRenderWorldGlow material: Source draws it "src*a+dest -- No Z
+	/// buffer checks" (public/const.h), so the chevron glow shows through the chevron model. SpriteRenderer has no depth-test switch (its Overlay layer is
+	/// OverlayWithDepth, measured still hidden by the chevron), so the frame's glow sprites are points of one SceneCustomObject drawn with
+	/// shaders/gmod_sprite_glow.shader: a w x h world quad parallel to the view plane, texture * color, additive, depth test and write off.
+	/// </summary>
+	void Glow( RenderCall c, Texture tex )
+	{
+		var col = new Color32( (byte)Math.Clamp( c.Color.R, 0, 255 ), (byte)Math.Clamp( c.Color.G, 0, 255 ), (byte)Math.Clamp( c.Color.B, 0, 255 ), (byte)Math.Clamp( c.Color.A, 0, 255 ) );
+		glow.Add( (tex, new Vertex( SboxConvert.ToS( c.A ), new Vector4( (float)c.W, (float)c.H, 0, 0 ), col )) );
+	}
+
+	void ShowGlow()
+	{
+		glowFrame = glow.ToArray();
+		if ( glowFrame.Length == 0 ) { if ( glowSo != null ) glowSo.RenderingEnabled = false; return; }
+		if ( glowSo == null || !glowSo.IsValid() )
+		{
+			glowMat ??= Material.FromShader( "shaders/gmod_sprite_glow.shader" );
+			glowSo = new SceneCustomObject( Scene.SceneWorld ) { RenderOverride = DrawGlow };
+			glowSo.Flags.IsTranslucent = true;
+			glowSo.Flags.IsOpaque = false;
+			glowSo.Flags.CastShadows = false;
+		}
+		var box = BBox.FromPositionAndSize( glowFrame[0].V.Position, 1 );
+		foreach ( var (_, v) in glowFrame ) box = box.AddBBox( BBox.FromPositionAndSize( v.Position, Math.Max( v.TexCoord0.x, v.TexCoord0.y ) ) );
+		glowSo.Bounds = box;
+		glowSo.RenderingEnabled = true;
+	}
+
+	void DrawGlow( SceneObject so )
+	{
+		var frame = glowFrame;
+		foreach ( var g in frame.GroupBy( x => x.Tex ) )
+		{
+			var v = g.Select( x => x.V ).ToArray();
+			var ra = new RenderAttributes();
+			ra.Set( "TextureColor", g.Key );
+			Graphics.Draw( v.AsSpan(), v.Length, glowMat, ra, Graphics.PrimitiveType.Points );
+		}
 	}
 
 	RenderCall plane;

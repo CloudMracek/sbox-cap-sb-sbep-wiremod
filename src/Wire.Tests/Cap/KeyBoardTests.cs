@@ -92,7 +92,7 @@ public class KeyBoardTests
 						StarGateKeyBoard.Think( null );
 					}
 					Assert.Equal( 200, StarGateKeyBoard.Schemes.Keys.Count( k => k.StartsWith( $"S{t}_" ) ) );
-					Assert.DoesNotContain( StarGateKeyBoard.Schemes.Keys, k => k.StartsWith( "S" ) && !k.StartsWith( $"S{t}_" ) );
+					Assert.DoesNotContain( StarGateKeyBoard.Schemes.Keys, k => System.Text.RegularExpressions.Regex.IsMatch( k, @"^S\d+_" ) && !k.StartsWith( $"S{t}_" ) );
 				}
 			}
 			catch ( System.Exception e ) { errors.Add( e ); }

@@ -24,5 +24,9 @@ public static partial class ModelAttachments
 		{
 			( "Fire", new Vec3( -175.125, 10.2734, 0.0351 ), new Ang( 0.0, 179.8062, 0.0 ) ),
 		},
+		["models/madman07/ag_3/ag_3.mdl"] = new[]
+		{
+			( "Fire", new Vec3( 35.0, 0.0, 0.0 ), new Ang( 0.0, 0.0, 89.9999 ) ),
+		},
 	};
 }

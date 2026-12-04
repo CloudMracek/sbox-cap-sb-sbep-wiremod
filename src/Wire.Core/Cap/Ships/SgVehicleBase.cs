@@ -164,7 +164,7 @@ public abstract class SgVehicleBase : Entity
 		}
 	}
 
-	public void Exit( bool kill = false ) //####### Get out @RononDex
+	public virtual void Exit( bool kill = false ) //####### Get out @RononDex
 	{
 		if ( IsValid( Pilot ) )
 		{

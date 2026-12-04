@@ -26,8 +26,8 @@ sealed class SboxPhysics : IGamePhysics
 
 	public bool IsValid => body.IsValid();
 
-	public Vec3 GetPos() => ToW( body.WorldPosition );
-	public Ang GetAngles() => ToW( body.WorldRotation );
+	public Vec3 GetPos() => ToW( Pose( body.GameObject ).Position ); // PhysObj:GetPos is the body itself (see SboxConvert.Pose)
+	public Ang GetAngles() => ToW( Pose( body.GameObject ).Rotation );
 	public Vec3 GetVelocity() => ToW( body.Velocity );
 	public void SetVelocity( Vec3 v ) => body.Velocity = ToS( v );
 	public void SetPos( Vec3 pos ) => body.WorldPosition = ToS( pos );

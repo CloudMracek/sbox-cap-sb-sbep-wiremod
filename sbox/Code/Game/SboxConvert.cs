@@ -17,4 +17,13 @@ static class SboxConvert
 
 	/// <summary>An object's world transform without its scale: GMod's LocalToWorld ignores model scale.</summary>
 	public static Transform Unscaled( GameObject go ) => go.WorldTransform.WithScale( 1 );
+
+	/// <summary>
+	/// The pose GetPos/GetAngles report. Source copies a vphysics object's pose into the entity origin right after every
+	/// simulation step (CBaseEntity::VPhysicsUpdate), so Lua reads the body where it is now. The GameObject transform of a
+	/// Rigidbody shows the body one step late (measured: transform at step n = body at step n-1 while falling), so an object
+	/// with a physics body reports the body's transform; anything else its unscaled world transform.
+	/// </summary>
+	public static Transform Pose( GameObject go )
+		=> go.GetComponent<Rigidbody>()?.PhysicsBody is { } b && b.IsValid() ? new Transform( b.Position, b.Rotation ) : Unscaled( go );
 }

@@ -102,11 +102,11 @@ partial class SboxEntity : IGameEntity
 
 	// ---- transform ----
 
-	public Vec3 GetPos() => IsValid ? ToW( Go.WorldPosition ) : Vec3.Zero;
-	public Ang GetAngles() => IsValid ? ToW( Go.WorldRotation ) : Ang.Zero;
-	public Vec3 GetForward() => IsValid ? ToW( Go.WorldRotation.Forward ) : Vec3.Zero;
-	public Vec3 GetRight() => IsValid ? ToW( Go.WorldRotation.Right ) : Vec3.Zero;
-	public Vec3 GetUp() => IsValid ? ToW( Go.WorldRotation.Up ) : Vec3.Zero;
+	public Vec3 GetPos() => IsValid ? ToW( Pose( Go ).Position ) : Vec3.Zero;
+	public Ang GetAngles() => IsValid ? ToW( Pose( Go ).Rotation ) : Ang.Zero;
+	public Vec3 GetForward() => IsValid ? ToW( Pose( Go ).Rotation.Forward ) : Vec3.Zero;
+	public Vec3 GetRight() => IsValid ? ToW( Pose( Go ).Rotation.Right ) : Vec3.Zero;
+	public Vec3 GetUp() => IsValid ? ToW( Pose( Go ).Rotation.Up ) : Vec3.Zero;
 
 	public virtual Vec3 GetVelocity()
 	{
@@ -114,10 +114,10 @@ partial class SboxEntity : IGameEntity
 		return rb != null ? ToW( rb.Velocity ) : Vec3.Zero;
 	}
 
-	public Vec3 LocalToWorld( Vec3 l ) => IsValid ? ToW( Unscaled( Go ).PointToWorld( ToS( l ) ) ) : Vec3.Zero;
-	public Vec3 WorldToLocal( Vec3 w ) => IsValid ? ToW( Unscaled( Go ).PointToLocal( ToS( w ) ) ) : Vec3.Zero;
-	public Ang LocalToWorldAngles( Ang l ) => IsValid ? ToW( Go.WorldRotation * Rot( l ) ) : Ang.Zero;
-	public Ang WorldToLocalAngles( Ang w ) => IsValid ? ToW( Go.WorldRotation.Inverse * Rot( w ) ) : Ang.Zero;
+	public Vec3 LocalToWorld( Vec3 l ) => IsValid ? ToW( Pose( Go ).PointToWorld( ToS( l ) ) ) : Vec3.Zero;
+	public Vec3 WorldToLocal( Vec3 w ) => IsValid ? ToW( Pose( Go ).PointToLocal( ToS( w ) ) ) : Vec3.Zero;
+	public Ang LocalToWorldAngles( Ang l ) => IsValid ? ToW( Pose( Go ).Rotation * Rot( l ) ) : Ang.Zero;
+	public Ang WorldToLocalAngles( Ang w ) => IsValid ? ToW( Pose( Go ).Rotation.Inverse * Rot( w ) ) : Ang.Zero;
 	/// <summary>Non-players: the origin (GMod's EyePos is the origin for most entities).</summary>
 	public virtual Vec3 EyePos() => GetPos();
 

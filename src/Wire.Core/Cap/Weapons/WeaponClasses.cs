@@ -55,6 +55,7 @@ public static class WeaponClasses
 		StationaryRailgun.Register( w );
 		BulletTracer.Load( w );
 		EnergyHit.Load( w );
+		Wire.Cap.Effects.EffectClasses.Load( w );
 		// iris_computer
 		IrisComputer.Register( w );
 		return w;

@@ -294,6 +294,9 @@ public static partial class Gmod
 	/// </summary>
 	public static void DrawColorModify( Dictionary<string, double> tab ) => ClientDraw.Log( $"DrawColorModify({tab.Count})" );
 
+	/// <summary>DrawMotionBlur(addalpha, drawalpha, delay): GAP, see DrawColorModify.</summary>
+	public static void DrawMotionBlur( double addalpha, double drawalpha, double delay ) => ClientDraw.Log( $"DrawMotionBlur({addalpha},{drawalpha},{delay})" );
+
 	/// <summary>DrawBloom(darken, multiply, sizex, sizey, passes, color, colr, colg, colb): GAP, see DrawColorModify.</summary>
 	public static void DrawBloom( double darken, double multiply, double sizex, double sizey, double passes, double color, double colr, double colg, double colb )
 		=> ClientDraw.Log( $"DrawBloom({darken},{multiply},{sizex},{sizey},{passes},{color},{colr},{colg},{colb})" );

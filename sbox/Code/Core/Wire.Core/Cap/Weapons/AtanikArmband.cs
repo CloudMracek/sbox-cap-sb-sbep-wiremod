@@ -176,7 +176,7 @@ public class AtanikArmband : Swep
 		SetNWBool( "WorldNoDraw", true );
 	}
 
-	public void OwnerChanged()
+	public override void OwnerChanged()
 	{
 		OldOwner = Owner;
 	}

@@ -13,7 +13,9 @@ namespace Wire.Gmod;
 public static partial class GmodConst
 {
 	// ACT_VM_*: the numbers of the GMod enum (wiki "Enums/ACT"); the engine layer maps the animation by it.
-	public const int ACT_VM_DRAW = 172, ACT_VM_HOLSTER = 173, ACT_VM_IDLE = 174, ACT_VM_PRIMARYATTACK = 180, ACT_VM_SECONDARYATTACK = 181, ACT_VM_RELOAD = 182, ACT_VM_HITCENTER = 190; /* PRIMARYATTACK + 10 in ai_activity.h */ // the enum continues in the order of the Lua ACT list (the engine layer maps the id)
+	public const int ACT_VM_DRAW = 171, ACT_VM_HOLSTER = 172, ACT_VM_IDLE = 173, ACT_VM_PRIMARYATTACK = 180, ACT_VM_SECONDARYATTACK = 181, ACT_VM_RELOAD = 182, ACT_VM_HITCENTER = 190, ACT_VM_PRIMARYATTACK_1 = 569, ACT_VM_PRIMARYATTACK_2 = 568; /* wiki.facepunch.com/gmod/Enums/ACT */ // the enum continues in the order of the Lua ACT list (the engine layer maps the id)
+	/// <summary>KEY_N (wiki.facepunch.com/gmod/Enums/KEY: KEY_A = 11, so KEY_N = 24).</summary>
+	public const int KEY_N = 24;
 	// ACT_DRIVE_AIRBOAT, ACT_HL2MP_SIT: the engine layer maps the activity by name; the numbers only tell them apart.
 	public const int ACT_DRIVE_AIRBOAT = 1950, ACT_HL2MP_SIT = 1951;
 	public const int NPC_STATE_NONE = 0, NPC_STATE_IDLE = 1;
@@ -31,6 +33,9 @@ public sealed class SwepSide
 	public string Ammo = "";
 	/// <summary>SWEP.Primary.Delay: a field of the script (weapon_gdo), not of the engine.</summary>
 	public double Delay;
+	/// <summary>SWEP.Primary / Secondary.Damage, NumberofShots, Cone, Force, Spread, Recoil, TakeAmmo, Sound: fields of the script, the engine reads none of them.</summary>
+	public double Damage, NumberofShots, Cone, Force, Spread, Recoil, TakeAmmo;
+	public string Sound = "";
 }
 
 /// <summary>
@@ -45,6 +50,12 @@ public abstract class Swep : Entity
 	public bool DrawAmmo, DrawCrosshair;
 	public double ViewModelFOV = 62;
 	public bool ViewModelFlip;
+	/// <summary>SWEP.UseHands: the viewmodel uses the c_ arms of the player model.</summary>
+	public bool UseHands;
+	/// <summary>SWEP.AdminSpawnable, Spawnable, AutoSwitchTo, AutoSwitchFrom, FiresUnderwater, Weight, ReloadSound: fields of the script.</summary>
+	public bool AdminSpawnable, Spawnable, AutoSwitchTo, AutoSwitchFrom, FiresUnderwater;
+	public double Weight;
+	public string ReloadSound = "";
 	public readonly SwepSide Primary = new(), Secondary = new();
 
 	/// <summary>self.Weapon: the weapon entity (the SWEP itself).</summary>
@@ -54,6 +65,10 @@ public abstract class Swep : Entity
 	/// <summary>SWEP:DrawHUD() (client): the engine layer calls it while the weapon is held.</summary>
 	public virtual void DrawHUD() { }
 	public virtual bool Holster() => true;
+	/// <summary>SWEP:OwnerChanged(): GAP, the engine layer calls it when the weapon changes hands.</summary>
+	public virtual void OwnerChanged() { }
+	/// <summary>SWEP:Holster(wep): the weapon the owner switches to (GMod passes it; a SWEP that does not read it overrides the form without).</summary>
+	public virtual bool Holster( Entity? wep ) => Holster();
 	public virtual bool? PrimaryAttack() => null;
 	public virtual bool? SecondaryAttack() => null;
 	public virtual void Reload() { }
@@ -128,6 +143,8 @@ public partial class Entity
 	public bool Crouching() => AsPlayer?.Crouching() ?? false;
 	/// <summary>Player:Alive().</summary>
 	public bool Alive() => AsPlayer?.Alive() ?? IsValid();
+	/// <summary>Player:GetEyeTraceNoCursor(): the trace along the aim from the eyes; StartPos is the shoot position.</summary>
+	public TraceRes GetEyeTraceNoCursor() { var t = GetEyeTrace(); if ( t.StartPos.Length == 0 ) t.StartPos = GetShootPos(); return t; }
 	public double Armor() => AsPlayer?.Armor() ?? 0;
 	public void SetArmor( double a ) => AsPlayer?.SetArmor( a );
 	public bool HasGodMode() => AsPlayer?.HasGodMode() ?? false;

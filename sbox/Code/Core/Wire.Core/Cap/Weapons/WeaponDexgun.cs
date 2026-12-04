@@ -193,7 +193,7 @@ public class WeaponDexgun : Swep
 		}
 		else
 		{
-			var e = (EnergyPulse)ents.Create( "energy_pulse_stun" );
+			var e = (EnergyPulseStun)ents.Create( "energy_pulse_stun" );
 			e.PrepareBullet( aimvector, multiply, 8000, 1 );
 			e.SetPos( shootpos );
 			e.SetOwner( p );

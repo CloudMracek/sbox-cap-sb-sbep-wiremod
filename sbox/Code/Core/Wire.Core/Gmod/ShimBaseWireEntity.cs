@@ -154,6 +154,13 @@ public static partial class render
 {
 	/// <summary>render.CullMode(mode): GAP, logged for the engine layer.</summary>
 	public static void CullMode( int mode ) => ClientDraw.Log( $"render.CullMode({mode})" );
+	/// <summary>render.EnableClipping(state): returns the previous state; GAP: the engine layer has no custom clip planes, the calls are logged.</summary>
+	public static bool EnableClipping( bool state ) { var old = Clipping; Clipping = state; ClientDraw.Log( $"render.EnableClipping({state})" ); return old; }
+	public static bool Clipping;
+	/// <summary>render.PushCustomClipPlane(normal, distance): GAP, logged for the engine layer.</summary>
+	public static void PushCustomClipPlane( Vec3 normal, double distance ) => ClientDraw.Log( $"render.PushCustomClipPlane({normal},{distance})" );
+	/// <summary>render.PopCustomClipPlane(): GAP, logged for the engine layer.</summary>
+	public static void PopCustomClipPlane() => ClientDraw.Log( "render.PopCustomClipPlane()" );
 }
 
 /// <summary>The halo library.</summary>

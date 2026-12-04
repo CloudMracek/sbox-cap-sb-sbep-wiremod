@@ -23,7 +23,7 @@ public sealed class MCDInfo
 /// lua/entities/molecular_construction_device/init.lua (Copyright (C) 2010 Llapp, AlexALX): the SERVER half of the MCD.
 /// GAPS: the networked "Progress" / "Advance" values hold fractions in the Lua, so they go through SetNWFloat / GetNWFloat (the shim's NWInt is an int);
 /// ents.Create of a class that is not registered answers NULL in GMod and the shim makes a bare entity, so StartCreate tests <see cref="GmodWorld.IsRegistered"/>
-/// where the Lua tests IsValid(e) (tollan_disabler, cloaking_generator and jamming_device are not translated yet, so they cannot be created here);
+/// where the Lua tests IsValid(e);
 /// CPPI is nil in S&amp;box (the CPPISetOwner lines never run); util.AddNetworkString is a no-op of the shim.
 /// </summary>
 public sealed class MolecularConstructionDeviceEntity : MolecularConstructionDevice
@@ -542,13 +542,14 @@ public sealed class MolecularConstructionDeviceEntity : MolecularConstructionDev
 			var color = data.color ?? new Vec3( 0, 0, 255 );
 			if ( class_ == "tollan_disabler" || class_ == "jamming_device" )
 			{
-				// e:Setup(size,immunity,owner);   (GAP: tollan_disabler / jamming_device are not translated, so IsRegistered stops them above)
 				if ( class_ == "tollan_disabler" )
 				{
+					( (Wire.Cap.Ents.TollanDisabler)e ).Setup( size, immunity, owner ); // e:Setup(size,immunity,owner);
 					togglename = "ToggleDisabler";
 				}
 				else
 				{
+					( (Wire.Cap.Ents.JammingDevice)e ).Setup( size, immunity ); // e:Setup(size,immunity,owner); (the jamming device takes two arguments)
 					togglename = "ToggleJamming";
 				}
 				numpad.Register( togglename, ( Entity owner_, Entity e_ ) =>
@@ -570,7 +571,7 @@ public sealed class MolecularConstructionDeviceEntity : MolecularConstructionDev
 				{
 					togglename = "ToggleCloaking";
 					e.SetVar( "Owner", owner );
-					// e:SetSize(size); e.ImmuneOwner = immunity; e.PhaseShifting = phaseshifting;   (GAP: cloaking_generator is not translated, IsRegistered stops it above)
+					( (Wire.Cap.Ents.CloakingGenerator)e ).SetSize( size ); // e:SetSize(size); e.ImmuneOwner = immunity; e.PhaseShifting = phaseshifting;
 					e["ImmuneOwner"] = immunity;
 					e["PhaseShifting"] = phaseshifting;
 				}
@@ -591,7 +592,11 @@ public sealed class MolecularConstructionDeviceEntity : MolecularConstructionDev
 				numpad.Register( togglename, ( Entity owner_, Entity e_ ) =>
 				{
 					if ( !IsValid( e_ ) || Lua.Truthy( e_["Create"] ) ) return;
-					if ( ( (ShieldParent)e_ ).Enabled() )
+					if ( e_ is Wire.Cap.Ents.CloakingGenerator cg ) // the Lua calls e:Enabled() / e:Status(b) on either class
+					{
+						cg.Status( !cg.Enabled() );
+					}
+					else if ( ( (ShieldParent)e_ ).Enabled() )
 					{
 						( (ShieldParent)e_ ).Status( false );
 					}

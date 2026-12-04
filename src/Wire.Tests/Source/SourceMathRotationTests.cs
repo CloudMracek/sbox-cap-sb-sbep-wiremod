@@ -144,14 +144,4 @@ public class SourceMathRotationTests
 		var up45 = SourceMath.VectorAngles( new Vec3( 1, 0, 1 ) );
 		Assert.Equal( 315, up45.P, 3 );
 	}
-
-	// dhd_sg1 ENT:SpawnFunction: pos = tr.HitPos - Vector(0,0,7.8+7); ang = aim angle with p = 15, r = 0, y = (y+180) % 360
-	[Fact]
-	public void CapSpawn_DhdFacesThePlayer()
-	{
-		var rule = CapSpawn.RuleOf( "dhd_sg1" ) ?? throw new Exception( "no rule" );
-		var (pos, ang) = CapSpawn.Place( rule, new Vec3( 100, 200, 0 ), new Vec3( 0, 0, 1 ), 30 );
-		Near( new Vec3( 100, 200, -14.8 ), pos );
-		Near( new Ang( 15, 210, 0 ), ang );
-	}
 }

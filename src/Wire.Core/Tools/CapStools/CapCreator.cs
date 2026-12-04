@@ -112,19 +112,6 @@ public sealed class CapCreatorTool : StargateBaseTool
 				hook.Call( "PlayerSpawnedSENT", gw.Wrap( (IGameEntity)player ), made ); // gamemode.Call( "PlayerSpawnedSENT", player, entity ): the hooks of the addons (cap.lua RandomGateName)
 			}
 		}
-		else if ( CapSpawn.RuleOf( EntityName ) is { } rule )
-		{
-			// GAP: the ENT of this class is not translated yet (data-driven port), so its SpawnFunction is CapSpawn's rule of the class
-			// (HitPos + lift, aim yaw, frozen where the Lua freezes).
-			var aim = SourceMath.VectorAngles( player.GetAimVector() );
-			var (pos, ang) = CapSpawn.Place( rule, tr.HitPos, tr.HitNormal, aim.Y );
-			entity = Env.MakeWireEnt( EntityName, pos, ang, "", NoSettings2 );
-			if ( entity != null )
-			{
-				Env.SetPos( entity, pos );
-				if ( rule.Freeze ) entity.GetPhysicsObject()?.EnableMotion( false );
-			}
-		}
 		else
 		{
 			// Spawn from list table: list.Get( "CAP.Entity" )[ EntityName ]

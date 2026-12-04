@@ -72,8 +72,10 @@ Physics (2026-12-04): the converter now builds the collider the way Source does.
 
 Dev shapes (2026-12-04): the converter had built these models but they were never copied to the live addon, so the engine drew its error shape. This covered 150 models: 58 from HL2 (e.g. `props_c17/lampshade001a`, `props_lab/monitor01b`, `props_trainstation/trashcan_indoor001b`) and all 92 from the caexian gma. drone_launcher has no model of its own (its `SetModel` is commented out in the Lua). The drones stool gives it one from its HL2 list, with the trashcan as the default, and that model was one of the missing ones. The 588 files and 166 materials were copied with no overwrites and compiled with Compile(true). In the editor all 150 now load without error, all 12 drones-stool models load, and a drone_launcher spawned through the stool carries the trashcan or, when picked, the blue barrel.
 
+Ramp drift (resolved 2026-12-04): the frozen ramp never moved. Entity:GetPos read the GameObject transform, which shows the physics body one step late; the DHD SpawnFunction placed off the falling ramp's previous pose. GetPos/GetAngles/LocalToWorld now read the body (SboxConvert.Pose, Source's VPhysicsUpdate), and the DHD lands exactly on the ramp.
+
+Chevron glow (2026-12-04): the sprites were never drawn because the bare Lua EyePos() in a C# Entity subclass bound to Entity:EyePos (the gate's own origin), so StarGate.LOSVector started inside the ring and hit it. Fixed in 21 client files. effects/multi_purpose_noz is converted (tools/assets/sprites.py: glow04 from the GMod VPK plus the original vmt); its $spriterendermode 9 has no Z test (public/const.h) and is drawn in the Overlay layer. The dynamic light follows cl_stargate_dynlights, which CAP defaults to 0, so by default there is none, as in the original.
+
 Still open:
 
-
 - Colliders of gateglider and the two pg_wraith models are 2.1 to 2.4% off source solid 0.
-- A ramp frozen by the DHD SpawnFunction still drifts about 0.74 units in the first ticks after the freeze.

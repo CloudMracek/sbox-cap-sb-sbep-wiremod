@@ -113,7 +113,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 	readonly Dictionary<Entity, ModelPart> models = new();
 	readonly List<SpriteRenderer> sprites = new();
 	readonly Dictionary<int, LightPart> lights = new();
-	readonly Dictionary<string, Texture> spriteTex = new();
+	readonly Dictionary<string, (Texture Tex, bool NoZ)> spriteTex = new();
 
 	GameObject NewGo( string name ) => new GameObject( true, name ) { Flags = GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked };
 
@@ -183,20 +183,31 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 	}
 
 	/// <summary>
-	/// render.SetMaterial(Material(name)) of a sprite. GAP: the sprite materials (effects/multi_purpose_noz ...) are not converted (tools/assets/build.py
-	/// converts the materials models reference); the soft generated glow stands in for the texture until they are.
+	/// render.SetMaterial(Material(name)) of a sprite: the texture is gmod/materials/&lt;name&gt;.png (its $basetexture, tools/assets/sprites.py) and the
+	/// original &lt;name&gt;.vmt next to it gives $spriterendermode / $ignorez. kRenderGlow (5) and kRenderWorldGlow (9) are "src*a+dest -- No Z buffer
+	/// checks" (public/const.h), which is why CAP tests StarGate.LOSVector itself before it draws; S&amp;box's SpriteRenderer has no depth-test switch, so a
+	/// sprite without Z is drawn in the Overlay layer. GAP: a sprite material not converted yet falls back to the soft generated glow, depth-tested.
 	/// </summary>
-	Texture SpriteTexture( MaterialRef m )
+	(Texture Tex, bool NoZ) SpriteMaterial( MaterialRef m )
 	{
 		var name = m?.Name ?? "";
 		if ( spriteTex.TryGetValue( name, out var t ) ) return t;
+		Texture tex = null;
+		var noz = false;
 		try
 		{
-			var tex = Texture.Load( FileSystem.Mounted, "gmod/materials/" + name + ".png", false );
-			t = tex != null && tex.IsValid() ? tex : null;
+			tex = Texture.Load( FileSystem.Mounted, "gmod/materials/" + name + ".png", false );
+			if ( tex != null && !tex.IsValid() ) tex = null;
+			var vmt = "gmod/materials/" + name + ".vmt";
+			if ( FileSystem.Mounted.FileExists( vmt ) )
+			{
+				var text = FileSystem.Mounted.ReadAllText( vmt );
+				string Key( string k ) => System.Text.RegularExpressions.Regex.Match( text, "\"?\\" + k + "\"?\\s+\"?([^\"\\s]+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase ) is { Success: true } mt ? mt.Groups[1].Value : null;
+				noz = Key( "$spriterendermode" ) is "5" or "9" || Key( "$ignorez" ) == "1";
+			}
 		}
-		catch ( Exception ) { t = null; }
-		return spriteTex[name] = t ?? CapVisual.Glow();
+		catch ( Exception ) { tex = null; }
+		return spriteTex[name] = (tex ?? CapVisual.Glow(), tex != null && noz);
 	}
 
 	void ShowSprite( int i, RenderCall c )
@@ -213,7 +224,9 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 		if ( !sp.IsValid() ) { sprites.RemoveAt( i ); ShowSprite( i, c ); return; }
 		sp.GameObject.Enabled = true;
 		sp.GameObject.WorldPosition = SboxConvert.ToS( c.A );
-		sp.Sprite = Sprite.FromTexture( SpriteTexture( c.Material ) );
+		var sm = SpriteMaterial( c.Material );
+		sp.Sprite = Sprite.FromTexture( sm.Tex );
+		if ( sp.RenderOptions.Overlay != sm.NoZ ) { sp.RenderOptions.Overlay = sm.NoZ; sp.RenderOptions.Game = !sm.NoZ; }
 		sp.Size = new Vector2( (float)c.W, (float)c.H );
 		sp.Color = new Color( (float)( c.Color.R / 255 ), (float)( c.Color.G / 255 ), (float)( c.Color.B / 255 ), (float)( c.Color.A / 255 ) );
 	}

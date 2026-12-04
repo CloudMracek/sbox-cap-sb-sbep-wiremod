@@ -202,4 +202,16 @@ public class SmallEntsTests
 		e.Touch( shield );
 		Assert.False( e.Think() ); // Destroy: the Think is the dummy now
 	}
+
+	[Fact]
+	public void TheWraithHarvesterShowsItsOverlayAndSwitchesOnAndOff()
+	{
+		var h = new Rig().Make<Wire.Cap.Ents.WraithHarvester>( "wraith_harvester" );
+		Assert.Contains( "Harvester (Off)", h.GetOverlayText() );
+		h.TriggerInput( "on", 1.0 );
+		Assert.True( h.GetNWBool( "on" ) ); // the RD stub's GetResource returns the default, so the energy check passes
+		Assert.Contains( "Harvester (On)", h.GetOverlayText() );
+		h.TriggerInput( "on", 0.0 );
+		Assert.False( h.GetNWBool( "on" ) );
+	}
 }

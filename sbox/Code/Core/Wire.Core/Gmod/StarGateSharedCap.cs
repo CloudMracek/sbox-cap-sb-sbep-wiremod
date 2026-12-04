@@ -262,6 +262,31 @@ public static partial class StarGate
 	//################# I know that hooks are good way of doing that, but some gmod update broke then and i had nbo idea how to fix them, so i turend it ent side into a function @Mad
 	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, object?> Bullets = new();
 
+	/// <summary>StarGate.FindInsideRotatedBox(centre, min, max, ang) (shared/cap.lua): THANK YOU aVoN. The entities inside the box rotated by ang (the Lua table with its nil holes is the list of the kept ones, in pairs order).</summary>
+	public static List<Entity> FindInsideRotatedBox( Vec3 centre, Vec3 min, Vec3 max, Ang ang )
+	{
+		var entities = ents.FindInSphere( centre, (min - max).Length / 2 );
+		var directions = new Dictionary<Entity, Vec3>();
+		var RotationMatrix = MMatrix.EulerRotationMatrix( ang.P, ang.Y, ang.R );
+		foreach ( var v in entities )
+		{
+			directions[v] = RotationMatrix * (v.GetPos() - centre);
+		}
+		var ret = new List<Entity>();
+		foreach ( var v in entities )
+		{
+			var pos = directions[v];
+			// Snipplet taken from aVoN's tracelin-class of the stargatepack
+			if ( !(
+				(pos.X >= min.X && pos.X <= max.X) &&
+				(pos.Y >= min.Y && pos.Y <= max.Y) &&
+				(pos.Z >= min.Z && pos.Z <= max.Z)
+			) ) continue; // entities[k] = nil;
+			ret.Add( v );
+		}
+		return ret;
+	}
+
 	/// <summary>hook.Add("EntityFireBullets","StarGate.EntityFireBullets", ...) and the other load-time hooks of this file (called by Trace.EnsureHooks).</summary>
 	public static void EnsureCapHooks()
 	{

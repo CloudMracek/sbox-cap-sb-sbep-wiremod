@@ -87,3 +87,26 @@ public partial class Entity
 	public Vec3? RenderMultiply;
 	public void EnableMatrix( string name, Matrix matrix ) { RenderMultiply = matrix.ScaleVector; }
 }
+
+public static partial class Gmod
+{
+	/// <summary>
+	/// string.FormattedTime(seconds, Format): minutes, seconds and hundredths of the time through the format ("%02i:%02i"); without a format
+	/// GMod answers a table (h, m, s, ms), which the shim does not need yet.
+	/// </summary>
+	public static string FormattedTime( double? seconds, string Format )
+	{
+		var secs = seconds ?? 0;
+		var minutes = Math.Floor( ( secs / 60 ) % 60 );
+		var millisecs = ( secs - Math.Floor( secs ) ) * 100;
+		secs = Math.Floor( secs % 60 );
+		var args = new[] { minutes, secs, millisecs };
+		var n = 0;
+		return System.Text.RegularExpressions.Regex.Replace( Format, @"%(0?)(\d*)[id]", m =>
+		{
+			var v = n < args.Length ? Math.Truncate( args[n++] ) : 0;
+			var width = m.Groups[2].Value == "" ? 0 : int.Parse( m.Groups[2].Value );
+			return m.Groups[1].Value == "0" ? ( (long)v ).ToString().PadLeft( width, '0' ) : ( (long)v ).ToString().PadLeft( width );
+		} );
+	}
+}

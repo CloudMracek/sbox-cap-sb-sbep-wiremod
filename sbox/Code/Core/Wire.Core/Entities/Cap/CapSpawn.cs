@@ -44,10 +44,10 @@ public static class CapSpawn
 		
 		
 		["molecular_construction_device"] = new( YawAdd: 90 ), 
-		["directional_nuke"] = new( Lift: 20, Freeze: true ), ["wraith_bomb"] = new( Lift: 10, YawAdd: null ),
+		["wraith_bomb"] = new( Lift: 10, YawAdd: null ),
 		["kino_dispenser"] = new( Freeze: true ), ["kino_ball"] = new( YawAdd: null ),
 		["destiny_timer"] = new( Freeze: true ), ["destiny_console"] = new( Lift: 5, Freeze: true ),
-		["ancient_obelisk"] = new( Freeze: true ), ["sodan_obelisk"] = new( Freeze: true ), ["lantean_holo"] = new( Freeze: true ), ["arthur_mantle"] = new( Freeze: true ),
+		["ancient_obelisk"] = new( Freeze: true ), ["sodan_obelisk"] = new( Freeze: true ), ["arthur_mantle"] = new( Freeze: true ),
 		["apple_core"] = new( YawAdd: -60, Freeze: true ), ["telchak"] = new(), ["lucian_door_opener"] = new(),
 		["ship_hangar"] = new( Lift: 100, Freeze: true ), ["ag_3"] = new( Lift: 500, YawAdd: null ),
 		["sgc_monitor"] = new( Lift: 20, Freeze: true ), ["sgc_server"] = new( Lift: 20, YawAdd: 0, Freeze: true ), ["control_chair"] = new( Lift: 10, YawAdd: -90 ),

@@ -18,7 +18,7 @@ public sealed class GateExtrasHost
 	const string Key = "cap.gateextras.host";
 	static readonly HashSet<string> Classes = new() { "floorchevron", "brazier", "kino_dispenser", "mobile_dhd", "gravitycontroller", "destiny_console",
 		// lua/entities of Cap/Ents
-		"sg_adrenaline_thrown", "call_forwarding_device", "comstones_stone", "comstones_tablet", "virus", "minidrone_platform", "naquadah_bottle", "zpm_mk3", "naquadah_generator", "naq_gen_mk2", "tampered_zpm", "zpmhub", "asuran_zpm_hub", "sgc_zpm_hub", "anti_prior", "asgard_beam", "ashen_defence", "black_hole_power", "ori_beam_cannon" };
+		"sg_adrenaline_thrown", "call_forwarding_device", "comstones_stone", "comstones_tablet", "virus", "minidrone_platform", "naquadah_bottle", "zpm_mk3", "naquadah_generator", "naq_gen_mk2", "tampered_zpm", "zpmhub", "asuran_zpm_hub", "sgc_zpm_hub", "anti_prior", "asgard_beam", "ashen_defence", "black_hole_power", "ori_beam_cannon", "directional_nuke", "lantean_holo" };
 
 	readonly WireWorld world;
 	readonly GmodWorld gw;

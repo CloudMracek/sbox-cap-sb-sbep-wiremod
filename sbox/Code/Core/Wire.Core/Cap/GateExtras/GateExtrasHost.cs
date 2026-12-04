@@ -16,7 +16,9 @@ namespace Wire.Cap.GateExtras;
 public sealed class GateExtrasHost
 {
 	const string Key = "cap.gateextras.host";
-	static readonly HashSet<string> Classes = new() { "floorchevron", "brazier", "kino_dispenser", "mobile_dhd", "gravitycontroller", "destiny_console" };
+	static readonly HashSet<string> Classes = new() { "floorchevron", "brazier", "kino_dispenser", "mobile_dhd", "gravitycontroller", "destiny_console",
+		// lua/entities of Cap/Ents
+		"sg_adrenaline_thrown", "call_forwarding_device", "comstones_stone", "comstones_tablet", "virus", "minidrone_platform", "naquadah_bottle" };
 
 	readonly WireWorld world;
 	readonly GmodWorld gw;

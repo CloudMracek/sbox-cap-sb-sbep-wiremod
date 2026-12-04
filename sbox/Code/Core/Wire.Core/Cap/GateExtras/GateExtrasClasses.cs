@@ -29,6 +29,15 @@ public static class GateExtrasClasses
 		MobileDhdEntity.Register( w );
 		GravitycontrollerEntity.Register( w );
 		DestinyConsoleEntity.Register( w );
+		// lua/entities of Cap/Ents
+		Gmod.Gmod.CreateConVar( "CAP_minidrone_max", "2" ); // convars.lua {"MiniDrone Platform", "minidrone", 2}
+		Wire.Cap.Ents.SgAdrenalineThrownEntity.Register( w );
+		Wire.Cap.Ents.CallForwardingDeviceEntity.Register( w );
+		Wire.Cap.Ents.ComstonesStoneEntity.Register( w );
+		Wire.Cap.Ents.ComstonesTabletEntity.Register( w );
+		Wire.Cap.Ents.VirusEntity.Register( w );
+		Wire.Cap.Ents.MinidronePlatformEntity.Register( w );
+		Wire.Cap.Ents.NaquadahBottleEntity.Register( w );
 		return w;
 	}
 }

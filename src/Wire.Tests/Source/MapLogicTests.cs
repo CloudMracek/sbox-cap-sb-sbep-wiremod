@@ -221,4 +221,25 @@ public class MapLogicTests
 		Assert.Equal( TOGGLE_STATE.TS_AT_TOP, door.m_toggle_state );
 		Assert.NotEqual( closed, door.GetAbsOrigin() );
 	}
+
+	[Fact]
+	public void SpawnPointsWaterLodAndOccluderAreMadeWithTheirKeyvalues()
+	{
+		var (_, _, ents) = Load( "{\n\"classname\" \"info_player_start\"\n\"origin\" \"1 2 3\"\n}\n"
+			+ "{\n\"classname\" \"water_lod_control\"\n\"cheapwaterstartdistance\" \"300\"\n}\n"
+			+ "{\n\"classname\" \"func_occluder\"\n\"targetname\" \"o\"\n\"StartActive\" \"0\"\n\"occludernumber\" \"2\"\n\"model\" \"\"\n}\n" );
+		Assert.Equal( 3, ents.Count );
+		Assert.Equal( 3.0, ents[0].GetAbsOrigin().Z );
+		var lod = Assert.IsType<CWaterLODControl>( ents[1] );
+		Assert.Equal( 300f, lod.m_flCheapWaterStartDistance );
+		Assert.Equal( 2000f, lod.m_flCheapWaterEndDistance ); // the constructor's default
+		var v = new variant_t(); v.SetString( "55" );
+		lod.AcceptInput( "SetCheapWaterEndDistance", null, null, v, 0 );
+		Assert.Equal( 55f, lod.m_flCheapWaterEndDistance );
+		var o = Named<CFuncOccluder>( ents, "o" );
+		Assert.False( o.m_bActive );
+		Assert.Equal( 2, o.m_nOccluderIndex );
+		o.AcceptInput( "Toggle", null, null, new variant_t(), 0 );
+		Assert.True( o.m_bActive );
+	}
 }

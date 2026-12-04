@@ -109,6 +109,13 @@ public sealed class CEntityFactoryDictionary
 		_ = new CEntityFactory<CAmbientGeneric>( "ambient_generic" );
 		// subs.cpp
 		_ = new CEntityFactory<CNullEntity>( "info_null" );
+		_ = new CEntityFactory<CBaseDMStart>( "info_player_deathmatch" );
+		_ = new CEntityFactory<CPointEntity>( "info_player_start" );
+		_ = new CEntityFactory<CPointEntity>( "info_landmark" );
+		// WaterLODControl.cpp
+		_ = new CEntityFactory<CWaterLODControl>( "water_lod_control" );
+		// func_occluder.cpp
+		_ = new CEntityFactory<CFuncOccluder>( "func_occluder" );
 		// beam_shared.cpp
 		_ = new CEntityFactory<CInfoTarget>( "info_target" );
 		// effects.cpp

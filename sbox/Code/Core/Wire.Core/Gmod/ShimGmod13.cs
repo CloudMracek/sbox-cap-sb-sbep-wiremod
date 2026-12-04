@@ -53,6 +53,9 @@ public partial class Entity
 	public void SetObserverMode( int mode ) => AsPlayer?.SetObserverMode( mode );
 	/// <summary>Player:GetFOV().</summary>
 	public double GetFOV() => AsPlayer?.GetFOV() ?? 75;
+	/// <summary>NPC:AddEntityRelationship(ent, disposition, priority). GAP: the engine layer has no NPC relationship table; the call is recorded.</summary>
+	public List<(Entity? Ent, int Disposition, int Priority)> EntityRelationships = new();
+	public void AddEntityRelationship( Entity? ent, int disposition, int priority ) => EntityRelationships.Add( (ent, disposition, priority) );
 	/// <summary>Player:SetFOV(fov, time).</summary>
 	public void SetFOV( double fov, double time = 0 ) => AsPlayer?.SetFOV( fov, time );
 	/// <summary>Entity:AddFlags(flags).</summary>

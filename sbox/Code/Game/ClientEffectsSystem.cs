@@ -18,6 +18,7 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 {
 	static bool hooked;
 	SceneCustomObject so;
+	GmodWorld world;
 	static Material alphaMat, addMat;
 	readonly Dictionary<string, (Texture Tex, bool Add)> textures = new();
 	List<(string Name, ParticleVertex[] V)> frame = new();
@@ -31,6 +32,14 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 			CPrecipitation.OnNetworkRemoved += ClientEffects.Remove;
 		}
 		Listen( Stage.FinishUpdate, 41, Tick, "ClientEffects" );
+	}
+
+	public override void Dispose()
+	{
+		if ( world != null ) ClientEffects.Shutdown( world );
+		so?.Delete();
+		so = null;
+		base.Dispose();
 	}
 
 	(Texture Tex, bool Add) Tex( string name )
@@ -48,7 +57,7 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 	{
 		var system = Scene.GetSystem<WireSystem>();
 		if ( system?.World == null || Scene.Camera is not { } cam ) return;
-		var g = GmodWorld.For( system.World );
+		var g = world = GmodWorld.For( system.World );
 		g.Enter();
 		if ( CClient_Precipitation.g_Precipitations.Count == 0 && ClientEffects.Manager == null ) { if ( so != null ) so.RenderingEnabled = false; return; }
 

@@ -554,6 +554,13 @@ public class CParticleMgr
 		m_Effects.Remove( pEffect );
 	}
 
+	/// <summary>CParticleMgr::Term: every effect leaves the manager and its particles are freed (the client shutting down, here a scene going away).</summary>
+	public void Term()
+	{
+		foreach ( var pEffect in m_Effects.ToArray() )
+			RemoveEffect( pEffect );
+	}
+
 	public PMaterialHandle GetPMaterial( string pMaterialName )
 	{
 		if ( !m_SubTextures.TryGetValue( pMaterialName, out var sub ) )

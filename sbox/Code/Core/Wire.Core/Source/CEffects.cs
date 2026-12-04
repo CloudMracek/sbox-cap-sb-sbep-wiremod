@@ -1520,6 +1520,22 @@ public static class ClientEffects
 			if ( c.ServerEntity == e ) c.Release();
 	}
 
+	/// <summary>
+	/// The client of one world going away (the engine's client shutdown: the entity list is freed, so every ~CClient_Precipitation runs, and
+	/// CParticleMgr::Term frees the effects). The client state above is static for the whole process, so only the clients of the given world
+	/// are released; the particle manager is terminated once no client of any world is left.
+	/// </summary>
+	public static void Shutdown( GmodWorld world )
+	{
+		foreach ( var c in CClient_Precipitation.g_Precipitations.ToArray() )
+			if ( c.ServerEntity.World == world ) c.Release();
+		if ( CClient_Precipitation.g_Precipitations.Count == 0 )
+		{
+			CSnowFallManager.SnowFallManagerDestroy();
+			CParticleMgr.ParticleMgr().Term();
+		}
+	}
+
 	public static void Frame( float frametime )
 	{
 		foreach ( var c in CClient_Precipitation.g_Precipitations.ToArray() )

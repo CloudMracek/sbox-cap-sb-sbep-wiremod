@@ -76,4 +76,55 @@ public class PrecipitationTests
 		mgr.UpdateAllEffects( 0.1f );
 		Assert.Equal( 0, e.GetParticleCount() ); // lifetime >= die time: removed
 	}
+
+	[Fact]
+	public void TheMapEntityMakesTheServerAndTheClientSide()
+	{
+		var w = new WireWorld { Game = new FakeWorld(), TickInterval = 0.015 };
+		var g = GmodWorld.For( w );
+		g.Enter();
+		var q = CEventQueue.For( g );
+		q.gEntList.BrushModels.Add( new MapEntities.BrushModel( new Vec3( -1, -1, -1 ), new Vec3( 1, 1, 1 ), new Vec3( 0, 0, 0 ) ) );
+		for ( int i = 1; i < 6; i++ ) q.gEntList.BrushModels.Add( new MapEntities.BrushModel( new Vec3( 0, 0, 0 ), new Vec3( 100, 100, 100 ), new Vec3( 0, 0, 0 ) ) );
+		Wire.Source.CPrecipitation.OnNetworkCreated += ClientEffects.Create;
+		try
+		{
+			int before = CClient_Precipitation.g_Precipitations.Count;
+			var ents = MapEntitiesSrc.MapEntity_ParseAllEntities( MapEntities.Parse( "{\n\"classname\" \"func_precipitation\"\n\"model\" \"*5\"\n\"preciptype\" \"3\"\n\"renderamt\" \"25\"\n}\n" ), null, true );
+			var e = Assert.IsType<CPrecipitation>( Assert.Single( ents ) );
+			Assert.Equal( PrecipitationType_t.PRECIPITATION_TYPE_SNOWFALL, e.m_nPrecipType );
+			Assert.Equal( before + 1, CClient_Precipitation.g_Precipitations.Count );
+			Assert.Equal( 5, CClient_Precipitation.g_Precipitations.Last().ModelIndex() );
+		}
+		finally { Wire.Source.CPrecipitation.OnNetworkCreated -= ClientEffects.Create; ClientEffects.Shutdown( g ); }
+	}
+
+	[Fact]
+	public void ShutdownOfAWorldReleasesItsClientsAndTheParticleManager()
+	{
+		var w = new WireWorld { Game = new FakeWorld(), TickInterval = 0.015 };
+		var g = GmodWorld.For( w );
+		g.Enter();
+		var q = CEventQueue.For( g );
+		q.gEntList.BrushModels.Add( new MapEntities.BrushModel( new Vec3( -1, -1, -1 ), new Vec3( 1, 1, 1 ), new Vec3( 0, 0, 0 ) ) );
+		for ( int i = 1; i < 6; i++ ) q.gEntList.BrushModels.Add( new MapEntities.BrushModel( new Vec3( 0, 0, 0 ), new Vec3( 100, 100, 100 ), new Vec3( 0, 0, 0 ) ) );
+		Wire.Source.CPrecipitation.OnNetworkCreated += ClientEffects.Create;
+		try
+		{
+			ClientEffects.Shutdown( g );
+			MapEntitiesSrc.MapEntity_ParseAllEntities( MapEntities.Parse( "{\n\"classname\" \"func_precipitation\"\n\"model\" \"*5\"\n\"preciptype\" \"3\"\n\"renderamt\" \"25\"\n}\n" ), null, true );
+			Assert.NotEmpty( CClient_Precipitation.g_Precipitations );
+			for ( int i = 0; i < 5; i++ ) ClientEffects.Frame( 0.1f );
+			Assert.NotNull( ClientEffects.Manager );
+			Assert.NotEmpty( CParticleMgr.ParticleMgr().m_Effects );
+
+			ClientEffects.Shutdown( g );
+
+			Assert.Empty( CClient_Precipitation.g_Precipitations );
+			Assert.Null( ClientEffects.Manager );
+			Assert.Empty( CParticleMgr.ParticleMgr().m_Effects );
+			Assert.Equal( 0, CParticleMgr.ParticleMgr().CurrentParticlesAllocated );
+		}
+		finally { Wire.Source.CPrecipitation.OnNetworkCreated -= ClientEffects.Create; }
+	}
 }

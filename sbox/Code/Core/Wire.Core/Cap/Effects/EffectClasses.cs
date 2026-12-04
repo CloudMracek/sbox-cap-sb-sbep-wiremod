@@ -27,5 +27,11 @@ public static class EffectClasses
 		IrisBuble.Load( w );
 		ShieldCoreFlashAtl.Load( w );
 		ShieldCoreFlash.Load( w );
+		ShieldEngage.Load( w );
+		ArthurCloakLight.Load( w );
+		ConstShield.Load( w );
+		ShieldCoreHit.Load( w );
+		Wraithbeam.Load( w );
+		ShieldCorePreview.Load( w );
 	}
 }

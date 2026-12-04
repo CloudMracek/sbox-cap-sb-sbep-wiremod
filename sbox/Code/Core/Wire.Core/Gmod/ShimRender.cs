@@ -28,7 +28,7 @@ public sealed class DLight
 }
 
 /// <summary>The particle ParticleEmitter:Add returns, with the Set* calls of the Lua.</summary>
-public sealed class Particle
+public sealed partial class Particle
 {
 	public string Material = "";
 	public Vec3 Pos, Velocity;
@@ -50,6 +50,7 @@ public sealed class Particle
 	public double LifeTime, Bounce;
 	public bool Collide;
 	readonly double born = GmodWorld.Current.CurTime;
+	internal double Born => born;
 	/// <summary>CLuaParticle:SetLifeTime(t): the age of the particle.</summary>
 	public void SetLifeTime( double t ) => LifeTime = t;
 	/// <summary>CLuaParticle:SetCollide(b). GAP: the engine layer collides the particle.</summary>
@@ -129,6 +130,7 @@ public sealed partial class GmodWorld
 	{
 		Enter();
 		clientFrameTime = frameTime;
+		RunParticleThinks();
 		foreach ( var fx in activeEffects.ToArray() )
 		{
 			if ( !fx.Think() ) { activeEffects.Remove( fx ); continue; }

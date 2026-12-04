@@ -48,7 +48,7 @@ public static class CapSpawn
 		["kino_dispenser"] = new( Freeze: true ), ["kino_ball"] = new( YawAdd: null ),
 		["destiny_timer"] = new( Freeze: true ), ["destiny_console"] = new( Lift: 5, Freeze: true ),
 		["sodan_obelisk"] = new( Freeze: true ), ["arthur_mantle"] = new( Freeze: true ),
-		["apple_core"] = new( YawAdd: -60, Freeze: true ), ["telchak"] = new(), 
+		["telchak"] = new(), 
 		["ship_hangar"] = new( Lift: 100, Freeze: true ), 
 		["sgc_monitor"] = new( Lift: 20, Freeze: true ), ["sgc_server"] = new( Lift: 20, YawAdd: 0, Freeze: true ), ["control_chair"] = new( Lift: 10, YawAdd: -90 ),
 		["dakara_building"] = new( Lift: -15, Freeze: true, Back: new Vec3( 2000, 0, 0 ) ),

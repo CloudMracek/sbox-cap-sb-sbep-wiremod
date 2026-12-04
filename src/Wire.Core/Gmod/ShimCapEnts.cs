@@ -20,6 +20,12 @@ public static partial class Gmod
 
 public partial class Entity
 {
+	/// <summary>Entity:FollowBone(parent, bone). GAP: S&amp;box has no bone merge of a scripted entity; the entity is parented to the whole parent at its current pose, the bone is only kept.</summary>
+	public void FollowBone( Entity? parent, int? bone ) { FollowedBone = bone; SetParent( parent ); }
+	public int? FollowedBone;
+	/// <summary>Entity:SetupBones() (client): the engine layer builds the bones when it draws.</summary>
+	public void SetupBones() { }
+
 	/// <summary>ent.Use = function(...) end on an entity instance (zpmhub sets one on each ZPM that slots in): it replaces ENT:Use of the class for that entity.</summary>
 	public Action<Entity?>? UseFn;
 	/// <summary>The engine's call of ent:Use(activator): the instance's own function when a script set one, ENT:Use otherwise.</summary>
@@ -142,5 +148,15 @@ public static class construct
 		var po = phys ?? ent.GetPhysicsObject();
 		if ( po == null || !po.IsValid() ) return;
 		if ( GravityToggle != null ) po.EnableGravity( GravityToggle.Value );
+	}
+}
+
+public static partial class table
+{
+	/// <summary>table.Random(t): a random value of the table; GMod's math.random(1, table.Count(t)) is a Lua error on an empty table.</summary>
+	public static T Random<T>( IList<T> t )
+	{
+		if ( t.Count == 0 ) throw new LuaError( "bad argument #2 to 'random' (interval is empty)" );
+		return t[(int)math.random( 1, t.Count ) - 1];
 	}
 }

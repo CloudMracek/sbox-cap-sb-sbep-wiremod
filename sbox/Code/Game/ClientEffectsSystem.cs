@@ -29,6 +29,10 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 		CPrecipitation.OnNetworkRemoved -= ClientEffects.Remove;
 		CBaseParticleEntity.OnNetworkCreated -= ClientEffects.CreateParticleEntity;
 		CBaseParticleEntity.OnNetworkRemoved -= ClientEffects.RemoveParticleEntity;
+		CTesla.OnNetworkCreated -= ClientEffects.CreateTesla;
+		CTesla.OnNetworkRemoved -= ClientEffects.RemoveTesla;
+		CTesla.OnNetworkCreated += ClientEffects.CreateTesla;
+		CTesla.OnNetworkRemoved += ClientEffects.RemoveTesla;
 		CPrecipitation.OnNetworkCreated += ClientEffects.Create;
 		CPrecipitation.OnNetworkRemoved += ClientEffects.Remove;
 		CBaseParticleEntity.OnNetworkCreated += ClientEffects.CreateParticleEntity;

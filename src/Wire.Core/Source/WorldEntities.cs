@@ -98,9 +98,8 @@ public class CFuncOccluder : CBaseEntity
 	}
 }
 
-// tesla.cpp (Source SDK 2013 server). GAP: the client half of DT_Tesla (the entity message's receiver that draws the arcs, and plays
-// m_SoundName) is not in the SDK sources (no C_Tesla anywhere in src/game), so nothing draws; the message EntityMessageBegin / MessageEnd
-// writes is raised as the DoSparkMessage event with the same fields in the same order.
+// tesla.cpp (Source SDK 2013 server). The message EntityMessageBegin / MessageEnd writes is raised as the DoSparkMessage event with the same
+// fields in the same order; its receiver is C_Tesla (ClientTesla.cs, c_tesla.cpp), see there for the GAPs of the client half.
 
 public class CTesla : CPointEntity
 {
@@ -118,6 +117,13 @@ public class CTesla : CPointEntity
 	/// <summary>The DoSpark entity message: the origin of the source entity, its entindex stand-in (the entity), radius, colour, beam count, thickness, time visible.</summary>
 	public sealed record DoSparkMessage( CTesla Tesla, Vec3 Origin, CBaseEntity Source, float Radius, color32 Color, int NumBeams, float Thickness, float TimeVisible );
 	public static event System.Action<DoSparkMessage>? OnDoSpark;
+	public static event System.Action<CTesla>? OnNetworkCreated, OnNetworkRemoved;
+
+	public override void UpdateOnRemove()
+	{
+		OnNetworkRemoved?.Invoke( this );
+		base.UpdateOnRemove();
+	}
 
 	static readonly datamap_t s_DataDesc = new( "CTesla", BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_STRING, "m_SourceEntityName", ( e, v ) => e.m_SourceEntityName = v.StringT() ),
@@ -164,6 +170,7 @@ public class CTesla : CPointEntity
 
 		Precache();
 		base.SpawnSrc();
+		OnNetworkCreated?.Invoke( this );	// DATA_UPDATE_CREATED of C_Tesla
 	}
 
 	public override void ActivateSrc()

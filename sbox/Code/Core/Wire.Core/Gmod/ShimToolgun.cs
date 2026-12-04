@@ -57,6 +57,8 @@ public static partial class engine
 public static partial class player
 {
 	public static Entity? GetByUniqueID( string uid ) => GetAll().FirstOrDefault( p => p.UniqueID() == uid );
+	/// <summary>player.GetByID(id): the player with that entity index (GAP: the shim's entity index of the engine layer).</summary>
+	public static Entity? GetByID( int id ) => GetAll().FirstOrDefault( p => p.EntIndex() == id );
 }
 
 /// <summary>One entry of the undo list: `Current_Undo = { Name, Entities, Owner, Functions }` of undo.lua.</summary>

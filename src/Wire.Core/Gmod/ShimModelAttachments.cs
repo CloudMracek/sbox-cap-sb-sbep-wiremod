@@ -65,5 +65,26 @@ public static partial class ModelAttachments
 			( "Suck", new Vec3( 78.0625, 0.0, -32.1875 ), new Ang( 84.7564, -6.2167, -3.6561 ) ),
 			( "SuckB", new Vec3( -113.125, 0.4829, -12.4922 ), new Ang( 9.9999, 179.8116, -0.0165 ) ),
 		},
+		["models/madman07/f302/body.mdl"] = new[]
+		{
+			( "EngineC", new Vec3( -220.0, -0.0504, 15.0 ), new Ang( 0.0, 179.8062, 0.0 ) ),
+			( "EngineL", new Vec3( -199.875, 119.9375, -5.0 ), new Ang( 0.0, 179.8062, 0.0 ) ),
+			( "EngineR", new Vec3( -199.875, -120.0, -5.0 ), new Ang( 0.0, 179.8062, 0.0 ) ),
+			( "Cocpit1", new Vec3( 123.75, 0.0, 44.0625 ), new Ang( 0.0, 0.0, 0.0 ) ),
+			( "Cocpit2", new Vec3( 92.75, 0.0, 47.2812 ), new Ang( 0.0, 0.0, 0.0 ) ),
+			( "TurretL", new Vec3( 204.875, 365.0, -80.0 ), new Ang( 0.0, 0.0, 0.0 ) ),
+			( "TurretR", new Vec3( 205.0, -365.0, -80.0 ), new Ang( 0.0, 0.0, 0.0 ) ),
+		},
+		["models/madman07/f302/rocket_clamp.mdl"] = new[]
+		{
+			( "Rocket1", new Vec3( 35.0, -241.5, -56.0 ), new Ang( 0.0, 0.0, 0.0 ) ),
+			( "Rocket2", new Vec3( 16.0, -160.0, -29.0 ), new Ang( 0.0, 0.0, 0.0 ) ),
+			( "Rocket3", new Vec3( 15.9922, 160.0, -29.0 ), new Ang( 0.0, 0.0, 0.0 ) ),
+			( "Rocket4", new Vec3( 34.9687, 241.0, -56.0 ), new Ang( 0.0, 0.0, 0.0 ) ),
+		},
+		["models/madman07/f302/missile.mdl"] = new[]
+		{
+			( "Engine", new Vec3( -62.0, 0.0, 0.0 ), new Ang( 0.0, 178.7339, 0.0 ) ),
+		},
 	};
 }

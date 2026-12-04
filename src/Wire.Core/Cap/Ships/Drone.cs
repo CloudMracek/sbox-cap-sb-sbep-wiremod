@@ -23,7 +23,7 @@ public interface IDroneParent
 /// The client part (Draw, Think, the flyby sound) is <see cref="DroneCl"/>.
 /// GAP: the physics body of the drone is the kinematic body of <see cref="Entity.SimulateBody"/> (see ShimSwep.cs); the trail is util.SpriteTrail (see ShimDrone.cs).
 /// </summary>
-public sealed class Drone : Entity
+public class Drone : Entity
 {
 	// Gmod.IsValid(ent): the instance Entity.IsValid() of the base class hides the global of the same name
 	static bool IsValid( Entity? e ) => Wire.Gmod.Gmod.IsValid( e );
@@ -51,15 +51,15 @@ public sealed class Drone : Entity
 
 	// ---- self.* members ----
 	/// <summary>self.Parent, self.CurrentVelocity and self.CannonVeloctiy are written by the launcher (e["Parent"] = ...) between ents.Create and Spawn / after it: they are table fields.</summary>
-	IDroneParent? Parent => this["Parent"] as IDroneParent;
-	Entity? ParentEntity => this["Parent"] as Entity;
-	double CurrentVelocity { get => Convert.ToDouble( this["CurrentVelocity"] ?? 0.0 ); set => this["CurrentVelocity"] = value; }
+	protected IDroneParent? Parent => this["Parent"] as IDroneParent;
+	protected Entity? ParentEntity => this["Parent"] as Entity;
+	protected double CurrentVelocity { get => Convert.ToDouble( this["CurrentVelocity"] ?? 0.0 ); set => this["CurrentVelocity"] = value; }
 	Vec3? CannonVeloctiy => this["CannonVeloctiy"] as Vec3?;
 
-	Vec3 LastPosition, Direction;
-	double TrackTime, Fuel, MaxVelocity, Created, Randomness, TrackStart, AntiRandomness, Radius, Damage, LastPhysicsUpdate;
-	bool CanTrack;
-	Entity? Trail;
+	protected Vec3 LastPosition, Direction;
+	protected double TrackTime, Fuel, MaxVelocity, Created, Randomness, TrackStart, AntiRandomness, Radius, Damage, LastPhysicsUpdate;
+	protected bool CanTrack;
+	protected Entity? Trail;
 	bool physicsUpdateDummy, startTouchDummy; // self.PhysicsUpdate = function() end; self.StartTouch = function() end
 
 	//################# SENT CODE ###############
@@ -360,7 +360,7 @@ public sealed class Drone : Entity
 }
 
 /// <summary>lua/entities/drone.lua, the <c>if CLIENT then</c> half (aVoN): the glow sprite, the fade out and the flyby noise.</summary>
-public sealed class DroneCl : Entity
+public class DroneCl : Entity
 {
 	// if (StarGate==nil or StarGate.MaterialFromVMT==nil) then return end
 	public static readonly MaterialRef Glow = StarGate.MaterialFromVMT(
@@ -378,8 +378,8 @@ public sealed class DroneCl : Entity
 	// if (SGLanguage!=nil and SGLanguage.GetMessage!=nil) then language.Add("drone",SGLanguage.GetMessage("drone_kill")); end
 	// GAP: language.Add is the engine layer's job (the death notice text is SGLanguage.GetMessage("drone_kill")).
 
-	double Created, Last, Size, Alpha;
-	bool SizeSet, AlphaSet;
+	protected double Created, Last, Size, Alpha;
+	protected bool SizeSet, AlphaSet;
 
 	//################### Init @aVoN
 	public override void Initialize()

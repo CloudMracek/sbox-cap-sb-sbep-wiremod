@@ -15,6 +15,8 @@ namespace Wire.Source;
 // Create returns null: "Particle system couldn't make %s" of the original (an AssertMsg1), nothing is simulated or drawn.
 // GAP: GameRules()->AllowMapParticleEffect / AllowWeatherParticles: the base game rules allow both.
 // The map's two effects are "[4]electric_beam" and "[8]magic_portal" (Garry's Mod pcf), neither is in the content addon.
+// Checked 2026-12-04: the SDK 2013 has only src/public/particles/particles.h (src/particles/particles.cpp is a 404 on raw.githubusercontent.com, the operators live in
+// the closed particles.lib) and no .pcf anywhere in our sources or the content holds "electric_beam" / "magic_portal", so there is nothing to translate 1:1 or to load.
 
 /// <summary>Warning( ... ) / DevMsg of the engine: the world's log.</summary>
 public static class SrcLog

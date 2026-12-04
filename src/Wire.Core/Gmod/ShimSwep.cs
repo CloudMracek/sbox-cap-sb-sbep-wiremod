@@ -49,6 +49,8 @@ public abstract class Swep : Entity
 	public Swep Weapon => this;
 
 	public virtual bool Deploy() => true;
+	/// <summary>SWEP:DrawHUD() (client): the engine layer calls it while the weapon is held.</summary>
+	public virtual void DrawHUD() { }
 	public virtual bool Holster() => true;
 	public virtual bool? PrimaryAttack() => null;
 	public virtual bool? SecondaryAttack() => null;

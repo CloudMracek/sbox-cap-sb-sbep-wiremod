@@ -99,4 +99,26 @@ public class CapSwepTests
 		r.Run( 12 );
 		Assert.False( iris.ActiveFlag ); // iris_computer:RecieveIrisCode accepted the GDO code and toggled the iris
 	}
+
+	[Fact]
+	public void SgTac_throws_a_tac_bomb_and_cycles_modes()
+	{
+		var r = new Rig();
+		var tac = r.Give<WeaponSgTac>( "weapon_sg_tac" );
+		Assert.Equal( 3, tac.Ammo );
+		r.Run( 0.2 ); // NextUse = CurTime() at spawn, the switch needs NextUse < CurTime()
+		tac.SecondaryAttack();
+		Assert.True( tac.Stun && !tac.Kill_ );
+		r.Run( 0.2 );
+		tac.SecondaryAttack();
+		Assert.True( tac.Smoke );
+		r.Run( 0.2 );
+		tac.SecondaryAttack();
+		Assert.True( tac.Kill_ && tac.WepMode == 1 );
+		tac.PrimaryAttack();
+		r.Run( 1.5 );
+		Assert.Equal( 2, tac.Ammo );
+		Assert.True( tac.ThrownTac && !tac.CanThrow );
+		Assert.NotNull( tac.Tac );
+	}
 }

@@ -15,6 +15,12 @@ public static partial class GmodConst
 		CONTENTS_DEBRIS = 0x4000000, CONTENTS_HITBOX = 0x40000000;
 	/// <summary>MASK_NPCWORLDSTATIC = CONTENTS_SOLID|CONTENTS_WINDOW|CONTENTS_MONSTERCLIP|CONTENTS_GRATE.</summary>
 	public const int MASK_NPCWORLDSTATIC = 0x1 | 0x2 | 0x20000 | 0x8;
+	/// <summary>MASK_PLAYERSOLID = CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_PLAYERCLIP|CONTENTS_WINDOW|CONTENTS_MONSTER|CONTENTS_GRATE.</summary>
+	public const int MASK_PLAYERSOLID = 0x1 | 0x4000 | 0x10000 | 0x2 | 0x2000000 | 0x8;
+	/// <summary>ACT_VM_THROW, ACT_VM_PULLPIN (wiki.facepunch.com/gmod/Enums/ACT: 178 and 179, next to ACT_VM_PRIMARYATTACK = 180).</summary>
+	public const int ACT_VM_THROW = 178, ACT_VM_PULLPIN = 179;
+	/// <summary>PLAYER_ATTACK1 (wiki.facepunch.com/gmod/Enums/PLAYER).</summary>
+	public const int PLAYER_ATTACK1 = 5;
 }
 
 public static partial class math

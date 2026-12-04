@@ -130,6 +130,9 @@ public sealed class Trace
 	public int mask;
 	/// <summary>tracedata.ignoreworld: the trace passes through the world.</summary>
 	public bool ignoreworld;
+	/// <summary>tracedata.mins / maxs / collision (util.TraceHull): the engine layer traces a line, see <see cref="util.TraceHull"/>.</summary>
+	public Vec3 mins, maxs;
+	public int collision;
 }
 
 /// <summary>The TraceResult of util.TraceLine, with entities as the shim has them.</summary>

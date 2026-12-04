@@ -126,6 +126,8 @@ public sealed class Trace
 	public List<Entity> filter = new();
 	/// <summary>tracedata.mask (CONTENTS_*): the engine layer's trace does not take it.</summary>
 	public int mask;
+	/// <summary>tracedata.ignoreworld: the trace passes through the world.</summary>
+	public bool ignoreworld;
 }
 
 /// <summary>The TraceResult of util.TraceLine, with entities as the shim has them.</summary>
@@ -144,7 +146,7 @@ public static partial class util
 	{
 		var w = GmodWorld.Current;
 		if ( w.Tracer != null ) { var tr = w.Tracer( t ); tr.StartPos = t.start; tr.Normal = SourceMath.Normalized( t.endpos - t.start ); return tr; }
-		var data = new TraceData { Start = t.start, EndPos = t.endpos, Filter = t.filter.Where( e => e?.Backing != null ).Select( e => e.Backing! ).ToList() };
+		var data = new TraceData { Start = t.start, EndPos = t.endpos, Filter = t.filter.Where( e => e?.Backing != null ).Select( e => e.Backing! ).ToList(), IgnoreWorld = t.ignoreworld };
 		var r = w.Game.TraceLine( data );
 		return new TraceRes { StartPos = t.start, Hit = r.Hit, HitWorld = r.HitWorld, HitNonWorld = r.Hit && !r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction, Normal = SourceMath.Normalized( t.endpos - t.start ) };
 	}

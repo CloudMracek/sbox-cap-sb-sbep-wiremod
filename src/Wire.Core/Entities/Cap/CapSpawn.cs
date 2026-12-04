@@ -33,7 +33,7 @@ public static class CapSpawn
 		["staff_stationary"] = new( YawAdd: 0, Freeze: true ), ["stationary_railgun"] = new( YawAdd: 0, Freeze: true ),
 		["gate_overloader"] = new( YawAdd: 0 ), ["asuran_gate_weapon"] = new( YawAdd: 0, Freeze: true ),
 		["launcher_drones"] = new( Freeze: true ), ["drone_launcher"] = new( YawAdd: null, NormalLift: 16 ),
-		["ori_beam_cannon"] = new( YawAdd: null, Freeze: true ), ["asgard_beam"] = new( YawAdd: null, Freeze: true ), ["ashen_defence"] = new( YawAdd: null, Freeze: true ),
+		["ori_beam_cannon"] = new( YawAdd: null, Freeze: true ), ["ashen_defence"] = new( YawAdd: null, Freeze: true ),
 		["shield_core"] = new( YawAdd: 135, Freeze: true ), ["shield_identifier"] = new( Lift: 20, Freeze: true ), ["iris_computer"] = new( Lift: 20, Freeze: true ),
 		// ramps (no angle: the Lua leaves them at zero except the three that face the player)
 		["ramp"] = new( Lift: -10 ), ["sgc_ramp"] = new( Lift: 148 ), ["icarus_ramp"] = new( Lift: 41 ), ["ramp_2"] = new( Lift: 90, YawAdd: null ),
@@ -46,7 +46,7 @@ public static class CapSpawn
 		["kino_dispenser"] = new( Freeze: true ), ["kino_ball"] = new( YawAdd: null ),
 		["destiny_timer"] = new( Freeze: true ), ["destiny_console"] = new( Lift: 5, Freeze: true ),
 		["ancient_obelisk"] = new( Freeze: true ), ["sodan_obelisk"] = new( Freeze: true ), ["lantean_holo"] = new( Freeze: true ), ["arthur_mantle"] = new( Freeze: true ),
-		["anti_prior"] = new( Freeze: true ), ["apple_core"] = new( YawAdd: -60, Freeze: true ), ["telchak"] = new(), ["lucian_door_opener"] = new(),
+		["apple_core"] = new( YawAdd: -60, Freeze: true ), ["telchak"] = new(), ["lucian_door_opener"] = new(),
 		["ship_hangar"] = new( Lift: 100, Freeze: true ), ["ag_3"] = new( Lift: 500, YawAdd: null ),
 		["sgc_monitor"] = new( Lift: 20, Freeze: true ), ["sgc_server"] = new( Lift: 20, YawAdd: 0, Freeze: true ), ["control_chair"] = new( Lift: 10, YawAdd: -90 ),
 		["dakara_building"] = new( Lift: -15, Freeze: true, Back: new Vec3( 2000, 0, 0 ) ),

@@ -88,8 +88,18 @@ public static partial class util
 {
 	/// <summary>util.Compress(data): GAP, the shim has no LZMA encoder; the data is returned as it is and util.Decompress hands it back.</summary>
 	public static string? Compress( string data ) => data;
-	/// <summary>util.Decompress(data): GAP, see <see cref="Compress"/>.</summary>
-	public static string? Decompress( string data ) => data;
+	/// <summary>
+	/// util.Decompress(data): the LZMA stream util.Compress of GMod makes (5 property bytes, the 8 byte size) is decoded (<see cref="Wire.Lzma.DecompressAlone"/>, one
+	/// byte per char). GAP: data that is no LZMA stream is returned as it is, because <see cref="Compress"/> has no encoder and hands its input back.
+	/// </summary>
+	public static string? Decompress( string data )
+	{
+		var bytes = new byte[data.Length];
+		for ( var i = 0; i < data.Length; i++ ) { if ( data[i] > 0xFF ) return data; bytes[i] = (byte)data[i]; }
+		var o = Wire.Lzma.DecompressAlone( bytes );
+		if ( o == null ) return data;
+		return System.Text.Encoding.Latin1.GetString( o );
+	}
 }
 
 public sealed class ScriptedEntClass
@@ -107,8 +117,12 @@ public static partial class scripted_ents
 	public static ScriptedEntClass? GetStored( string cls )
 	{
 		var w = GmodWorld.Current;
-		if ( !w.RegisteredClasses.Contains( cls ) ) return null;
-		if ( !w.StoredEnts.TryGetValue( cls, out var t ) ) w.StoredEnts[cls] = t = new ScriptedEntClass();
+		if ( !w.RegisteredClasses.Contains( cls ) && cls != "stargate_base" ) return null; // the base ENT of the gates is a scripted entity in GMod; here the gates are classes of their own
+		if ( !w.StoredEnts.TryGetValue( cls, out var t ) )
+		{
+			w.StoredEnts[cls] = t = new ScriptedEntClass();
+			if ( cls == "stargate_base" ) t.t["ScrAddress"] = "H5C?W#3E*"; // ENT.ScrAddress of lib.lua (StargateBase.ScrAddress)
+		}
 		return t;
 	}
 

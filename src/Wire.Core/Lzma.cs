@@ -114,6 +114,25 @@ public static class Lzma
 		catch ( FormatException ) { return null; }
 	}
 
+	/// <summary>
+	/// Decompresses an LZMA "alone" stream (5 property bytes, an 8 byte size, the range coded stream: what the util.Compress of GMod makes and the
+	/// arthur_mantle cl_data.lua holds), or returns null when it is not a valid one.
+	/// </summary>
+	public static byte[]? DecompressAlone( byte[] data )
+	{
+		try
+		{
+			if ( data.Length < 13 ) return null;
+			int d = data[0];
+			if ( d >= 9 * 5 * 5 ) return null;
+			int lc = d % 9; d /= 9; int lp = d % 5, pb = d / 5;
+			var size = BitConverter.ToUInt64( data, 5 );
+			if ( size > 1 << 28 ) return null;
+			return Raw( data, 13, (int)size, lc, lp, pb );
+		}
+		catch ( Exception e ) when ( e is FormatException or IndexOutOfRangeException or ArgumentException or InvalidOperationException ) { return null; }
+	}
+
 	static byte[] DecompressChecked( byte[] data )
 	{
 		if ( data.Length < HeaderSize || data[0] != 'L' || data[1] != 'Z' || data[2] != 'M' || data[3] != 'A' ) throw new FormatException();

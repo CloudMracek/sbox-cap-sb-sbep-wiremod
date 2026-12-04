@@ -51,4 +51,22 @@ public class SmallEntsTests
 		Assert.Equal( "302 Turret", t.PrintName );
 		Assert.False( t.Spawnable );
 	}
+
+	[Fact]
+	public void TheKullDisruptorIsTheEnergyPulseWithoutServerOverrides()
+	{
+		var r = new Rig();
+		var k = (KullDisruptor)r.Gw.Create( "kull_disruptor" );
+		k.Owner = r.Gw.Create( "prop_physics" ); // energy_pulse:Initialize reads self.Owner.CoreNotCollide
+		k.Spawn();
+		Assert.IsAssignableFrom<EnergyPulse>( k );
+	}
+
+	[Fact]
+	public void TheChairDroneStaysDisabled()
+	{
+		var c = new Rig().Make<ChairDrone>( "chair_drone" );
+		Assert.Equal( "Flyable Drone", c.PrintName );
+		Assert.False( c.Spawnable );
+	}
 }

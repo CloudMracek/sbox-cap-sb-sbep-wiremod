@@ -12,7 +12,7 @@ namespace Wire.Cap.Weapons;
 /// ENT.Type = "anim", ENT.Base = "base_anim". The client part (Draw, Think, the flyby sounds) is <see cref="EnergyPulseCl"/>.
 /// GAP: the physics sphere of the bolt is the kinematic body of <see cref="Entity.SimulateBody"/> (see ShimSwep.cs).
 /// </summary>
-public sealed class EnergyPulse : Entity
+public class EnergyPulse : Entity
 {
 	// ENT.DoNotDuplicate = true
 	public bool DoNotDuplicate = true;

@@ -34,7 +34,7 @@ public static class CapSpawn
 		
 		["staff_stationary"] = new( YawAdd: 0, Freeze: true ), ["stationary_railgun"] = new( YawAdd: 0, Freeze: true ),
 		["gate_overloader"] = new( YawAdd: 0 ), ["asuran_gate_weapon"] = new( YawAdd: 0, Freeze: true ),
-		["launcher_drones"] = new( Freeze: true ), ["drone_launcher"] = new( YawAdd: null, NormalLift: 16 ),
+		
 		
 		["shield_core"] = new( YawAdd: 135, Freeze: true ), ["shield_identifier"] = new( Lift: 20, Freeze: true ), ["iris_computer"] = new( Lift: 20, Freeze: true ),
 		// ramps (no angle: the Lua leaves them at zero except the three that face the player)

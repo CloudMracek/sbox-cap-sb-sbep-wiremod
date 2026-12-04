@@ -55,7 +55,8 @@ public sealed class DroneHost
 		return host;
 	}
 
-	public static bool Handles( CapEntityDevice d ) => d.ClassName is "drone_launcher" or "launcher_drones";
+	// drone_launcher and launcher_drones are the translated entities now (Cap/Ents/DroneLauncher.cs, LauncherDrones.cs); this stand-in no longer tracks any class
+	public static bool Handles( CapEntityDevice d ) => false;
 	public bool Live => world.Game != null;
 	public void Track( CapEntityDevice d ) { if ( !devices.Contains( d ) ) devices.Add( d ); }
 	public void Untrack( CapEntityDevice d ) { devices.Remove( d ); if ( launchers.Remove( d, out var l ) ) Kill( d, l ); }

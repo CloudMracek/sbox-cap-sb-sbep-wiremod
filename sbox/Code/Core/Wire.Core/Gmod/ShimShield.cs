@@ -186,6 +186,8 @@ public static partial class StarGate
 	/// <summary>StarGate.HasResourceDistribution / HasRD: false in S&box.</summary>
 	public static bool HasResourceDistribution = false;
 	public static bool HasRD = false;
+	/// <summary>StarGate.HasWire (stargate/shared/init.lua: WireAddon): Wiremod is part of this port.</summary>
+	public static bool HasWire = true;
 	/// <summary>StarGate.CheckModule(name) (lua/stargate/shared/init.lua): whether the module ("base", "extra", "devices" ...) is installed; the port ships every module.</summary>
 	public static bool CheckModule( string name ) => true;
 

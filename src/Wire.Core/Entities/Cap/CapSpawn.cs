@@ -41,7 +41,7 @@ public static class CapSpawn
 		// power and tech
 		
 		
-		["molecular_construction_device"] = new( YawAdd: 90 ), 
+		
 		
 		["kino_dispenser"] = new( Freeze: true ), 
 		["destiny_timer"] = new( Freeze: true ), ["destiny_console"] = new( Lift: 5, Freeze: true ),

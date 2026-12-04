@@ -102,6 +102,10 @@ public partial class Panel
 	public void ConVarThink() { }
 	public void LoadTGAImage( string path, string gamePath ) => TgaPath = path;
 	public void SetLabel1( string t ) => Label1 = t;
+	/// <summary>DColorMixer:SetPalette(b) / SetAlphaBar(b): whether the palette / the alpha bar are shown (GAP: DColorMixer is the plain shim Panel; the flags are kept).</summary>
+	public bool Palette = true, AlphaBar = true;
+	public void SetPalette( bool b ) => Palette = b;
+	public void SetAlphaBar( bool b ) => AlphaBar = b;
 	public virtual PropertySheetItem? AddSheet( string name, Panel sheet, string? icon, bool a, bool b, string? tip ) { Sheets.Add( (name, sheet, icon ?? "", tip ?? "") ); sheet.Parent = this; return null; }
 	/// <summary>Panel:ScreenToLocal(x, y): the screen point relative to the panel (the offsets of the panel and its parents taken off).</summary>
 	public (double X, double Y) ScreenToLocal( double x, double y )

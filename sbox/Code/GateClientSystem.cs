@@ -186,7 +186,9 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 	/// render.SetMaterial(Material(name)) of a sprite: the texture is gmod/materials/&lt;name&gt;.png (its $basetexture, tools/assets/sprites.py) and the
 	/// original &lt;name&gt;.vmt next to it gives $spriterendermode / $ignorez. kRenderGlow (5) and kRenderWorldGlow (9) are "src*a+dest -- No Z buffer
 	/// checks" (public/const.h), which is why CAP tests StarGate.LOSVector itself before it draws; S&amp;box's SpriteRenderer has no depth-test switch, so a
-	/// sprite without Z is drawn in the Overlay layer. GAP: a sprite material not converted yet falls back to the soft generated glow, depth-tested.
+	/// sprite without Z is drawn in the Overlay layer. GAP: measured in a RenderToBitmap of a throwaway scene, the Overlay layer is still depth-tested (the
+	/// chevron glow shows only above the chevron's edge); drawing it through the model needs a custom shader with the depth test off. A sprite material
+	/// not converted yet falls back to the soft generated glow.
 	/// </summary>
 	(Texture Tex, bool NoZ) SpriteMaterial( MaterialRef m )
 	{

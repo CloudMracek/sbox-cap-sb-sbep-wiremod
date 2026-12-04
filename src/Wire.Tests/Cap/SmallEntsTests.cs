@@ -69,4 +69,55 @@ public class SmallEntsTests
 		Assert.Equal( "Flyable Drone", c.PrintName );
 		Assert.False( c.Spawnable );
 	}
+
+	[Fact]
+	public void TheNukeRingsTakeTheirSetupAndExpandAt10TimesTheScale()
+	{
+		var r = new Rig();
+		var n = (GateNukeRings)r.Gw.Create( "gate_nuke_rings" );
+		n.Setup( new Vec3( 1, 2, 3 ), new Ang( 0, 0, 0 ), 50 );
+		n.Spawn();
+		Assert.Equal( 500, n.WaveSpeed );
+		Assert.Equal( new Vec3( 1, 2, 3 ), n.StartPos );
+		Assert.Equal( 0, n.Rad );
+	}
+
+	[Fact]
+	public void TheNukeRingsDefaultToTheirPositionAndScale100()
+	{
+		var n = new Rig().Make<GateNukeRings>( "gate_nuke_rings" );
+		Assert.Equal( 1000, n.WaveSpeed );
+		Assert.Equal( new Ang( 90, 90, 0 ), n.ANG );
+	}
+
+	[Fact]
+	public void TheAtlantisLightClampsBrightnessAndSizeToTheConfig()
+	{
+		var l = new Rig().Make<AtlantisLight>( "atlantis_light" );
+		l.TriggerInput( "Brightness", 99.0 );
+		l.TriggerInput( "Size", 9999.0 );
+		Assert.Equal( 5, l.Brightness );
+		Assert.Equal( 400, l.LightSize );
+	}
+
+	[Fact]
+	public void TheAtlantisLightSwitchesOnTheWireAndKeepsItsColour()
+	{
+		var l = new Rig().Make<AtlantisLight>( "atlantis_light" );
+		l.TriggerInput( "R", 10.0 );
+		l.TriggerInput( "G", 20.0 );
+		l.TriggerInput( "RGB", new Vec3( 1, 2, 3 ) );
+		Assert.Equal( (1.0, 2.0, 3.0), l.GetLightColour() );
+		l.TriggerInput( "On", 1.0 );
+		Assert.True( l.On );
+		Assert.True( l.GetNWBool( "On" ) );
+	}
+
+	[Fact]
+	public void TheSupergateDhdFindsNoGateAndTheGoauldPropIsTheDhdProp()
+	{
+		var r = new Rig();
+		Assert.Null( r.Make<SupergateDhd>( "supergate_dhd" ).FindGate() );
+		Assert.Equal( "Goa'uld DHD", r.Make<GoauldDhdProp>( "goauld_dhd_prop" ).PrintName );
+	}
 }

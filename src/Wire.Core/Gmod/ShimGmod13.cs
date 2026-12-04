@@ -42,7 +42,7 @@ public static partial class Gmod
 
 public static partial class GmodConst
 {
-	public const int OBS_MODE_FIXED = 4, FL_DONTTOUCH = 1 << 22;
+	public const int OBS_MODE_FIXED = 4, FL_DONTTOUCH = 1 << 22, CAP_USE_WEAPONS = 0x00000100;
 }
 
 public partial class Entity
@@ -54,6 +54,10 @@ public partial class Entity
 	/// <summary>NPC:AddEntityRelationship(ent, disposition, priority). GAP: the engine layer has no NPC relationship table; the call is recorded.</summary>
 	public List<(Entity? Ent, int Disposition, int Priority)> EntityRelationships = new();
 	public void AddEntityRelationship( Entity? ent, int disposition, int priority ) => EntityRelationships.Add( (ent, disposition, priority) );
+	/// <summary>NPC:CapabilitiesAdd(caps) / CapabilitiesRemove(caps). GAP: the engine layer has no NPC capability bits; the bits are kept.</summary>
+	public int NpcCapabilities;
+	public void CapabilitiesAdd( int caps ) { NpcCapabilities |= caps; }
+	public void CapabilitiesRemove( int caps ) { NpcCapabilities &= ~caps; }
 	/// <summary>Player:SetFOV(fov, time).</summary>
 	public void SetFOV( double fov, double time = 0 ) => AsPlayer?.SetFOV( fov, time );
 	/// <summary>Entity:AddFlags(flags).</summary>

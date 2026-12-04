@@ -42,7 +42,7 @@ public static class CapSpawn
 		
 		
 		["molecular_construction_device"] = new( YawAdd: 90 ), 
-		["wraith_bomb"] = new( Lift: 10, YawAdd: null ),
+		
 		["kino_dispenser"] = new( Freeze: true ), 
 		["destiny_timer"] = new( Freeze: true ), ["destiny_console"] = new( Lift: 5, Freeze: true ),
 		["sodan_obelisk"] = new( Freeze: true ), ["arthur_mantle"] = new( Freeze: true ),

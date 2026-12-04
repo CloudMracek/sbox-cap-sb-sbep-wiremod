@@ -71,7 +71,7 @@ public sealed class StargateOrlinCl : StargateBaseCl
 			if ( GetNetworkedBool( "chevron" + i, false ) )
 			{
 				var endpos = LocalToWorld( SpritePositions[i - 1] );
-				if ( StarGate.LOSVector( EyePos(), endpos, LocalPlayer(), 5 ) )
+				if ( StarGate.LOSVector( Gmod.Gmod.EyePos(), endpos, LocalPlayer(), 5 ) )
 				{
 					render.DrawSprite( endpos, 6, 6, col );
 				}

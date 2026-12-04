@@ -73,7 +73,7 @@ public partial class ResourceNode
 				rd_overlay_dist = nr;
 			}
 		}
-		if ( (EyePos().Distance( GetPos() ) < rd_overlay_dist && mode != 0) && ((mode != 1 && !GetModel().Contains( "s_small_res" )) || LocalPlayer().GetEyeTrace().Entity == this) )
+		if ( (Gmod.Gmod.EyePos().Distance( GetPos() ) < rd_overlay_dist && mode != 0) && ((mode != 1 && !GetModel().Contains( "s_small_res" )) || LocalPlayer().GetEyeTrace().Entity == this) )
 		{
 			var trace = LocalPlayer().GetEyeTrace();
 			if ( !bDontDrawModel ) DrawModel();

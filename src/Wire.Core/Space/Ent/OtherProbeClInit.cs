@@ -49,7 +49,7 @@ public partial class OtherProbe
 				rd_overlay_dist = nr;
 			}
 		}
-		if ( LocalPlayer().GetEyeTrace().Entity == this && EyePos().Distance( GetPos() ) < rd_overlay_dist && mode != 0 )
+		if ( LocalPlayer().GetEyeTrace().Entity == this && Gmod.Gmod.EyePos().Distance( GetPos() ) < rd_overlay_dist && mode != 0 )
 		{
 			var trace = LocalPlayer().GetEyeTrace();
 			if ( !bDontDrawModel ) DrawModel();

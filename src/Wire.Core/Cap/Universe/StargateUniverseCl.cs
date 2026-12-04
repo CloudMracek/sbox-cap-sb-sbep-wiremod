@@ -217,7 +217,7 @@ public sealed class StargateUniverseCl : StargateBaseCl
 				if ( GetNWBool( "chevron" + i, false ) )
 				{
 					var endpos = GetNetworkedEntity( "GateLights", Gate )!.LocalToWorld( SpritePositions[i - 1] );
-					if ( StarGate.LOSVector( EyePos(), endpos, LocalPlayer(), 10 ) )
+					if ( StarGate.LOSVector( Gmod.Gmod.EyePos(), endpos, LocalPlayer(), 10 ) )
 						render.DrawSprite( endpos, 24, 24, col );
 				}
 			}

@@ -70,7 +70,7 @@ public partial class RdEntValve
 				rd_overlay_dist = nr;
 			}
 		}
-		if ( LocalPlayer().GetEyeTrace().Entity == this && EyePos().Distance( GetPos() ) < rd_overlay_dist && mode != 0 )
+		if ( LocalPlayer().GetEyeTrace().Entity == this && Gmod.Gmod.EyePos().Distance( GetPos() ) < rd_overlay_dist && mode != 0 )
 		{
 			var HasOOO = true;
 			var trace = LocalPlayer().GetEyeTrace();

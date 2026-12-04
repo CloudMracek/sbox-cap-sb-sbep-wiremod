@@ -302,7 +302,7 @@ public partial class RdPump
 				rd_overlay_dist = nr;
 			}
 		}
-		if ( LocalPlayer().GetEyeTrace().Entity == this && EyePos().Distance( GetPos() ) < rd_overlay_dist && mode != 0 )
+		if ( LocalPlayer().GetEyeTrace().Entity == this && Gmod.Gmod.EyePos().Distance( GetPos() ) < rd_overlay_dist && mode != 0 )
 		{
 			//overlaysettings
 			ConnectedPump = GetNetworkedInt( "connectedpump" );

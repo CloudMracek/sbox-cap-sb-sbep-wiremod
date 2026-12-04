@@ -93,7 +93,7 @@ public sealed class EventHorizonCl : Entity
 		DrawModel(); // self.BaseClass.Draw(self)
 		var alpha = GetColor().A;
 		//if((LocalPlayer():GetShootPos()-self.Entity:GetPos()):DotProduct(self.Entity:GetForward()) < 0) then -- Behind
-		if ( ( EyePos() - GetPos() ).Dot( GetForward() ) < 0 )
+		if ( ( Gmod.Gmod.EyePos() - GetPos() ).Dot( GetForward() ) < 0 )
 		{
 			alpha = (int)math.Clamp( alpha, 1, 150 );
 			// We are looking from behind on the gate

@@ -228,7 +228,7 @@ public partial class OtherScreen
 				rd_overlay_dist = nr;
 			}
 		}
-		if ( EyePos().Distance( GetPos() ) < rd_overlay_dist && GetOOO() == 1 )
+		if ( Gmod.Gmod.EyePos().Distance( GetPos() ) < rd_overlay_dist && GetOOO() == 1 )
 		{
 			var trace = LocalPlayer().GetEyeTrace();
 			if ( !bDontDrawModel ) DrawModel();

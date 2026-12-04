@@ -246,7 +246,7 @@ public abstract class StargateBaseCl : Entity
 			if ( GetNWBool( "chevron" + i, false ) )
 			{
 				var endpos = LocalToWorld( SpritePositions[i - 1] );
-				if ( StarGate.LOSVector( EyePos(), endpos, LocalPlayer(), 10 ) )
+				if ( StarGate.LOSVector( Gmod.Gmod.EyePos(), endpos, LocalPlayer(), 10 ) )
 				{
 					render.DrawSprite( endpos, 24, 24, col );
 				}

@@ -39,7 +39,7 @@ public partial class ShieldCoreCl : Entity
 		DrawModel();
 
 		hook.Remove( "HUDPaint", ToString() + "SC" );
-		if ( LocalPlayer().GetEyeTrace().Entity == this && EyePos().Distance( GetPos() ) < 1024 )
+		if ( LocalPlayer().GetEyeTrace().Entity == this && Gmod.Gmod.EyePos().Distance( GetPos() ) < 1024 )
 		{
 			hook.Add( "HUDPaint", ToString() + "SC", args =>
 			{

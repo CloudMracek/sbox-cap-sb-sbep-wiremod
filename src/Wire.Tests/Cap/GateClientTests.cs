@@ -17,7 +17,7 @@ public class GateClientTests
 		public WireWorld W = new();
 		public CapEntityDevice A, Dhd;
 		public FakeEntity EA, ED;
-		public FakePlayer Ply = new( 1, "ply" ) { Pos = new Vec3( 400, 0, 0 ), Eye = new Vec3( 400, 0, 60 ), Aim = new Vec3( -1, 0, 0 ), HealthValue = 100 };
+		public FakePlayer Ply = new( 1, "ply" ) { Pos = new Vec3( 400, 0, 0 ), Eye = new Vec3( 400, 0, 60 ), ShootPos = new Vec3( 400, 0, 60 ), Aim = new Vec3( -1, 0, 0 ), HealthValue = 100 };
 		public GateHost Host;
 		public GateClient Client;
 		public double Now;
@@ -167,6 +167,8 @@ public class GateClientTests
 		var r = new Rig();
 		r.Host.GateOf( r.A )!.ActivateChevron( 3, true );
 		r.Ply.Infos["cl_stargate_visualsmisc"] = "1"; r.Ply.Infos["cl_stargate_dynlights"] = "1"; // the client option (0 by default, as in the original menu)
+		// a trace that starts inside the ring hits the gate: the sprite's LOS check has to start at the global EyePos() of the local player, not at Entity:EyePos of the gate
+		r.Game.TraceFn = ( kind, d ) => d.Start.Length < 150 ? new TraceResult { Hit = true, HitPos = d.Start, Entity = r.EA, HitNonWorld = true } : null;
 		r.Sync( r.A, r.EA );
 		r.Frame(); r.Frame();
 		var calls = r.Client.RenderCalls;

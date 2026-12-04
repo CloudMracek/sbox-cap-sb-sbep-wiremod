@@ -80,7 +80,7 @@ public partial class BaseRd3Entity
 				rd_overlay_dist = nr;
 			}
 		}
-		if ( LocalPlayer().GetEyeTrace().Entity == this && EyePos().Distance( GetPos() ) < rd_overlay_dist && mode != 0 )
+		if ( LocalPlayer().GetEyeTrace().Entity == this && Gmod.Gmod.EyePos().Distance( GetPos() ) < rd_overlay_dist && mode != 0 )
 		{
 			//overlaysettings
 			var OverlaySettings = (Dictionary<string, object?>)list.Get( "LSEntOverlayText" )[GetClass()]!;

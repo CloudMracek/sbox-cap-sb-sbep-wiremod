@@ -41,7 +41,7 @@ public class GmodWireDynamicButton : BaseWireEntity
 	public override void Draw( int flags )
 	{
 		DoNormalDraw( true, false, flags );
-		if ( LocalPlayer().GetEyeTrace().Entity == this && EyePos().Distance( GetPos() ) < 512 )
+		if ( LocalPlayer().GetEyeTrace().Entity == this && Gmod.Gmod.EyePos().Distance( GetPos() ) < 512 )
 		{
 			if ( GetOn() )
 			{

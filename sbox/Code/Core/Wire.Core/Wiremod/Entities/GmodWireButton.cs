@@ -53,7 +53,7 @@ public class GmodWireButton : BaseWireEntity
 	public override void Draw( int flags )
 	{
 		DoNormalDraw( true, false, flags );
-		if ( LocalPlayer().GetEyeTrace().Entity == this && EyePos().DistToSqr( GetPos() ) < 512 * 512 && GetConVarNumber( "wire_drawoutline" ) != 0 )
+		if ( LocalPlayer().GetEyeTrace().Entity == this && Gmod.Gmod.EyePos().DistToSqr( GetPos() ) < 512 * 512 && GetConVarNumber( "wire_drawoutline" ) != 0 )
 		{
 			if ( GetOn() )
 			{

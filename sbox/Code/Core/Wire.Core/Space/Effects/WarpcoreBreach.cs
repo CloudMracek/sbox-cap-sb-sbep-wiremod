@@ -211,8 +211,8 @@ public sealed class WarpcoreBreach : EffectBase
 		if ( Size < 32768 )
 		{
 
-			var Distance = EyePos().Distance( GetPos() );
-			var Pos = GetPos() + (EyePos() - GetPos()).GetNormalized() * Distance * Math.Pow( Refract, 0.3 ) * 0.8;
+			var Distance = Gmod.Gmod.EyePos().Distance( GetPos() );
+			var Pos = GetPos() + (Gmod.Gmod.EyePos() - GetPos()).GetNormalized() * Distance * Math.Pow( Refract, 0.3 ) * 0.8;
 
 			matRefraction.SetFloat( "$refractamount", math.sin( Refract * math.pi ) * 0.1 );
 			render.SetMaterial( matRefraction );

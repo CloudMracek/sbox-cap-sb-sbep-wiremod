@@ -23,7 +23,7 @@ public partial class NaturePlant
 	public override void DoNormalDraw( bool bDontDrawModel = false )
 	{
 		double mode = GetNetworkedInt( "overlaymode" );
-		if ( LocalPlayer().GetEyeTrace().Entity == this && EyePos().Distance( GetPos() ) < 256 && mode != 0 )
+		if ( LocalPlayer().GetEyeTrace().Entity == this && Gmod.Gmod.EyePos().Distance( GetPos() ) < 256 && mode != 0 )
 		{
 			var trace = LocalPlayer().GetEyeTrace();
 			if ( !bDontDrawModel ) DrawModel();

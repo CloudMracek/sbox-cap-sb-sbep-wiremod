@@ -88,7 +88,7 @@ public sealed class BearingCl : Entity
 		if ( GetNetworkedBool( "bearing", false ) )
 		{
 			var endpos = LocalToWorld( SpritePositions );
-			if ( StarGate.LOSVector( EyePos(), endpos, LocalPlayer(), 10 ) )
+			if ( StarGate.LOSVector( Gmod.Gmod.EyePos(), endpos, LocalPlayer(), 10 ) )
 			{
 				render.DrawSprite( endpos, 46, 46, col );
 			}

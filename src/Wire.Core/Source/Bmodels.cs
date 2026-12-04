@@ -47,7 +47,7 @@ public class CFuncRotating : CBaseEntity
 
 	protected bool m_bSolidBsp;        // Brush is SOLID_BSP
 
-	static readonly datamap_t s_DataDesc = new( "CFuncRotating", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CFuncRotating", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CFuncRotating>( fieldtype_t.FIELD_FLOAT, "maxspeed", ( e, v ) => e.m_flMaxSpeed = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CFuncRotating>( fieldtype_t.FIELD_FLOAT, "dmg", ( e, v ) => e.m_flBlockDamage = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CFuncRotating>( fieldtype_t.FIELD_SOUNDNAME, "message", ( e, v ) => e.m_NoiseRunning = v.StringT() ),

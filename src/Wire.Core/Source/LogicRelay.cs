@@ -25,7 +25,7 @@ public class CLogicRelay : CLogicalEntity
 	bool m_bDisabled;
 	bool m_bWaitForRefire; // Set to disallow a refire while we are waiting for our outputs to finish firing.
 
-	static readonly datamap_t s_DataDesc = new( "CLogicRelay", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CLogicRelay", CLogicalEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CLogicRelay>( fieldtype_t.FIELD_BOOLEAN, "StartDisabled", ( e, v ) => e.m_bDisabled = v.Bool() ),
 
 		// Inputs

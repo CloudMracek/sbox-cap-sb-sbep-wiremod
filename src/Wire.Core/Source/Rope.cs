@@ -71,7 +71,7 @@ public class CRopeKeyframe : CBaseEntity, IPositionWatcher
 	// Fun With Tables.
 	// -------------------------------------------------------------------------------- //
 
-	static readonly datamap_t s_DataDesc = new( "CRopeKeyframe", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CRopeKeyframe", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CRopeKeyframe>( fieldtype_t.FIELD_STRING, "NextKey", ( e, v ) => e.m_iNextLinkName = v.String() ),
 		DataDesc.DEFINE_KEYFIELD<CRopeKeyframe>( fieldtype_t.FIELD_INTEGER, "Slack", ( e, v ) => e.m_Slack = v.Int() ),
 		DataDesc.DEFINE_KEYFIELD<CRopeKeyframe>( fieldtype_t.FIELD_FLOAT, "Width", ( e, v ) => e.m_Width = v.Float() ),
@@ -575,7 +575,7 @@ public class CRopeKeyframe : CBaseEntity, IPositionWatcher
 	//-----------------------------------------------------------------------------
 	// Purpose: Take damage will break the rope
 	//-----------------------------------------------------------------------------
-	public override int OnTakeDamageSrc( DamageInfo info )
+	public override int OnTakeDamageSrc( Wire.Gmod.DamageInfo info )
 	{
 		// Only allow this if it's been marked
 		if ( (m_RopeFlags & ROPE_BREAKABLE) == 0 )

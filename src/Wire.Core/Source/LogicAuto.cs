@@ -36,7 +36,7 @@ public class CLogicAuto : CBaseEntity
 
 	string? m_globalstate;
 
-	static readonly datamap_t s_DataDesc = new( "CLogicAuto", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CLogicAuto", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CLogicAuto>( fieldtype_t.FIELD_STRING, "globalstate", ( e, v ) => e.m_globalstate = v.StringT() ),
 
 		// Outputs

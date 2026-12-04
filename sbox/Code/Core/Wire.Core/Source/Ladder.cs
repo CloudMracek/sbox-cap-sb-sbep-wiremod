@@ -104,7 +104,7 @@ public class CFuncLadder : CBaseEntity
 	public COutputEvent m_OnPlayerGotOnLadder = new();
 	public COutputEvent m_OnPlayerGotOffLadder = new();
 
-	static readonly datamap_t s_DataDesc = new( "CFuncLadder", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CFuncLadder", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CFuncLadder>( fieldtype_t.FIELD_VECTOR, "point0", ( e, v ) => e.m_vecPlayerMountPositionTop = v.Vector3D() ),
 		DataDesc.DEFINE_KEYFIELD<CFuncLadder>( fieldtype_t.FIELD_VECTOR, "point1", ( e, v ) => e.m_vecPlayerMountPositionBottom = v.Vector3D() ),
 		DataDesc.DEFINE_KEYFIELD<CFuncLadder>( fieldtype_t.FIELD_BOOLEAN, "StartDisabled", ( e, v ) => e.m_bDisabled = v.Bool() ),

@@ -30,7 +30,7 @@ public class CFuncBrush : CBaseEntity
 	public string? m_iszExcludedClass;
 	public bool m_bInvertExclusion;
 
-	static readonly datamap_t s_DataDesc = new( "CFuncBrush", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CFuncBrush", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_INPUTFUNC<CFuncBrush>( fieldtype_t.FIELD_VOID, "Enable", ( e, d ) => e.InputTurnOn( d ) ),
 		DataDesc.DEFINE_INPUTFUNC<CFuncBrush>( fieldtype_t.FIELD_VOID, "Disable", ( e, d ) => e.InputTurnOff( d ) ),
 		DataDesc.DEFINE_INPUTFUNC<CFuncBrush>( fieldtype_t.FIELD_VOID, "Toggle", ( e, d ) => e.InputToggle( d ) ),

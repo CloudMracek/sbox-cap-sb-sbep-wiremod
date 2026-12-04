@@ -37,7 +37,7 @@ public class CLogicCase : CLogicalEntity
 	static typedescription_t CaseKey( int i ) => DataDesc.DEFINE_KEYFIELD<CLogicCase>( fieldtype_t.FIELD_STRING, $"Case{i + 1:00}", ( e, v ) => e.m_nCase[i] = v.StringT() );
 	static typedescription_t CaseOutput( int i ) => DataDesc.DEFINE_OUTPUT<CLogicCase>( e => e.m_OnCase[i], $"OnCase{i + 1:00}" );
 
-	static readonly datamap_t s_DataDesc = new( "CLogicCase", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CLogicCase", CLogicalEntity.BaseDataDesc,
 		// Keys
 		CaseKey( 0 ), CaseKey( 1 ), CaseKey( 2 ), CaseKey( 3 ), CaseKey( 4 ), CaseKey( 5 ), CaseKey( 6 ), CaseKey( 7 ),
 		CaseKey( 8 ), CaseKey( 9 ), CaseKey( 10 ), CaseKey( 11 ), CaseKey( 12 ), CaseKey( 13 ), CaseKey( 14 ), CaseKey( 15 ),

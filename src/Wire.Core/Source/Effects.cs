@@ -26,7 +26,7 @@ public class CPrecipitation : CBaseEntity
 
 	public PrecipitationType_t m_nPrecipType;
 
-	static readonly datamap_t s_DataDesc = new( "CPrecipitation", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CPrecipitation", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CPrecipitation>( fieldtype_t.FIELD_INTEGER, "preciptype", ( e, v ) => e.m_nPrecipType = (PrecipitationType_t)v.Int() )
 	);
 	public override datamap_t GetDataDescMap() => s_DataDesc;

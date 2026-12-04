@@ -33,7 +33,7 @@ public class CFuncAreaPortalBase : CBaseEntity
 	public int m_portalNumber;
 	public int m_iPortalVersion;
 
-	static readonly datamap_t s_DataDesc = new( "CFuncAreaPortalBase", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CFuncAreaPortalBase", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CFuncAreaPortalBase>( fieldtype_t.FIELD_INTEGER, "PortalVersion", ( e, v ) => e.m_iPortalVersion = v.Int() )
 	);
 	public override datamap_t GetDataDescMap() => s_DataDesc;
@@ -87,7 +87,7 @@ public class CFuncAreaPortalWindow : CFuncAreaPortalBase
 	public string? m_iBackgroundBModelName;	// string name of background bmodel
 	public int m_iBackgroundModelIndex;
 
-	static readonly datamap_t s_DataDesc = new( "CFuncAreaPortalWindow", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CFuncAreaPortalWindow", CFuncAreaPortalBase.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CFuncAreaPortalWindow>( fieldtype_t.FIELD_INTEGER, "portalnumber", ( e, v ) => e.m_portalNumber = v.Int() ),
 		DataDesc.DEFINE_KEYFIELD<CFuncAreaPortalWindow>( fieldtype_t.FIELD_FLOAT, "FadeStartDist", ( e, v ) => e.m_flFadeStartDist = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CFuncAreaPortalWindow>( fieldtype_t.FIELD_FLOAT, "FadeDist", ( e, v ) => e.m_flFadeDist = v.Float() ),

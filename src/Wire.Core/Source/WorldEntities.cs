@@ -13,7 +13,7 @@ public class CWaterLODControl : CBaseEntity
 	public float m_flCheapWaterStartDistance;
 	public float m_flCheapWaterEndDistance;
 
-	static readonly datamap_t s_DataDesc = new( "CWaterLODControl", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CWaterLODControl", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CWaterLODControl>( fieldtype_t.FIELD_FLOAT, "cheapwaterstartdistance", ( e, v ) => e.m_flCheapWaterStartDistance = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CWaterLODControl>( fieldtype_t.FIELD_FLOAT, "cheapwaterenddistance", ( e, v ) => e.m_flCheapWaterEndDistance = v.Float() ),
 
@@ -52,7 +52,7 @@ public class CFuncOccluder : CBaseEntity
 	public bool m_bActive;
 	public int m_nOccluderIndex;
 
-	static readonly datamap_t s_DataDesc = new( "CFuncOccluder", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CFuncOccluder", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CFuncOccluder>( fieldtype_t.FIELD_BOOLEAN, "StartActive", ( e, v ) => e.m_bActive = v.Bool() ),
 
 		// NOTE: This keyfield is computed + inserted by VBSP
@@ -125,7 +125,7 @@ public class CTesla : CPointEntity
 		base.UpdateOnRemove();
 	}
 
-	static readonly datamap_t s_DataDesc = new( "CTesla", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CTesla", CPointEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_STRING, "m_SourceEntityName", ( e, v ) => e.m_SourceEntityName = v.StringT() ),
 		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_STRING, "m_SoundName", ( e, v ) => e.m_SoundName = v.StringT() ),
 		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_STRING, "texture", ( e, v ) => e.m_iszSpriteName = v.StringT() ),

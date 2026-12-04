@@ -23,7 +23,7 @@ public class CBaseAnimating : CBaseEntity
 	public string? m_iszLightingOriginRelative, m_iszLightingOrigin;
 	public COutputEvent m_OnIgnite = new();
 
-	static readonly datamap_t s_DataDesc = new( "CBaseAnimating", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CBaseAnimating", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CBaseAnimating>( fieldtype_t.FIELD_INTEGER, "skin", ( e, v ) => e.m_nSkin = v.Int() ),
 		DataDesc.DEFINE_INPUTFUNC<CBaseAnimating>( fieldtype_t.FIELD_INTEGER, "skin", ( e, d ) => e.m_nSkin = d.value.Int() ),
 		DataDesc.DEFINE_KEYFIELD<CBaseAnimating>( fieldtype_t.FIELD_INTEGER, "body", ( e, v ) => e.m_nBody = v.Int() ),

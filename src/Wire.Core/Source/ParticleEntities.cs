@@ -138,7 +138,7 @@ public class CSteamJet : CBaseParticleEntity
 	public float m_flRollSpeed;
 
 	//Save/restore
-	static readonly datamap_t s_DataDesc = new( "CSteamJet", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CSteamJet", CBaseParticleEntity.BaseDataDesc,
 		//Keyvalue fields
 		DataDesc.DEFINE_KEYFIELD<CSteamJet>( fieldtype_t.FIELD_FLOAT, "StartSize", ( e, v ) => e.m_StartSize = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CSteamJet>( fieldtype_t.FIELD_FLOAT, "EndSize", ( e, v ) => e.m_EndSize = v.Float() ),

@@ -69,7 +69,7 @@ public static class fire_smoke_h
 public class CBaseFire : CBaseEntity
 {
 	//DEFINE_FIELD( m_flStartScale ... m_nFlags ): save/restore only, no DataDesc entry is made for a DEFINE_FIELD
-	internal static readonly datamap_t s_DataDescBaseFire = new( "CBaseFire", BaseDataDesc );
+	internal static readonly datamap_t s_DataDescBaseFire = new( "CBaseFire", CBaseEntity.BaseDataDesc );
 	public override datamap_t GetDataDescMap() => s_DataDescBaseFire;
 
 	//Client-side
@@ -332,7 +332,7 @@ public class CFire : CBaseEntity
 	static readonly SrcConVar fire_growthrate = new( "fire_growthrate", "1.0" );
 	static readonly SrcConVar fire_dmginterval = new( "fire_dmginterval", "1.0" );
 
-	static readonly datamap_t s_DataDesc = new( "CFire", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CFire", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CFire>( fieldtype_t.FIELD_INTEGER, "firetype", ( e, v ) => e.m_nFireType = v.Int() ),
 		DataDesc.DEFINE_KEYFIELD<CFire>( fieldtype_t.FIELD_FLOAT, "firesize", ( e, v ) => e.m_flFireSize = v.Float() ),
 
@@ -916,7 +916,7 @@ public class CFire : CBaseEntity
 	// Input   :
 	// Output  :
 	//------------------------------------------------------------------------------
-	public override int OnTakeDamageSrc( DamageInfo info )
+	public override int OnTakeDamageSrc( Wire.Gmod.DamageInfo info )
 	{
 		return 0;
 	}
@@ -1418,7 +1418,7 @@ public class CEnvFireSource : CBaseEntity
 
 	const int SF_FIRESOURCE_START_ON = 0x0001;
 
-	static readonly datamap_t s_DataDesc = new( "CEnvFireSource", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CEnvFireSource", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CEnvFireSource>( fieldtype_t.FIELD_FLOAT, "fireradius", ( e, v ) => e.m_radius = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CEnvFireSource>( fieldtype_t.FIELD_FLOAT, "firedamage", ( e, v ) => e.m_damage = v.Float() ),
 
@@ -1485,7 +1485,7 @@ public class CEnvFireSensor : CBaseEntity
 {
 	const int SF_FIRESENSOR_START_ON = 1;
 
-	static readonly datamap_t s_DataDesc = new( "CEnvFireSensor", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CEnvFireSensor", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CEnvFireSensor>( fieldtype_t.FIELD_FLOAT, "fireradius", ( e, v ) => e.m_radius = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CEnvFireSensor>( fieldtype_t.FIELD_FLOAT, "heatlevel", ( e, v ) => e.m_targetLevel = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CEnvFireSensor>( fieldtype_t.FIELD_FLOAT, "heattime", ( e, v ) => e.m_targetTime = v.Float() ),

@@ -331,14 +331,15 @@ public class MapLogicTests
 	}
 
 	[Fact]
-	public void PropDynamicTakesTheSkinInputAndTheOverrideKeepsItsClassname()
+	public void PropDynamicTakesTheSkinInputAndKeepsItsModel()
 	{
 		var (w, _, ents) = Load( "{\n\"origin\" \"6150 -8034 -10113.3\"\n\"targetname\" \"console\"\n\"solid\" \"6\"\n\"skin\" \"1\"\n\"health\" \"50\"\n\"model\" \"models/zsdaniel/atlantis_console/console.mdl\"\n\"classname\" \"prop_dynamic_override\"\n}\n"
 			+ "{\n\"origin\" \"0 0 0\"\n\"targetname\" \"ghost\"\n\"solid\" \"0\"\n\"model\" \"models/x.mdl\"\n\"classname\" \"prop_dynamic\"\n}\n"
 			+ "{\n\"origin\" \"0 0 0\"\n\"targetname\" \"nomodel\"\n\"classname\" \"prop_dynamic\"\n}\n" );
 		var c = Named<CDynamicProp>( ents, "console" );
 		Assert.Equal( 1, c.m_nSkin );
-		Assert.Equal( "prop_dynamic_override", c.GetClassname() );
+		Assert.Equal( "models/zsdaniel/atlantis_console/console.mdl", c.GetModelName() );
+		Assert.Equal( "prop_dynamic", c.GetClassname() );	// CDynamicProp::Spawn condenses prop_dynamic_override once Spawn has run
 		Assert.Equal( 0, c.m_iHealth );	// CBreakableProp::Spawn: no chunks and no interaction (no propdata): health 0, DAMAGE_EVENTS_ONLY
 		c.AcceptInput( "Skin", null, null, FloatV( 0 ), 0 );
 		Assert.Equal( 0, c.m_nSkin );

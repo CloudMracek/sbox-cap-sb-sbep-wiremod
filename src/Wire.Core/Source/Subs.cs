@@ -26,7 +26,7 @@ public class CBaseDMStart : CPointEntity
 {
 	public string? m_Master;
 
-	static readonly datamap_t s_DataDesc = new( "CBaseDMStart", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CBaseDMStart", CPointEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CBaseDMStart>( fieldtype_t.FIELD_STRING, "master", ( e, v ) => e.m_Master = v.StringT() )
 	);
 	public override datamap_t GetDataDescMap() => s_DataDesc;
@@ -113,7 +113,7 @@ public class CBaseToggle : CBaseEntity
 							  // deactivated.
 
 	// Global Savedata for Toggle: DEFINE_FIELDs only (no keys)
-	static readonly datamap_t s_DataDesc = new( "CBaseToggle", BaseDataDesc );
+	static readonly datamap_t s_DataDesc = new( "CBaseToggle", CBaseEntity.BaseDataDesc );
 	public override datamap_t GetDataDescMap() => s_DataDesc;
 	public static datamap_t ToggleDataDesc => s_DataDesc;
 

@@ -75,7 +75,7 @@ public class CBeam : CBaseEntity
 	int m_nDissolveType;
 	int m_nModelIndex;
 
-	static readonly datamap_t s_DataDesc = new( "CBeam", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CBeam", CBaseEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CBeam>( fieldtype_t.FIELD_FLOAT, "HDRColorScale", ( e, v ) => e.m_flHDRColorScale = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CBeam>( fieldtype_t.FIELD_FLOAT, "damage", ( e, v ) => e.m_flDamage = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CBeam>( fieldtype_t.FIELD_INTEGER, "dissolvetype", ( e, v ) => e.m_nDissolveType = v.Int() ),

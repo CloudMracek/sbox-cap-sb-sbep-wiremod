@@ -23,7 +23,7 @@ public class CSpotlightEnd : CBaseEntity
 
 	public static event Action<CSpotlightEnd>? OnNetworkCreated, OnNetworkRemoved;
 
-	static readonly datamap_t s_DataDesc = new( "CSpotlightEnd", BaseDataDesc );
+	static readonly datamap_t s_DataDesc = new( "CSpotlightEnd", CBaseEntity.BaseDataDesc );
 	public override datamap_t GetDataDescMap() => s_DataDesc;
 
 	public override int ObjectCaps()
@@ -146,7 +146,7 @@ public class CPointSpotlight : CServerOnlyPointEntity
 
 	public COutputEvent m_OnOn = new(), m_OnOff = new();     ///< output fires when turned on, off
 
-	static readonly datamap_t s_DataDesc = new( "CPointSpotlight", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CPointSpotlight", CServerOnlyPointEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CPointSpotlight>( fieldtype_t.FIELD_BOOLEAN, "IgnoreSolid", ( e, v ) => e.m_bIgnoreSolid = v.Bool() ),
 		DataDesc.DEFINE_KEYFIELD<CPointSpotlight>( fieldtype_t.FIELD_FLOAT, "SpotlightLength", ( e, v ) => e.m_flSpotlightMaxLength = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CPointSpotlight>( fieldtype_t.FIELD_FLOAT, "SpotlightWidth", ( e, v ) => e.m_flSpotlightGoalWidth = v.Float() ),

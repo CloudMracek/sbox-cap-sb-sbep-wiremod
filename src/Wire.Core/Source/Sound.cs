@@ -144,7 +144,7 @@ public class CAmbientGeneric : CPointEntity
 	string? m_iszSound;
 	string? m_iszPrevSound; // track if the sound has changed and we need to re-Validate
 
-	static readonly datamap_t s_DataDesc = new( "CAmbientGeneric", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CAmbientGeneric", CPointEntity.BaseDataDesc,
 		DataDesc.DEFINE_KEYFIELD<CAmbientGeneric>( fieldtype_t.FIELD_SOUNDNAME, "message", ( e, v ) => e.m_iszSound = v.StringT() ),
 		DataDesc.DEFINE_KEYFIELD<CAmbientGeneric>( fieldtype_t.FIELD_FLOAT, "radius", ( e, v ) => e.m_radius = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CAmbientGeneric>( fieldtype_t.FIELD_STRING, "SourceEntityName", ( e, v ) => e.m_sSourceEntName = v.StringT() ),

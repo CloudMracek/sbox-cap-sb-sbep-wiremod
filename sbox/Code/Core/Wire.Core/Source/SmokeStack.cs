@@ -101,7 +101,7 @@ public class CParticleLight : CServerOnlyPointEntity
 	public bool m_bDirectional;
 
 	//Save/restore
-	static readonly datamap_t s_DataDesc = new( "CParticleLight", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CParticleLight", CServerOnlyPointEntity.BaseDataDesc,
 		//Keyvalue fields
 		DataDesc.DEFINE_KEYFIELD<CParticleLight>( fieldtype_t.FIELD_FLOAT, "Intensity", ( e, v ) => e.m_flIntensity = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CParticleLight>( fieldtype_t.FIELD_VECTOR, "Color", ( e, v ) => e.m_vColor = ClientView.V( v.Vector3D() ) ),
@@ -162,7 +162,7 @@ public class CSmokeStack : CBaseParticleEntity
 	public int m_iMaterialModel;
 
 	//Save/restore
-	static readonly datamap_t s_DataDesc = new( "CSmokeStack", BaseDataDesc,
+	static readonly datamap_t s_DataDesc = new( "CSmokeStack", CBaseParticleEntity.BaseDataDesc,
 		//Keyvalue fields
 		DataDesc.DEFINE_KEYFIELD<CSmokeStack>( fieldtype_t.FIELD_FLOAT, "StartSize", ( e, v ) => e.m_StartSize = v.Float() ),
 		DataDesc.DEFINE_KEYFIELD<CSmokeStack>( fieldtype_t.FIELD_FLOAT, "EndSize", ( e, v ) => e.m_EndSize = v.Float() ),

@@ -59,8 +59,8 @@ public static partial class Gmod
 public partial class Entity
 {
 	/// <summary>
-	/// Entity:GetRenderBounds(): mins, maxs. GAP: before SetRenderBounds the engine answers the render bounds of the model, which the shim does not
-	/// have (zero).
+	/// Entity:GetRenderBounds(): mins, maxs. GAP: before SetRenderBounds the engine answers the render bounds of the model; the shim answers the
+	/// collision box of the model (ModelBounds, see SetModel).
 	/// </summary>
-	public (Vec3 Mins, Vec3 Maxs) GetRenderBounds() => (renderMins, renderMaxs);
+	public (Vec3 Mins, Vec3 Maxs) GetRenderBounds() => renderMins == Vec3.Zero && renderMaxs == Vec3.Zero ? (ObbMins, ObbMaxs) : (renderMins, renderMaxs);
 }

@@ -1,3 +1,4 @@
+using System.Linq;
 using Wire.Cap.Weapons;
 using Wire.Gmod;
 using Xunit;
@@ -50,5 +51,34 @@ public class CapEffectsTests
 		util.Effect( "hd_push", new EffectData { Entity = e } );
 		var fx = Assert.Single( w.ActiveEffects );
 		Assert.True( fx.Think() );
+	}
+
+	[Fact]
+	public void DirtyxploEmitsFourParticlesPerStepAndDiesAtOnce()
+	{
+		var w = NewWorld();
+		util.Effect( "dirtyxplo", new EffectData { Origin = new Vec3( 0, 0, 0 ), Start = new Vec3( 0, 0, 1 ) } );
+		Assert.Equal( 33 * 4, w.Particles.Count );
+		Assert.DoesNotContain( w.ActiveEffects, e => e is Wire.Cap.Effects.Dirtyxplo && e.Think() );
+	}
+
+	[Fact]
+	public void UnstableZapSpawnsItsExplosionAndLivesHalfASecond()
+	{
+		var w = NewWorld();
+		util.Effect( "unstable_zap", new EffectData { Origin = new Vec3( 0, 0, 0 ), Start = new Vec3( 0, 0, 500 ) } );
+		Assert.Contains( w.ActiveEffects, e => e is Wire.Cap.Effects.UnstableZap );
+		var zap = w.ActiveEffects.OfType<Wire.Cap.Effects.UnstableZap>().Single();
+		Assert.True( zap.Think() );
+		zap.Render();
+		Assert.NotEmpty( w.Particles ); // the Unstable_Zap_Explosion at the end position
+	}
+
+	[Fact]
+	public void EveryEffectOfTheCapLuaDirectoryIsRegistered()
+	{
+		var w = NewWorld();
+		foreach ( var n in new[] { "unstable_zap", "unstable", "gateweapon_beams", "wraith_effect", "dirtyxplo", "energy_beam", "stargate_kawoosh_movie", "old_propspawn", "ship_shield_engage", "teleport_effect", "inbeam" } )
+			Assert.True( w.HasEffect( n ), n );
 	}
 }

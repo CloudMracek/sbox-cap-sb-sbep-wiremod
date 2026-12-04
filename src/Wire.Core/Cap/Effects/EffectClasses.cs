@@ -54,5 +54,16 @@ public static class EffectClasses
 		EnergyMuzzleAsuran.Load( w );
 		GateweaponOut.Load( w );
 		Ag3Beams.Load( w );
+		UnstableZap.Load( w );
+		WraithEffect.Load( w );
+		Unstable.Load( w );
+		GateweaponBeams.Load( w );
+		Dirtyxplo.Load( w );
+		EnergyBeamEffect.Load( w );
+		StargateKawooshMovie.Load( w );
+		OldPropspawn.Load( w );
+		ShipShieldEngage.Load( w );
+		TeleportEffect.Load( w );
+		Inbeam.Load( w );
 	}
 }

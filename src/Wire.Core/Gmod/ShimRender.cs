@@ -103,6 +103,8 @@ public sealed partial class GmodWorld
 	readonly List<EffectBase> activeEffects = new();
 	/// <summary>effects.Register(EFFECT, name): the EFFECT tables the client knows.</summary>
 	public void RegisterEffect( string name, Func<EffectBase> factory ) => effectClasses[name.ToLowerInvariant()] = factory; // effect names are case insensitive
+	/// <summary>Whether effects.Register made the name (case insensitive).</summary>
+	public bool HasEffect( string name ) => effectClasses.ContainsKey( name.ToLowerInvariant() );
 	public IReadOnlyList<EffectBase> ActiveEffects => activeEffects;
 
 	/// <summary>The client side of util.Effect(name, data): EFFECT:Init(data).</summary>

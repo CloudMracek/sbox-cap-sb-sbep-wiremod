@@ -14,10 +14,10 @@ namespace Wire.Source;
 // GAP: IMPLEMENT_CLIENTCLASS_DT_NOBASE( C_RopeKeyframe, DT_RopeKeyframe ) and entity messages: no DT networking. Receive() reads the recv table fields from the
 // server entity (the same fields, m_iRopeMaterialModelIndex .. m_iParentAttachment), RecvProxy_RecomputeSprings runs for m_Slack and m_RopeLength, and the
 // CRopeKeyframe.OnForceMessage floats are read by ReceiveMessage.
-// GAP: CRopeManager (DrawRenderCache_NonQueued, RenderNonSolidRopes, RenderSolidRopes, the queued call memory, CMeshBuilder / CBeamSegDraw): materials and
-// dynamic meshes do not exist here. DrawModel does everything up to RopeManager()->AddToRenderCache( this ) (the cache is kept: RopeManager.m_aRenderCache) and
-// BuildRope fills the RopeSegData_t, but nothing draws the strip. GetSolidMaterial / GetBackMaterial: materials->FindMaterial( "cable/cable" ) is not available,
-// the material names are held (m_pMaterial, m_pBackMaterial) and m_TextureHeight stays 1 (m_pMaterial->GetMappingHeight()), so the texture coordinates use 1.
+// GAP: CRopeManager::DrawRenderCache runs without the call queue (r_queued_ropes, m_RopeQueuedRenderCaches, the queued call memory): the non-queued path. The
+// strips are built by CBeamSegDraw / CMeshBuilder, which are shims (BeamSegDraw.cs) that hand the triangle lists to MeshSink. GetSolidMaterial / GetBackMaterial:
+// materials->FindMaterial( "cable/cable" ) is not available, the material names are held (m_pMaterial, m_pBackMaterial) and m_TextureHeight stays 1
+// (m_pMaterial->GetMappingHeight()), so the texture coordinates use 1; the renderer glue resolves the name to the .vmt's $basetexture.
 // GAP: engine->ComputeLighting( vPos, NULL, true, m_LightValues[i], boxColors ) (CalcLightValues): no lightmap sampling, the values are the full-bright (1, 1, 1).
 // GAP: UTIL_TraceHull( ..., Vector(-2,-2,-2), Vector(2,2,2), MASK_SOLID_BRUSHONLY ): the shim traces the hull as a line and returns no plane, so the plane
 // normal is the trace's HitNormal and plane.dist is normal.Dot( HitPos ).
@@ -107,6 +107,215 @@ public class CRopeManager
 	{
 		foreach ( var c in m_aRenderCache )
 			c.m_aCache.Remove( pRope );
+	}
+
+	static readonly SrcConVar rope_rendersolid = new( "rope_rendersolid", "1" );
+	static readonly SrcConVar rope_solid_minwidth = new( "rope_solid_minwidth", "0.3" );
+	static readonly SrcConVar rope_solid_maxwidth = new( "rope_solid_maxwidth", "1" );
+	static readonly SrcConVar rope_solid_minalpha = new( "rope_solid_minalpha", "0.0" );
+	static readonly SrcConVar rope_solid_maxalpha = new( "rope_solid_maxalpha", "1" );
+	static readonly SrcConVar r_drawropes = new( "r_drawropes", "1" );
+
+	int m_nSegmentCacheCount;
+	readonly List<RopeSegData_t> m_aSegmentCache = new();
+	string? m_pDepthWriteMaterial;
+
+	/// <summary>CurrentViewForward() / CurrentViewOrigin() of view.cpp: set by the renderer glue (ClientEffectsSystem) before DrawRenderCache.</summary>
+	public Vector m_ViewForward, m_ViewOrigin;
+
+	// ShouldUseFakeAA( pBackMaterial ): pBackMaterial && rope_smooth && engine->GetDXSupportLevel() > 70 && !IsAAEnabled(): the back material is null (GAP, header).
+	static bool ShouldUseFakeAA( string? pBackMaterial ) => pBackMaterial != null;
+
+	public void DrawRenderCache( bool bShadowDepth )
+	{
+		int iRenderCacheCount = m_aRenderCache.Count;
+
+		if ( iRenderCacheCount == 0 )
+			return;
+
+		Vector vForward = m_ViewForward;
+		Vector vOrigin = m_ViewOrigin;
+
+		// r_queued_ropes / the material queue's call queue: GAP, no queue, the non-queued branch
+		DrawRenderCache_NonQueued( bShadowDepth, m_aRenderCache, iRenderCacheCount, vForward, vOrigin, null );
+	}
+
+	public void DrawRenderCache_NonQueued( bool bShadowDepth, List<RopeRenderData_t> pRenderCache, int nRenderCacheCount, Vector vCurrentViewForward, Vector vCurrentViewOrigin, C_RopeKeyframe.BuildRopeQueuedData_t[]? pBuildRopeQueuedData )
+	{
+		// Check to see if we want to render the ropes.
+		if ( !r_drawropes.GetBool() )
+		{
+			return;
+		}
+
+		if ( bShadowDepth && m_pDepthWriteMaterial == null )
+		{
+			// FindProceduralMaterial( "__DepthWrite01", ... ) with $no_fullbright 1, $alphatest 0, $nocull 1: GAP, no shadow depth pass runs here
+			m_pDepthWriteMaterial = "__DepthWrite01";
+		}
+
+		var pRenderContext = new IMatRenderContext();	// CMatRenderContextPtr pRenderContext( materials )
+
+		for ( int iRenderCache = 0; iRenderCache < nRenderCacheCount; ++iRenderCache )
+		{
+			int nCacheCount = pRenderCache[iRenderCache].m_aCache.Count;
+
+			if ( nCacheCount == 0 )
+				continue;
+
+			ResetSegmentCache( nCacheCount );
+
+			for ( int iCache = 0; iCache < nCacheCount; ++iCache )
+			{
+				C_RopeKeyframe? pRope = pRenderCache[iRenderCache].m_aCache[iCache];
+				if ( pRope != null )
+				{
+					RopeSegData_t? pRopeSegment = GetNextSegmentFromCache();
+
+					//to unify the BuildRope code, emulate the queued data
+					var stackQueuedData = pRope.MakeQueuedData();
+					pRope.BuildRope( pRopeSegment, vCurrentViewForward, vCurrentViewOrigin, stackQueuedData, false );
+				}
+			}
+
+			int nVertCount = 0;
+			int nIndexCount = 0;
+			for ( int iSegmentCache = 0; iSegmentCache < m_nSegmentCacheCount; ++iSegmentCache )
+			{
+				nVertCount += ( m_aSegmentCache[iSegmentCache].m_nSegmentCount * 2 );
+				nIndexCount += ( ( m_aSegmentCache[iSegmentCache].m_nSegmentCount - 1 ) * 6 );
+			}
+
+			// Render the non-solid portion of the ropes.
+			bool bRenderNonSolid = !bShadowDepth && ShouldUseFakeAA( pRenderCache[iRenderCache].m_pBackMaterial );
+			if ( bRenderNonSolid )
+			{
+				RenderNonSolidRopes( pRenderContext, pRenderCache[iRenderCache].m_pBackMaterial, nVertCount, nIndexCount );
+			}
+
+			// Render the solid portion of the ropes.
+			if ( rope_rendersolid.GetInt() != 0 )
+			{
+				if ( bShadowDepth )
+					RenderSolidRopes( pRenderContext, m_pDepthWriteMaterial, nVertCount, nIndexCount, bRenderNonSolid );
+				else
+					RenderSolidRopes( pRenderContext, pRenderCache[iRenderCache].m_pSolidMaterial, nVertCount, nIndexCount, bRenderNonSolid );
+			}
+		}
+		ResetSegmentCache( 0 );
+	}
+
+	void RenderNonSolidRopes( IMatRenderContext pRenderContext, string? pMaterial, int nVertCount, int nIndexCount )
+	{
+		// Render the solid portion of the ropes.
+		var meshBuilder = new CMeshBuilder();
+		IMesh pMesh = pRenderContext.GetDynamicMesh( true, null, null, pMaterial );
+		meshBuilder.Begin( pMesh, CMeshBuilder.MATERIAL_TRIANGLES, nVertCount, nIndexCount );
+
+		var beamSegment = new CBeamSegDraw();
+
+		int nVerts = 0;
+		for ( int iSegmentCache = 0; iSegmentCache < m_nSegmentCacheCount; ++iSegmentCache )
+		{
+			int nSegmentCount = m_aSegmentCache[iSegmentCache].m_nSegmentCount;
+			beamSegment.Start( pRenderContext, nSegmentCount, pMaterial, meshBuilder, nVerts );
+			for ( int iSegment = 0; iSegment < nSegmentCount; ++iSegment )
+			{
+				beamSegment.NextSeg( m_aSegmentCache[iSegmentCache].m_Segments[iSegment] );
+			}
+			beamSegment.End();
+			nVerts += ( m_aSegmentCache[iSegmentCache].m_nSegmentCount * 2 );
+		}
+
+		meshBuilder.End();
+		pMesh.Draw();
+	}
+
+	void RenderSolidRopes( IMatRenderContext pRenderContext, string? pMaterial, int nVertCount, int nIndexCount, bool bRenderNonSolid )
+	{
+		// Render the solid portion of the ropes.
+		var meshBuilder = new CMeshBuilder();
+		IMesh pMesh = pRenderContext.GetDynamicMesh( true, null, null, pMaterial );
+		meshBuilder.Begin( pMesh, CMeshBuilder.MATERIAL_TRIANGLES, nVertCount, nIndexCount );
+
+		var beamSegment = new CBeamSegDraw();
+
+		if ( bRenderNonSolid )
+		{
+			int nVerts = 0;
+			for ( int iSegmentCache = 0; iSegmentCache < m_nSegmentCacheCount; ++iSegmentCache )
+			{
+				RopeSegData_t pSegData = m_aSegmentCache[iSegmentCache];
+
+				// If it's all going to be 0 alpha, then just skip drawing this one.
+				if ( rope_solid_minalpha.GetFloat() == 0.0 && pSegData.m_flMaxBackWidth <= rope_solid_minwidth.GetFloat() )
+					continue;
+
+				int nSegmentCount = m_aSegmentCache[iSegmentCache].m_nSegmentCount;
+				beamSegment.Start( pRenderContext, nSegmentCount, pMaterial, meshBuilder, nVerts );
+				for ( int iSegment = 0; iSegment < nSegmentCount; ++iSegment )
+				{
+					BeamSeg_t pSeg = m_aSegmentCache[iSegmentCache].m_Segments[iSegment];
+					pSeg.m_flWidth = m_aSegmentCache[iSegmentCache].m_BackWidths[iSegment];
+
+					// To avoid aliasing, the "solid" version of the rope on xbox is just "more solid",
+					// and it has its own values controlling its alpha.
+					pSeg.m_flAlpha = CClient_Precipitation.RemapVal( pSeg.m_flWidth,
+						rope_solid_minwidth.GetFloat(),
+						rope_solid_maxwidth.GetFloat(),
+						rope_solid_minalpha.GetFloat(),
+						rope_solid_maxalpha.GetFloat() );
+
+					pSeg.m_flAlpha = Math.Clamp( pSeg.m_flAlpha, 0.0f, 1.0f );
+
+					beamSegment.NextSeg( m_aSegmentCache[iSegmentCache].m_Segments[iSegment] );
+				}
+				beamSegment.End();
+				nVerts += ( m_aSegmentCache[iSegmentCache].m_nSegmentCount * 2 );
+			}
+		}
+		else
+		{
+			int nVerts = 0;
+			for ( int iSegmentCache = 0; iSegmentCache < m_nSegmentCacheCount; ++iSegmentCache )
+			{
+				int nSegmentCount = m_aSegmentCache[iSegmentCache].m_nSegmentCount;
+				beamSegment.Start( pRenderContext, nSegmentCount, pMaterial, meshBuilder, nVerts );
+				for ( int iSegment = 0; iSegment < nSegmentCount; ++iSegment )
+				{
+					beamSegment.NextSeg( m_aSegmentCache[iSegmentCache].m_Segments[iSegment] );
+				}
+				beamSegment.End();
+				nVerts += ( m_aSegmentCache[iSegmentCache].m_nSegmentCount * 2 );
+			}
+		}
+
+		meshBuilder.End();
+		pMesh.Draw();
+	}
+
+	void ResetSegmentCache( int nMaxSegments )
+	{
+		m_nSegmentCacheCount = 0;
+		if ( nMaxSegments != 0 )
+		{
+			// m_aSegmentCache.EnsureCount( nMaxSegments )
+			while ( m_aSegmentCache.Count < nMaxSegments ) m_aSegmentCache.Add( new RopeSegData_t() );
+		}
+		else
+			m_aSegmentCache.Clear();	// Purge
+	}
+
+	RopeSegData_t? GetNextSegmentFromCache()
+	{
+		if ( m_nSegmentCacheCount >= m_aSegmentCache.Count )
+		{
+			SrcLog.Warning( "CRopeManager::GetNextSegmentFromCache too many segments for cache!\n" );
+			return null;
+		}
+
+		++m_nSegmentCacheCount;
+		return m_aSegmentCache[m_nSegmentCacheCount - 1];
 	}
 
 	public bool IsHolidayLightMode() => false;	// see the GAP above

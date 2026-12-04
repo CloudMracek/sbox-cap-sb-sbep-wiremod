@@ -52,6 +52,20 @@ public class RopeClientTests
 			Assert.Equal( 5 + 4 * 2, seg.m_nSegmentCount );
 			Assert.Equal( 3f, seg.m_Segments[0].m_flWidth );
 
+			// DrawRenderCache: one IMesh::Draw() for the cache's material, 13 segments * 2 vertices, 12 quads * 6 indices, the ribbon is Width wide
+			MeshSink.Reset();
+			var rm = C_RopeKeyframe.RopeManager();
+			rm.m_ViewOrigin = new System.Numerics.Vector3( 100, -500, 100 );
+			rm.m_ViewForward = System.Numerics.Vector3.UnitY;
+			CBeamSegDraw.s_CurrentViewOrigin = rm.m_ViewOrigin;
+			rm.DrawRenderCache( false );
+			var mesh = Assert.Single( MeshSink.Drawn );
+			Assert.Equal( "cable/cable", mesh.m_pMaterial );
+			Assert.Equal( 13 * 2, mesh.m_Verts.Count );
+			Assert.Equal( 12 * 6, mesh.m_Indices.Count );
+			Assert.All( mesh.m_Indices, i => Assert.InRange( i, 0, mesh.m_Verts.Count - 1 ) );
+			Assert.Equal( 6f, (mesh.m_Verts[0].pos - mesh.m_Verts[1].pos).Length(), 3 );
+
 			ClientEffects.RemoveRope( a );
 			Assert.Empty( ClientEffects.Clients.OfType<C_RopeKeyframe>().Where( c => c.Server == a ) );
 		}

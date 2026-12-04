@@ -53,12 +53,21 @@ public class ParticleDraw
 	public CMeshBuilder GetMeshBuilder() => new CMeshBuilder( m_Builder );
 }
 
-/// <summary>The CMeshBuilder calls RenderParticle_ColorSizeAngle and Tracer_Draw use.</summary>
+/// <summary>The CMeshBuilder calls RenderParticle_ColorSizeAngle and Tracer_Draw use; Begin / End / FastIndex / Position3fv / Color4f are the ones CRopeManager's strips use (BeamSegDraw.cs).</summary>
 public sealed class CMeshBuilder
 {
-	readonly List<ParticleVertex> v;
+	List<ParticleVertex> v;
+	List<int>? idx;
 	ParticleVertex cur;
+	public const int MATERIAL_TRIANGLES = 3;
+	public CMeshBuilder() { v = null!; cur = default; }
 	public CMeshBuilder( List<ParticleVertex> l ) { v = l; cur = default; }
+	public void Begin( IMesh pMesh, int type, int nVertexCount, int nIndexCount ) { v = pMesh.m_Mesh.m_Verts; idx = pMesh.m_Mesh.m_Indices; cur = default; }
+	public void End() { }
+	public void FastIndex( int nIndex ) { idx!.Add( nIndex ); }
+	public void Position3fv( Vector p ) { cur.pos = p; }
+	public void Color4f( float r, float g, float b, float a ) { cur.r = ToByte( r ); cur.g = ToByte( g ); cur.b = ToByte( b ); cur.a = ToByte( a ); }
+	static byte ToByte( float f ) => (byte)System.Math.Clamp( (int)(f * 255.0f + 0.5f), 0, 255 );
 	public void Position3f( float x, float y, float z ) { cur.pos = new Vector( x, y, z ); }
 	public void Color4ubv( byte[] c ) { cur.r = c[0]; cur.g = c[1]; cur.b = c[2]; cur.a = c[3]; }
 	public void Normal3fv( Vector n ) { cur.normal = n; }

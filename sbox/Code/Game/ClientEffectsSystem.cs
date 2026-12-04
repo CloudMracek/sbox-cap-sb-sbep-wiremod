@@ -21,6 +21,8 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 	static Material alphaMat, addMat;
 	readonly Dictionary<string, (Texture Tex, bool Add)> textures = new();
 	List<(string Name, ParticleVertex[] V)> frame = new();
+	List<DrawnMesh> meshes = new();
+	readonly Dictionary<string, Texture> meshTextures = new();
 
 	public ClientEffectsSystem( Scene scene ) : base( scene )
 	{
@@ -97,8 +99,9 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 		} );
 		mgr.PostRender();	// CParticleMgr::PostRender: each effect learns whether it was drawn
 		frame = sets.Where( kv => kv.Value.Count > 0 ).Select( kv => (kv.Key, kv.Value.ToArray()) ).ToList();
+		meshes = MeshSink.Drawn.ToList();	// IMesh::Draw() of the rope strips (CRopeManager::DrawRenderCache)
 
-		if ( frame.Count == 0 ) { if ( so != null ) so.RenderingEnabled = false; return; }
+		if ( frame.Count == 0 && meshes.Count == 0 ) { if ( so != null ) so.RenderingEnabled = false; return; }
 		if ( so == null || !so.IsValid() )
 		{
 			alphaMat ??= Material.FromShader( "shaders/gmod_particle.shader" );
@@ -112,12 +115,43 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 		so.RenderingEnabled = true;
 	}
 
+	/// <summary>The texture of a mesh material: the .vmt's $basetexture (materials->FindMaterial( name ) of the strips; GAP: no shader, the texture only).</summary>
+	Texture MeshTex( string name )
+	{
+		if ( meshTextures.TryGetValue( name, out var t ) ) return t;
+		var vmt = "gmod/materials/" + name + ".vmt";
+		if ( FileSystem.Mounted.FileExists( vmt ) )
+		{
+			var m = System.Text.RegularExpressions.Regex.Match( FileSystem.Mounted.ReadAllText( vmt ), "\"\\$basetexture\"\\s+\"([^\"]+)\"" );
+			if ( m.Success )
+			{
+				var png = "gmod/materials/" + m.Groups[1].Value.Replace( '\\', '/' ).ToLowerInvariant() + ".png";
+				if ( FileSystem.Mounted.FileExists( png ) ) t = Texture.Load( FileSystem.Mounted, png, false );
+			}
+		}
+		return meshTextures[name] = t;
+	}
+
 	static System.Numerics.Vector3 Cv( Vector3 v ) => new( v.x, v.y, v.z );
 
 	/// <summary>The view-space quads of the frame back to the world: eye + x*right + y*up + z*(-forward) (CParticleMgr::TransformToView inverted).</summary>
 	void Draw( SceneObject _ )
 	{
 		var mgr = CParticleMgr.ParticleMgr();
+		foreach ( var mesh in meshes )
+		{
+			var mt = mesh.m_pMaterial == null ? null : MeshTex( mesh.m_pMaterial );
+			if ( mt == null || mesh.m_Indices.Count == 0 ) continue;
+			var mv = new Vertex[mesh.m_Indices.Count];
+			for ( int i = 0; i < mv.Length; i++ )
+			{
+				var v = mesh.m_Verts[mesh.m_Indices[i]];
+				mv[i] = new Vertex( new Vector3( v.pos.X, v.pos.Y, v.pos.Z ), new Vector4( v.u, v.v, 0, 0 ), new Color32( v.r, v.g, v.b, v.a ) );
+			}
+			var mra = new RenderAttributes();
+			mra.Set( "TextureColor", mt );
+			Graphics.Draw( mv.AsSpan(), mv.Length, alphaMat, mra, Graphics.PrimitiveType.Triangles );
+		}
 		foreach ( var (name, verts) in frame )
 		{
 			var (tex, add) = Tex( name );

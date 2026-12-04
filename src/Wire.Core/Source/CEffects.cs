@@ -1623,6 +1623,12 @@ public static class ClientEffects
 		C_RopeKeyframe.RopeManager().ResetRenderCache();	// CRopeManager::ResetRenderCache: the renderer's frame start
 		foreach ( var c in Clients.ToArray() )
 			c.ClientThink( frametime );
-		CParticleMgr.ParticleMgr().UpdateAllEffects( frametime );
+		MeshSink.Reset();
+		var pm = CParticleMgr.ParticleMgr();
+		CBeamSegDraw.s_CurrentViewOrigin = pm.m_ViewOrigin;	// CurrentViewOrigin() / CurrentViewForward() of view.cpp
+		C_RopeKeyframe.RopeManager().m_ViewOrigin = pm.m_ViewOrigin;
+		C_RopeKeyframe.RopeManager().m_ViewForward = pm.m_ViewForward;
+		C_RopeKeyframe.RopeManager().DrawRenderCache( false );	// the renderer's rope pass (CRopeManager::DrawRenderCache( bShadowDepth ))
+		pm.UpdateAllEffects( frametime );
 	}
 }

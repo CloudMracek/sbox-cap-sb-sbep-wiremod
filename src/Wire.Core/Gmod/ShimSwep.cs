@@ -11,7 +11,7 @@ namespace Wire.Gmod;
 public static partial class GmodConst
 {
 	// ACT_VM_*: the numbers of the GMod enum (wiki "Enums/ACT"); the engine layer maps the animation by it.
-	public const int ACT_VM_DRAW = 171, ACT_VM_HOLSTER = 172, ACT_VM_IDLE = 173, ACT_VM_PRIMARYATTACK = 180, ACT_VM_SECONDARYATTACK = 181, ACT_VM_RELOAD = 182, ACT_VM_HITCENTER = 190, ACT_VM_PRIMARYATTACK_1 = 569, ACT_VM_PRIMARYATTACK_2 = 568; /* wiki.facepunch.com/gmod/Enums/ACT */ // the enum continues in the order of the Lua ACT list (the engine layer maps the id)
+	public const int ACT_VM_DRAW = 171, ACT_VM_HOLSTER = 172, ACT_VM_IDLE = 173, ACT_VM_PRIMARYATTACK = 180, ACT_VM_SECONDARYATTACK = 181, ACT_VM_RELOAD = 182, ACT_VM_HITCENTER = 190, ACT_VM_PRIMARYATTACK_1 = 569, ACT_VM_PRIMARYATTACK_2 = 568, ACT_VM_RECOIL1 = 206; /* wiki.facepunch.com/gmod/Enums/ACT */ // the enum continues in the order of the Lua ACT list (the engine layer maps the id)
 	/// <summary>KEY_N (wiki.facepunch.com/gmod/Enums/KEY: KEY_A = 11, so KEY_N = 24).</summary>
 	public const int KEY_N = 24;
 	// ACT_DRIVE_AIRBOAT, ACT_HL2MP_SIT: the engine layer maps the activity by name; the numbers only tell them apart.
@@ -96,8 +96,8 @@ public abstract class Swep : Entity
 
 	// ---- ammo ----
 	int clip1 = -1;
-	/// <summary>Weapon:Clip1(): -1 for a weapon without a clip (Primary.ClipSize -1).</summary>
-	public int Clip1() => Primary.ClipSize < 0 ? -1 : clip1;
+	/// <summary>Weapon:Clip1(): m_iClip1, -1 until SetClip1 writes it (a weapon with Primary.ClipSize -1 can still be given a clip by SetClip1, as weapon_hand_device does).</summary>
+	public int Clip1() => clip1;
 	public void SetClip1( int n ) => clip1 = n;
 	/// <summary>Weapon:Ammo1(): the reserve of the owner for the primary ammo.</summary>
 	public int Ammo1() => (int)(Owner?.GetAmmoCount( Primary.Ammo ) ?? 0);

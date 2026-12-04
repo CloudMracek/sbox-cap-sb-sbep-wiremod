@@ -286,4 +286,20 @@ public class CapSwepTests
 		g.SecondaryAttack();
 		Assert.Equal( 1, g.AttackMode );
 	}
+
+	[Fact]
+	public void WeaponHandDeviceChargesItsClipAndPushTakesTwenty()
+	{
+		var r = new Rig();
+		var g = r.Give<WeaponHandDevice>( "weapon_hand_device" );
+		g.Initialize();
+		r.Run( 3 ); // Think adds 1 to the clip every 0.1 s
+		var c = g.Weapon.Clip1();
+		Assert.InRange( c, 20, 100 );
+		g.PrimaryAttack();
+		r.Run( 0.5 );
+		Assert.True( g.Weapon.Clip1() <= c - 20 + 5 );
+		g.SecondaryAttack();
+		Assert.Equal( 2, g.AttackMode );
+	}
 }

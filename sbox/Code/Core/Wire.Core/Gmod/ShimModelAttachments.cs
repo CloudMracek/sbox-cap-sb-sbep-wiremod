@@ -50,5 +50,13 @@ public static partial class ModelAttachments
 			( "Rocket09", new Vec3( 109.25, 33.2812, -2.0078 ), new Ang( 0.099, 179.901, 89.9999 ) ),
 			( "Rocket10", new Vec3( 109.25, -32.875, -1.9912 ), new Ang( 0.0, 0.0, -89.9999 ) ),
 		},
+		["models/iziraider/gateweapon/gateweapon.mdl"] = new[]
+		{
+			( "emitter0", new Vec3( -40.4496, 0.0028, 89.0 ), new Ang( 0.0, 0.0, 0.0 ) ),
+			( "emitter1", new Vec3( 52.1311, -22.1157, 101.3809 ), new Ang( -0.0003, -0.0001, -90.0002 ) ),
+			( "emitter2", new Vec3( 52.1354, 20.9815, 103.104 ), new Ang( 0.001, -0.0026, 89.9999 ) ),
+			( "emitter3", new Vec3( 52.1357, 21.979, 76.7803 ), new Ang( -0.0027, 0.0013, -90.0002 ) ),
+			( "emitter4", new Vec3( 52.1354, -22.6607, 77.7089 ), new Ang( -0.0027, -0.0015, 89.9999 ) ),
+		},
 	};
 }

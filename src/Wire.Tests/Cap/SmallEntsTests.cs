@@ -214,4 +214,26 @@ public class SmallEntsTests
 		h.TriggerInput( "on", 0.0 );
 		Assert.False( h.GetNWBool( "on" ) );
 	}
+
+	[Fact]
+	public void TheDakaraButtonTogglesItsDoorAndTheDoorIsBusyForItsDelay()
+	{
+		var r = new Rig();
+		Wire.Cap.GateExtras.GateExtrasClasses.Register( r.W ).Enter();
+		var b = r.Make<DakaraBuildingEntity>( "dakara_building" );
+		b.SpawnStuff( null );
+		Assert.IsType<DakaraDoor>( b.MainDoor );
+		var door = (DakaraDoor)b.MainDoor!;
+		var btn = (DakaraButton)b.MainButton1!;
+		Assert.Equal( 1, btn.TypeNum );
+		Assert.True( door.CanDoAnim && !door.Open );
+		btn.Use( null );
+		Assert.True( door.Open && !door.CanDoAnim );
+		btn.Use( null ); // the doors are busy for 5 s
+		Assert.True( door.Open );
+		for ( int i = 0; i < 120; i++ ) r.W.Tick();
+		Assert.True( door.CanDoAnim );
+		btn.Use( null );
+		Assert.False( door.Open );
+	}
 }

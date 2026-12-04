@@ -50,6 +50,14 @@ public static class GateExtrasClasses
 		Wire.Cap.Ents.TelchakEntity.Register( w );
 		Wire.Cap.Ents.KinoBallEntity.Register( w );
 		Wire.Cap.Ents.DakaraBuildingEntity.Register( w );
+		Wire.Cap.Ents.CapConsole.Register( w );
+		Wire.Cap.Ents.CapDoors.Register( w );
+		Wire.Cap.Ents.CapDoorsFrame.Register( w );
+		Wire.Cap.Ents.TollanDisabler.Register( w );
+		Wire.Cap.Ents.JammingDevice.Register( w );
+		Wire.Cap.Ents.CloakingGenerator.Register( w );
+		Wire.Cap.Ents.DakaraButton.Register( w );
+		Wire.Cap.Ents.DakaraDoor.Register( w );
 		Wire.Cap.Ents.ControlChairEntity.Register( w );
 		Wire.Cap.Ents.AppleCoreEntity.Register( w );
 		Wire.Cap.Ents.Ag3Entity.Register( w );

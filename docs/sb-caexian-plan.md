@@ -579,14 +579,15 @@ linked now: info_player_start / info_landmark (3 spawn points), info_player_deat
 on top of the earlier doors, buttons, movelinear, rotating, brush, triggers, logic_*, ambient_generic, info_target, precipitation. Output connections of
 the whole lump were tallied by target class and input: every one lands on a linked class except point_tesla (TurnOn, DoSpark: now handled) and
 prop_dynamic Skin (2 connections, A_Jumperbay_control).
-Still without a class (stand as MapEntity only, inputs and thinks do nothing):
-- env_fire x40 (fire.cpp 1463 lines, plus FireSystem, the client fire effect and the ignite/damage chain; spawnflags 31, firesize 16): the largest open item.
-- keyframe_rope x8, move_rope x4 (rope.cpp and the client rope renderer), env_steam x3 (steamjet.cpp), env_smokestack x3 (smokestack.cpp, client
-  smoke emitter), info_particle_system x2, point_spotlight x1: client visuals, each needs its client half, not started.
-- func_useableladder x1 + info_ladder_dismount x6 (shared/func_ladder.cpp): needs the player mover, the S&box player is not CGameMovement.
-- func_areaportalwindow x1 (needs func_areaportalbase and the engine's SetAreaPortalState): visual fade of a window, no behaviour.
-- prop_dynamic / prop_physics_multiplayer as classes (CDynamicProp, CBaseAnimating inputs): MapLoader stands the models as props.cpp sets them at spawn; the
-  Skin input of the 2 connections and SetAnimation do nothing, DefaultAnim is not played (header GAP).
-- point_tesla client half: the receiver of the DT_Tesla entity message (the arcs and the sound) is not in the SDK sources (no C_Tesla under src/game);
-  CTesla raises the message as CTesla.OnDoSpark, nothing draws it. sb_environment and caex_trigger: no Lua exists.
+Ported afterwards (2026-12-04, each 1:1 from the SDK .cpp, Core mirror in sbox/Code/Core; unit tests in Wire.Tests/Source):
+- env_fire x40: Source/Fire.cs (fire.cpp, fire_smoke.cpp, plasma.cpp: CFire, CFireSmoke "_firesmoke", CPlasma "_plasma", FireSystem_*, env_firesource,
+  env_firesensor) and Source/FireSmokeClient.cs (c_fire_smoke.cpp C_FireSmoke: picks env_fire_tiny/small/medium/large[_smoke] by size). Gaps in the
+  file header: spatial partition (entity list scan), debug overlays, DT networking, pcf particles (ParticleProp()->Create is recorded, null). _plasma has no
+  client class in the SDK. C_EntityFlame is not translated (no map entity).
+- keyframe_rope x8, move_rope x4: Source/Rope.cs, RopeClient.cs, RopePhysics.cs (rope.cpp, c_rope.cpp, rope_physics, rope_shared). Gap: the strip is not
+  drawn (CRopeManager meshes, cable material, ComputeLighting); the simulation and BuildRope run.
+- point_spotlight x1 (Source/PointSpotlight.cs; the beam path draws nothing: beam rendering is a gap), prop_dynamic Skin input (Source/DynamicProp.cs).
+- point_tesla client half, func_areaportalwindow (linked: the factory in Source/Util.cs, 1 instance in sb_caexian.ents), func_useableladder and its
+  dismounts, env_steam, env_smokestack, info_particle_system: see the earlier commits.
+Still not done: player ladder movement (S&box player is not CGameMovement), the pcf particle systems themselves, rope strip and beam drawing.
 Not played: nothing here ran with a player in play mode.

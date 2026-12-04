@@ -185,6 +185,7 @@ public abstract class CapEntityDevice : WireDevice, ICapDevice
 		if ( Kind == CapKind.Dhd && Scripted ) { Wire.Cap.Stargate.GateHost.For( World ).Use( this, activator, null ); return; } // dhd_base ENT:Use with the player's eye trace
 		if ( Kind == CapKind.Gate && Scripted ) { Wire.Cap.Stargate.GateHost.For( World ).UseGate( this, activator ); return; } // stargate_base ENT:Use
 		if ( Kind is CapKind.Gate or CapKind.Dhd or CapKind.Rings ) return;
+		if ( World.Game != null && Wire.Cap.GateExtras.GateExtrasHost.Handles( this ) && Wire.Cap.GateExtras.GateExtrasHost.For( World ).Use( this, activator ) ) return; // ENT:Use of the translated entity
 		if ( World.Game != null && Wire.Cap.Weapons.DroneHost.Handles( this ) ) { Wire.Cap.Weapons.DroneHost.For( World ).Use( this ); return; }
 		if ( World.Game != null && Wire.Cap.Weapons.RailgunHost.Handles( this ) ) { Wire.Cap.Weapons.RailgunHost.For( World ).Use( this, activator ); return; }
 		if ( World.Game != null && Wire.Cap.Weapons.OverloaderHost.Handles( this ) ) { Wire.Cap.Weapons.OverloaderHost.For( World ).Use( this, activator ); return; }

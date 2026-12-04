@@ -36,6 +36,13 @@ public static class GateExtrasClasses
 		Wire.Cap.Ents.VirusEntity.Register( w );
 		Wire.Cap.Ents.MinidronePlatformEntity.Register( w );
 		Wire.Cap.Ents.NaquadahBottleEntity.Register( w );
+		Wire.Cap.Ents.SgcZpmHubEntity.Register( w );
+		Wire.Cap.Ents.AsuranZpmHubEntity.Register( w );
+		Wire.Cap.Ents.ZpmHubEntity.Register( w );
+		Wire.Cap.Ents.TamperedZpmEntity.Register( w );
+		Wire.Cap.Ents.NaqGenMk2Entity.Register( w );
+		Wire.Cap.Ents.NaquadahGeneratorEntity.Register( w );
+		Wire.Cap.Ents.ZpmMk3Entity.Register( w );
 		return w;
 	}
 }

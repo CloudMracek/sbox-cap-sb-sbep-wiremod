@@ -39,8 +39,8 @@ public static class CapSpawn
 		["ramp"] = new( Lift: -10 ), ["sgc_ramp"] = new( Lift: 148 ), ["icarus_ramp"] = new( Lift: 41 ), ["ramp_2"] = new( Lift: 90, YawAdd: null ),
 		["future_ramp"] = new( Lift: 145, YawAdd: null ), ["sgu_ramp"] = new( Lift: 150, YawAdd: null ), ["goauld_ramp"] = new( YawAdd: null ),
 		// power and tech
-		["naquadah_generator"] = new( Lift: 50, YawAdd: null ), ["naq_gen_mk2"] = new( Lift: 60, YawAdd: null ),
-		["zpmhub"] = new( Lift: -10, YawAdd: 90 ), ["asuran_zpm_hub"] = new( YawAdd: 90 ), ["sgc_zpm_hub"] = new( YawAdd: 90 ), ["zpm_mk3"] = new(), ["tampered_zpm"] = new( Lift: 10 ),
+		
+		
 		["molecular_construction_device"] = new( YawAdd: 90 ), ["black_hole_power"] = new( YawAdd: null, NormalLift: 16 ),
 		["directional_nuke"] = new( Lift: 20, Freeze: true ), ["wraith_bomb"] = new( Lift: 10, YawAdd: null ),
 		["kino_dispenser"] = new( Freeze: true ), ["kino_ball"] = new( YawAdd: null ),

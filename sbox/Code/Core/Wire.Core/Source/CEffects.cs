@@ -1520,6 +1520,7 @@ public static class ClientEffects
 	static readonly Dictionary<Type, Func<CBaseParticleEntity, C_BaseParticleEntity>> s_ClientClasses = new()
 	{
 		[typeof( CSteamJet )] = e => new C_SteamJet( (CSteamJet)e ),
+		[typeof( CSmokeStack )] = e => new C_SmokeStack( (CSmokeStack)e ),
 	};
 
 	/// <summary>DATA_UPDATE_CREATED of a CBaseParticleEntity on the client: its client class, put on the client think list.</summary>
@@ -1566,8 +1567,18 @@ public static class ClientEffects
 		}
 	}
 
+	/// <summary>gpGlobals->frametime of the client frame in progress (Helper_GetFrameTime of particlemgr.cpp).</summary>
+	public static float FrameTime;
+
+	/// <summary>gpGlobals->tickcount of the client frame in progress (only the sphere renderer's debug check reads it).</summary>
+	public static int TickCount;
+
+	/// <summary>Helper_GetFrameTime (particlemgr.cpp)</summary>
+	public static float Helper_GetFrameTime() => FrameTime;
+
 	public static void Frame( float frametime )
 	{
+		FrameTime = frametime;
 		foreach ( var c in CClient_Precipitation.g_Precipitations.ToArray() )
 			c.ClientThink( frametime );
 		Manager?.ClientThink( frametime );

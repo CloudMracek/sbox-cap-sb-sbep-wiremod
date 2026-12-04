@@ -281,6 +281,7 @@ public class C_BaseParticleEntity : IParticleEffect, IClientEntity
 
 	public virtual void NotifyRemove() { }
 	public virtual void NotifyDestroyParticle( Particle pParticle ) { }
+	public virtual void StartRender() { }
 
 	public Vector GetSortOrigin()
 	{

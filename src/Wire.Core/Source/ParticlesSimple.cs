@@ -76,6 +76,8 @@ public interface IParticleEffect
 	void NotifyDestroyParticle( Particle pParticle );
 	bool ShouldSimulate() => true;
 	Vector GetSortOrigin();
+	/// <summary>StartRender( VMatrix &effectMatrix ): called from RenderStart before the particles of the effect draw. The matrix is not passed: the manager's view is mgr.TransformToView.</summary>
+	void StartRender() { }
 }
 
 public class CParticleSimulateIterator
@@ -212,6 +214,7 @@ public class CParticleEffectBinding
 	public bool WasDrawnPrevFrame() => m_bDrawnPrevFrame;
 	public void SetWasDrawnPrevFrame( bool b ) { m_bDrawnPrevFrame = b; }
 	public void SetAlwaysSimulate( bool b ) { m_bAlwaysSimulate = b; }
+	public bool GetAlwaysSimulate() => m_bAlwaysSimulate;
 	public int GetNumActiveParticles() => m_nActiveParticles;
 
 	public PMaterialHandle FindOrAddMaterial( string pMaterialName )
@@ -324,6 +327,8 @@ public class CParticleEffectBinding
 			return 1;
 
 		// RenderStart: the camera-space effect gets the view matrix as m_mModelView (set by the client glue).
+		m_pSim.StartRender();	// RenderStart: m_pSim->StartRender( m_pParticleMgr->m_mModelView )
+
 		bool bBucketSort = ClientRandom.RandomInt( 0, BUCKET_SORT_EVERY_N ) == 0;
 
 		// For each material, render...
@@ -462,6 +467,25 @@ public class CParticleEffectBinding
 }
 
 /// <summary>PMaterialHandle is a CParticleSubTexture* in the C++.</summary>
+/// <summary>particlemgr.h: CParticleLightInfo (a light an effect asks the shader for).</summary>
+public class CParticleLightInfo
+{
+	public Vector m_vPos;
+	public Vector m_vColor;	// 0-1
+	public float m_flIntensity;
+}
+
+/// <summary>
+/// IMaterial (materialsystem): GAP. The engine material system is closed and the .vmt files of the HL2 base content are not in the content
+/// addon, so there is no object behind a PMaterialHandle: PMaterialToIMaterial gives null until the glue can supply one.
+/// C++: IMaterialVar *pVar = pMaterial->FindVar( "$USINGPIXELSHADER", &bFound, false );
+/// </summary>
+public interface IMaterial
+{
+	/// <summary>FindVar( name, &bFound, false ) -> GetIntValue(); null when the material has no such var.</summary>
+	int? FindVarInt( string name );
+}
+
 public class PMaterialHandle
 {
 	public CParticleSubTexture sub;
@@ -476,6 +500,14 @@ public class CParticleMgr
 
 	public static readonly CParticleMgr Instance = new();
 	public static CParticleMgr ParticleMgr() => Instance;
+
+	/// <summary>PMaterialToIMaterial: GAP, see IMaterial. Null when the material system has no material for the handle.</summary>
+	public IMaterial PMaterialToIMaterial( PMaterialHandle hMaterial ) => null;
+
+	// The directional light the shader of the next effect draws with. GAP: no shader consumes it.
+	CParticleLightInfo m_DirectionalLight = new();
+	public void GetDirectionalLightInfo( CParticleLightInfo info ) { info.m_vPos = m_DirectionalLight.m_vPos; info.m_vColor = m_DirectionalLight.m_vColor; info.m_flIntensity = m_DirectionalLight.m_flIntensity; }
+	public void SetDirectionalLightInfo( CParticleLightInfo info ) { m_DirectionalLight = new CParticleLightInfo { m_vPos = info.m_vPos, m_vColor = info.m_vColor, m_flIntensity = info.m_flIntensity }; }
 
 	public readonly List<CParticleEffectBinding> m_Effects = new();
 	public CParticleSubTexture m_DefaultInvalidSubTexture = new();
@@ -658,7 +690,7 @@ public class CParticleMgr
 
 // --- particle_util.h -------------------------------------------------------------------------------------
 
-public static class ParticleUtil
+public static partial class ParticleUtil
 {
 	public static void TransformParticle( CParticleMgr mgr, Vector vParticlePosition, out Vector vTransformed )
 	{

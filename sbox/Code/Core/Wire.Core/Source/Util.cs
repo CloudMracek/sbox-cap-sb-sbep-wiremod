@@ -121,6 +121,10 @@ public sealed class CEntityFactoryDictionary
 		// steamjet.cpp
 		_ = new CEntityFactory<CSteamJet>( "env_steam" );
 		_ = new CEntityFactory<CSteamJet>( "env_steamjet" ); // For support of legacy env_steamjet, which faced left instead of forward.
+		// smokestack.cpp
+		_ = new CEntityFactory<CSmokeStack>( "env_smokestack" );
+		// particle_light.cpp
+		_ = new CEntityFactory<CParticleLight>( "env_particlelight" );
 		// func_occluder.cpp
 		_ = new CEntityFactory<CFuncOccluder>( "func_occluder" );
 		// beam_shared.cpp

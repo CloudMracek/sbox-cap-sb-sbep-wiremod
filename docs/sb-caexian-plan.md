@@ -561,3 +561,15 @@ map's own vrad result. The mount's DirectionalLight (color 1.57 1.37 1.13 = ligh
 255 240 220 60 is not carried) and 7835 LightProbeVolumes only light dynamic objects: setting SkyColor changed the render by 0 bytes (cmp).
 Not measured: how a prop or player is lit inside an interior compared with Source's leaf ambient cube. No tint applied.
 
+Prop (dynamic model) lighting in interiors (editor throwaway scene, 2026-12-04; shots /tmp/shots/map/prop_light_*.png, white sphere at (6298,-8300,-10100)):
+Measured, Source side: the BSP's leaf ambient cubes (lump 56, LDR; lump 52 index; lump 55 HDR has no HDR lightmaps behind it) are all but black, 25 of
+55325 samples above 0.01 (max 0.058), and the cubes at this point are 0.0. Dynamic entities then take their light from the worldlights (lump 15:
+290 emit_point, 7 emit_spotlight, 1000 emit_surface that the engine does not use), 33 of them within 600 units of this point.
+Measured, port side: the sphere shows 0.089 0.093 0.085 (display value of the bitmap, white albedo), and that comes only from the mount's
+LightProbeVolumes (probes off: 0.000). The mount's 1299 baked PointLights do nothing to a dynamic object: switched off no change, Intensity 100 no
+change (0.089 -> 0.089), while a PointLight I add myself lights the sphere (0.384). So they are bake-only.
+Inferred, not measured (the engine's light cache is not in the SDK, only bspfile.h's dworldlight_t): the sum of the 4 strongest emit_point /
+emit_spotlight worldlights with intensity/(c0+c1*d+c2*d^2), n.l = 1 and no occlusion is 0.28 0.33 0.32 linear here, so Source lights a model in
+this hall clearly brighter than the port does. GAP: R_LightingForPoint / LightcacheGet (engine/lightcache.cpp, studiorender LightDesc_t::
+ComputeLightAtPoints, mathlib/lightdesc.cpp are all closed) are not translated; no stand-in light added, no tint.
+

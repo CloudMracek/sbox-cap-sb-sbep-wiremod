@@ -168,4 +168,38 @@ public class SmallEntsTests
 		t.Destroy(); // self.Destroyed: "FIX FOR CRASH!"
 		Assert.Equal( 1, blasts );
 	}
+
+	[Fact]
+	public void TheNaquadahBombChargesOnTheRightCodeAndAbortsOnTheRightAbortCode()
+	{
+		var r = new Rig();
+		var b = r.Make<NaquadahBomb>( "naquadah_bomb" );
+		Assert.True( b.Setup( "123", "9", 500, 4, false, false, null ) );
+		Assert.Equal( 100, b.yield );        // Clamp( yield, 10, 100 )
+		Assert.Equal( 10, b.chargeTime );    // math.max( chargeTime, 10 )
+		Assert.False( b.StartDetonation( "wrong" ) );
+		Assert.Equal( 1, b.GetNWInt( "State", 0 ) );
+		Assert.True( b.StartDetonation( "123" ) );
+		Assert.Equal( 3, b.GetNWInt( "State", 0 ) );
+		Assert.False( b.AbortDetonation( "wrong" ) );
+		Assert.True( b.AbortDetonation( "9" ) );
+		Assert.Equal( 2, b.GetNWInt( "State", 0 ) );
+		Assert.Equal( 0, b.charge );
+	}
+
+	[Fact]
+	public void TheStunBoltTakesItsRadiusAndDamageFromItsSizeAndDiesOnAShield()
+	{
+		var r = new Rig();
+		var e = (Wire.Cap.Weapons.EnergyPulseStun)r.Gw.Create( "energy_pulse_stun" );
+		e.Owner = r.Gw.Create( "prop_physics" );
+		e.PrepareBullet( new Vec3( 1, 0, 0 ), 0, 1000, 5 );
+		e.Spawn();
+		Assert.Equal( 170, e.Radius );  // 20+30*Size
+		Assert.Equal( 230, e.Damage );  // 30+40*Size
+		Assert.Equal( 5, e.GetNWInt( "Size", 0 ) );
+		var shield = r.Gw.Create( "ship_shield" );
+		e.Touch( shield );
+		Assert.False( e.Think() ); // Destroy: the Think is the dummy now
+	}
 }

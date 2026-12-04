@@ -140,4 +140,32 @@ public class SmallEntsTests
 		t.Aim( t.GetPos() + new Vec3( 0, 1000, 0 ) );
 		Assert.Equal( 0.5, t.Yaw, 6 );
 	}
+
+	[Fact]
+	public void TheHorizonMissileStartsSlowWithItsOwnRadiusAndDamage()
+	{
+		var r = new Rig();
+		var m = r.Make<HorizonMissileEnt>( "horizon_missile" );
+		m["IsDecoy"] = true;
+		var blasts = 0;
+		r.Gw.OnBlastDamage += ( _, _, _, rad, dmg ) => { blasts++; Assert.Equal( 200, rad ); Assert.Equal( 150, dmg ); };
+		m.Blast( m.GetPos() );
+		Assert.Equal( 1, blasts );
+	}
+
+	[Fact]
+	public void TheTacReadsItsConfigAndBlastsOnceOnDestroy()
+	{
+		var r = new Rig();
+		var t = (TacBomb)r.Gw.Create( "tac_bomb" );
+		t.Owner = r.Gw.Create( "prop_physics" );
+		t.Spawn();
+		Assert.Equal( 50, t.MaxShoots );
+		Assert.Equal( 800, t.Range );
+		var blasts = 0;
+		r.Gw.OnBlastDamage += ( _, _, _, rad, dmg ) => { blasts++; Assert.Equal( 200, rad ); Assert.Equal( 200, dmg ); };
+		t.Destroy();
+		t.Destroy(); // self.Destroyed: "FIX FOR CRASH!"
+		Assert.Equal( 1, blasts );
+	}
 }

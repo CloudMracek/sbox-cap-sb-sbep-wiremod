@@ -727,6 +727,8 @@ public interface IGamePlayer : IGameEntity
 	/// <summary>Player:SetWalkSpeed(speed) / SetRunSpeed(speed): what GAMEMODE:SetPlayerSpeed calls.</summary>
 	void SetWalkSpeed( double speed ) { }
 	void SetRunSpeed( double speed ) { }
+	/// <summary>Player:SetJumpPower(power).</summary>
+	void SetJumpPower( double power ) { }
 	/// <summary>Player:GetViewEntity(): the entity the player looks through, null for the player itself.</summary>
 	IGameEntity? GetViewEntity() => null;
 }

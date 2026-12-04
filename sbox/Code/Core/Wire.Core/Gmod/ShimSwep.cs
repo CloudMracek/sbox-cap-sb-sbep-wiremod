@@ -13,7 +13,7 @@ namespace Wire.Gmod;
 public static partial class GmodConst
 {
 	// ACT_VM_*: the numbers of the GMod enum (wiki "Enums/ACT"); the engine layer maps the animation by it.
-	public const int ACT_VM_DRAW = 172, ACT_VM_HOLSTER = 173, ACT_VM_IDLE = 174, ACT_VM_PRIMARYATTACK = 180, ACT_VM_SECONDARYATTACK = 181, ACT_VM_RELOAD = 182; // the enum continues in the order of the Lua ACT list (the engine layer maps the id)
+	public const int ACT_VM_DRAW = 172, ACT_VM_HOLSTER = 173, ACT_VM_IDLE = 174, ACT_VM_PRIMARYATTACK = 180, ACT_VM_SECONDARYATTACK = 181, ACT_VM_RELOAD = 182, ACT_VM_HITCENTER = 190; /* PRIMARYATTACK + 10 in ai_activity.h */ // the enum continues in the order of the Lua ACT list (the engine layer maps the id)
 	// ACT_DRIVE_AIRBOAT, ACT_HL2MP_SIT: the engine layer maps the activity by name; the numbers only tell them apart.
 	public const int ACT_DRIVE_AIRBOAT = 1950, ACT_HL2MP_SIT = 1951;
 	public const int NPC_STATE_NONE = 0, NPC_STATE_IDLE = 1;

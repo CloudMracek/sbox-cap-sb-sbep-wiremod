@@ -36,6 +36,9 @@ public partial class Entity
 	/// <summary>Player:ExitVehicle(). GAP: the engine layer's seat; the player's vehicle is cleared.</summary>
 	public void ExitVehicle() { Vehicle_ = null; }
 	/// <summary>Player:GiveAmmo(amount, type, hidePopUp). GAP: S&amp;box has no ammo types, the engine entity of the player answers when there is one.</summary>
+	/// <summary>Player:SetRunSpeed(speed) / Player:SetJumpPower(power).</summary>
+	public void SetRunSpeed( double speed ) => AsPlayer?.SetRunSpeed( speed );
+	public void SetJumpPower( double power ) => AsPlayer?.SetJumpPower( power );
 	public int GiveAmmo( int amount, string ammoType, bool hidePopUp = false ) => AsPlayer?.GiveAmmo( amount, ammoType, hidePopUp ) ?? 0;
 }
 

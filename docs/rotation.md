@@ -68,7 +68,8 @@ Fixed on 2026-12-03:
 - Those models, plus 7 whose `.vmdl_c` was older than their OBJ, were force-compiled with `Compile(true)`. Afterwards all 1337 match the source bounds.
 - In the editor, 41 entity parts with converted models (CAP, SB, SBEP, Wire, SProps), stood at Angle(10, 30, 5), now match GMod. Before the fix, 19 of them were off.
 
+Physics (2026-12-04): the converter now builds the collider the way Source does. `PhysModelCreate` (physics_shared.cpp, reached through VPhysicsInitNormal, `PhysicsInit(SOLID_VPHYSICS)` and prop_physics) takes solid 0 only and puts it in the entity frame with no bone transform. The old `srcphy.align` merged every solid and rotated them by a bounds guess. 47 colliders changed (player models with one solid per bone, plus props the guess had turned, e.g. f302/body, drone_chair, minidrone). They were deployed with backups (assets-backup-live-2026-12-04-phys0) and run through Compile(true). Engine physics bounds now match source solid 0 in 44 of 47 (before: 9). The last three, gateglider and the two pg_wraith models, are off by 2.1 to 2.4%. The daedalus turret was not changed: its own .phy lies about 2000 units from the mesh, and GMod places it the same way (the turret is parented to the ship).
+
 Still open:
 
-- `srcphy.align` picks the physics rotation by bounds, which is wrong for some multi-bone models. Example: the daedalus turret's physics is offset.
 - Classes without a model given fall back to a dev shape, e.g. drone_launcher and the HL2 props `props_c17/lampshade001a` and `props_lab/monitor01b`.

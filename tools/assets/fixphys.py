@@ -1,8 +1,8 @@
-"""Rewrites the .phys.obj of every converted model so the collider is in the render mesh's frame (srcphy.align).
+"""Rewrites the .phys.obj of every converted model from its .phy: solid 0 in the entity frame, as Source's PhysModelCreate (see srcphy).
 usage: fixphys.py OUT_ASSETS_DIR ROOT_DIR...   (OUT is the folder holding gmod/models/...; roots are dirs with models/)"""
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import srcmodel, srcphy
+import srcphy
 from build import san
 
 out = sys.argv[1]
@@ -24,9 +24,7 @@ for key, v in man.items():
     if not os.path.exists(path): continue
     try:
         pieces, _ = srcphy.read_phy(mdl[:-4] + ".phy")
-        _, vvd, groups = srcmodel.load_model(mdl)
-        rpts = [vvd[i][0] for tris in groups.values() for t in tris for i in t]
-        srcphy.write_obj(path, pieces, srcphy.align(pieces, rpts))
+        srcphy.write_obj(path, pieces)
         n += 1
     except Exception as e:
         bad += 1; print(key, e)

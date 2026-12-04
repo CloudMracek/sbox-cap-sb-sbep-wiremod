@@ -120,4 +120,24 @@ public class SmallEntsTests
 		Assert.Null( r.Make<SupergateDhd>( "supergate_dhd" ).FindGate() );
 		Assert.Equal( "Goa'uld DHD", r.Make<GoauldDhdProp>( "goauld_dhd_prop" ).PrintName );
 	}
+
+	[Fact]
+	public void TheBlastWaveGrowsBy100PerThinkAndNetworksTheRadius()
+	{
+		var w = new Rig().Make<SatBlastWave>( "sat_blast_wave" );
+		Assert.Equal( 5, w.Radius );
+		Assert.Equal( 0, w.GetNetworkedInt( "blast_radius", 5 ) );
+		w.Think();
+		Assert.Equal( 105, w.Radius );
+		Assert.Equal( 105, w.GetEntRadius() );
+	}
+
+	[Fact]
+	public void TheDaedalusTurretApproachesItsTargetBy05DegreesPerAim()
+	{
+		var t = new Rig().Make<SgTurretDaedalus>( "sg_turret_daedalus" );
+		Assert.True( t.CanFire );
+		t.Aim( t.GetPos() + new Vec3( 0, 1000, 0 ) );
+		Assert.Equal( 0.5, t.Yaw, 6 );
+	}
 }

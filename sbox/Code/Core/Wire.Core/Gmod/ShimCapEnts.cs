@@ -69,3 +69,21 @@ public partial class Entity
 	/// </summary>
 	public void SetupEnergyBeam2( Vec3 start, Vec3 dir, double length, double duration, string type ) { }
 }
+
+public static partial class GmodConst
+{
+	public const int NPC_STATE_DEAD = 7;
+}
+
+public partial class Entity
+{
+	/// <summary>Entity:PhysicsInitSphere(radius, material): GAP, the surface material ("metal_bouncy") is the engine physics' and is not kept; the radius is (see PhysicsInitSphere(radius)).</summary>
+	public bool PhysicsInitSphere( double r, string material ) => PhysicsInitSphere( r );
+}
+
+public partial class Entity
+{
+	/// <summary>Entity:EnableMatrix("RenderMultiply", matrix) with matrix:Scale(size). GAP: the engine layer's client applies the scale of the model.</summary>
+	public Vec3? RenderMultiply;
+	public void EnableMatrix( string name, Matrix matrix ) { RenderMultiply = matrix.ScaleVector; }
+}

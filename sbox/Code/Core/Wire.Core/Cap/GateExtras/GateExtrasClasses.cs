@@ -38,6 +38,8 @@ public static class GateExtrasClasses
 		Wire.Cap.Ents.VirusEntity.Register( w );
 		Wire.Cap.Ents.MinidronePlatformEntity.Register( w );
 		Wire.Cap.Ents.NaquadahBottleEntity.Register( w );
+		Wire.Cap.Ents.LucianDoorOpenerEntity.Register( w );
+		Wire.Cap.Ents.AncientObeliskEntity.Register( w );
 		Wire.Cap.Ents.LauncherDronesEntity.Register( w );
 		Wire.Cap.Ents.DroneLauncherEntity.Register( w );
 		Wire.Cap.Ents.SgTurretTollanEntity.Register( w );

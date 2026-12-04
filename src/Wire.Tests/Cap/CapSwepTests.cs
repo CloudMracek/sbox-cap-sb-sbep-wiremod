@@ -121,4 +121,80 @@ public class CapSwepTests
 		Assert.True( tac.ThrownTac && !tac.CanThrow );
 		Assert.NotNull( tac.Tac );
 	}
+	[Fact]
+	public void SodanCloakCloaksAndUncloaksTheOwnerAndTheDeathHookClearsIt()
+	{
+		var r = new Rig();
+		var c = r.Give<SodanCloak>( "sodan_cloak" );
+		c.PrimaryAttack();
+		Assert.True( c.Owner!.GetNetworkedBool( "pCloaked", false ) );
+		Assert.True( c.GetNextSecondaryFire() > 0 );
+		c.SecondaryAttack();
+		Assert.False( c.Owner.GetNWBool( "pCloaked", false ) );
+		c.PrimaryAttack();
+		hook.Call( "PlayerDeath", c.Owner );
+		Assert.False( c.Owner.GetNWBool( "pCloaked", false ) );
+	}
+
+	[Fact]
+	public void NoxHandsHealOneHealthPerShotUpToOneHundredFifty()
+	{
+		var r = new Rig();
+		var h = r.Give<NoxHands>( "nox_hands" );
+		var v = r.Victim( 149 );
+		r.Owner.EyeTrace = new TraceResult { Hit = true, HitNonWorld = true, Entity = v, HitPos = new Vec3( 300, 0, 60 ), HitNormal = new Vec3( -1, 0, 0 ) };
+		h.SecondaryAttack();
+		Assert.Equal( 150, v.HealthValue );
+		h.SecondaryAttack();
+		Assert.Equal( 150, v.HealthValue );
+	}
+	[Fact]
+	public void DexgunShootsAPulseTakesAmmoAndTheSecondaryTogglesTheStunMode()
+	{
+		var r = new Rig();
+		var g = r.Give<WeaponDexgun>( "weapon_dexgun" );
+		r.Owner.Ammo["HelicopterGun"] = 10;
+		g.PrimaryAttack();
+		Assert.Single( ents.FindByClass( "energy_pulse" ) );
+		Assert.Equal( 9, r.Owner.GetAmmoCount( "HelicopterGun" ) );
+		r.Run( 0.2 );
+		g.SecondaryAttack();
+		Assert.True( g.Stun );
+		Assert.Equal( 1, g.GetNetworkedInt( "Mode" ) );
+		g.SecondaryAttack(); // NextUse is one second ahead
+		Assert.True( g.Stun );
+	}
+
+	[Fact]
+	public void AsuraShootsABluePulseAndStopsWithoutAmmo()
+	{
+		var r = new Rig();
+		var a = r.Give<WeaponAsura>( "weapon_asura" );
+		a.PrimaryAttack();
+		Assert.Empty( ents.FindByClass( "energy_pulse" ) );
+		r.Owner.Ammo["HelicopterGun"] = 5;
+		a.PrimaryAttack();
+		var p = Assert.Single( ents.FindByClass( "energy_pulse" ) );
+		Assert.Equal( 70, ( (EnergyPulse)p ).Damage ); // e.Damage = 100 is set before Spawn, whose Initialize sets 30 + 40 * Size
+		Assert.Equal( 4, r.Owner.GetAmmoCount( "HelicopterGun" ) );
+	}
+
+	[Fact]
+	public void DaggerAndArmbandFireABulletOnlyWhenTheTargetIsWithinSeventyFiveUnits()
+	{
+		var r = new Rig();
+		var shots = new System.Collections.Generic.List<double>();
+		r.Gw.OnFireBullets += ( e, b ) => shots.Add( b.Damage );
+		var d = r.Give<Dagger>( "dagger" );
+		r.Owner.EyeTrace = new TraceResult { Hit = true, Entity = r.Victim( 100 ), HitPos = new Vec3( 500, 0, 60 ) };
+		d.PrimaryAttack();
+		Assert.Empty( shots );
+		r.Owner.EyeTrace = new TraceResult { Hit = true, Entity = r.Victim( 100 ), HitPos = new Vec3( 40, 0, 60 ) };
+		r.Run( 1 );
+		d.PrimaryAttack();
+		Assert.Equal( new[] { 5.0 }, shots );
+		var a = r.Give<AtanikArmband>( "atanik_armband" );
+		a.SecondaryAttack();
+		Assert.Equal( new[] { 5.0, 200.0 }, shots );
+	}
 }

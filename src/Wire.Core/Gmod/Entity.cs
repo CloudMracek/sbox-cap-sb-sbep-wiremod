@@ -252,6 +252,8 @@ public partial class Entity
 	public void SetNWInt( string k, int v ) => SetNW( k, v );
 	public void SetNWFloat( string k, double v ) => SetNW( k, v );
 	public void SetNWBool( string k, bool v ) => SetNW( k, v );
+	/// <summary>Entity:SetNWBool(k, nil): clears the variable.</summary>
+	public void SetNWBool( string k, bool? v ) => SetNW( k, v );
 	public void SetNWString( string k, string v ) => SetNW( k, v );
 	public void SetNWEntity( string k, Entity? v ) => SetNW( k, v );
 	public void SetNWVector( string k, Vec3 v ) => SetNW( k, v );

@@ -22,7 +22,7 @@ public static partial class numpad
 /// <summary>debugoverlay.Line(start, end, time, color): GAP, a debug draw of the engine layer; nothing is drawn.</summary>
 public static class debugoverlay
 {
-	public static void Line( Vec3 start, Vec3 end, double time, WireColor color ) { }
+	public static void Line( Vec3 start, Vec3 end, double time, WireColor color, bool ignoreZ = false ) { }
 }
 
 public static partial class StarGate

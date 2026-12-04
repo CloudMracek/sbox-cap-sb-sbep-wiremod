@@ -552,6 +552,8 @@ public partial class CBaseEntity : Entity
 	}
 	/// <summary>PrecacheScriptSound: the engine layer resolves a game sound or wave when it plays it.</summary>
 	public static void PrecacheScriptSound( string? name ) { }
+	/// <summary>PrecacheMaterial: the client system loads the material (converted to gmod/materials/&lt;name&gt;.png) when it first draws it.</summary>
+	public static void PrecacheMaterial( string? name ) { }
 
 	/// <summary>Blocked by an entity while pushing (PerformPush). GAP: never called, see the file header.</summary>
 	public virtual void StartBlocked( Entity pOther ) { }

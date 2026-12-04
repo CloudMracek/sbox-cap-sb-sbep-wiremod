@@ -111,5 +111,7 @@ public sealed class CEntityFactoryDictionary
 		_ = new CEntityFactory<CNullEntity>( "info_null" );
 		// beam_shared.cpp
 		_ = new CEntityFactory<CInfoTarget>( "info_target" );
+		// effects.cpp
+		_ = new CEntityFactory<CPrecipitation>( "func_precipitation" );
 	}
 }

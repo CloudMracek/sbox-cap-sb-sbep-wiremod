@@ -1,0 +1,116 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Sandbox;
+using Wire.Gmod;
+using Wire.Source;
+
+namespace Wire.Sbox;
+
+/// <summary>
+/// The client half of c_effects.cpp (CClient_Precipitation, CSnowFallManager, the ash emitter) in this scene: the in-process stand-in for the
+/// engine's client entity list and view. ClientEffects.Create/Remove on the CPrecipitation events (DATA_UPDATE_CREATED / removal), the frame
+/// (client think, then CParticleMgr::UpdateAllEffects) every update, the view basis of the main camera for the view-space quads, and the quads
+/// of CParticleMgr::DrawAllEffects / CClient_Precipitation::Render drawn per material by one SceneCustomObject (shaders/gmod_particle*.shader:
+/// texture * vertex colour, depth tested, no depth write; "$additive" materials add). GAP: no sub-texture atlas, no FX_WaterRipple, see CEffects.cs.
+/// </summary>
+public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
+{
+	static bool hooked;
+	SceneCustomObject so;
+	static Material alphaMat, addMat;
+	readonly Dictionary<string, (Texture Tex, bool Add)> textures = new();
+	List<(string Name, ParticleVertex[] V)> frame = new();
+
+	public ClientEffectsSystem( Scene scene ) : base( scene )
+	{
+		if ( !hooked )
+		{
+			hooked = true;
+			CPrecipitation.OnNetworkCreated += ClientEffects.Create;
+			CPrecipitation.OnNetworkRemoved += ClientEffects.Remove;
+		}
+		Listen( Stage.FinishUpdate, 41, Tick, "ClientEffects" );
+	}
+
+	(Texture Tex, bool Add) Tex( string name )
+	{
+		if ( textures.TryGetValue( name, out var m ) ) return m;
+		Texture tex = null;
+		var png = "gmod/materials/" + name + ".png";
+		if ( FileSystem.Mounted.FileExists( png ) ) tex = Texture.Load( FileSystem.Mounted, png, false );
+		var vmt = "gmod/materials/" + name + ".vmt";
+		bool add = FileSystem.Mounted.FileExists( vmt ) && System.Text.RegularExpressions.Regex.IsMatch( FileSystem.Mounted.ReadAllText( vmt ), "\"\\$additive\"\\s+\"?1" );
+		return textures[name] = (tex, add);
+	}
+
+	void Tick()
+	{
+		var system = Scene.GetSystem<WireSystem>();
+		if ( system?.World == null || Scene.Camera is not { } cam ) return;
+		var g = GmodWorld.For( system.World );
+		g.Enter();
+		if ( CClient_Precipitation.g_Precipitations.Count == 0 && ClientEffects.Manager == null ) { if ( so != null ) so.RenderingEnabled = false; return; }
+
+		var mgr = CParticleMgr.ParticleMgr();
+		var rot = cam.WorldRotation;
+		mgr.m_ViewOrigin = Cv( cam.WorldPosition );
+		mgr.m_ViewForward = Cv( rot.Forward );
+		mgr.m_ViewRight = Cv( rot.Right );
+		mgr.m_ViewUp = Cv( rot.Up );
+
+		ClientEffects.Frame( (float)Time.Delta );
+
+		var sets = new Dictionary<string, List<ParticleVertex>>();
+		foreach ( var kv in mgr.DrawAllEffects() ) sets[kv.Key] = kv.Value;
+		CClient_Precipitation.DrawPrecipitation( name =>
+		{
+			if ( !sets.TryGetValue( name, out var l ) ) sets[name] = l = new List<ParticleVertex>();
+			return l;
+		} );
+		frame = sets.Where( kv => kv.Value.Count > 0 ).Select( kv => (kv.Key, kv.Value.ToArray()) ).ToList();
+
+		if ( frame.Count == 0 ) { if ( so != null ) so.RenderingEnabled = false; return; }
+		if ( so == null || !so.IsValid() )
+		{
+			alphaMat ??= Material.FromShader( "shaders/gmod_particle.shader" );
+			addMat ??= Material.FromShader( "shaders/gmod_particle_add.shader" );
+			so = new SceneCustomObject( Scene.SceneWorld ) { RenderOverride = Draw };
+			so.Flags.IsTranslucent = true;
+			so.Flags.IsOpaque = false;
+			so.Flags.CastShadows = false;
+		}
+		so.Bounds = BBox.FromPositionAndSize( cam.WorldPosition, 100000 );
+		so.RenderingEnabled = true;
+	}
+
+	static System.Numerics.Vector3 Cv( Vector3 v ) => new( v.x, v.y, v.z );
+
+	/// <summary>The view-space quads of the frame back to the world: eye + x*right + y*up + z*(-forward) (CParticleMgr::TransformToView inverted).</summary>
+	void Draw( SceneObject _ )
+	{
+		var mgr = CParticleMgr.ParticleMgr();
+		foreach ( var (name, verts) in frame )
+		{
+			var (tex, add) = Tex( name );
+			if ( tex == null ) continue;
+			// MATERIAL_QUADS of 4 corners in perimeter order -> two triangles each
+			var vs = new Vertex[verts.Length / 4 * 6];
+			int n = 0;
+			Vertex At( int i )
+			{
+				var p = verts[i].pos;
+				var w = mgr.m_ViewOrigin + p.X * mgr.m_ViewRight + p.Y * mgr.m_ViewUp + p.Z * -mgr.m_ViewForward;
+				return new Vertex( new Vector3( w.X, w.Y, w.Z ), new Vector4( verts[i].u, verts[i].v, 0, 0 ), new Color32( verts[i].r, verts[i].g, verts[i].b, verts[i].a ) );
+			}
+			for ( int q = 0; q + 3 < verts.Length; q += 4 )
+			{
+				vs[n++] = At( q ); vs[n++] = At( q + 1 ); vs[n++] = At( q + 2 );
+				vs[n++] = At( q ); vs[n++] = At( q + 2 ); vs[n++] = At( q + 3 );
+			}
+			var ra = new RenderAttributes();
+			ra.Set( "TextureColor", tex );
+			Graphics.Draw( vs.AsSpan(), vs.Length, add ? addMat : alphaMat, ra, Graphics.PrimitiveType.Triangles );
+		}
+	}
+}

@@ -86,6 +86,9 @@ public static class MapSource
 		var modelsPath = $"maps/{map}.models";
 		if ( FileSystem.Mounted.FileExists( modelsPath ) )
 			q.gEntList.BrushModels.AddRange( MapEntities.ParseBrushModels( FileSystem.Mounted.ReadAllText( modelsPath ) ) );
+		// the client's collision for point contents and brush model traces (c_effects.cpp enginetrace calls): tools/maps/ents.py
+		var collisionPath = $"maps/{map}.collision";
+		if ( FileSystem.Mounted.FileExists( collisionPath ) ) ClientEngineTrace.Load( FileSystem.Mounted.ReadAllBytes( collisionPath ).ToArray() );
 		Hook( g, q, game );
 		var filter = new MapLoadFilter( g, game, objects );
 		var ents = MapEntitiesSrc.MapEntity_ParseAllEntities( lump, filter, true );

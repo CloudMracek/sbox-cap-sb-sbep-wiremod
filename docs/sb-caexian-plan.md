@@ -11,6 +11,7 @@ Analysis of `sb_caexian.vmf` (Hammer mapversion 332) and `sb_caexian.vmx` (autos
   - Every installed workshop GMA (`gmaindex.py`; 61,837 entries) and the legacy LZMA `.bin` cache (`binindex.py`; 26,965 entries, 2 of 94 files unreadable: 228565540, 444403353).
   - `sources/RafaelDeJongh_cap_resources`, the extracted GMAs in `gma-src`, and the BSP pakfile.
 - "manifest" means `src/Wire.Core/Menu/AssetManifest.cs` maps the GMod path to an S&box asset. "deployed" means the compiled `_c` file exists in the live content addon.
+- 2026-12-04: the 92 models of the caexian gma (e.g. `caex_models/sb_caexian/cold`, `habitable`, `habitable_sky`) and `props_lab/freightelevatorbutton` were deployed since this was counted. The "deployed" column below predates that.
 - Port status per class comes from a grep of `src/` and `sbox/Code/` for the quoted class name. That is a name search. It finds code that uses the class, not a working implementation.
 
 ## VMF vs VMX vs BSP

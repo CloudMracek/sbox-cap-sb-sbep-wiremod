@@ -70,6 +70,10 @@ Fixed on 2026-12-03:
 
 Physics (2026-12-04): the converter now builds the collider the way Source does. `PhysModelCreate` (physics_shared.cpp, reached through VPhysicsInitNormal, `PhysicsInit(SOLID_VPHYSICS)` and prop_physics) takes solid 0 only and puts it in the entity frame with no bone transform. The old `srcphy.align` merged every solid and rotated them by a bounds guess. 47 colliders changed (player models with one solid per bone, plus props the guess had turned, e.g. f302/body, drone_chair, minidrone). They were deployed with backups (assets-backup-live-2026-12-04-phys0) and run through Compile(true). Engine physics bounds now match source solid 0 in 44 of 47 (before: 9). The last three, gateglider and the two pg_wraith models, are off by 2.1 to 2.4%. The daedalus turret was not changed: its own .phy lies about 2000 units from the mesh, and GMod places it the same way (the turret is parented to the ship).
 
+Dev shapes (2026-12-04): the converter had built these models but they were never copied to the live addon, so the engine drew its error shape. This covered 150 models: 58 from HL2 (e.g. `props_c17/lampshade001a`, `props_lab/monitor01b`, `props_trainstation/trashcan_indoor001b`) and all 92 from the caexian gma. drone_launcher has no model of its own (its `SetModel` is commented out in the Lua). The drones stool gives it one from its HL2 list, with the trashcan as the default, and that model was one of the missing ones. The 588 files and 166 materials were copied with no overwrites and compiled with Compile(true). In the editor all 150 now load without error, all 12 drones-stool models load, and a drone_launcher spawned through the stool carries the trashcan or, when picked, the blue barrel.
+
 Still open:
 
-- Classes without a model given fall back to a dev shape, e.g. drone_launcher and the HL2 props `props_c17/lampshade001a` and `props_lab/monitor01b`.
+
+- Colliders of gateglider and the two pg_wraith models are 2.1 to 2.4% off source solid 0.
+- A ramp frozen by the DHD SpawnFunction still drifts about 0.74 units in the first ticks after the freeze.

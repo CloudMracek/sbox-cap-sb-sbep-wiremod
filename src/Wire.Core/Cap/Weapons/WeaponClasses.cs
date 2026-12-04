@@ -42,7 +42,7 @@ public static class WeaponClasses
 		Wire.Cap.Ships.SgVehicleBase.Register( w );
 		Wire.Cap.Ships.SgVehicleDart.Register( w );
 		Wire.Cap.Ships.SgVehicleGlider.Register( w );
-		Wire.Cap.Ships.SgVehicleGateGlider.Register( w ); Wire.Cap.Ships.SgVehicleShuttle.Register( w );
+		Wire.Cap.Ships.SgVehicleGateGlider.Register( w ); Wire.Cap.Ships.SgVehicleShuttle.Register( w ); Wire.Cap.Ships.SgVehicleTeltac.Register( w );
 		Wire.Cap.Ships.Drone.Register( w );
 		Wire.Cap.Ships.Cloaking.Register( w );
 		Wire.Cap.Ships.JumperButton.Register( w );

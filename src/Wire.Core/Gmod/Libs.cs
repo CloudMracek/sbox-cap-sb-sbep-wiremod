@@ -51,6 +51,8 @@ public static partial class timer
 	public static void Simple( double delay, Action fn ) => GmodWorld.Current.Wire.Timers.Simple( delay, InWorld( fn ) );
 	public static void Create( string name, double delay, double reps, Action fn ) => GmodWorld.Current.Wire.Timers.Create( name, delay, reps, InWorld( fn ) );
 	public static bool Exists( string name ) => GmodWorld.Current.Wire.Timers.Exists( name );
+	/// <summary>timer.TimeLeft(name): seconds until the timer fires; the Lua returns nil for an unknown timer, here null.</summary>
+	public static double? TimeLeft( string name ) => GmodWorld.Current.Wire.Timers.TimeLeft( name );
 	public static void Destroy( string name ) => GmodWorld.Current.Wire.Timers.Remove( name );
 	public static void Remove( string name ) => Destroy( name );
 	/// <summary>timer.Stop(name): the timer does not run until timer.Start. GAP: WireTimers pauses it; the reset of its repetitions is not modelled.</summary>

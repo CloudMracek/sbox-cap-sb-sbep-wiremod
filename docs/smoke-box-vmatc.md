@@ -31,7 +31,7 @@ cap_creator.lua has no model argument, and most entity Lua files set no model in
 No C# needed changing for the model question: every class that has a stool resolves the Lua model through it. Open: cap_console model (`models/MarkJaw/ancient_console/console.mdl`) is not converted.
 
 ## Missing vmat_c (42 unique)
-Full list: `/tmp/capsmoke/missing_vmat_c.txt` (copied below). Measured: every one of the 42 has the `.vmat` in the content addon (the pipeline wrote them, incl. skin-family targets like light_on), and every one has its `.vmt` in `sources/RafaelDeJongh_cap_resources/materials`. What is missing is the compiled `.vmat_c`: the editor compiles on demand, the skin-only materials had not been compiled at load. tools/assets/build.py (convert_vmt + the skinN material groups) is what converts them; nothing to convert again.
+Full list: `/tmp/capsmoke/missing_vmat_c.txt` (copied below). Measured: every one of the 42 has the `.vmat` in the content addon (the pipeline wrote them, incl. skin-family targets like light_on), and every one has its `.vmt` in `sources/RafaelDeJongh_cap_resources/materials`. What is missing is the compiled `.vmat_c`. The editor does NOT compile them on demand (measured 2026-12-04 21:04: Material.Load of stairs_act, apple_core/light_on, markjaw/body_off logged ERROR_FILEOPEN for the vmat_c, asset IsCompiled=False, no file written). `Editor.AssetSystem.FindByPath(p).Compile(true)` (build/kqpt/recompile.cs) compiled all 42 at 21:05 (42/42 on disk, re-probe IsCompiled=True, 0 not-found lines). A run over the other 337 uncompiled gmod vmats stopped at 21:06:48 because drive F: was full (0 bytes free), leaving 51 zero-byte .vmat_c. Those need a recompile once there is space. tools/assets/build.py (convert_vmt + the skinN material groups) is what converts them; nothing to convert again.
 
 ```
 gmod/materials/assassin21/apple_core/light_on.vmat_c
@@ -77,3 +77,7 @@ gmod/materials/zsdaniel/ori-ringpanel/buttons_5.vmat_c
 gmod/materials/zsdaniel/ori-ringpanel/buttons_crystal.vmat_c
 gmod/materials/zsdaniel/ori-ringpanel/buttons_on.vmat_c
 ```
+
+## cap_console
+
+`models/MarkJaw/ancient_console/console.mdl` (cappanel.lua default convar) does not exist in RafaelDeJongh/cap_resources: not at HEAD, and no commit ever touched models/markjaw/ancient_console (GitHub API, 2026-12-04). In GMod the default spawns an error model until a model from the ConsoleModels list is picked. The port keeps the default 1:1 (Cappanel.cs, CapToolTests). In-editor smoke: default gives an error model, `models/MarkJaw/atlantis_console/console.mdl` and `models/ZsDaniel/atlantis_console/console.mdl` both resolve (gmod/models/.../console.vmdl). There is nothing to convert. The markjaw console also needs gmod/materials/markjaw/atlantis_console/on.vmat_c, which is not compiled yet.

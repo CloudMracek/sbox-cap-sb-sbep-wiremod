@@ -22,7 +22,7 @@ using ( s.Push() ) {
     string ex = "";
     try {
       var pt = new ToolMode.SelectionPoint { GameObject = g, LocalTransform = g.WorldTransform.ToLocal( new Transform( new Vector3( x, y, 0 ), Rotation.LookAt( Vector3.Up ) * Rotation.FromPitch( 90 ) ) ) };
-      var cp = c.Split( ':' ); var sname = cp.Length > 1 ? cp[1] : "cap_creator"; var sset = cp.Length > 1 ? "" : "name=" + c;  // "label:stool" runs that stool with its default convars
+      var cp = c.Split( ':' ); var sname = cp.Length > 1 ? cp[1] : "cap_creator"; var sset = cp.Length > 2 ? cp[2] : cp.Length > 1 ? "" : "name=" + c;  // "label:stool" runs that stool with its default convars, "label:stool:k=v" sets one
       tool.Run( pt, global::ToolInput.Primary, sset, sname );
       for ( int i = 0; i < 10; i++ ) s.GameTick( 0.02 );
     } catch ( System.Exception e ) { ex = e.GetType().Name + ": " + e.Message.Replace( '|', '/' ).Replace( '\n', ' ' ); }

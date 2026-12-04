@@ -242,4 +242,33 @@ public class MapLogicTests
 		o.AcceptInput( "Toggle", null, null, new variant_t(), 0 );
 		Assert.True( o.m_bActive );
 	}
+
+	[Fact]
+	public void TeslaArcsOnDoSparkAndEveryIntervalWhileOn()
+	{
+		var (w, _, ents) = Load( "{\n\"classname\" \"point_tesla\"\n\"targetname\" \"t\"\n\"origin\" \"1 2 3\"\n\"m_Color\" \"255 128 0\"\n\"m_flRadius\" \"90\"\n\"interval_min\" \"0.5\"\n\"interval_max\" \"0.5\"\n\"beamcount_min\" \"6\"\n\"beamcount_max\" \"6\"\n}\n" );
+		var t = Named<CTesla>( ents, "t" );
+		var msgs = new List<CTesla.DoSparkMessage>();
+		void On( CTesla.DoSparkMessage m ) { if ( m.Tesla == t ) msgs.Add( m ); }
+		CTesla.OnDoSpark += On;
+		try
+		{
+			Run( w, 1.0 );
+			Assert.Empty( msgs ); // m_bOn is off: no think
+			t.AcceptInput( "DoSpark", null, null, new variant_t(), 0 );
+			Assert.Single( msgs );
+			Assert.Equal( 90f, msgs[0].Radius );
+			Assert.Equal( 6, msgs[0].NumBeams );
+			Assert.Equal( new color32( 255, 128, 0, 0 ), msgs[0].Color );
+			Assert.Equal( 3.0, msgs[0].Origin.Z );
+			t.AcceptInput( "TurnOn", null, null, new variant_t(), 0 );
+			Run( w, 2.2 );
+			Assert.InRange( msgs.Count, 4, 6 );
+			int n = msgs.Count;
+			t.AcceptInput( "TurnOff", null, null, new variant_t(), 0 );
+			Run( w, 2.0 );
+			Assert.Equal( n, msgs.Count );
+		}
+		finally { CTesla.OnDoSpark -= On; }
+	}
 }

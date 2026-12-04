@@ -573,3 +573,20 @@ emit_spotlight worldlights with intensity/(c0+c1*d+c2*d^2), n.l = 1 and no occlu
 this hall clearly brighter than the port does. GAP: R_LightingForPoint / LightcacheGet (engine/lightcache.cpp, studiorender LightDesc_t::
 ComputeLightAtPoints, mathlib/lightdesc.cpp are all closed) are not translated; no stand-in light added, no tint.
 
+
+Entity walk (editor throwaway scene, 2026-12-04, MapLoader.Load; 332 entities stand, 171 of the SDK classes adopted onto their objects, 130 brush models):
+linked now: info_player_start / info_landmark (3 spawn points), info_player_deathmatch, water_lod_control (1), func_occluder (5), point_tesla (2, server half),
+on top of the earlier doors, buttons, movelinear, rotating, brush, triggers, logic_*, ambient_generic, info_target, precipitation. Output connections of
+the whole lump were tallied by target class and input: every one lands on a linked class except point_tesla (TurnOn, DoSpark: now handled) and
+prop_dynamic Skin (2 connections, A_Jumperbay_control).
+Still without a class (stand as MapEntity only, inputs and thinks do nothing):
+- env_fire x40 (fire.cpp 1463 lines, plus FireSystem, the client fire effect and the ignite/damage chain; spawnflags 31, firesize 16): the largest open item.
+- keyframe_rope x8, move_rope x4 (rope.cpp and the client rope renderer), env_steam x3 (steamjet.cpp), env_smokestack x3 (smokestack.cpp, client
+  smoke emitter), info_particle_system x2, point_spotlight x1: client visuals, each needs its client half, not started.
+- func_useableladder x1 + info_ladder_dismount x6 (shared/func_ladder.cpp): needs the player mover, the S&box player is not CGameMovement.
+- func_areaportalwindow x1 (needs func_areaportalbase and the engine's SetAreaPortalState): visual fade of a window, no behaviour.
+- prop_dynamic / prop_physics_multiplayer as classes (CDynamicProp, CBaseAnimating inputs): MapLoader stands the models as props.cpp sets them at spawn; the
+  Skin input of the 2 connections and SetAnimation do nothing, DefaultAnim is not played (header GAP).
+- point_tesla client half: the receiver of the DT_Tesla entity message (the arcs and the sound) is not in the SDK sources (no C_Tesla under src/game);
+  CTesla raises the message as CTesla.OnDoSpark, nothing draws it. sb_environment and caex_trigger: no Lua exists.
+Not played: nothing here ran with a player in play mode.

@@ -114,6 +114,8 @@ public sealed class CEntityFactoryDictionary
 		_ = new CEntityFactory<CPointEntity>( "info_landmark" );
 		// WaterLODControl.cpp
 		_ = new CEntityFactory<CWaterLODControl>( "water_lod_control" );
+		// tesla.cpp
+		_ = new CEntityFactory<CTesla>( "point_tesla" );
 		// func_occluder.cpp
 		_ = new CEntityFactory<CFuncOccluder>( "func_occluder" );
 		// beam_shared.cpp

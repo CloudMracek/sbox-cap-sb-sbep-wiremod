@@ -99,3 +99,147 @@ public class CFuncOccluder : CBaseEntity
 		m_bActive = !m_bActive;
 	}
 }
+
+// tesla.cpp (Source SDK 2013 server). GAP: the client half of DT_Tesla (the entity message's receiver that draws the arcs, and plays
+// m_SoundName) is not in the SDK sources (no C_Tesla anywhere in src/game), so nothing draws; the message EntityMessageBegin / MessageEnd
+// writes is raised as the DoSparkMessage event with the same fields in the same order.
+
+public class CTesla : CPointEntity
+{
+	public string? m_SourceEntityName;
+	public string? m_SoundName;
+	public string? m_iszSpriteName;
+	public color32 m_Color;
+	public float m_flRadius;
+	public float[] m_flThickness = new float[2];
+	public float[] m_flTimeVisible = new float[2];
+	public float[] m_flArcInterval = new float[2];
+	public int[] m_NumBeams = new int[2];
+	public bool m_bOn;
+
+	/// <summary>The DoSpark entity message: the origin of the source entity, its entindex stand-in (the entity), radius, colour, beam count, thickness, time visible.</summary>
+	public sealed record DoSparkMessage( CTesla Tesla, Vec3 Origin, CBaseEntity Source, float Radius, color32 Color, int NumBeams, float Thickness, float TimeVisible );
+	public static event System.Action<DoSparkMessage>? OnDoSpark;
+
+	static readonly datamap_t s_DataDesc = new( "CTesla", BaseDataDesc,
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_STRING, "m_SourceEntityName", ( e, v ) => e.m_SourceEntityName = v.StringT() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_STRING, "m_SoundName", ( e, v ) => e.m_SoundName = v.StringT() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_STRING, "texture", ( e, v ) => e.m_iszSpriteName = v.StringT() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_COLOR32, "m_Color", ( e, v ) => e.m_Color = v.Color32() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_FLOAT, "m_flRadius", ( e, v ) => e.m_flRadius = v.Float() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_FLOAT, "thick_min", ( e, v ) => e.m_flThickness[0] = v.Float() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_FLOAT, "thick_max", ( e, v ) => e.m_flThickness[1] = v.Float() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_FLOAT, "lifetime_min", ( e, v ) => e.m_flTimeVisible[0] = v.Float() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_FLOAT, "lifetime_max", ( e, v ) => e.m_flTimeVisible[1] = v.Float() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_FLOAT, "interval_min", ( e, v ) => e.m_flArcInterval[0] = v.Float() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_FLOAT, "interval_max", ( e, v ) => e.m_flArcInterval[1] = v.Float() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_INTEGER, "beamcount_min", ( e, v ) => e.m_NumBeams[0] = v.Int() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_INTEGER, "beamcount_max", ( e, v ) => e.m_NumBeams[1] = v.Int() ),
+		DataDesc.DEFINE_KEYFIELD<CTesla>( fieldtype_t.FIELD_BOOLEAN, "m_bOn", ( e, v ) => e.m_bOn = v.Bool() ),
+		DataDesc.DEFINE_INPUTFUNC<CTesla>( fieldtype_t.FIELD_VOID, "TurnOn", ( e, d ) => e.InputTurnOn( d ) ),
+		DataDesc.DEFINE_INPUTFUNC<CTesla>( fieldtype_t.FIELD_VOID, "TurnOff", ( e, d ) => e.InputTurnOff( d ) ),
+		DataDesc.DEFINE_INPUTFUNC<CTesla>( fieldtype_t.FIELD_VOID, "DoSpark", ( e, d ) => e.InputDoSpark( d ) )
+	);
+	public override datamap_t GetDataDescMap() => s_DataDesc;
+
+	public CTesla()
+	{
+		m_SourceEntityName = null;
+		m_SoundName = null;
+		m_iszSpriteName = null;
+		m_NumBeams[0] = m_NumBeams[1] = 6;
+		m_flRadius = 200;
+		m_flThickness[0] = m_flThickness[1] = 5;
+		m_flTimeVisible[0] = 0.3f;
+		m_flTimeVisible[1] = 0.55f;
+		m_flArcInterval[0] = m_flArcInterval[1] = 0.5f;
+
+		// AddEFlags( EFL_FORCE_CHECK_TRANSMIT ): no transmit in the port
+	}
+
+	public override void SpawnSrc()
+	{
+		if ( m_iszSpriteName == null )
+		{
+			m_iszSpriteName = "sprites/physbeam.vmt";
+		}
+
+		Precache();
+		base.SpawnSrc();
+	}
+
+	public override void ActivateSrc()
+	{
+		base.ActivateSrc();
+
+		SetThink( ShootArcThink );
+		SetupForNextArc();
+	}
+
+	// CTesla::Precache: PrecacheModel( m_iszSpriteName ) has no counterpart, the client system loads the material on first draw.
+	public override void Precache()
+	{
+		base.Precache();
+
+		PrecacheScriptSound( m_SoundName );
+	}
+
+	void SetupForNextArc()
+	{
+		if ( m_bOn )
+		{
+			float flTimeToNext = g_EventQueue.RandomFloat( m_flArcInterval[0], m_flArcInterval[1] );
+			SetNextThink( curtime + flTimeToNext );
+		}
+		else
+		{
+			SetNextThink( TICK_NEVER_THINK );
+		}
+	}
+
+	CBaseEntity GetSourceEntity()
+	{
+		if ( !string.IsNullOrEmpty( m_SourceEntityName ) )
+		{
+			CBaseEntity? pRet = gEntList.FindEntityByName( null, m_SourceEntityName );
+			if ( pRet != null )
+				return pRet;
+		}
+
+		return this;
+	}
+
+	void ShootArcThink()
+	{
+		DoSpark();
+		SetupForNextArc();
+	}
+
+	void DoSpark()
+	{
+		// Shoot out an arc.
+		CBaseEntity pEnt = GetSourceEntity();
+
+		OnDoSpark?.Invoke( new DoSparkMessage( this, pEnt.GetAbsOrigin(), pEnt, m_flRadius, m_Color,
+			g_EventQueue.RandomInt( m_NumBeams[0], m_NumBeams[1] ),
+			g_EventQueue.RandomFloat( m_flThickness[0], m_flThickness[1] ),
+			g_EventQueue.RandomFloat( m_flTimeVisible[0], m_flTimeVisible[1] ) ) );
+	}
+
+	void InputDoSpark( inputdata_t inputdata )
+	{
+		DoSpark();
+	}
+
+	void InputTurnOn( inputdata_t inputdata )
+	{
+		m_bOn = true;
+		SetupForNextArc();
+	}
+
+	void InputTurnOff( inputdata_t inputdata )
+	{
+		m_bOn = false;
+		SetupForNextArc();
+	}
+}

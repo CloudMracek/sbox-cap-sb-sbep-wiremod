@@ -22,6 +22,20 @@ public static partial class util
 
 public static partial class StarGate
 {
+	/// <summary>StarGate.VelocityOffset(data) (lua/stargate/server/entity.lua): data = {Velocity, Direction, BoundingMax, Tolerance}; a nil Velocity or Direction answers Vector(0,0,0).</summary>
+	public static Vec3 VelocityOffset( Vec3? velocity, Vec3? direction, double? boundingMax = null, double? tolerance = null )
+	{
+		if ( direction != null && velocity != null )
+		{
+			var tol = tolerance ?? 200; // data.Tolerance = data.Tolerance or 200;
+			var bmax = boundingMax ?? 0; // data.BoundingMax = data.BoundingMax or 0;
+			var dnorm = SourceMath.Normalized( direction.Value );
+			var vnorm = SourceMath.Normalized( velocity.Value );
+			return dnorm * (bmax + Math.Clamp( vnorm.Dot( dnorm ), 0, 1 ) * Math.Clamp( velocity.Value.Length / 5, 0, tol ));
+		}
+		return new Vec3( 0, 0, 0 );
+	}
+
 	/// <summary>StarGate.CanTouch(data) (lua/stargate/server/entity.lua): data = {BaseVelocity, Velocity, Time, Delay}.</summary>
 	public static bool CanTouch( Vec3? baseVelocity, Vec3? velocity, double? time, double? delay = null )
 	{

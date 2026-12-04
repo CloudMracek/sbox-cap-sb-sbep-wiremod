@@ -22,6 +22,8 @@ public sealed partial class Particle
 {
 	/// <summary>CLuaParticle:SetLighting(b): the particle is lit by the world. GAP: the engine layer lights it.</summary>
 	public bool Lighting;
+	/// <summary>The Lua table field part.Time (dirtyxplo's ParticleThink); nil = null.</summary>
+	public double? Time;
 	public void SetLighting( bool b ) => Lighting = b;
 	/// <summary>CLuaParticle:SetThinkFunction(fn) / SetNextThink(t): the engine layer calls fn(particle) once CurTime passes the next think time; the shim does it in <see cref="GmodWorld.RunEffects"/>.</summary>
 	public Action<Particle>? ThinkFunction;

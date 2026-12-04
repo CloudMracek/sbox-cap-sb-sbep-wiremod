@@ -200,7 +200,7 @@ public sealed partial class MaterialRef
 	/// <summary>CreateMaterial(name, shader, params).</summary>
 	public string Shader = "";
 	public Dictionary<string, object?> Params = new();
-	public readonly Dictionary<string, double> Floats = new();
+	public readonly System.Collections.Concurrent.ConcurrentDictionary<string, double> Floats = new();
 	public void SetFloat( string k, double v ) => Floats[k] = v;
 }
 

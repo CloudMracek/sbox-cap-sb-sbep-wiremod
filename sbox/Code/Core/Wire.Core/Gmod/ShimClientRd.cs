@@ -327,7 +327,7 @@ public static partial class render
 public sealed partial class MaterialRef
 {
 	/// <summary>IMaterial:SetInt(key, value).</summary>
-	public readonly Dictionary<string, int> Ints = new();
+	public readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> Ints = new(); // the materials are statics shared by the worlds of parallel threads
 	public void SetInt( string k, int v ) => Ints[k] = v;
 }
 

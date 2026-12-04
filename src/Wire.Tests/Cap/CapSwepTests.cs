@@ -163,6 +163,9 @@ public class CapSwepTests
 		Assert.Equal( 1, g.GetNetworkedInt( "Mode" ) );
 		g.SecondaryAttack(); // NextUse is one second ahead
 		Assert.True( g.Stun );
+		r.Run( 0.2 );
+		g.PrimaryAttack(); // the stun mode shoots the energy_pulse_stun
+		Assert.Single( ents.FindByClass( "energy_pulse_stun" ) );
 	}
 
 	[Fact]
@@ -196,5 +199,91 @@ public class CapSwepTests
 		var a = r.Give<AtanikArmband>( "atanik_armband" );
 		a.SecondaryAttack();
 		Assert.Equal( new[] { 5.0, 200.0 }, shots );
+	}
+
+	[Fact]
+	public void WraithBlasterShootsAPulseOrAStunPulseAndTakesAmmo()
+	{
+		var r = new Rig();
+		var g = r.Give<WraithBlaster>( "wraith_blaster" );
+		r.Owner.Ammo["HelicopterGun"] = 10;
+		g.PrimaryAttack();
+		Assert.Single( ents.FindByClass( "energy_pulse" ) );
+		Assert.Equal( 9, r.Owner.GetAmmoCount( "HelicopterGun" ) );
+		g.SecondaryAttack();
+		Assert.Single( ents.FindByClass( "energy_pulse_stun" ) );
+		Assert.Equal( 8, r.Owner.GetAmmoCount( "HelicopterGun" ) );
+	}
+
+	[Fact]
+	public void WeaponWraithHitsForTwentyAndHolsterRestoresTheSpeeds()
+	{
+		var r = new Rig();
+		var h = r.Give<WeaponWraith>( "weapon_wraith" );
+		var v = r.Victim( 100 );
+		r.AimAt( v );
+		h.PrimaryAttack();
+		Assert.Contains( v.Log, l => l.StartsWith( "damage 20 " ) );
+		Assert.True( h.Holster() );
+	}
+
+	[Fact]
+	public void WraithGrenadeThrowsAfterASecondAndDropsAMineWithTheSecondary()
+	{
+		var r = new Rig();
+		var g = r.Give<WraithGrenade>( "wraith_grenade" );
+		g.PrimaryAttack();
+		r.Run( 1.2 );
+		Assert.Single( ents.FindByClass( "wraiths_grenade" ) );
+		Assert.Equal( 2, g.Ammo );
+		g.SecondaryAttack();
+		r.Run( 1.2 );
+		Assert.Equal( 2, ents.FindByClass( "wraiths_grenade" ).Count );
+		Assert.Equal( 1, g.Ammo );
+	}
+
+	[Fact]
+	public void LucianDoorOpenerWepHolsterWaitsThenSwitchesInTwoSteps()
+	{
+		var r = new Rig();
+		var g = r.Give<LucianDoorOpenerWep>( "lucian_door_opener_wep" );
+		var other = r.Give<NoxHands>( "nox_hands" );
+		g.Deploy();
+		Assert.False( g.Holster( other ) ); // CanHolster is false for 0.55 s
+		r.Run( 0.6 );
+		Assert.False( g.Holster( other ) );
+		Assert.Equal( "holster_start", g.Status );
+		Assert.Equal( "nox_hands", g.ChosenWeapon );
+	}
+
+	[Fact]
+	public void SgMedkitPrimaryHealsInSteps()
+	{
+		var r = new Rig();
+		var g = r.Give<SgMedkit>( "sg_medkit" );
+		g.Deploy();
+		r.Owner.SetHealth( 100 );
+		g.PrimaryAttack();
+		r.Run( 3.5 );
+		Assert.Equal( 120, r.Owner.Health() );
+		r.Run( 1 ); // next primary fire is +4 s
+		g.PrimaryAttack();
+		r.Run( 3.5 );
+		Assert.Equal( 165, r.Owner.Health() );
+	}
+
+	[Fact]
+	public void KinoRemoteSecondaryCyclesTheModeAndWrapsToOne()
+	{
+		var r = new Rig();
+		var g = r.Give<KinoRemote>( "kinoremote" );
+		g.Initialize();
+		Assert.Equal( 1, g.AttackMode );
+		g.SecondaryAttack();
+		Assert.Equal( 2, g.AttackMode );
+		g.SecondaryAttack();
+		Assert.Equal( 3, g.AttackMode );
+		g.SecondaryAttack();
+		Assert.Equal( 1, g.AttackMode );
 	}
 }

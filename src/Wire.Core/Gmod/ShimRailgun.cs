@@ -90,6 +90,8 @@ public partial class Entity
 	public List<Entity> GetWeapons() => AsPlayer == null ? new List<Entity>() : AsPlayer.GetWeapons().Select( World.Wrap ).ToList();
 	/// <summary>Player:StripWeapons().</summary>
 	public void StripWeapons() => AsPlayer?.StripWeapons();
+	/// <summary>Player:StripWeapon(class).</summary>
+	public void StripWeapon( string cls ) => AsPlayer?.StripWeapon( cls );
 	/// <summary>Player:Give(class).</summary>
 	public Entity? Give( string cls ) => World.WrapOrNull( AsPlayer?.Give( cls, false ) );
 }

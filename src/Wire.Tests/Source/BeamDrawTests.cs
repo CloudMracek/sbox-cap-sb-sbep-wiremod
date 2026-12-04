@@ -47,6 +47,27 @@ public class BeamDrawTests
 	}
 
 	[Fact]
+	public void BeamCreateNetworksTheBeamSoItsClientHalfDraws()
+	{
+		var w = new WireWorld { Game = new FakeWorld(), TickInterval = 0.015 };
+		GmodWorld.For( w ).Enter();
+		View();
+		MeshSink.Reset();
+		C_Beam.s_Beams.Clear();
+		CBeam.OnNetworkCreated += ClientEffects.CreateBeam;
+		try
+		{
+			var beam = CBeam.BeamCreate( "sprites/physbeam.vmt", 4 );
+			beam.PointsInit( new Vec3( 0, 0, 0 ), new Vec3( 0, 0, 100 ) );
+			var c = Assert.Single( C_Beam.s_Beams );
+			Assert.Same( beam, c.ServerEntity );
+			c.DrawModel( 0 );
+			Assert.Equal( "sprites/physbeam", Assert.Single( MeshSink.Drawn ).m_pMaterial );
+		}
+		finally { CBeam.OnNetworkCreated -= ClientEffects.CreateBeam; C_Beam.s_Beams.Clear(); }
+	}
+
+	[Fact]
 	public void ASolidBeamDoesNotAdd()
 	{
 		var w = new WireWorld { Game = new FakeWorld(), TickInterval = 0.015 };

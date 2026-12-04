@@ -259,6 +259,7 @@ public class CBeam : CBaseEntity
 		// Create a new entity with CBeam private data
 		var pBeam = (CBeam)CEntityFactoryDictionary.EntityFactoryDictionary().Create( "beam" )!;
 		pBeam.BeamInit( pSpriteName, width );
+		pBeam.Networked();	// the engine networks the entity when it is created (no Spawn() on this path): the client C_Beam appears
 		return pBeam;
 	}
 

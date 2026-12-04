@@ -551,3 +551,13 @@ Open: func_precipitation GAPs (no DT_Precipitation networking, no FX_WaterRipple
 resolved, triggers have no brush-exact shape where the mount builds none (trigger_physics_trap gets its box, exact for this map), geometry is
 host-only (no networking), point_tesla, env_spark, func_physbox, the 3 missing materials, sb_environment and caex_trigger: GAP, data-only, no Lua exists in sources for them (Caex gamemode code).
 Not play-tested.
+
+Sky wedge and dark interiors (editor throwaway scene, 2026-12-04, screenshots /tmp/shots/map/wedge_a-d.png, int_before.png, int_after.png):
+the black wedge is map content, not a port defect. Sky alone renders clean in all 6 axis directions (0 black pixels, world disabled). With the
+world, the black pixels are where the first drawn BSP face is VGUI/BLACK (ray test of the BSP's faces against the render: 104 of 107 dark samples
+in wedge_a, 288 of 288 in wedge_d; 2194 such faces, z -11846..16328; TOOLS/TOOLSSKYBOX faces, SURF_SKY, are not drawn). Source draws vgui/black
+as UnlitGeneric black too. Interiors: the world faces use the mount's baked lightmap materials (sb_caexian.bsp_lightmap_N), so they are the
+map's own vrad result. The mount's DirectionalLight (color 1.57 1.37 1.13 = light_environment _light 255 240 220 400, SkyColor 0 = the _ambient
+255 240 220 60 is not carried) and 7835 LightProbeVolumes only light dynamic objects: setting SkyColor changed the render by 0 bytes (cmp).
+Not measured: how a prop or player is lit inside an interior compared with Source's leaf ambient cube. No tint applied.
+

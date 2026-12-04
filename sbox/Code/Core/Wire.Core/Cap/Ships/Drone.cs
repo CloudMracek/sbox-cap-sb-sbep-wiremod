@@ -56,13 +56,13 @@ public class Drone : Entity
 	protected IDroneParent? Parent => this["Parent"] as IDroneParent;
 	protected Entity? ParentEntity => this["Parent"] as Entity;
 	protected double CurrentVelocity { get => Convert.ToDouble( this["CurrentVelocity"] ?? 0.0 ); set => this["CurrentVelocity"] = value; }
-	Vec3? CannonVeloctiy => this["CannonVeloctiy"] as Vec3?;
+	protected Vec3? CannonVeloctiy => this["CannonVeloctiy"] as Vec3?;
 
 	protected Vec3 LastPosition, Direction;
 	protected double TrackTime, Fuel, MaxVelocity, Created, Randomness, TrackStart, AntiRandomness, Radius, Damage, LastPhysicsUpdate;
 	protected bool CanTrack;
 	protected Entity? Trail;
-	bool physicsUpdateDummy, startTouchDummy; // self.PhysicsUpdate = function() end; self.StartTouch = function() end
+	protected bool physicsUpdateDummy, startTouchDummy; // self.PhysicsUpdate = function() end; self.StartTouch = function() end
 
 	//################# SENT CODE ###############
 
@@ -105,7 +105,7 @@ public class Drone : Entity
 	}
 
 	//################# Removes the trail @aVoN
-	public void RemoveTrail( bool unparent = false )
+	public virtual void RemoveTrail( bool unparent = false )
 	{
 		if ( Trail != null && IsValid( Trail ) )
 		{
@@ -255,7 +255,7 @@ public class Drone : Entity
 	}
 
 	//################# This is a remove function to avoid crashing when hitting the world @aVoN
-	public void StartRemoving( bool delay_deletion = false )
+	public virtual void StartRemoving( bool delay_deletion = false )
 	{
 		if ( delay_deletion )
 		{
@@ -296,7 +296,7 @@ public class Drone : Entity
 	//################# What shall happen, when we collide? @Zup & aVoN
 	public override void StartTouch( Entity e ) => StartTouch( e, false );
 
-	public void StartTouch( Entity? e, bool delay_deletion )
+	public virtual void StartTouch( Entity? e, bool delay_deletion )
 	{
 		if ( startTouchDummy ) return;
 		if ( e != null && tobool( e["IgnoreTouch"] ) ) return; // Gloabal for anyone, who want's to make his scripts "drone-passable"

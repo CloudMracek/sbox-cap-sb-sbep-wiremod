@@ -380,6 +380,21 @@ public static partial class StarGate
 		return tr;
 	}
 
+	/// <summary>function StarGate.GetTeleportedVector2(ent1, ent2, pos, aim) (shared/cap.lua): the position and direction of something that entered ent1 at pos, coming out of ent2 (note: pos2 reads the OBBCenter of ent1, as the Lua does).</summary>
+	public static (Vec3 pos, Vec3 dir) GetTeleportedVector2( Entity ent1, Entity ent2, Vec3 pos, Vec3 aim )
+	{
+		var pos1 = ent1.LocalToWorld( ent1.OBBCenter() );
+		var pos2 = ent2.LocalToWorld( ent1.OBBCenter() );
+		var dir1 = pos - pos1;
+		var ang1 = ent1.GetAngles();
+		var ang2 = ent2.GetAngles();
+		var rpos = pos2 + ( dir1.Angle() - ang1 + ang2 ).Forward() * dir1.Length;
+		var v = ( ( -1 * aim ).Angle() - ang1 + ang2 ).Forward();
+		var rdir = ang2.Forward() * ( 2 * ang2.Forward().Dot( v ) ) - v;
+
+		return (rpos, rdir);
+	}
+
 	/// <summary>
 	/// StarGate.LOS(ent1, enttab, postab) (shared/cap.lua): the entities (and their positions) ent1 (its SplodePos) has line of sight to, minus those inside a shield.
 	/// The ones inside a shield are nil holes in the Lua tables (hitent[i] = nil), kept as null here so that the index of an entity and of its position stay the same.

@@ -205,7 +205,7 @@ public class AsgardBeamEntity : Entity
 			ent.Spawn();
 			ent.Activate();
 			ent.SetOwner( this );
-			ent.SetupEnergyBeam2( FiringPos, ShootDir, 1200, 1.5, "Asgard" ); // ent:Setup(FiringPos, ShootDir, 1200, 1.5, "Asgard") (GAP, see the shim)
+			((EnergyBeam2)ent).Setup( FiringPos, ShootDir, 1200, 1.5, "Asgard" ); // ent:Setup(FiringPos, ShootDir, 1200, 1.5, "Asgard")
 
 			var glow = new EffectData();
 			glow.SetEntity( this );

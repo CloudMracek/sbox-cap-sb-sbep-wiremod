@@ -16,7 +16,6 @@ namespace Wire.Sbox;
 /// </summary>
 public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 {
-	static bool hooked;
 	SceneCustomObject so;
 	GmodWorld world;
 	static Material alphaMat, addMat;
@@ -25,14 +24,15 @@ public sealed class ClientEffectsSystem : GameObjectSystem<ClientEffectsSystem>
 
 	public ClientEffectsSystem( Scene scene ) : base( scene )
 	{
-		if ( !hooked )
-		{
-			hooked = true;
-			CPrecipitation.OnNetworkCreated += ClientEffects.Create;
-			CPrecipitation.OnNetworkRemoved += ClientEffects.Remove;
-			CBaseParticleEntity.OnNetworkCreated += ClientEffects.CreateParticleEntity;
-			CBaseParticleEntity.OnNetworkRemoved += ClientEffects.RemoveParticleEntity;
-		}
+		// subscribed afresh for every scene (-= first): a hotload keeps statics, so a flag could leave a new event unhooked
+		CPrecipitation.OnNetworkCreated -= ClientEffects.Create;
+		CPrecipitation.OnNetworkRemoved -= ClientEffects.Remove;
+		CBaseParticleEntity.OnNetworkCreated -= ClientEffects.CreateParticleEntity;
+		CBaseParticleEntity.OnNetworkRemoved -= ClientEffects.RemoveParticleEntity;
+		CPrecipitation.OnNetworkCreated += ClientEffects.Create;
+		CPrecipitation.OnNetworkRemoved += ClientEffects.Remove;
+		CBaseParticleEntity.OnNetworkCreated += ClientEffects.CreateParticleEntity;
+		CBaseParticleEntity.OnNetworkRemoved += ClientEffects.RemoveParticleEntity;
 		Listen( Stage.FinishUpdate, 41, Tick, "ClientEffects" );
 	}
 

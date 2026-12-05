@@ -211,7 +211,9 @@ public sealed class GmodMap : Component
 		Log.Info( MapLoader.Load( Scene, Map ) );
 		if ( Geometry ) Log.Info( await MapSource.LoadGeometry( Scene, Map ) );
 		if ( !RespawnPlayers ) return;
-		foreach ( var c in Connection.All ) GameManager.Current?.Respawn( c );
+		// the scene's own system (with GameManager.Current after the await no player was respawned, measured)
+		var gm = Scene.GetSystem<GameManager>();
+		foreach ( var c in Connection.All ) Log.Info( $"gmod_map: respawned {c.DisplayName} at {gm?.Respawn( c )?.WorldPosition.ToString() ?? "nowhere"}" );
 	}
 
 	/// <summary>
@@ -227,6 +229,8 @@ public sealed class GmodMap : Component
 		if ( !FileSystem.Mounted.FileExists( $"maps/{map}.ents" ) ) { Log.Warning( $"gmod_map: maps/{map}.ents not found" ); return; }
 		foreach ( var m in scene.GetAllComponents<MapInstance>().ToList() ) m.GameObject.Enabled = false;
 		foreach ( var old in scene.GetAllComponents<GmodMap>().ToList() ) old.GameObject.Destroy();
+		// a player standing on the map ends up parented under it (measured: under sb_caexian.bsp), and Unload would destroy it with the map
+		foreach ( var p in scene.GetAll<Player>().ToList() ) if ( p.GameObject.Parent != scene ) p.GameObject.SetParent( null, true );
 		Log.Info( $"gmod_map: removed {MapLoader.Unload( scene )} objects of the previous GMod map" );
 		var go = new GameObject( true, $"GmodMap {map}" ) { NetworkMode = NetworkMode.Never };
 		var gm = go.Components.Create<GmodMap>( false );

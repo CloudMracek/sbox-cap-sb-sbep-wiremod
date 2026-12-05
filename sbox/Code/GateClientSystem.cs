@@ -13,8 +13,9 @@ namespace Wire.Sbox;
 /// (<see cref="CapVisual.PartsText"/>, synced from <see cref="GateHost.Snapshot"/>), the engine places the root entity of each device, and every
 /// frame the calls ENT:Draw / ENT:Think made are replayed here: Entity:DrawModel as a ModelRenderer of the model and skin of the entity,
 /// render.DrawSprite as a sprite, DynamicLight as a point light, Entity:EmitSound as a sound.
-/// GAPS (S&amp;box has no immediate mode drawing): render.MaterialOverride / Entity:SetMaterial are not applied to the model (the Lua's refraction
-/// materials have no S&amp;box shader); render.DrawBeam is not replayed (no gate Lua draws one); a resized device keeps the unscaled parts.
+/// render.MaterialOverride / Entity:SetMaterial / the model's own material are drawn as Source draws them when the VMT is one of the originals
+/// copied for <see cref="GmodSourceMaterial"/>. GAPS (S&amp;box has no immediate mode drawing): any other material keeps the model's converted vmat;
+/// render.DrawBeam is not replayed (no gate Lua draws one); a resized device keeps the unscaled parts.
 /// </summary>
 public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 {
@@ -132,6 +133,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 	{
 		var shown = new HashSet<Entity>();
 		int sprite = 0;
+		text = 0;
 		glow.Clear();
 		foreach ( var c in client.RenderCalls )
 		{
@@ -139,7 +141,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 			{
 				case "DrawModel":
 					// the root is the entity the engine draws itself (Root above)
-					if ( c.Entity is { } e && !client.IsRoot( e ) && e.GetModel().Length > 0 && shown.Add( e ) ) ShowModel( e, c.Color );
+					if ( c.Entity is { } e && !client.IsRoot( e ) && e.GetModel().Length > 0 && shown.Add( e ) ) ShowModel( e, c.Color, c.Override );
 					break;
 				case "DrawSprite":
 					var sm = SpriteMaterial( c.Material );
@@ -154,6 +156,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 			}
 		}
 		for ( int i = sprite; i < sprites.Count; i++ ) if ( sprites[i].IsValid() ) sprites[i].GameObject.Enabled = false;
+		for ( int i = text; i < texts.Count; i++ ) if ( texts[i].IsValid() ) texts[i].GameObject.Enabled = false;
 		ShowGlow();
 		foreach ( var (e, p) in models.ToArray() )
 			if ( !shown.Contains( e ) || !e.IsValid() ) { if ( p.Go.IsValid() ) p.Go.Destroy(); models.Remove( e ); }
@@ -162,7 +165,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 		Lights();
 	}
 
-	void ShowModel( Entity e, WireColor color )
+	void ShowModel( Entity e, WireColor color, MaterialRef over )
 	{
 		if ( !models.TryGetValue( e, out var p ) || !p.Go.IsValid() )
 		{
@@ -194,10 +197,29 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 		{
 			p.Seq = e.AnimSeq;
 			r.Sequence.Name = e.AnimName.Length > 0 ? e.AnimName : r.Model.GetAnimationName( 0 );
+			r.Sequence.Looping = false; // after the name: the native SetSequence turns looping back on (measured 2026-12-05)
 			if ( r.SceneModel.IsValid() ) r.Sequence.Time = 0;
 		}
 		p.Mr.MaterialGroup = CapVisual.Group( e.GetSkin() );
-		p.Mr.Tint = new Color( (float)(color.R / 255), (float)(color.G / 255), (float)(color.B / 255), 1f );
+		// render.MaterialOverride(mat) of the drawing Lua, else Entity:SetMaterial(name), else the model's own material: as Source draws it when its VMT
+		// is one of the originals (GmodSourceMaterial), the converted vmat of the model otherwise. Source modulates the colour and, outside
+		// RENDERMODE_NORMAL, the alpha of the entity; an alpha below 255 draws the model translucent (the back of the event horizon, alpha 150)
+		var name = over?.Name ?? ( e.GetMaterial() is { Length: > 0 } own ? own : ModelMaterial( p.Mr.Model ) );
+		var modulateAlpha = e.GetRenderMode() != 0 && color.A < 255;
+		var mat = name != null ? GmodSourceMaterial.Get( name, -1, modulateAlpha ) : null;
+		if ( p.Mr.MaterialOverride != mat ) p.Mr.MaterialOverride = mat;
+		p.Mr.Tint = new Color( (float)(color.R / 255), (float)(color.G / 255), (float)(color.B / 255), mat != null && modulateAlpha ? (float)(color.A / 255) : 1f );
+	}
+
+	/// <summary>The material of a single-material model as its GMod name (gmod/materials/&lt;name&gt;.vmat of the converted model), null for several.</summary>
+	static string ModelMaterial( Model m )
+	{
+		var mats = m?.Materials.ToArray();
+		if ( mats == null || mats.Length != 1 || mats[0]?.ResourcePath is not { } path ) return null;
+		var i = path.IndexOf( "materials/", StringComparison.OrdinalIgnoreCase );
+		if ( i < 0 ) return null;
+		path = path[(i + 10)..];
+		return path.EndsWith( ".vmat", StringComparison.OrdinalIgnoreCase ) ? path[..^5] : path;
 	}
 
 	/// <summary>
@@ -291,26 +313,39 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 	}
 
 	RenderCall plane;
+	readonly List<TextRenderer> texts = new();
+	int text;
 
 	/// <summary>
-	/// draw.SimpleText inside cam.Start3D2D(pos, ang, scale) (the DHD glyphs of dhd_base/cl_init.lua ENT:Draw): the text is drawn at its point of the plane
-	/// (x along ang:Forward, y along -ang:Right, both times scale), the font size times scale high.
-	/// GAP: S&amp;box has no 3D2D context; the text is a screen label at the projected point, facing the camera instead of lying on the plane, and
-	/// the additive flag of the font is not applied.
+	/// draw.SimpleText(text, font, x, y, color, xalign, yalign) inside cam.Start3D2D(pos, ang, scale) (the DHD glyphs of dhd_base/cl_init.lua ENT:Draw):
+	/// the text lies on the plane through pos, x along ang:Forward, y (down) along ang:Right, readable from the side ang:Up points to, one font pixel
+	/// = scale units. A TextRenderer draws its text in the local Y-Z plane, readable from -X, width along -Y and down along -Z, so its rotation is
+	/// LookAt(-ang:Up, -ang:Right). The font's additive flag is BlendMode.Lighten (src*alpha + dest).
+	/// GAP: the font face is the font's "font" name handed to the S&amp;box text renderer (Calibri for DHD_font); weight and antialias are not applied.
 	/// </summary>
 	void Text3D2D( RenderCall plane, RenderCall c )
 	{
-		if ( Scene.Camera is not { } cam ) return;
 		var rot = SboxConvert.Rot( new Ang( plane.B.X, plane.B.Y, plane.B.Z ) );
 		var scale = (float)plane.W;
-		var p = SboxConvert.ToS( plane.A ) + rot.Forward * (float)c.A.X * scale - rot.Right * (float)c.A.Y * scale;
-		var size = (float)( surface.FontNumber( surface.Fonts.TryGetValue( c.Font ?? "", out var f ) ? f : null, "size" ) ?? 16 );
-		var sp = cam.PointToScreenPixels( p, out var behind );
-		var depth = Vector3.Dot( p - cam.WorldPosition, cam.WorldRotation.Forward );
-		if ( behind || depth <= 0 ) return;
-		float focal = Screen.Width / (2 * MathF.Tan( cam.FieldOfView * MathF.PI / 360f ));
-		var col = new Color( (float)( c.Color.R / 255 ), (float)( c.Color.G / 255 ), (float)( c.Color.B / 255 ), (float)( c.Color.A / 255 ) );
-		DhdGlyphHud.Add( (sp, size * scale * focal / depth), c.Text ?? "", col, false );
+		var p = SboxConvert.ToS( plane.A ) + rot.Forward * (float)c.A.X * scale + rot.Right * (float)c.A.Y * scale;
+		var f = surface.Fonts.TryGetValue( c.Font ?? "", out var ff ) ? ff : null;
+		if ( text >= texts.Count ) texts.Add( null );
+		var tr = texts[text];
+		if ( !tr.IsValid() ) { tr = NewGo( "gate text" ).AddComponent<TextRenderer>(); texts[text] = tr; }
+		text++;
+		tr.GameObject.Enabled = true;
+		tr.GameObject.WorldPosition = p;
+		tr.GameObject.WorldRotation = Rotation.LookAt( -rot.Up, -rot.Right );
+		tr.Billboard = TextRenderer.BillboardMode.None;
+		tr.Scale = scale;
+		if ( f != null && f.TryGetValue( "font", out var face ) && face is string s ) tr.FontFamily = s;
+		tr.FontSize = (float)( surface.FontNumber( f, "size" ) ?? 16 );
+		tr.BlendMode = surface.FontFlag( f, "additive" ) ? BlendMode.Lighten : BlendMode.Normal; // Lighten is SrcAlpha + One (sbox/blend_mode.slangh)
+		// TEXT_ALIGN_LEFT 0, CENTER 1, RIGHT 2, TOP 3, BOTTOM 4
+		tr.HorizontalAlignment = c.W == 1 ? TextRenderer.HAlignment.Center : c.W == 2 ? TextRenderer.HAlignment.Right : TextRenderer.HAlignment.Left;
+		tr.VerticalAlignment = c.H == 1 ? TextRenderer.VAlignment.Center : c.H == 4 ? TextRenderer.VAlignment.Bottom : TextRenderer.VAlignment.Top;
+		tr.Color = new Color( (float)( c.Color.R / 255 ), (float)( c.Color.G / 255 ), (float)( c.Color.B / 255 ), (float)( c.Color.A / 255 ) );
+		tr.Text = c.Text ?? "";
 	}
 
 	/// <summary>DynamicLight(index): a point light per index that lives to its DieTime and shrinks by Decay per second.</summary>

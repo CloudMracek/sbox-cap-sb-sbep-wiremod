@@ -77,9 +77,27 @@ public sealed class WireSystem : GameObjectSystem<WireSystem>, Global.ISpawnEven
 		PollPlayers();
 		PollWeapons();
 		foreach ( var dead in game.Reap() ) { World.Hooks.EntityRemoved( dead ); EntityLib.EntityRemoved( World, dead ); }
-		World.TickInterval = Time.Delta;
-		World.Tick();
+		// A GMod server runs every tick of interval engine.TickInterval() and catches up the ones a slow frame delayed, so CurTime keeps
+		// pace with real time. S&box drops fixed updates when a frame is slow: one World.Tick per fixed update ran the server clock at 0.81x
+		// of Time.Now (measured in a play session: 3.18 s over 3.94 s, 1710 s behind after the session), which stretched every server timer
+		// (dial sequence, Close's 2.7 s, the event horizon's 4 s removal) against the client effects on Time.Now. The ticks a dropped fixed
+		// update owed run here, at the fixed interval.
+		var step = Time.Delta;
+		var now = Time.Now;
+		owed += lastNow < 0 ? step : System.Math.Max( step, now - lastNow );
+		lastNow = now;
+		owed = System.Math.Min( owed, MaxOwed );
+		for ( int n = 0; owed >= step * 0.999 && n < MaxTicksPerUpdate; n++ )
+		{
+			World.TickInterval = step;
+			World.Tick();
+			owed -= step;
+		}
 	}
+
+	double lastNow = -1, owed;
+	const double MaxOwed = 1.0; // a frame stalled for longer than this loses the rest, like a server that cannot keep up
+	const int MaxTicksPerUpdate = 10;
 
 	// ---- polled holds ----
 

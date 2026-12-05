@@ -40,7 +40,8 @@ public static class CapSound
 			}
 		}
 		catch ( System.Exception e ) { Log.Warning( $"CAP sound {source}: {e.Message}" ); }
-		cache[source] = file;
+		// only hits are kept: a file copied in while the game runs (tools/assets/cap-sounds.sh) is found on its next play
+		if ( file is not null ) cache[source] = file;
 		return file;
 	}
 

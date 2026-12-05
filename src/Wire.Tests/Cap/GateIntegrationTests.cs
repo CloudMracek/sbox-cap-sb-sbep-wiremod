@@ -81,6 +81,28 @@ public class GateIntegrationTests
 		Assert.NotNull( r.Host.DhdOf( r.Dhd ) );
 	}
 
+	/// <summary>
+	/// The sounds of a DHD dial reach the gate device on the fx bus as "snd:" (CapFx plays them): chevrons, the lock, the open of the
+	/// event horizon (stargate_sg1 Sounds.Open = stargate/sg1/open.mp3, emitted by the child event_horizon) and the close.
+	/// </summary>
+	[Fact]
+	public void DialSoundsReachTheGateDevice()
+	{
+		var r = new DeviceRig();
+		var heard = new System.Collections.Generic.List<(object Src, string Name)>();
+		Wire.Cap.CapFxBus.For( r.W ).Raised += fx => { if ( fx.Name.StartsWith( "snd:" ) ) heard.Add( (fx.Source, fx.Name.Substring( 4 )) ); };
+		Assert.True( r.Host.DialFromPanel( r.Dhd, r.Ply, "GHIJKL#", true ) );
+		r.Run( 40 );
+		Assert.True( r.A.OpenFlag );
+		Assert.Contains( heard, h => h.Src == r.A && h.Name == "stargate/sg1/open.mp3" );
+		Assert.Contains( heard, h => h.Src == r.B && h.Name == "stargate/sg1/open.mp3" );
+		Assert.Contains( heard, h => h.Src == r.A && h.Name == "stargate/chevron_dhd.mp3" );
+		Assert.Contains( heard, h => h.Src == r.A && h.Name == "stargate/chevron_lock.mp3" );
+		Assert.True( r.Host.AbortFromDhd( r.Dhd, r.Ply ) );
+		r.Run( 15 );
+		Assert.Contains( heard, h => h.Src == r.A && h.Name == "stargate/gate_close.mp3" );
+	}
+
 	[Fact]
 	public void DhdDialsOpensTeleportsAndCloses()
 	{

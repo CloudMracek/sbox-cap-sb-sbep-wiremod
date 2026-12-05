@@ -169,10 +169,12 @@
 
         if ( !WireMenu.IsOptions( e ) )
         {
+            // CC_GMOD_Tool: RunConsoleCommand( "gmod_toolmode", targetMode ), then SelectWeapon( "gmod_tool" ) on the Wire stool mode
+            Push();
+            GmodTool.Local.CC_GMOD_Tool( e.Short );
             var player = Player.FindLocalPlayer();
             var inventory = player?.GetComponent<PlayerInventory>();
             if ( inventory.IsValid() ) inventory.SetToolMode( "wiremod_stool" );
-            Push();
         }
         Bump();
     }
@@ -208,22 +210,21 @@
         Bump();
     }
 
-    /// <summary>Gives the toolgun's Wire stool mode the tool and its settings (the host gets them with every click).</summary>
+    /// <summary>
+    /// The tool's client convars (mode_property): the settings lines of the selected tool. The stool mode reads them with gmod_toolmode
+    /// every frame (WireStoolTool.OnControl); a panel only writes the convars of the tool that is selected, it never selects one by itself.
+    /// </summary>
     void Push()
     {
         if ( Selected is null || WireMenu.IsOptions( Selected ) ) return;
-        if ( Player.FindLocalPlayer()?.GetWeapon<Toolgun>()?.GetCurrentMode() is not WireStoolTool mode ) return;
-        if ( Selected.Short == "gates" && Player.FindLocalPlayer()?.GetWeapon<Toolgun>()?.GetCurrentMode() is WireGateTool gateTool && Get( "action" ) is { Length: > 0 } action && gateTool.Gate != action )
-            gateTool.Gate = action;
-        var settings = WireMenu.SettingsString( Selected, values );
-        if ( mode.Stool != Selected.Short ) mode.Stool = Selected.Short;
-        if ( mode.Settings != settings ) mode.Settings = settings;
+        GmodTool.Local.SetSettings( Selected.Short, WireMenu.SettingsString( Selected, values ) );
     }
 
     public override void Tick()
     {
         base.Tick();
-        if ( IsVisible ) Push();
+        // The open panel keeps the convars of the selected tool current (presets, the gate list); only while that tool is gmod_toolmode.
+        if ( IsVisible && Selected is not null && GmodTool.Local.ToolMode == Selected.Short ) Push();
     }
 
     // ---- presets (the ControlPresets of the Lua panel: Default, and the player's saved ones) ------------------------

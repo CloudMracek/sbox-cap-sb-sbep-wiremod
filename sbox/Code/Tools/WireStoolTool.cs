@@ -59,6 +59,13 @@ public sealed class WireStoolTool : ToolMode, IWireTool
 
 	public override void OnControl()
 	{
+		// SWEP:Think: self.Mode = owner:GetInfo( "gmod_toolmode" ), every frame. The Q menu only writes the convar (CC_GMOD_Tool), so the
+		// stool follows the last click whatever this component holds (the cookie ToolMode.OnEnabled loads, the instance from before a hotload).
+		var stool = Stool;
+		var settings = Settings;
+		GmodTool.Local.Think( ref stool, ref settings );
+		if ( Stool != stool ) Stool = stool;
+		if ( Settings != settings ) Settings = settings;
 		if ( lastStool != Stool ) { adv?.OnDisabled(); lastStool = Stool; }
 		if ( IsAdv ) IsValidState = Adv.Update( DebugOverlay );
 		else if ( IsDebugger ) IsValidState = Dbg.Update();

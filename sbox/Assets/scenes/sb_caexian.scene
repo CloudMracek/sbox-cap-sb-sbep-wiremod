@@ -1,0 +1,71 @@
+{
+  "__guid": "2e6daf5f-bae9-4404-858f-9a818b649022",
+  "GameObjects": [
+    {
+      "__guid": "76f0205b-a454-4003-af8c-d15b9ab0c57b",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "GmodMap",
+      "Position": "0,0,0",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Wire.Sbox.GmodMap",
+          "__guid": "5633e5d2-45db-40ed-99b2-0eed8e0e5aa0",
+          "__enabled": true,
+          "Flags": 0,
+          "Map": "sb_caexian",
+          "Geometry": true,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null
+        }
+      ],
+      "Children": []
+    }
+  ],
+  "SceneProperties": {
+    "NetworkInterpolation": true,
+    "PhysicsMode": "Physics3D",
+    "TimeScale": 1,
+    "WantsSystemScene": true,
+    "Metadata": {},
+    "NavMesh": {
+      "Enabled": true,
+      "IncludeStaticBodies": true,
+      "IncludeKeyframedBodies": true,
+      "EditorAutoUpdate": true,
+      "AgentHeight": 64,
+      "AgentRadius": 16,
+      "AgentStepSize": 18,
+      "AgentMaxSlope": 40,
+      "ExcludedBodies": "",
+      "IncludedBodies": "",
+      "DeferGeneration": false,
+      "CustomBounds": false
+    },
+    "GameObjectSystems": {
+      "Sandbox.SelectionSetsSystem": {
+        "Data": {
+          "SelectionSets": []
+        }
+      }
+    }
+  },
+  "ResourceVersion": 3,
+  "Title": "sb_caexian",
+  "Description": "GMod map sb_caexian: entities from maps/sb_caexian.ents, geometry from mount://gmod/maps/sb_caexian.bsp.scene (GmodMap)",
+  "__references": [],
+  "__version": 3
+}

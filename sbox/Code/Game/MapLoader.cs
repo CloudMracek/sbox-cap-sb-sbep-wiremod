@@ -74,6 +74,12 @@ public static class MapLoader
 			go.AddComponent<MapEntity>().Data = e;
 			objects[i] = go;
 			ents++;
+			// GM:PlayerSelectSpawn (base/gamemode/player.lua) picks among ents.FindByClass( "info_player_start" ), "info_player_deathmatch"...,
+			// and returns one with spawnflag 1 (master) first. The player here is the Sandbox gamemode's, which spawns at SpawnPoint components
+			// (GameManager.FindSpawnLocation), so these get one; master = higher Priority. GAP: base/gamemode/player.lua is not in sources/, only the
+			// two classes above are bridged, and IsSpawnpointSuitable is Sandbox's SpawnPlacement clearance check.
+			if ( e.ClassName is "info_player_start" or "info_player_deathmatch" )
+				go.AddComponent<SpawnPoint>().Priority = (MapEntities.Atoi( e.Get( "spawnflags" ) ) & 1) != 0 ? 1 : 0;
 			if ( e.ClassName is "prop_dynamic" or "prop_dynamic_override" or "prop_physics" or "prop_physics_override" or "prop_physics_multiplayer" )
 			{
 				props++;
@@ -196,10 +202,36 @@ public sealed class GmodMap : Component
 	/// <summary>Whether to load the BSP's world, brush models and lights from the gmod mount (<see cref="MapSource.LoadGeometry"/>).</summary>
 	[Property] public bool Geometry { get; set; } = true;
 
+	/// <summary>Whether to respawn every connected player once the map stands (changelevel: players spawn into the new map).</summary>
+	[Property] public bool RespawnPlayers { get; set; }
+
 	protected override async void OnStart()
 	{
 		if ( !Networking.IsHost ) return;
 		Log.Info( MapLoader.Load( Scene, Map ) );
 		if ( Geometry ) Log.Info( await MapSource.LoadGeometry( Scene, Map ) );
+		if ( !RespawnPlayers ) return;
+		foreach ( var c in Connection.All ) GameManager.Current?.Respawn( c );
+	}
+
+	/// <summary>
+	/// changelevel for a GMod map inside the running game: Play always starts facepunch.sandbox's scenes/sandbox.scene with its DefaultMap and
+	/// ignores the addon's scene, so this switches the running scene over. Disables the s&amp;box map (MapInstance), removes a GMod map loaded
+	/// before, loads &lt;map&gt; with its geometry and respawns the players at its spawn points.
+	/// </summary>
+	[ConCmd( "gmod_map", ConVarFlags.Server )]
+	public static void ChangeLevel( string map )
+	{
+		var scene = Game.ActiveScene;
+		if ( scene == null || !Networking.IsHost ) return;
+		if ( !FileSystem.Mounted.FileExists( $"maps/{map}.ents" ) ) { Log.Warning( $"gmod_map: maps/{map}.ents not found" ); return; }
+		foreach ( var m in scene.GetAllComponents<MapInstance>().ToList() ) m.GameObject.Enabled = false;
+		foreach ( var old in scene.GetAllComponents<GmodMap>().ToList() ) old.GameObject.Destroy();
+		Log.Info( $"gmod_map: removed {MapLoader.Unload( scene )} objects of the previous GMod map" );
+		var go = new GameObject( true, $"GmodMap {map}" ) { NetworkMode = NetworkMode.Never };
+		var gm = go.Components.Create<GmodMap>( false );
+		gm.Map = map;
+		gm.RespawnPlayers = true;
+		gm.Enabled = true;
 	}
 }

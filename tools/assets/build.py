@@ -179,6 +179,9 @@ PHYS_HULL_RENDER = '''					{
 						faceMergeAngle = 5.0
 						maxHullVertices = 128
 					},'''
+# One hull per convex solid of the .phy (the "o piece_<i>" objects of the .phys.obj), as vphysics builds it. A single PhysicsHullFile in
+# MultiHull mode wraps every object of the OBJ in one hull (measured on madman07/stargate/base: 36 pieces -> 1 hull that closed the ring),
+# so each piece gets its own entry filtered to its object (36 pieces -> 36 hulls, the ring stays open).
 PHYS_FILE = '''					{
 						_class = "PhysicsHullFile"
 						parent_bone = ""
@@ -194,12 +197,12 @@ PHYS_FILE = '''					{
 						import_scale = 1.0
 						faceMergeAngle = 10.0
 						maxHullVertices = 0
-						import_mode = "MultiHull"
+						import_mode = "SingleHull"
 						optimization_algorithm = "QEM"
 						import_filter = 
 						{
-							exclude_by_default = false
-							exception_list = [  ]
+							exclude_by_default = true
+							exception_list = [ "piece_%d" ]
 						}
 					},'''
 
@@ -317,7 +320,7 @@ def convert_model(roots, out, root_dir, mdl, force):
             pieces, surf = srcphy.read_phy(phy)
             if pieces:
                 srcphy.write_obj(os.path.join(out, PFX, base + ".phys.obj"), pieces)  # solid 0 in the entity frame, as PhysModelCreate
-                phys = PHYS_FILE % (surf, ref(base + ".phys.obj"))
+                phys = "\n".join(PHYS_FILE % (surf, ref(base + ".phys.obj"), i) for i in range(len(pieces)))
         except Exception as e:
             pieces = None
     open(vmdl, "w").write(VMDL % dict(remaps="\n".join(remaps), groups="\n".join(gtxt), fallback=ref(FALLBACK), obj=mesh, physics=phys, anims=anims))

@@ -13,9 +13,8 @@ namespace Wire.Sbox;
 /// (<see cref="CapVisual.PartsText"/>, synced from <see cref="GateHost.Snapshot"/>), the engine places the root entity of each device, and every
 /// frame the calls ENT:Draw / ENT:Think made are replayed here: Entity:DrawModel as a ModelRenderer of the model and skin of the entity,
 /// render.DrawSprite as a sprite, DynamicLight as a point light, Entity:EmitSound as a sound.
-/// render.MaterialOverride / Entity:SetMaterial / the model's own material are drawn as Source draws them when the VMT is one of the originals
-/// copied for <see cref="GmodSourceMaterial"/>. GAPS (S&amp;box has no immediate mode drawing): any other material keeps the model's converted vmat;
-/// render.DrawBeam is not replayed (no gate Lua draws one); a resized device keeps the unscaled parts.
+/// GAPS (S&amp;box has no immediate mode drawing): render.MaterialOverride / Entity:SetMaterial are not applied to the model (the Lua's refraction
+/// materials have no S&amp;box shader); render.DrawBeam is not replayed (no gate Lua draws one); a resized device keeps the unscaled parts.
 /// </summary>
 public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 {
@@ -141,7 +140,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 			{
 				case "DrawModel":
 					// the root is the entity the engine draws itself (Root above)
-					if ( c.Entity is { } e && !client.IsRoot( e ) && e.GetModel().Length > 0 && shown.Add( e ) ) ShowModel( e, c.Color, c.Override );
+					if ( c.Entity is { } e && !client.IsRoot( e ) && e.GetModel().Length > 0 && shown.Add( e ) ) ShowModel( e, c.Color );
 					break;
 				case "DrawSprite":
 					var sm = SpriteMaterial( c.Material );
@@ -165,7 +164,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 		Lights();
 	}
 
-	void ShowModel( Entity e, WireColor color, MaterialRef over )
+	void ShowModel( Entity e, WireColor color )
 	{
 		if ( !models.TryGetValue( e, out var p ) || !p.Go.IsValid() )
 		{
@@ -201,25 +200,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 			if ( r.SceneModel.IsValid() ) r.Sequence.Time = 0;
 		}
 		p.Mr.MaterialGroup = CapVisual.Group( e.GetSkin() );
-		// render.MaterialOverride(mat) of the drawing Lua, else Entity:SetMaterial(name), else the model's own material: as Source draws it when its VMT
-		// is one of the originals (GmodSourceMaterial), the converted vmat of the model otherwise. Source modulates the colour and, outside
-		// RENDERMODE_NORMAL, the alpha of the entity; an alpha below 255 draws the model translucent (the back of the event horizon, alpha 150)
-		var name = over?.Name ?? ( e.GetMaterial() is { Length: > 0 } own ? own : ModelMaterial( p.Mr.Model ) );
-		var modulateAlpha = e.GetRenderMode() != 0 && color.A < 255;
-		var mat = name != null ? GmodSourceMaterial.Get( name, -1, modulateAlpha ) : null;
-		if ( p.Mr.MaterialOverride != mat ) p.Mr.MaterialOverride = mat;
-		p.Mr.Tint = new Color( (float)(color.R / 255), (float)(color.G / 255), (float)(color.B / 255), mat != null && modulateAlpha ? (float)(color.A / 255) : 1f );
-	}
-
-	/// <summary>The material of a single-material model as its GMod name (gmod/materials/&lt;name&gt;.vmat of the converted model), null for several.</summary>
-	static string ModelMaterial( Model m )
-	{
-		var mats = m?.Materials.ToArray();
-		if ( mats == null || mats.Length != 1 || mats[0]?.ResourcePath is not { } path ) return null;
-		var i = path.IndexOf( "materials/", StringComparison.OrdinalIgnoreCase );
-		if ( i < 0 ) return null;
-		path = path[(i + 10)..];
-		return path.EndsWith( ".vmat", StringComparison.OrdinalIgnoreCase ) ? path[..^5] : path;
+		p.Mr.Tint = new Color( (float)(color.R / 255), (float)(color.G / 255), (float)(color.B / 255), 1f );
 	}
 
 	/// <summary>

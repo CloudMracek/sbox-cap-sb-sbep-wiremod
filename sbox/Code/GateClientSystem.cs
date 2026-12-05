@@ -106,7 +106,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 
 	sealed class ModelPart
 	{
-		public GameObject Go; public ModelRenderer Mr; public string Model = ""; public int Seq = -1;
+		public GameObject Go; public ModelRenderer Mr; public string Model = ""; public Sandbox.Model Mdl; public int Seq = -1;
 	}
 	sealed class LightPart { public GameObject Go; public PointLight Light; public float Born, DieAt, Size, Decay; }
 
@@ -177,13 +177,21 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 			p.Model = model;
 			var path = Wire.Menu.AssetManifest.Resolve( model );
 			var m = path != null ? Model.Load( path ) : null;
-			m = m != null && !m.IsError ? m : null;
-			// a model with sequences (tools/assets/build.py SKINNED: skeleton + every sequence) is drawn skinned so Fire("SetAnimation") can play them
-			var skinned = m != null && m.AnimationCount > 0;
-			if ( p.Mr.IsValid() && ( p.Mr is SkinnedModelRenderer ) != skinned ) { p.Mr.Destroy(); p.Mr = null; }
-			if ( !p.Mr.IsValid() ) p.Mr = skinned ? p.Go.AddComponent<SkinnedModelRenderer>() : p.Go.AddComponent<ModelRenderer>();
+			p.Mdl = m != null && !m.IsError ? m : null;
+			if ( p.Mr.IsValid() ) p.Mr.Model = p.Mdl;
+			p.Seq = -1;
+		}
+		// a model with sequences (tools/assets/build.py SKINNED: skeleton + every sequence) is drawn skinned so Fire("SetAnimation") can play them.
+		// Decided on the model as it is now, not once per path: a resource recompiled with its skeleton in a running session is hot-reloaded under
+		// the same path, and a plain ModelRenderer draws a skinned model in its bind pose (chevron.mdl Bone01 -90 deg about z, measured 2026-12-05)
+		p.Mdl ??= p.Mr.IsValid() ? p.Mr.Model : null; // a part made before ModelPart.Mdl existed (code hotload) holds its model on the renderer only
+		var skinned = p.Mdl != null && p.Mdl.AnimationCount > 0;
+		if ( p.Mr.IsValid() && ( p.Mr is SkinnedModelRenderer ) != skinned ) { p.Mr.Destroy(); p.Mr = null; }
+		if ( !p.Mr.IsValid() )
+		{
+			p.Mr = skinned ? p.Go.AddComponent<SkinnedModelRenderer>() : p.Go.AddComponent<ModelRenderer>();
 			if ( p.Mr is SkinnedModelRenderer sk ) { sk.UseAnimGraph = false; sk.Sequence.Looping = false; }
-			p.Mr.Model = m;
+			p.Mr.Model = p.Mdl;
 			p.Seq = -1;
 		}
 		if ( p.Mr.Model == null ) { p.Go.Enabled = false; return; }

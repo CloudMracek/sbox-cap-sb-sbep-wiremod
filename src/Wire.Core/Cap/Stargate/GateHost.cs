@@ -474,6 +474,12 @@ public sealed class GateHost
 	/// NPCs and entities with a physics object are touched.
 	/// GAP: the engine layer answers no shape of an engine entity, so what touches is its box (OBBMins / OBBMaxs, turned with the entity; a player's box
 	/// does not turn) and not its own convex pieces. A model without a .phy in <see cref="ModelHulls"/> keeps the previous probe.
+	/// The box is swept from where the entity was at the previous probe of this horizon to where it is now, as Source's
+	/// PhysicsTouchTriggers(&amp;prevAbsOrigin) sweeps a moving physics object or pushed entity through the triggers (engine->SolidMoved). The
+	/// .phy disc is 0.65 thick: a box tested only where it stands at each tick skips it once a tick moves it further than its own width,
+	/// which in S&amp;box (50 ticks a second, a player body box 16 wide) is 800 u/s, while GMod's 32 wide hull at 66 ticks keeps touching up to
+	/// about 2100 u/s, faster than anyone runs or noclips. A step longer than <see cref="MaxSweep"/> is a teleport (SetPos), not a movement,
+	/// and is tested where the entity stands.
 	/// </summary>
 	IEnumerable<Entity> TouchProbe( Entity self, Func<Entity, IEnumerable<Entity>>? previous )
 	{
@@ -486,6 +492,8 @@ public sealed class GateHost
 		var center = self.GetPos();
 		var radius = 0.0;
 		foreach ( var piece in pieces ) radius = Math.Max( radius, piece.Radius );
+		if ( !lastProbePos.TryGetValue( self, out var last ) ) lastProbePos.AddOrUpdate( self, last = new Dictionary<Entity, Vec3>() );
+		var seen = new Dictionary<Entity, Vec3>();
 		foreach ( var e in ents.FindInSphere( center, radius + 512 ) )
 		{
 			if ( e == self || !e.IsValid() || gw.IsNoCollide( self, e ) ) continue;
@@ -500,12 +508,35 @@ public sealed class GateHost
 				var local = new Vec3( ( i & 1 ) == 0 ? mins.X : maxs.X, ( i & 2 ) == 0 ? mins.Y : maxs.Y, ( i & 4 ) == 0 ? mins.Z : maxs.Z );
 				corners[i] = self.WorldToLocal( SourceMath.LocalToWorld( local, Ang.Zero, e.GetPos(), ang ).Pos );
 			}
-			var axes = new[] { corners[1] - corners[0], corners[2] - corners[0], corners[4] - corners[0] };
+			var axes = new List<Vec3> { corners[1] - corners[0], corners[2] - corners[0], corners[4] - corners[0] };
 			for ( int i = 0; i < 3; i++ ) { var l = axes[i].Length; if ( l > 0 ) axes[i] /= l; }
+			// the swept box: the hull of the box where it was and where it is; its faces are the box faces and the box edges times the motion
+			var pos = e.GetPos();
+			seen[e] = pos;
+			var hull = corners;
+			if ( last.TryGetValue( e, out var was ) )
+			{
+				var move = self.WorldToLocal( was ) - self.WorldToLocal( pos );
+				var len = move.Length;
+				if ( len > 1e-6 && len <= MaxSweep )
+				{
+					hull = new Vec3[16];
+					for ( int i = 0; i < 8; i++ ) { hull[i] = corners[i]; hull[i + 8] = corners[i] + move; }
+					var dir = move / len;
+					for ( int i = 0; i < 3; i++ ) { var c = axes[i].Cross( dir ); var l = c.Length; if ( l > 1e-6 ) axes.Add( c / l ); }
+					axes.Add( dir );
+				}
+			}
 			foreach ( var piece in pieces )
-				if ( piece.Intersects( corners, axes ) ) { yield return e; break; }
+				if ( piece.Intersects( hull, axes ) ) { yield return e; break; }
 		}
+		lastProbePos.AddOrUpdate( self, seen );
 	}
+
+	/// <summary>Where each entity near a horizon stood at that horizon's previous touch probe.</summary>
+	readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity, Dictionary<Entity, Vec3>> lastProbePos = new();
+	/// <summary>The longest step between two probes that is swept (12800 u/s at 50 ticks); a longer one is a SetPos.</summary>
+	const double MaxSweep = 256;
 
 	// ---- what the translated code raises ----
 

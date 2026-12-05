@@ -320,3 +320,92 @@ def write_smd(path, vvd, groups):
                 L.append("0 %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f" % (p + n + (uv[0], 1 - uv[1])))
     L.append("end")
     open(path, "w").write("\n".join(L) + "\n")
+
+
+# ---- skeleton and sequences: models whose Lua plays a sequence (Fire("SetAnimation", name), ResetSequence) ----
+# The static path above bakes the idle pose into an OBJ; an animated model is written by srcdmx.py as a skinned reference DMX (all bones, VVD
+# bone weights, the bind pose) plus one DMX per local animation, every frame decoded the way bone_setup.cpp CalcBoneQuaternion/CalcBonePosition
+# does (RAWROT/RAWROT2/RAWPOS constants, ANIMROT/ANIMPOS run-length values times rotscale/posscale added to the bone's own rot/pos).
+
+def read_bones(mdlpath):
+    """-> [(name, parent, pos, quat, rot, posscale, rotscale)] of mstudiobone_t (v44-49, 216 bytes)"""
+    b = open(mdlpath, "rb").read()
+    nb, bi = struct.unpack_from("<ii", b, 156)
+    out = []
+    for i in range(nb):
+        o = bi + i * 216
+        out.append((_cstr(b, o + struct.unpack_from("<i", b, o)[0]), struct.unpack_from("<i", b, o + 4)[0],
+                    struct.unpack_from("<3f", b, o + 32), struct.unpack_from("<4f", b, o + 44), struct.unpack_from("<3f", b, o + 60),
+                    struct.unpack_from("<3f", b, o + 72), struct.unpack_from("<3f", b, o + 84)))
+    return out
+
+def _animvalue(b, off, k):
+    """ExtractAnimValue: the k-th value of a run-length mstudioanimvalue_t list"""
+    while True:
+        valid, total = b[off], b[off + 1]
+        if total == 0: return 0
+        if total <= k:
+            k -= total; off += (valid + 1) * 2; continue
+        return struct.unpack_from("<h", b, off + ((k + 1) if valid > k else valid) * 2)[0]
+
+def read_sequences(mdlpath):
+    """-> [(label, anim index, fadein, fadeout, looping)] of mstudioseqdesc_t (first blend only)"""
+    b = open(mdlpath, "rb").read()
+    ns, si = struct.unpack_from("<ii", b, 188)
+    out = []
+    for i in range(ns):
+        o = si + i * 212
+        fl, = struct.unpack_from("<i", b, o + 12)
+        nbl, aii = struct.unpack_from("<ii", b, o + 56)
+        fi, fo = struct.unpack_from("<2f", b, o + 104)
+        out.append((_cstr(b, o + struct.unpack_from("<i", b, o + 4)[0]), struct.unpack_from("<h", b, o + aii)[0], fi, fo, bool(fl & 1)))
+    return out
+
+def read_anims(mdlpath):
+    """-> [(name, fps, frames)] of the local animations; frames[f][bone] = (pos, quat) local to the parent. None when one is not readable here
+    (external .ani block, delta, frame animation)."""
+    b = open(mdlpath, "rb").read()
+    bones = read_bones(mdlpath)
+    nb = len(bones)
+    na, ai = struct.unpack_from("<ii", b, 180)
+    out = []
+    for a in range(na):
+        ad = ai + a * 100
+        name = _cstr(b, ad + struct.unpack_from("<i", b, ad + 4)[0])
+        fps, aflags, nfr = struct.unpack_from("<fii", b, ad + 8)
+        animblock, animindex = struct.unpack_from("<ii", b, ad + 52)
+        secidx, secframes = struct.unpack_from("<ii", b, ad + 80)
+        if aflags & 0x0054: return None  # STUDIO_DELTA / STUDIO_FRAMEANIM / STUDIO_LOOPING handled? delta+frameanim are not poses
+        frames = []
+        for f in range(nfr):
+            blk, idx, k = animblock, animindex, f
+            if secframes:
+                s = f // secframes
+                blk, idx = struct.unpack_from("<ii", b, ad + secidx + s * 8)
+                k = f - s * secframes
+            if blk != 0: return None
+            pose = [(bn[2], bn[3]) for bn in bones]
+            if not (aflags & 0x0020) and idx:  # STUDIO_ALLZEROS: bind pose
+                p = ad + idx
+                while True:
+                    bone, fl, nxt = struct.unpack_from("<BBH", b, p)
+                    if bone == 255 or bone >= nb: break
+                    bn = bones[bone]
+                    d = p + 4
+                    rot, pos = bn[3], bn[2]
+                    if fl & 0x20: rot = _q64(struct.unpack_from("<Q", b, d)[0]); d += 8
+                    if fl & 0x02: rot = _q48(struct.unpack_from("<3H", b, d)); d += 6
+                    if fl & 0x08:
+                        vp = struct.unpack_from("<3h", b, d)
+                        rot = _euler_q([bn[4][c] + (_animvalue(b, d + vp[c], k) if vp[c] > 0 else 0) * bn[6][c] for c in range(3)])
+                        d += 6
+                    if fl & 0x01: pos = struct.unpack_from("<3e", b, d); d += 6
+                    if fl & 0x04:
+                        vp = struct.unpack_from("<3h", b, d)
+                        pos = tuple(bn[2][c] + (_animvalue(b, d + vp[c], k) if vp[c] > 0 else 0) * bn[5][c] for c in range(3))
+                    pose[bone] = (tuple(pos), tuple(rot))
+                    if nxt == 0: break
+                    p += nxt
+            frames.append(pose)
+        out.append((name, fps, frames))
+    return out

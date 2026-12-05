@@ -10,7 +10,7 @@ Writes DIR/../asset-manifest.json (original .mdl path -> .vmdl path, status) and
 the output dir is gitignored. Run tools/assets/gen-manifest.py afterwards to produce the C# manifest."""
 import os, sys, re, json, argparse, hashlib, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import srcmodel, srcmat, srcphy
+import srcmodel, srcmat, srcphy, srcdmx
 
 PFX = "gmod"
 
@@ -163,7 +163,7 @@ VMDL = '''<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} f
 						}
 					},
 				]
-			},
+			},%(anims)s
 		]
 		model_archetype = ""
 		primary_associated_entity = ""
@@ -201,6 +201,43 @@ PHYS_FILE = '''					{
 							exclude_by_default = false
 							exception_list = [  ]
 						}
+					},'''
+
+# Models whose Lua plays sequences (Fire("SetAnimation", name)): converted with their skeleton and every sequence (DMX, srcdmx.py) instead of the baked idle OBJ.
+# madman07/stargate/chevron: stargate_sg1/atlantis/infinity/movie Chevron7Animation / movie chevrons (LockUnlock, LockUnlockLong, LockUnlockMovie, Lock, UnLock).
+SKINNED = {"models/madman07/stargate/chevron", "models/madman07/stargate/chevron_movie"}
+
+ANIMLIST = '''
+			{
+				_class = "AnimationList"
+				children = 
+				[
+%s
+				]
+				default_root_bone_name = ""
+			},'''
+ANIMFILE = '''					{
+						_class = "AnimFile"
+						name = "%(name)s"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = %(fi).3f
+						fade_out_time = %(fo).3f
+						looping = %(loop)s
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "%(src)s"
+						start_frame = -1
+						end_frame = -1
+						framerate = %(fps).1f
+						take = 0
+						reverse = false
 					},'''
 
 def convert_model(roots, out, root_dir, mdl, force):
@@ -252,8 +289,26 @@ def convert_model(roots, out, root_dir, mdl, force):
     os.makedirs(os.path.dirname(vmdl), exist_ok=True)
     # obj with material names as written in usemtl
     g2 = {matnames[t]: tr for t, tr in groups.items()}
-    objp = os.path.join(out, PFX, base + ".obj")
-    srcmodel.write_obj(objp, info, vvd, g2)
+    anims = ""
+    if base in SKINNED:
+        # the Lua plays this model's sequences: skinned reference DMX in the bind pose (raw VVD, not the idle-baked one) + one DMX per sequence
+        bones = srcmodel.read_bones(mdl)
+        mname = os.path.basename(base)
+        srcdmx.write_mesh(os.path.join(out, PFX, base + ".dmx"), bones, srcmodel.read_vvd(mdl[:-4] + ".vvd"), g2, mname)
+        frames = srcmodel.read_anims(mdl)
+        if frames is None: raise srcmodel.ModelError("sequences not readable")
+        items = []
+        for label, ai, fi, fo, loop in srcmodel.read_sequences(mdl):
+            name, fps, fr = frames[ai]
+            os.makedirs(os.path.join(out, PFX, base + "_anims"), exist_ok=True)
+            srcdmx.write_anim(os.path.join(out, PFX, base + "_anims", label + ".dmx"), bones, fr, fps, mname)
+            items.append(ANIMFILE % dict(name=label, fi=fi, fo=fo, loop="true" if loop else "false", fps=fps, src=ref(base + "_anims/" + label + ".dmx")))
+        anims = ANIMLIST % "\n".join(items)
+        mesh = ref(base + ".dmx")
+    else:
+        objp = os.path.join(out, PFX, base + ".obj")
+        srcmodel.write_obj(objp, info, vvd, g2)
+        mesh = ref(base + ".obj")
     phys = PHYS_HULL_RENDER % "default"
     phy = mdl[:-4] + ".phy"
     pieces = None
@@ -265,7 +320,7 @@ def convert_model(roots, out, root_dir, mdl, force):
                 phys = PHYS_FILE % (surf, ref(base + ".phys.obj"))
         except Exception as e:
             pieces = None
-    open(vmdl, "w").write(VMDL % dict(remaps="\n".join(remaps), groups="\n".join(gtxt), fallback=ref(FALLBACK), obj=ref(base + ".obj"), physics=phys))
+    open(vmdl, "w").write(VMDL % dict(remaps="\n".join(remaps), groups="\n".join(gtxt), fallback=ref(FALLBACK), obj=mesh, physics=phys, anims=anims))
     return dict(status="ok", sbox=ref(base + ".vmdl"), missing_materials=missing, phys=bool(pieces))
 
 def main():

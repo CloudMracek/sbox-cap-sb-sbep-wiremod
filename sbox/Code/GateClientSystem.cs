@@ -106,7 +106,7 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 
 	sealed class ModelPart
 	{
-		public GameObject Go; public ModelRenderer Mr; public string Model = ""; public int Seq; public float Start = -100;
+		public GameObject Go; public ModelRenderer Mr; public string Model = ""; public int Seq = -1;
 	}
 	sealed class LightPart { public GameObject Go; public PointLight Light; public float Born, DieAt, Size, Decay; }
 
@@ -167,7 +167,6 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 		if ( !models.TryGetValue( e, out var p ) || !p.Go.IsValid() )
 		{
 			p = new ModelPart { Go = NewGo( e.GetClass() ) };
-			p.Mr = p.Go.AddComponent<ModelRenderer>();
 			models[e] = p;
 		}
 		var model = e.GetModel();
@@ -176,23 +175,27 @@ public sealed class GateClientSystem : GameObjectSystem<GateClientSystem>
 			p.Model = model;
 			var path = Wire.Menu.AssetManifest.Resolve( model );
 			var m = path != null ? Model.Load( path ) : null;
-			p.Mr.Model = m != null && !m.IsError ? m : null;
+			m = m != null && !m.IsError ? m : null;
+			// a model with sequences (tools/assets/build.py SKINNED: skeleton + every sequence) is drawn skinned so Fire("SetAnimation") can play them
+			var skinned = m != null && m.AnimationCount > 0;
+			if ( p.Mr.IsValid() && ( p.Mr is SkinnedModelRenderer ) != skinned ) { p.Mr.Destroy(); p.Mr = null; }
+			if ( !p.Mr.IsValid() ) p.Mr = skinned ? p.Go.AddComponent<SkinnedModelRenderer>() : p.Go.AddComponent<ModelRenderer>();
+			if ( p.Mr is SkinnedModelRenderer sk ) { sk.UseAnimGraph = false; sk.Sequence.Looping = false; }
+			p.Mr.Model = m;
+			p.Seq = -1;
 		}
 		if ( p.Mr.Model == null ) { p.Go.Enabled = false; return; }
 		p.Go.Enabled = true;
-		var rot = SboxConvert.Rot( e.GetAngles() );
-		var pos = SboxConvert.ToS( e.GetPos() );
-		// Fire("SetAnimation", name): the bone curve of the chevron lock sequences (chevron.mdl LockUnlock / LockUnlockLong)
-		// GAP: the converted models carry no sequences; only the Z travel of ChevLight04 is known, applied along the chevron's own up
-		if ( p.Seq != e.AnimSeq ) { p.Seq = e.AnimSeq; p.Start = Time.Now; }
-		if ( e.AnimName is "LockUnlock" or "LockUnlockLong" )
+		p.Go.WorldPosition = SboxConvert.ToS( e.GetPos() );
+		p.Go.WorldRotation = SboxConvert.Rot( e.GetAngles() );
+		// Fire("SetAnimation", name) on the prop_dynamic: the model plays that sequence once and holds its last frame (no DefaultAnim keyvalue);
+		// before any, the prop plays sequence 0 (idle)
+		if ( p.Mr is SkinnedModelRenderer r && p.Seq != e.AnimSeq )
 		{
-			var t = Time.Now - p.Start;
-			var len = e.AnimName == "LockUnlock" ? 1.033f : 1.433f;
-			if ( t >= 0 && t < len ) pos -= rot * Vector3.Up * ( CapVisual.Chev7Curve( t, e.AnimName == "LockUnlockLong" ) * 8f );
+			p.Seq = e.AnimSeq;
+			r.Sequence.Name = e.AnimName.Length > 0 ? e.AnimName : r.Model.GetAnimationName( 0 );
+			if ( r.SceneModel.IsValid() ) r.Sequence.Time = 0;
 		}
-		p.Go.WorldPosition = pos;
-		p.Go.WorldRotation = rot;
 		p.Mr.MaterialGroup = CapVisual.Group( e.GetSkin() );
 		p.Mr.Tint = new Color( (float)(color.R / 255), (float)(color.G / 255), (float)(color.B / 255), 1f );
 	}

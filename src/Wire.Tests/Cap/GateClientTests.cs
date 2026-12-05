@@ -65,6 +65,28 @@ public class GateClientTests
 	}
 
 	[Fact]
+	public void AnUnrelatedServerChangeDoesNotUndoWhatTheClientLuaSetOnAPart()
+	{
+		// eventhorizon_collapse does Parent:SetNoDraw(true) on the client; GMod's network tables send a variable when it changed on the server, so
+		// the server's own timer (event_horizon's activate_lights NWBool two seconds after Shutdown) must not bring the horizon back
+		var r = new Rig();
+		r.Sync( r.A, r.EA );
+		var (parts, rolls) = r.Host.Snapshot( r.A );
+		var states = PartState.DecodeAll( parts );
+		var prop = states.First( s => s.Id > 0 );
+		var e = r.Client.Get( prop.Id )!;
+		e.NoDraw = true;
+		prop.Nw["kq_probe"] = "i1";
+		r.Client.Apply( string.Join( "\n", states.Select( s => s.Encode() ) ), rolls );
+		Assert.True( e.NoDraw );
+		Assert.Equal( 1, e.GetNWInt( "kq_probe" ) );
+		// a change of the field itself on the server still arrives
+		prop.NoDraw = true; r.Client.Apply( string.Join( "\n", states.Select( s => s.Encode() ) ), rolls );
+		prop.NoDraw = false; r.Client.Apply( string.Join( "\n", states.Select( s => s.Encode() ) ), rolls );
+		Assert.False( e.NoDraw );
+	}
+
+	[Fact]
 	public void TheSnapshotListsTheGateAndItsProps()
 	{
 		var r = new Rig();

@@ -19,6 +19,8 @@ public sealed class GateClient
 	readonly GmodWorld gw;
 	readonly Dictionary<int, Entity> byId = new();
 	readonly Dictionary<int, string> applied = new();
+	/// <summary>The last server state of each part, to apply only what changed on the server (the client's own NoDraw, colour and alpha stay).</summary>
+	readonly Dictionary<int, PartState> appliedState = new();
 	readonly Dictionary<int, List<int>> deviceIds = new();
 	/// <summary>The networked entity references of each entity (key, id): resolved again whenever an entity appears or goes.</summary>
 	readonly Dictionary<int, List<(string Key, int Target)>> refs = new();
@@ -188,7 +190,9 @@ public sealed class GateClient
 			var isNew = !applied.ContainsKey( s.Id );
 			if ( !isNew && applied[s.Id] == line ) continue;
 			applied[s.Id] = line;
-			Update( byId[s.Id], s, isNew );
+			appliedState.TryGetValue( s.Id, out var prev );
+			appliedState[s.Id] = s;
+			Update( byId[s.Id], s, isNew ? null : prev );
 			if ( isNew ) fresh.Add( byId[s.Id] );
 		}
 		ResolveRefs();
@@ -202,6 +206,7 @@ public sealed class GateClient
 	{
 		ids.Remove( id );
 		applied.Remove( id );
+		appliedState.Remove( id );
 		refs.Remove( id );
 		if ( byId.Remove( id, out var e ) ) e.Remove();
 		refsDirty = true;
@@ -215,25 +220,35 @@ public sealed class GateClient
 		foreach ( var id in ids.ToArray() ) Drop( id, ids );
 	}
 
-	void Update( Entity e, PartState s, bool isNew )
+	/// <summary>
+	/// Net update of one part: GMod's network tables send a variable when it changed on the server, so the fields the client Lua set itself
+	/// (SetNoDraw and SetColor of the eventhorizon_collapse effect on its parent, a skin ...) are not written back by an unrelated change of
+	/// the server entity. <paramref name="prev"/> is the state of the last update, null for a new part (everything is written).
+	/// </summary>
+	void Update( Entity e, PartState s, PartState? prev )
 	{
-		e.SetModel( s.Model );
-		e.SetSkin( s.Skin );
-		e.__SetColor( s.Color );
-		e.__SetMaterial( s.Material );
-		e.__SetRenderMode( s.RenderMode );
-		e.NoDraw = s.NoDraw;
-		e.AnimName = s.Anim; e.AnimSeq = s.AnimSeq;
-		e.KeyValues.Clear();
-		foreach ( var (k, v) in s.KeyValues ) e.KeyValues[k] = v;
+		if ( prev == null || prev.Model != s.Model ) e.SetModel( s.Model );
+		if ( prev == null || prev.Skin != s.Skin ) e.SetSkin( s.Skin );
+		if ( prev == null || prev.Color.R != s.Color.R || prev.Color.G != s.Color.G || prev.Color.B != s.Color.B || prev.Color.A != s.Color.A ) e.__SetColor( s.Color );
+		if ( prev == null || prev.Material != s.Material ) e.__SetMaterial( s.Material );
+		if ( prev == null || prev.RenderMode != s.RenderMode ) e.__SetRenderMode( s.RenderMode );
+		if ( prev == null || prev.NoDraw != s.NoDraw ) e.NoDraw = s.NoDraw;
+		if ( prev == null || prev.Anim != s.Anim || prev.AnimSeq != s.AnimSeq ) { e.AnimName = s.Anim; e.AnimSeq = s.AnimSeq; }
+		if ( prev == null || !prev.KeyValues.SequenceEqual( s.KeyValues ) )
+		{
+			e.KeyValues.Clear();
+			foreach ( var (k, v) in s.KeyValues ) e.KeyValues[k] = v;
+		}
 		var r = new List<(string, int)>();
 		foreach ( var (k, t) in s.Nw )
 		{
 			if ( t.Length > 0 && t[0] == 'e' ) { r.Add( (k, int.Parse( t.AsSpan( 1 ), NumberStyles.Integer, CultureInfo.InvariantCulture )) ); continue; }
+			if ( prev != null && prev.Nw.TryGetValue( k, out var old ) && old == t ) continue;
 			e.SetNWRaw( k, PartState.DecodeNw( t, _ => null ) );
 		}
 		refs[s.Id] = r;
 		refsDirty = true;
+		if ( prev != null && prev.Parent == s.Parent && prev.Pos.Equals( s.Pos ) && prev.Ang.Equals( s.Ang ) ) return;
 		if ( s.Parent != 0 && byId.TryGetValue( s.Parent, out var p ) ) e.SetLocalPose( p, s.Pos, s.Ang );
 		else if ( s.Parent == 0 && s.Id > 0 ) { e.SetPos( s.Pos ); e.SetAngles( s.Ang ); }
 	}

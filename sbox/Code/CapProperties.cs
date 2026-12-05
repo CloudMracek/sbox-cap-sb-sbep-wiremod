@@ -15,8 +15,8 @@ namespace Wire.Sbox;
 /// GAP: in S&amp;box the context menu of the Sandbox game owns the world clicker. Its Inspector picks the hovered object and asks every
 /// IContextMenuEvent listener for options, so this system is the PropertiesClick hook: the picked object is the hovered entity
 /// (GetHovered), OpenEntityMenu runs unchanged in the client world, and properties.OpenOverride (the menu:Open() of the shim) hands
-/// the built DermaMenu here, where its options are presented as the rows of the S&amp;box menu. A click on a row is the
-/// DLabel:OnMouseReleased of the option: self:DoClickInternal() self:DoClick().
+/// the built DermaMenu to properties.OpenEntityMenuRows, which closes it and returns its options as the rows of the S&amp;box
+/// menu. A click on a row is the DMenuOption:OnMouseReleased of the option.
 /// </summary>
 public sealed class CapProperties : GameObjectSystem<CapProperties>, IContextMenuEvent
 {
@@ -34,52 +34,43 @@ public sealed class CapProperties : GameObjectSystem<CapProperties>, IContextMen
 		var ent = client.Get( visual.RootId );
 		if ( ent == null ) return;
 
-		DMenu menu = null;
-		var previous = client.World.EnterFrom();
-		properties.OpenOverride = m => menu = m;
-		try { properties.OpenEntityMenu( ent, null ); }
+		// properties.OpenEntityMenu in the client world; the DermaMenu is closed at once (OpenEntityMenuRows), the rows stand for it
+		List<properties.MenuRow> rows = null;
+		try { rows = properties.OpenEntityMenuRows( client.World, ent ); }
 		catch ( Exception ex ) { Log.Warning( $"properties.OpenEntityMenu: {ex.Message}" ); }
-		finally { properties.OpenOverride = null; GmodWorld.Restore( previous ); }
-		if ( menu == null ) return;
+		if ( rows == null ) return;
 
 		// SortedPairsByMemberValue( List, "Order" ) put the options in the menu in Order; the CAP Orders are negative, above GMod's own
-		// properties, as they are above the S&box ones (drive 50 .. break 300) here. Spacers (menu:AddSpacer) have no row in the S&box menu.
+		// properties, as they are above the S&box ones (drive 50 .. break 300) here.
 		var i = 0;
-		foreach ( var option in Options( menu ) )
+		foreach ( var row in rows )
 		{
 			var order = -1000 + i++;
-			if ( option.SubMenu is { } sub )
-				e.AddSubmenu( Icon( option ), option.GetText(), m => Fill( client, sub, m ), order );
+			if ( row.Sub is { } sub )
+				e.AddSubmenu( Icon( row ), row.Text, m => Fill( sub, m ), order );
 			else
-				e.AddOption( Icon( option ), option.GetText(), () => Click( client, option ), order );
+				e.AddOption( Icon( row ), row.Text, () => Click( row ), order );
 		}
 	}
-
-	/// <summary>The DMenuOptions of a menu in the order its layout shows them (ZPos, then the order they were added).</summary>
-	static IEnumerable<DMenuOption> Options( DMenu menu ) =>
-		menu.GetCanvas().GetChildren().OfType<DMenuOption>().Select( ( o, n ) => (o, n) ).OrderBy( t => t.o.ZPos ).ThenBy( t => t.n ).Select( t => t.o );
 
 	/// <summary>The submenu the MenuOpen of a property built (option:AddSubMenu()): its options, with SetChecked as the check of the row.</summary>
-	void Fill( GateClient client, DMenu sub, Sandbox.UI.Menu m )
+	static void Fill( IReadOnlyList<properties.MenuRow> sub, Sandbox.UI.Menu m )
 	{
-		foreach ( var option in Options( sub ) )
+		foreach ( var r in sub )
 		{
-			var row = m.AddOption( option.GetText(), Icon( option ), () => Click( client, option ) );
-			row.Checked = option.GetChecked(); // the check mark only: a Checkable row would toggle instead of running the click
+			var row = m.AddOption( r.Text, Icon( r ), () => Click( r ) );
+			row.Checked = r.Checked; // the check mark only: a Checkable row would toggle instead of running the click
 		}
 	}
 
-	static void Click( GateClient client, DMenuOption option )
+	static void Click( properties.MenuRow row )
 	{
-		// DLabel:OnMouseReleased: self:DoClickInternal() self:DoClick()
-		var previous = client.World.EnterFrom();
-		try { option.DoClickInternal(); option.CallDoClick(); }
-		catch ( Exception ex ) { Log.Warning( $"properties option {option.GetText()}: {ex.Message}" ); }
-		finally { GmodWorld.Restore( previous ); }
+		try { row.Click?.Invoke(); }
+		catch ( Exception ex ) { Log.Warning( $"properties option {row.Text}: {ex.Message}" ); }
 	}
 
-	/// <summary>option:SetImage( data.MenuIcon ): the DImage of the option keeps the material path (icon16/*.png).</summary>
-	static string Icon( DMenuOption option ) => option.m_Image is DImage img && img.GetImage().Length > 0 ? IconTag + img.GetImage() : "";
+	/// <summary>option:SetImage( data.MenuIcon ): the material path (icon16/*.png) the IconPanel fix-up loads.</summary>
+	static string Icon( properties.MenuRow row ) => row.Icon.Length > 0 ? IconTag + row.Icon : "";
 
 	readonly Dictionary<string, Texture> textures = new();
 

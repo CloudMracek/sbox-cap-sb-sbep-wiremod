@@ -135,6 +135,55 @@ public static class properties
 		else menu.Open();
 	}
 
+	/// <summary>A row of the menu the engine shows for the DermaMenu of <see cref="OpenEntityMenu"/>: the text, the option:SetImage path, the check, the click, the submenu.</summary>
+	public sealed record MenuRow( string Text, string Icon, bool Checked, Action? Click, IReadOnlyList<MenuRow>? Sub );
+
+	/// <summary>
+	/// GAP, the rest of menu:Open(): the engine's context menu shows the DermaMenu instead. OpenEntityMenu runs in <paramref name="world"/>,
+	/// its options become rows (ZPos, then the order they were added, as DMenu lays them out; spacers have no row), and the DermaMenu is
+	/// closed at once with CloseDermaMenus(), as DermaDetectMenuFocus does when the click goes elsewhere: the menu is drawn by the engine,
+	/// so no Derma panel may stay a vgui root (visible, never removed) behind it. A row's click is DMenuOption:OnMouseReleased:
+	/// self:DoClickInternal() self:DoClick(), then CloseDermaMenus() (m_MenuClicking). Null when no property passed its Filter.
+	/// </summary>
+	public static List<MenuRow>? OpenEntityMenuRows( GmodWorld world, Entity? ent, TraceRes? tr = null )
+	{
+		DMenu? menu = null;
+		var previous = world.EnterFrom();
+		var saved = OpenOverride;
+		OpenOverride = m => menu = m;
+		try
+		{
+			OpenEntityMenu( ent, tr );
+			if ( menu == null ) return null;
+			var rows = Rows( world, menu );
+			return rows.Count > 0 ? rows : null;
+		}
+		finally
+		{
+			OpenOverride = saved;
+			if ( menu != null ) CloseDermaMenus();
+			GmodWorld.Restore( previous );
+		}
+	}
+
+	static List<MenuRow> Rows( GmodWorld world, DMenu menu ) =>
+		menu.GetCanvas().GetChildren().OfType<DMenuOption>().Select( ( o, n ) => (o, n) ).OrderBy( t => t.o.ZPos ).ThenBy( t => t.n )
+			.Select( t => new MenuRow( t.o.GetText(), t.o.m_Image is DImage img ? img.GetImage() : "", t.o.GetChecked(),
+				t.o.SubMenu == null ? () => Click( world, t.o ) : null, t.o.SubMenu is { } sub ? Rows( world, sub ) : null ) )
+			.ToList();
+
+	static void Click( GmodWorld world, DMenuOption option )
+	{
+		var previous = world.EnterFrom();
+		try
+		{
+			option.DoClickInternal();
+			option.CallDoClick();
+			CloseDermaMenus();
+		}
+		finally { GmodWorld.Restore( previous ); }
+	}
+
 	public static void OnScreenClick( Vec3 eyepos, Vec3 eyevec )
 	{
 		var (ent, tr) = GetHovered( eyepos, eyevec );

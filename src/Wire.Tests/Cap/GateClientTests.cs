@@ -142,6 +142,34 @@ public class GateClientTests
 	}
 
 	[Fact]
+	public void TheEnginesPropertiesMenuLeavesNoDermaMenuBehind()
+	{
+		// the engine shows the rows of OpenEntityMenu; the DermaMenu is closed at once (CloseDermaMenus), so right clicks add no vgui root
+		var r = new Rig();
+		r.Sync( r.A, r.EA );
+		r.Client.NetToServer += ( n, p ) => r.Host.ClientNet( r.Ply, n, p );
+		var server = (StargateBase)r.Host.EntityOf( r.A )!;
+		var gate = r.Client.Get( -( server.EntIndex() + 1 ) )!;
+		// the baseline after one menu: DermaMenu() first closes a menu an earlier test on this thread left open (OpenOverride, never closed)
+		var rows = properties.OpenEntityMenuRows( r.Client.World, gate );
+		var before = vgui.LiveRoots().Length;
+		for ( var i = 0; i < 5; i++ ) rows = properties.OpenEntityMenuRows( r.Client.World, gate );
+		Assert.Equal( before, vgui.LiveRoots().Length );
+		Assert.DoesNotContain( vgui.LiveRoots(), p => p is DMenu );
+		Assert.Equal( 9, rows!.Count );
+		Assert.Equal( 3, rows[0].Sub!.Count );
+		Assert.True( rows[0].Sub![0].Checked );
+		Assert.Equal( "icon16/plugin_delete.png", rows[5].Icon );
+
+		// a click after the menu is gone still runs the option (AutoClose.On reaches the server) and leaves no root either
+		rows[5].Click!();
+		Assert.True( server.DisAutoClose );
+		rows[0].Sub![2].Click!();
+		Assert.Equal( 2, server.GetNWInt( "Point_of_Origin", 0 ) );
+		Assert.Equal( before, vgui.LiveRoots().Length );
+	}
+
+	[Fact]
 	public void TheSnapshotListsTheGateAndItsProps()
 	{
 		var r = new Rig();

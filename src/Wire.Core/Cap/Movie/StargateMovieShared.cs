@@ -66,6 +66,15 @@ public partial class StargateMovie : StargateBase
 	/// <summary>gamemode.Call("CanProperty", ply, "stargatemodify", ent): the sandbox answer is true when no hook says otherwise.</summary>
 	static bool CanProperty( Entity ply, Entity ent ) => hook.Call( "CanProperty", ply, "stargatemodify", ent ) is not false;
 
+	/// <summary>The properties.Add calls of shared.lua, in its order (GateHost.RegisterAll calls this for each world).</summary>
+	public static new void AddProperties()
+	{
+		properties.Add( "Stargate.MChevL.On", EntityProperty( "stargate_c_tool_16", -145, "icon16/plugin_disabled.png", Properties.MChevLOnFilter, Properties.MChevLOnReceive ) );
+		properties.Add( "Stargate.MChevL.Off", EntityProperty( "stargate_c_tool_16d", -145, "icon16/plugin.png", Properties.MChevLOffFilter, Properties.MChevLOffReceive ) );
+		properties.Add( "Stargate.MCl.On", EntityProperty( "stargate_c_tool_15", -144, "icon16/plugin_disabled.png", Properties.MClOnFilter, Properties.MClOnReceive ) );
+		properties.Add( "Stargate.MCl.Off", EntityProperty( "stargate_c_tool_15d", -144, "icon16/plugin.png", Properties.MClOffFilter, Properties.MClOffReceive ) );
+	}
+
 	/// <summary>
 	/// properties.Add(...): the context menu entries of the gate. Filter is the Lua Filter, Receive the server side Receive (the menu label and
 	/// icon belong to the client: MenuLabel stargate_c_tool_16 / 16d / 15 / 15d, Order -145 / -145 / -144 / -144,
@@ -74,7 +83,7 @@ public partial class StargateMovie : StargateBase
 	public static new class Properties
 	{
 		static bool Common( Entity? ent, Entity? ply )
-			=> IsValid( ent ) && IsValid( ply ) && ent is StargateBase { IsStargate: true } && ent!.GetClass() == "stargate_movie" && !ent.GetNWBool( "GateSpawnerProtected", false );
+			=> IsValid( ent ) && IsValid( ply ) && ent!.IsStargate && ent.GetClass() == "stargate_movie" && !ent.GetNWBool( "GateSpawnerProtected", false );
 
 		// properties.Add( "Stargate.MChevL.On", ...)
 		public static bool MChevLOnFilter( Entity? ent, Entity? ply )

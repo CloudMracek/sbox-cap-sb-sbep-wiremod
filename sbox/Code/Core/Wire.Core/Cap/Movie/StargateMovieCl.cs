@@ -19,5 +19,9 @@ public sealed class StargateMovieCl : StargateBaseCl
 		// shared.lua of the gate (the derive system sets BaseClass)
 		EventHorizonData = new EventHorizonData { OpeningDelay = 0.8, OpenTime = 2.5, NNFix = 0, Type = "sg1", Kawoosh = "movie", BaseClass = DefaultEventHorizonData() }; // ENT.EventHorizonData = ENT.EventHorizonDataBak
 		DialSlowDelay = 2.0;
+		// shared.lua: StargateRingRotate = true; StargateHasSGCType = true; StargateTwoPoO = true; (read by the properties filters)
+		StargateRingRotate = true;
+		StargateHasSGCType = true;
+		StargateTwoPoO = true;
 	}
 }

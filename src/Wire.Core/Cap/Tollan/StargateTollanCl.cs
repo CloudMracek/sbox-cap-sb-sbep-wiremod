@@ -17,7 +17,7 @@ public sealed class StargateTollanCl : StargateBaseCl
 
 		// shared.lua of the gate (the derive system sets BaseClass)
 		EventHorizonData = new EventHorizonData { OpeningDelay = 1.5, OpenTime = 2.2, NNFix = 1, Type = "sg1", Kawoosh = "sg1", BaseClass = DefaultEventHorizonData() };
-		// ENT.StargateTwoPoO = true (shared.lua): no client member reads it
+		StargateTwoPoO = true; // ENT.StargateTwoPoO = true (shared.lua), read by the properties filters
 
 		LightPositions = new Vec3[]
 		{

@@ -86,6 +86,61 @@ public class GateClientTests
 		Assert.False( e.NoDraw );
 	}
 
+	/// <summary>properties.OpenEntityMenu of the client world on the clientside gate: the option of each property whose Filter passes, in Order.</summary>
+	static DMenu OpenPropertiesMenu( Rig r, Entity ent )
+	{
+		DMenu? opened = null;
+		var previous = r.Client.World.EnterFrom();
+		properties.OpenOverride = m => opened = m;
+		try { properties.OpenEntityMenu( ent, null ); }
+		finally { properties.OpenOverride = null; GmodWorld.Restore( previous ); }
+		return opened!;
+	}
+
+	static void Click( Rig r, DMenuOption o )
+	{
+		// DLabel:OnMouseReleased: self:DoClickInternal() self:DoClick()
+		var previous = r.Client.World.EnterFrom();
+		try { o.DoClickInternal(); o.CallDoClick(); }
+		finally { GmodWorld.Restore( previous ); }
+	}
+
+	[Fact]
+	public void TheGatesContextMenuListsCapsPropertiesAndAChoiceReachesTheServerGate()
+	{
+		// stargate_base/shared.lua properties.Add: the SG1 gate (StargateHasSGCType, StargateTwoPoO, StargateHas9ChevSpecial, StargateRingRotate) shows
+		// PoO -170, SGCType -150, Chev9Spec -130, ChevronLight -111, RingRotate -110, AutoClose -109, DisableMenu -108, EHType -107, EHColor -106
+		var r = new Rig();
+		r.Sync( r.A, r.EA );
+		r.Client.NetToServer += ( n, p ) => r.Host.ClientNet( r.Ply, n, p );
+		var server = (StargateBase)r.Host.EntityOf( r.A )!;
+		var gate = r.Client.Get( -( server.EntIndex() + 1 ) )!;
+		Assert.False( gate is StargateBase ); // the clientside class, which the filters read through the Entity fields
+		var menu = OpenPropertiesMenu( r, gate );
+		var options = menu.GetCanvas().GetChildren().OfType<DMenuOption>().ToList();
+		string[] keys = { "stargate_c_tool_14", "stargate_c_tool_13", "stargate_c_tool_24", "stargate_c_tool_09", "stargate_c_tool_11", "stargate_c_tool_03d", "stargate_c_tool_07d", "stargate_c_tool_21", "stargate_c_tool_23" };
+		Assert.Equal( keys.Select( k => SGLanguage.GetMessage( k ) ), options.Select( o => o.GetText() ) );
+		Assert.All( options, o => Assert.NotNull( o.m_Image ) );
+
+		// the AutoClose.On option: Action sends the entity, the server's Receive runs the Filter and sets DisAutoClose
+		Click( r, options[5] );
+		Assert.True( server.DisAutoClose );
+		Assert.True( server.GetNWBool( "DisAutoClose", false ) );
+
+		// the PoO submenu (MenuOpen): three options, the first checked (Point_of_Origin 0); the third sends net.WriteInt(2,8)
+		var poo = options[0].SubMenu!.GetCanvas().GetChildren().OfType<DMenuOption>().ToList();
+		Assert.Equal( 3, poo.Count );
+		Assert.True( poo[0].GetChecked() );
+		Click( r, poo[2] );
+		Assert.Equal( 2, server.GetNWInt( "Point_of_Origin", 0 ) );
+
+		// after the server change the menu shows AutoClose.Off (stargate_c_tool_03) instead
+		r.Sync( r.A, r.EA );
+		var again = OpenPropertiesMenu( r, gate ).GetCanvas().GetChildren().OfType<DMenuOption>().Select( o => o.GetText() ).ToList();
+		Assert.Contains( SGLanguage.GetMessage( "stargate_c_tool_03" ), again );
+		Assert.DoesNotContain( SGLanguage.GetMessage( "stargate_c_tool_03d" ), again );
+	}
+
 	[Fact]
 	public void TheSnapshotListsTheGateAndItsProps()
 	{

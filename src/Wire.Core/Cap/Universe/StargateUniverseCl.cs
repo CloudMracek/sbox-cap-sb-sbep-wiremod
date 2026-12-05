@@ -33,6 +33,8 @@ public sealed class StargateUniverseCl : StargateBaseCl
 		// shared.lua of the Universe gate (the derive system sets BaseClass)
 		EventHorizonData = new EventHorizonData { OpeningDelay = 0.8, OpenTime = 2.2, Type = "universe", NNFix = 0, BaseClass = DefaultEventHorizonData() };
 		DialSlowDelay = 1.0;
+		// shared.lua: StargateRingRotate = true; (read by the properties filters)
+		StargateRingRotate = true;
 		DialFastTime = 7.4;
 
 		LightPositions = new Vec3[]

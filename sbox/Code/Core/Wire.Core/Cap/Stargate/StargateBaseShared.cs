@@ -24,11 +24,10 @@ public abstract partial class StargateBase
 	public string WireDebugName = "Stargate";
 	public bool IsGroupStargate = true;
 
-	// flags the properties and other code read off the gate (set by the gate classes)
-	public bool IsStargateOrlin, IsSupergate, StargateNoEHSelect, StargateHasSGCType, StargateTwoPoO, StargateHas9ChevSpecial;
+	// IsStargateOrlin, IsSupergate, StargateNoEHSelect, StargateHasSGCType, StargateTwoPoO, StargateHas9ChevSpecial, StargateRingRotate: fields of Entity
+	// (the properties filters read them off the client entity too), set by the gate classes
 	public bool IsNewSlowDial;
 	public bool IsUniverseGate;
-	public bool StargateRingRotate;
 
 	/// <summary>ENT.EventHorizonData = {OpeningDelay, OpenTime, Type, NNFix, Kawoosh}</summary>
 	public EventHorizonData EventHorizonData = new()
@@ -98,7 +97,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.AutoClose.On", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_03d"), Order = -109, MenuIcon = "icon16/plugin_delete.png", ... })
 		public static bool AutoClose_OnFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || ent.IsStargateOrlin || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "DisAutoClose", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || ent.IsStargateOrlin || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "DisAutoClose", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -115,7 +114,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.AutoClose.Off", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_03"), Order = -109, MenuIcon = "icon16/plugin_add.png", ... })
 		public static bool AutoClose_OffFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || ent.IsStargateOrlin || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "DisAutoClose", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || ent.IsStargateOrlin || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "DisAutoClose", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -132,7 +131,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.DisableMenu.On", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_07d"), Order = -108, MenuIcon = "icon16/plugin_delete.png", ... })
 		public static bool DisableMenu_OnFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate && !ent.IsDHD || ent.IsStargateOrlin || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "DisMenu", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate && !ent.IsDHD || ent.IsStargateOrlin || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "DisMenu", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -140,7 +139,7 @@ public abstract partial class StargateBase
 		public static bool DisableMenu_OnReceive( Entity? ent_, Entity player )
 		{
 			if ( !DisableMenu_OnFilter( ent_, player ) ) return false;
-			var ent = (StargateBase)ent_!;
+			var ent = ent_!; // the gate or the DHD (ent.DisMenu, the field of Entity)
 			ent.DisMenu = true;
 			ent.SetNWBool( "DisMenu", true );
 			return true;
@@ -149,7 +148,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.DisableMenu.Off", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_07"), Order = -108, MenuIcon = "icon16/plugin_add.png", ... })
 		public static bool DisableMenu_OffFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate && !ent.IsDHD || ent.IsStargateOrlin || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "DisMenu", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate && !ent.IsDHD || ent.IsStargateOrlin || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "DisMenu", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -157,7 +156,7 @@ public abstract partial class StargateBase
 		public static bool DisableMenu_OffReceive( Entity? ent_, Entity player )
 		{
 			if ( !DisableMenu_OffFilter( ent_, player ) ) return false;
-			var ent = (StargateBase)ent_!;
+			var ent = ent_!; // the gate or the DHD (ent.DisMenu, the field of Entity)
 			ent.DisMenu = false;
 			ent.SetNWBool( "DisMenu", false );
 			return true;
@@ -166,7 +165,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.ChevronLight.On", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_09"), Order = -111, MenuIcon = "icon16/plugin_disabled.png", ... })
 		public static bool ChevronLight_OnFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || ent.IsStargateOrlin || ent.IsSupergate || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "ActChevronsL", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || ent.IsStargateOrlin || ent.IsSupergate || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "ActChevronsL", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -185,7 +184,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.ChevronLight.Off", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_09d"), Order = -111, MenuIcon = "icon16/plugin.png", ... })
 		public static bool ChevronLight_OffFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || ent.IsStargateOrlin || ent.IsSupergate || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "ActChevronsL", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || ent.IsStargateOrlin || ent.IsSupergate || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "ActChevronsL", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -204,7 +203,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.RingRotate.On", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_11"), Order = -110, MenuIcon = "icon16/plugin_disabled.png", ... })
 		public static bool RingRotate_OnFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || !ent.StargateRingRotate || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "ActRotRingL", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || !ent.StargateRingRotate || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "ActRotRingL", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -220,7 +219,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.RingRotate.Off", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_11d"), Order = -110, MenuIcon = "icon16/plugin.png", ... })
 		public static bool RingRotate_OffFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || !ent.StargateRingRotate || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "ActRotRingL", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || !ent.StargateRingRotate || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "ActRotRingL", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -236,7 +235,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.SGCType.On", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_13"), Order = -150, MenuIcon = "icon16/plugin_disabled.png", ... })
 		public static bool SGCType_OnFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || !ent.StargateHasSGCType || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "ActSGCT", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || !ent.StargateHasSGCType || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "ActSGCT", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -252,7 +251,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.SGCType.Off", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_13d"), Order = -150, MenuIcon = "icon16/plugin.png", ... })
 		public static bool SGCType_OffFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || !ent.StargateHasSGCType || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "ActSGCT", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || !ent.StargateHasSGCType || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "ActSGCT", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -268,7 +267,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.Chev9Spec.On", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_24"), Order = -130, MenuIcon = "icon16/plugin_disabled.png", ... })
 		public static bool Chev9Spec_OnFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || !ent.StargateHas9ChevSpecial || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "Chev9Special", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || !ent.StargateHas9ChevSpecial || ent.GetNWBool( "GateSpawnerProtected", false ) || ent.GetNWBool( "Chev9Special", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -284,7 +283,7 @@ public abstract partial class StargateBase
 		// properties.Add( "Stargate.Chev9Spec.Off", { MenuLabel = SGLanguage.GetMessage("stargate_c_tool_24d"), Order = -130, MenuIcon = "icon16/plugin.png", ... })
 		public static bool Chev9Spec_OffFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || !ent.StargateHas9ChevSpecial || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "Chev9Special", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || !ent.StargateHas9ChevSpecial || ent.GetNWBool( "GateSpawnerProtected", false ) || !ent.GetNWBool( "Chev9Special", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -301,7 +300,7 @@ public abstract partial class StargateBase
 		// MenuOpen lists StarGate.EventHorizonTypes by ID with the checked one (GetNWString("EventHorizonType","sg1")); SetEh sends the entity and the type.
 		public static bool EHTypeFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || ent.StargateNoEHSelect || ent.GetNWBool( "GateSpawnerProtected", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || ent.StargateNoEHSelect || ent.GetNWBool( "GateSpawnerProtected", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -316,7 +315,7 @@ public abstract partial class StargateBase
 		// Action = StarGate.ColorMenu(self,ent) (client DFrame, see below); SetCol sends net.WriteVector(Vector(color.r,color.g,color.b)).
 		public static bool EHColorFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || ent.GetNWBool( "GateSpawnerProtected", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || ent.GetNWBool( "GateSpawnerProtected", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -331,7 +330,7 @@ public abstract partial class StargateBase
 		// MenuOpen: for i=0,2 an option SGLanguage.GetMessage("stargate_c_tool_14_"..i+1), checked when GetNWInt("Point_of_Origin",0)==i; SetPoo sends net.WriteInt(i,8).
 		public static bool PoOFilter( Entity? ent_, Entity? ply )
 		{
-			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not StargateBase ent || !ent.IsStargate || !ent.StargateTwoPoO || ent.GetNWBool( "GateSpawnerProtected", false ) ) return false;
+			if ( !IsValid( ent_ ) || !IsValid( ply ) || ent_ is not { } ent || !ent.IsStargate || !ent.StargateTwoPoO || ent.GetNWBool( "GateSpawnerProtected", false ) ) return false;
 			if ( !CanProperty( ply!, ent ) ) return false;
 			return true;
 		}
@@ -343,8 +342,169 @@ public abstract partial class StargateBase
 		}
 	}
 
-	// if CLIENT then function StarGate.ColorMenu(prop,ent) ... end
-	// GAP: the DFrame (330x300, title stargate_c_tool_23, DColorMixer without alpha bar initialised from GetNWVector("EHColor",Vector(255,255,255)),
-	// buttons Save stargate_c_tool_23a -> prop:SetCol(ent,Mixer:GetColor()), Reset stargate_c_tool_23r -> prop:SetCol(ent,Color(0,0,0)),
-	// Cancel stargate_c_tool_23c) is a Derma window; S&box has no Derma. The server side it feeds (EHColorReceive) is translated.
+	/// <summary>An entry whose Action sends the entity (self:MsgStart() net.WriteEntity( ent ) self:MsgEnd()) and whose Receive reads it back
+	/// (local ent = net.ReadEntity()) for the Receive of <see cref="Properties"/>, which runs the Filter first as the Lua does.</summary>
+	protected static Dictionary<string, object?> EntityProperty( string label, double order, string icon, Func<Entity?, Entity?, bool> filter, Func<Entity?, Entity, bool> receive ) => new()
+	{
+		["MenuLabel"] = SGLanguage.GetMessage( label ),
+		["Order"] = order,
+		["MenuIcon"] = icon,
+		["Filter"] = (Func<object?, Entity?, Entity?, bool>)( ( self, ent, ply ) => filter( ent, ply ) ),
+		["Action"] = (Action<object?, Entity?>)( ( self, ent ) =>
+		{
+			properties.MsgStart( self );
+			net.WriteEntity( ent );
+			properties.MsgEnd( self );
+		} ),
+		["Receive"] = (Func<object?, int, Entity?, bool>)( ( self, length, player ) => receive( net.ReadEntity(), player! ) ),
+	};
+
+	/// <summary>The properties.Add calls of shared.lua, in its order (both realms run the file; GateHost.RegisterAll calls this for each world).</summary>
+	public static void AddProperties()
+	{
+		properties.Add( "Stargate.AutoClose.On", EntityProperty( "stargate_c_tool_03d", -109, "icon16/plugin_delete.png", Properties.AutoClose_OnFilter, Properties.AutoClose_OnReceive ) );
+		properties.Add( "Stargate.AutoClose.Off", EntityProperty( "stargate_c_tool_03", -109, "icon16/plugin_add.png", Properties.AutoClose_OffFilter, Properties.AutoClose_OffReceive ) );
+		properties.Add( "Stargate.DisableMenu.On", EntityProperty( "stargate_c_tool_07d", -108, "icon16/plugin_delete.png", Properties.DisableMenu_OnFilter, Properties.DisableMenu_OnReceive ) );
+		properties.Add( "Stargate.DisableMenu.Off", EntityProperty( "stargate_c_tool_07", -108, "icon16/plugin_add.png", Properties.DisableMenu_OffFilter, Properties.DisableMenu_OffReceive ) );
+		properties.Add( "Stargate.ChevronLight.On", EntityProperty( "stargate_c_tool_09", -111, "icon16/plugin_disabled.png", Properties.ChevronLight_OnFilter, Properties.ChevronLight_OnReceive ) );
+		properties.Add( "Stargate.ChevronLight.Off", EntityProperty( "stargate_c_tool_09d", -111, "icon16/plugin.png", Properties.ChevronLight_OffFilter, Properties.ChevronLight_OffReceive ) );
+		properties.Add( "Stargate.RingRotate.On", EntityProperty( "stargate_c_tool_11", -110, "icon16/plugin_disabled.png", Properties.RingRotate_OnFilter, Properties.RingRotate_OnReceive ) );
+		properties.Add( "Stargate.RingRotate.Off", EntityProperty( "stargate_c_tool_11d", -110, "icon16/plugin.png", Properties.RingRotate_OffFilter, Properties.RingRotate_OffReceive ) );
+
+		properties.Add( "Stargate.EHType", new Dictionary<string, object?>
+		{
+			["MenuLabel"] = SGLanguage.GetMessage( "stargate_c_tool_21" ),
+			["Order"] = -107.0,
+			["MenuIcon"] = "icon16/images.png",
+
+			["Filter"] = (Func<object?, Entity?, Entity?, bool>)( ( self, ent, ply ) => Properties.EHTypeFilter( ent, ply ) ),
+
+			["MenuOpen"] = (Action<object?, DMenuOption, Entity?, TraceRes?>)( ( self, option, ent, tr ) =>
+			{
+				var submenu = option.AddSubMenu();
+				var eh = ent!.GetNWString( "EventHorizonType", "sg1" );
+				var types = new SortedDictionary<int, (string, string)>(); // -- fixed order
+				foreach ( var (k, v) in StarGate.EventHorizonTypes )
+				{
+					types[v.ID] = (k, v.Name);
+				}
+
+				foreach ( var (_, eht) in types )
+				{
+					var opt = submenu.AddOption( eht.Item2, _ => ( (Action<object?, Entity?, string>)( (Dictionary<string, object?>)self! )["SetEh"]! )( self, ent, eht.Item1 ) );
+					if ( eh == eht.Item1 )
+					{
+						opt.SetChecked( true );
+					}
+				}
+			} ),
+
+			["SetEh"] = (Action<object?, Entity?, string>)( ( self, ent, eht ) =>
+			{
+				properties.MsgStart( self );
+				net.WriteEntity( ent );
+				net.WriteString( eht );
+				properties.MsgEnd( self );
+			} ),
+
+			["Action"] = (Action<object?, Entity?>)( ( self, ent ) => { } ),
+
+			["Receive"] = (Func<object?, int, Entity?, bool>)( ( self, length, player ) =>
+			{
+				var ent = net.ReadEntity();
+				// if ( !self:Filter( ent, player ) ) then return false end   ent:TriggerInput("Event Horizon Type",net.ReadString())
+				return Properties.EHTypeReceive( ent, player!, net.ReadString() );
+			} ),
+		} );
+
+		properties.Add( "Stargate.EHColor", new Dictionary<string, object?>
+		{
+			["MenuLabel"] = SGLanguage.GetMessage( "stargate_c_tool_23" ),
+			["Order"] = -106.0,
+			["MenuIcon"] = "icon16/color_wheel.png",
+
+			["Filter"] = (Func<object?, Entity?, Entity?, bool>)( ( self, ent, ply ) => Properties.EHColorFilter( ent, ply ) ),
+
+			["Action"] = (Action<object?, Entity?>)( ( self, ent ) =>
+			{
+				ColorMenu( self, ent );
+			} ),
+
+			["SetCol"] = (Action<object?, Entity?, WireColor>)( ( self, ent, color ) =>
+			{
+				if ( !IsValid( ent ) ) return;
+				properties.MsgStart( self );
+				net.WriteEntity( ent );
+				net.WriteVector( new Vec3( color.R, color.G, color.B ) );
+				properties.MsgEnd( self );
+			} ),
+
+			["Receive"] = (Func<object?, int, Entity?, bool>)( ( self, length, player ) =>
+			{
+				var ent = net.ReadEntity();
+				// if ( !self:Filter( ent, player ) ) then return false end   local col = net.ReadVector(); ent:TriggerInput("Event Horizon Color",col)
+				return Properties.EHColorReceive( ent, player!, net.ReadVector() );
+			} ),
+		} );
+
+		properties.Add( "Stargate.SGCType.On", EntityProperty( "stargate_c_tool_13", -150, "icon16/plugin_disabled.png", Properties.SGCType_OnFilter, Properties.SGCType_OnReceive ) );
+		properties.Add( "Stargate.SGCType.Off", EntityProperty( "stargate_c_tool_13d", -150, "icon16/plugin.png", Properties.SGCType_OffFilter, Properties.SGCType_OffReceive ) );
+
+		properties.Add( "Stargate.PoO", new Dictionary<string, object?>
+		{
+			["MenuLabel"] = SGLanguage.GetMessage( "stargate_c_tool_14" ),
+			["Order"] = -170.0,
+			["MenuIcon"] = "icon16/plugin_link.png",
+
+			["Filter"] = (Func<object?, Entity?, Entity?, bool>)( ( self, ent, ply ) => Properties.PoOFilter( ent, ply ) ),
+
+			["MenuOpen"] = (Action<object?, DMenuOption, Entity?, TraceRes?>)( ( self, option, ent, tr ) =>
+			{
+				var submenu = option.AddSubMenu();
+				var poo = ent!.GetNWInt( "Point_of_Origin", 0 );
+				for ( var i = 0; i <= 2; i++ )
+				{
+					var n = i;
+					var opt = submenu.AddOption( SGLanguage.GetMessage( "stargate_c_tool_14_" + ( i + 1 ) ), _ => ( (Action<object?, Entity?, int>)( (Dictionary<string, object?>)self! )["SetPoo"]! )( self, ent, n ) );
+					if ( poo == i )
+					{
+						opt.SetChecked( true );
+					}
+				}
+			} ),
+
+			["SetPoo"] = (Action<object?, Entity?, int>)( ( self, ent, i ) =>
+			{
+				properties.MsgStart( self );
+				net.WriteEntity( ent );
+				net.WriteInt( i, 8 );
+				properties.MsgEnd( self );
+			} ),
+
+			["Action"] = (Action<object?, Entity?>)( ( self, ent ) => { } ),
+
+			["Receive"] = (Func<object?, int, Entity?, bool>)( ( self, length, player ) =>
+			{
+				var ent = net.ReadEntity();
+				// if ( !self:Filter( ent, player ) ) then return false end   ent:TriggerInput("Set Point of Origin",net.ReadInt(8));
+				return Properties.PoOReceive( ent, player!, net.ReadInt( 8 ) );
+			} ),
+		} );
+
+		properties.Add( "Stargate.Chev9Spec.On", EntityProperty( "stargate_c_tool_24", -130, "icon16/plugin_disabled.png", Properties.Chev9Spec_OnFilter, Properties.Chev9Spec_OnReceive ) );
+		properties.Add( "Stargate.Chev9Spec.Off", EntityProperty( "stargate_c_tool_24d", -130, "icon16/plugin.png", Properties.Chev9Spec_OffFilter, Properties.Chev9Spec_OffReceive ) );
+	}
+
+	// if CLIENT then
+	/// <summary>
+	/// StarGate.ColorMenu(prop,ent). GAP: the DFrame (330x300, title stargate_c_tool_23, DColorMixer without alpha bar initialised from
+	/// GetNWVector("EHColor",Vector(255,255,255)), buttons Save stargate_c_tool_23a -> prop:SetCol(ent,Mixer:GetColor()), Reset stargate_c_tool_23r ->
+	/// prop:SetCol(ent,Color(0,0,0)), Cancel stargate_c_tool_23c) needs DColorMixer (with DColorCube, DRGBPicker, DColorPalette), which the Derma
+	/// shim does not have yet; the window does not open. SetCol and the server side it feeds (EHColorReceive) are translated.
+	/// </summary>
+	public static void ColorMenu( object? prop, Entity? ent )
+	{
+		ClientDraw.Log( "StarGate.ColorMenu (DColorMixer: GAP)" );
+	}
+	// end
 }

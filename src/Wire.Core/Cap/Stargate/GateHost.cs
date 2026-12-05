@@ -33,6 +33,7 @@ public sealed class GateHost
 	{
 		world = w;
 		gw = RegisterAll( w );
+		properties.Load(); // the SERVER block of includes/modules/properties.lua: net.Receive( "properties" ) runs the Receive of the named property
 		Wire.Cap.Weapons.SwepHost.For( w ); // answers GmodWorld.StargateOf: e.IsIris / e.Stargate of the irises and of the gates for the translated code
 		gw.OnEmitSound += OnEmitSound;
 		gw.OnEffect += OnEffect;
@@ -94,6 +95,11 @@ public sealed class GateHost
 		StarGateKeyBoard.Register(); // the file level of stargate/shared/keyboard.lua
 		StarGate.RegisterServerCapHooks(); // the file level of stargate/server/cap.lua
 		StargateServerInit.Register(); // the file level of stargate/server/init.lua (hooks, close_all ...)
+		// the properties.Add calls of the shared.lua files (both realms: this runs for the server world and for GateClient's)
+		StargateBase.AddProperties();
+		Wire.Cap.Atlantis.StargateAtlantis.AddProperties();
+		Wire.Cap.Universe.StargateUniverse.AddProperties();
+		Wire.Cap.Movie.StargateMovie.AddProperties();
 		return world;
 	}
 

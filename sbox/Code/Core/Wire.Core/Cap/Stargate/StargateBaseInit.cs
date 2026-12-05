@@ -96,7 +96,7 @@ public abstract partial class StargateBase : Entity
 	public bool ConnectionSGU, ConnectionGalaxy;
 	public double[] chev_health = Enumerable.Repeat( 5000.0, 9 ).ToArray();
 	public bool[] chev_destroyed = new bool[9];
-	public bool ChevDestroyed, DisAutoClose, DisMenu;
+	public bool ChevDestroyed, DisAutoClose; // DisMenu: the field of Entity
 	public string EventHorizonType = "", DefEventHorizonType = "";
 	public string? EventHorizonKawoosh;
 	/// <summary>self.CustomEHType / self.CustomEHColor / self.EHColor (TriggerInputDefault "Event Horizon Type" / "Event Horizon Color")</summary>

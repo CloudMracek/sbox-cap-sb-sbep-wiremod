@@ -28,7 +28,7 @@ public sealed class StargateOrlinCl : StargateBaseCl
 
 		// shared.lua of the gate (the derive system sets BaseClass)
 		EventHorizonData = new EventHorizonData { OpeningDelay = 0.8, OpenTime = 2.2, NNFix = 0, Model = "models/sgorlin/stargate_horizon_orlin.mdl", Kawoosh = "orlin", Type = "sg1", BaseClass = DefaultEventHorizonData() };
-		// ENT.IsStargateOrlin = true (shared.lua): no client member reads it
+		IsStargateOrlin = true; // ENT.IsStargateOrlin = true (shared.lua), read by the properties filters
 
 		LightPositions = new Vec3[]
 		{

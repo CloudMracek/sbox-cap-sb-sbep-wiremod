@@ -40,6 +40,17 @@ public partial class StargateAtlantis : StargateBase
 	// this names should be unique for each option!
 	// if you using this code as base for another gate please change this names to new one!
 	// also you need to change class name in this checks
+	/// <summary>The properties.Add calls of shared.lua, in its order (GateHost.RegisterAll calls this for each world).</summary>
+	public static new void AddProperties()
+	{
+		properties.Add( "Stargate.Atl.RingLight.On", EntityProperty( "stargate_c_tool_08", -120, "icon16/plugin_disabled.png", Properties.RingLightOnFilter, Properties.RingLightOnReceive ) );
+		properties.Add( "Stargate.Atl.RingLight.Off", EntityProperty( "stargate_c_tool_08d", -120, "icon16/plugin.png", Properties.RingLightOffFilter, Properties.RingLightOffReceive ) );
+		properties.Add( "Stargate.Atl.AtlType.On", EntityProperty( "stargate_c_tool_19", -125, "icon16/plugin_disabled.png", Properties.AtlTypeOnFilter, Properties.AtlTypeOnReceive ) );
+		properties.Add( "Stargate.Atl.AtlType.Off", EntityProperty( "stargate_c_tool_19d", -125, "icon16/plugin.png", Properties.AtlTypeOffFilter, Properties.AtlTypeOffReceive ) );
+		properties.Add( "Stargate.Atl.AltSlowDial.On", EntityProperty( "stargate_c_tool_22", -130, "icon16/plugin_disabled.png", Properties.AltSlowDialOnFilter, Properties.AltSlowDialOnReceive ) );
+		properties.Add( "Stargate.Atl.AltSlowDial.Off", EntityProperty( "stargate_c_tool_22d", -130, "icon16/plugin.png", Properties.AltSlowDialOffFilter, Properties.AltSlowDialOffReceive ) );
+	}
+
 	/// <summary>
 	/// properties.Add(...): the context menu entries of the gate. Filter is the Lua Filter, Receive the server side Receive (the menu label and
 	/// icon belong to the client: MenuLabel stargate_c_tool_08 / 08d / 19 / 19d / 22 / 22d, Order -120 / -120 / -125 / -125 / -130 / -130,
@@ -48,7 +59,7 @@ public partial class StargateAtlantis : StargateBase
 	public static new class Properties
 	{
 		static bool Common( Entity? ent, Entity? ply )
-			=> IsValid( ent ) && IsValid( ply ) && ent is StargateBase { IsStargate: true } && ent!.GetClass() == "stargate_atlantis" && !ent.GetNWBool( "GateSpawnerProtected", false );
+			=> IsValid( ent ) && IsValid( ply ) && ent!.IsStargate && ent.GetClass() == "stargate_atlantis" && !ent.GetNWBool( "GateSpawnerProtected", false );
 
 		// properties.Add( "Stargate.Atl.RingLight.On", ...)
 		public static bool RingLightOnFilter( Entity? ent, Entity? ply )

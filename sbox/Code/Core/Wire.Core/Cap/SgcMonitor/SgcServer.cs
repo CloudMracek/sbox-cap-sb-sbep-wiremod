@@ -59,14 +59,11 @@ public class SgcServer : Entity
 
 			["Filter"] = (Func<object?, Entity?, Entity?, bool>)CodeMenuFilter,
 
-			["Action"] = (Action<object?, Entity>)( ( self, ent ) =>
+			["Action"] = (Action<object?, Entity?>)( ( self, ent ) =>
 			{
-				// self:MsgStart(): net.Start("properties") and the id of the property (properties.lua of GMod)
-				net.Start( "properties" );
-				net.WriteString( "SGCScreen.CodeMenu" );
+				properties.MsgStart( self );
 				net.WriteEntity( ent );
-				// self:MsgEnd(): net.SendToServer()
-				net.SendToServer();
+				properties.MsgEnd( self );
 			} ),
 
 			["Receive"] = (Func<object?, int, Entity?, bool>)CodeMenuReceive,

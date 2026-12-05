@@ -145,7 +145,7 @@ public abstract class DhdBase : DhdBaseCommon, IGateDhd
 	public double? Range;
 	public bool Destroyed;
 	public bool DisRingRotate;
-	public bool DisMenu;
+	// DisMenu: the field of Entity
 	public bool Disabled { get; set; }
 	public bool ButtonsMode;
 	public bool DisableBtns, DisableMainBut;

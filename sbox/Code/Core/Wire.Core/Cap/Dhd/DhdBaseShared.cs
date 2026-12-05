@@ -37,7 +37,8 @@ public abstract class DhdBaseCommon : Entity
 	public string? WireDebugName;
 	public bool Spawnable = false;
 	public bool AdminSpawnable = false;
-	public bool IsDHD = true;
+	// ENT.IsDHD = true: the field of Entity, set by the constructor (a field of the same name here hid it from code that holds an Entity)
+	protected DhdBaseCommon() { IsDHD = true; }
 	public bool IsGroupDHD = true;
 
 	// The variant flags of the dhd_* files (nil in the base)

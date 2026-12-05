@@ -19,5 +19,10 @@ public sealed class StargateInfinityCl : StargateBaseCl
 		// shared.lua of the gate (the derive system sets BaseClass)
 		EventHorizonData = new EventHorizonData { OpeningDelay = 1.5, OpenTime = 2.2, Type = "infinity", Kawoosh = "sg1", NNFix = 1, BaseClass = DefaultEventHorizonData() };
 		DialSlowDelay = 2.0;
+		// shared.lua: StargateRingRotate = true; StargateHasSGCType = true; StargateTwoPoO = true; StargateHas9ChevSpecial = true; (read by the properties filters)
+		StargateRingRotate = true;
+		StargateHasSGCType = true;
+		StargateTwoPoO = true;
+		StargateHas9ChevSpecial = true;
 	}
 }

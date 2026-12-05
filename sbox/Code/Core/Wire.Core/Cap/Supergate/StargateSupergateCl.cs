@@ -19,7 +19,9 @@ public sealed class StargateSupergateCl : StargateBaseCl
 		PrintName = SGLanguage.GetMessage( "stargate_supergate" );
 
 		// shared.lua of the gate (the derive system sets BaseClass)
-		IsGroupStargate = false; // ENT.IsSuper / IsSupergate / StargateNoEHSelect = true: no client member reads them
+		IsGroupStargate = false; // ENT.IsSuper = true: no client member reads it
+		IsSupergate = true; // ENT.IsSupergate = true (shared.lua), read by the properties filters
+		StargateNoEHSelect = true; // ENT.StargateNoEHSelect = true (shared.lua), read by the properties filters
 		EventHorizonData = new EventHorizonData { OpeningDelay = 0.8, OpenTime = 5.3, NNFix = 0, Model = "models/iziraider/supergate/eh.mdl", Kawoosh = "supergate", Type = "sg1", BaseClass = DefaultEventHorizonData() };
 	}
 

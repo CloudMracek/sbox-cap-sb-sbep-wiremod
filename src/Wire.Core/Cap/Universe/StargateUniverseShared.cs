@@ -75,6 +75,16 @@ public partial class StargateUniverse : StargateBase
 	// this names should be unique for each option!
 	// if you using this code as base for another gate please change this names to new one!
 	// also you need to change class name in this checks
+	/// <summary>The properties.Add calls of shared.lua, in its order (GateHost.RegisterAll calls this for each world).</summary>
+	public static new void AddProperties()
+	{
+		properties.Add( "Stargate.Uni.SymLight.On", EntityProperty( "stargate_c_tool_10", -200, "icon16/plugin_disabled.png", Properties.SymLightOnFilter, Properties.SymLightOnReceive ) );
+		properties.Add( "Stargate.Uni.SymLight.Off", EntityProperty( "stargate_c_tool_10d", -200, "icon16/plugin.png", Properties.SymLightOffFilter, Properties.SymLightOffReceive ) );
+		properties.Add( "Stargate.Uni.SymInc.On", EntityProperty( "stargate_c_tool_12", -199, "icon16/plugin_disabled.png", Properties.SymIncOnFilter, Properties.SymIncOnReceive ) );
+		properties.Add( "Stargate.Uni.SymInc.On2", EntityProperty( "stargate_c_tool_12b", -199, "icon16/plugin.png", Properties.SymIncOn2Filter, Properties.SymIncOn2Receive ) );
+		properties.Add( "Stargate.Uni.SymInc.Off", EntityProperty( "stargate_c_tool_12d", -199, "icon16/plugin_link.png", Properties.SymIncOffFilter, Properties.SymIncOffReceive ) );
+	}
+
 	/// <summary>
 	/// properties.Add(...): the context menu entries of the gate. Filter is the Lua Filter, Receive the server side Receive (the menu label and
 	/// icon belong to the client: MenuLabel stargate_c_tool_10 / 10d / 12 / 12b / 12d, Order -200 / -199, MenuIcon icon16/plugin_disabled.png,
@@ -83,7 +93,7 @@ public partial class StargateUniverse : StargateBase
 	public static new class Properties
 	{
 		static bool Common( Entity? ent, Entity? ply )
-			=> IsValid( ent ) && IsValid( ply ) && ent is StargateBase { IsStargate: true } && ent!.GetClass() == "stargate_universe" && !ent.GetNWBool( "GateSpawnerProtected", false );
+			=> IsValid( ent ) && IsValid( ply ) && ent!.IsStargate && ent.GetClass() == "stargate_universe" && !ent.GetNWBool( "GateSpawnerProtected", false );
 
 		// properties.Add( "Stargate.Uni.SymLight.On", ...)
 		public static bool SymLightOnFilter( Entity? ent, Entity? ply )

@@ -36,6 +36,14 @@ public partial class Entity
 	/// <summary>ent.IsStargate / ent.IsDHD: the fields of the gate and DHD tables (ENT.IsStargate = true).</summary>
 	public bool IsStargate, IsDHD;
 
+	/// <summary>The flags of the gate tables both realms read (ENT.IsStargateOrlin, ENT.IsSupergate, ENT.StargateNoEHSelect, ENT.StargateHasSGCType,
+	/// ENT.StargateTwoPoO, ENT.StargateHas9ChevSpecial, ENT.StargateRingRotate of the shared.lua files): the properties filters read them off
+	/// any entity, the client one too; nil (false) on everything else.</summary>
+	public bool IsStargateOrlin, IsSupergate, StargateNoEHSelect, StargateHasSGCType, StargateTwoPoO, StargateHas9ChevSpecial, StargateRingRotate;
+
+	/// <summary>ent.DisMenu: set by the gate and DHD code and by the Stargate.DisableMenu property on whatever entity passes its filter.</summary>
+	public bool DisMenu;
+
 	/// <summary>ENT.Type of a scripted entity ("anim", "point" ...), nil for engine entities.</summary>
 	public virtual string? Type => Backing == null ? "anim" : null;
 

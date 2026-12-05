@@ -65,7 +65,7 @@ public sealed class CapProperties : GameObjectSystem<CapProperties>, IContextMen
 		foreach ( var option in Options( sub ) )
 		{
 			var row = m.AddOption( option.GetText(), Icon( option ), () => Click( client, option ) );
-			if ( option.GetChecked() ) { row.Checkable = true; row.Checked = true; }
+			row.Checked = option.GetChecked(); // the check mark only: a Checkable row would toggle instead of running the click
 		}
 	}
 
@@ -94,7 +94,8 @@ public sealed class CapProperties : GameObjectSystem<CapProperties>, IContextMen
 	/// <summary>The rows of an open menu that carry a gmod icon: their IconPanel shows the png as its background instead of a glyph.</summary>
 	void FixIcons()
 	{
-		foreach ( var root in Scene.GetAll<PanelComponent>().Select( p => p.Panel?.FindRootPanel() ).Where( p => p != null ).Distinct() )
+		var roots = Scene.GetAll<ScreenPanel>().Select( p => p.GetPanel() ).Concat( Scene.GetAll<PanelComponent>().Select( p => p.Panel?.FindRootPanel() ) );
+		foreach ( var root in roots.Where( p => p != null ).Distinct() )
 		{
 			foreach ( var row in root.Descendants.OfType<Sandbox.UI.Menu>() )
 			{

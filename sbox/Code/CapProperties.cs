@@ -101,9 +101,13 @@ public sealed class CapProperties : GameObjectSystem<CapProperties>, IContextMen
 			{
 				if ( row.Icon is not { } icon || !icon.StartsWith( IconTag ) ) continue;
 				var panel = row.Descendants.OfType<IconPanel>().FirstOrDefault( p => p.HasClass( "icon" ) );
-				if ( panel == null || string.IsNullOrEmpty( panel.Text ) ) continue;
+				if ( panel == null || panel.HasClass( "gmodicon" ) ) continue;
+				panel.AddClass( "gmodicon" );
 				panel.Text = "";
 				if ( TextureOf( icon[IconTag.Length..] ) is not { } tex ) continue;
+				// the DImage of option:SetImage is the 16x16 png; the glyph IconPanel has no size of its own without text
+				panel.Style.Width = 16;
+				panel.Style.Height = 16;
 				panel.Style.BackgroundImage = tex;
 				panel.Style.Set( "background-size", "contain" );
 				panel.Style.Set( "background-repeat", "no-repeat" );

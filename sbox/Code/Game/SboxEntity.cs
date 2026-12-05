@@ -124,7 +124,7 @@ partial class SboxEntity : IGameEntity
 	// ---- state ----
 
 	/// <summary>Half the diagonal of the model bounds, scaled: the radius of the box's enclosing sphere.</summary>
-	public double BoundingRadius()
+	public virtual double BoundingRadius()
 	{
 		var r = Renderer;
 		if ( r?.Model == null ) return 0;
@@ -362,9 +362,9 @@ partial class SboxEntity : IGameEntity
 
 	BBox LocalBounds => Renderer?.Model is { } m ? m.Bounds : default;
 	/// <summary>The model bounds scaled by the object's scale (Source's OBB follows the model scale).</summary>
-	public Vec3 OBBMins() => IsValid ? ToW( LocalBounds.Mins * Go.WorldScale ) : Vec3.Zero;
-	public Vec3 OBBMaxs() => IsValid ? ToW( LocalBounds.Maxs * Go.WorldScale ) : Vec3.Zero;
-	public Vec3 OBBCenter() => IsValid ? ToW( LocalBounds.Center * Go.WorldScale ) : Vec3.Zero;
+	public virtual Vec3 OBBMins() => IsValid ? ToW( LocalBounds.Mins * Go.WorldScale ) : Vec3.Zero;
+	public virtual Vec3 OBBMaxs() => IsValid ? ToW( LocalBounds.Maxs * Go.WorldScale ) : Vec3.Zero;
+	public virtual Vec3 OBBCenter() => IsValid ? ToW( LocalBounds.Center * Go.WorldScale ) : Vec3.Zero;
 	/// <summary>The physics world bounds, else the renderer's.</summary>
 	public (Vec3 Min, Vec3 Max) WorldSpaceAABB()
 	{
@@ -634,6 +634,16 @@ sealed class SboxPlayer : SboxEntity, IGamePlayer
 	public override double WaterLevel() => C is { IsSwimming: true } ? 3 : 0;
 	public override int GetMoveType() => P is { IsNoclipping: true } ? 8 : 2;
 	public override bool IsOnGround() => C?.IsOnGround ?? false;
+	/// <summary>
+	/// A Source player's OBB is its movement hull (CBasePlayer collision bounds: VEC_HULL_MIN/MAX, VEC_DUCK_HULL_* while ducked), not a model's
+	/// bounds; the player's renderer sits on a child object, so the model bounds of the root read zero and every box test (the event horizon's
+	/// trigger, ents.FindInBox users) saw a point at the feet. Here: the controller's body box, which S&amp;box moves and traces the player with.
+	/// </summary>
+	BBox Hull => C is { } c ? c.BodyBox() : default;
+	public override Vec3 OBBMins() => IsValid ? ToW( Hull.Mins * Go.WorldScale ) : Vec3.Zero;
+	public override Vec3 OBBMaxs() => IsValid ? ToW( Hull.Maxs * Go.WorldScale ) : Vec3.Zero;
+	public override Vec3 OBBCenter() => IsValid ? ToW( Hull.Center * Go.WorldScale ) : Vec3.Zero;
+	public override double BoundingRadius() => IsValid ? (Hull.Size * Go.WorldScale).Length * 0.5 : 0;
 
 	public string Nick() => Conn?.DisplayName ?? "";
 

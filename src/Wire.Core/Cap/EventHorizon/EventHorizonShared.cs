@@ -25,11 +25,13 @@ public sealed class KawooshType
 }
 
 /// <summary>
-/// lua/entities/event_horizon/shared.lua. ENT.Type = "anim", ENT.Base = "base_anim". The init.lua part is in EventHorizonInit.cs, the modules in
-/// EventHorizonTeleport.cs / EventHorizonBullets.cs / EventHorizonCollision.cs, the cl_init.lua part in EventHorizonCl.cs. The class is called
-/// EventHorizonEntity because Wire.Cap.Stargate.EventHorizon is the native simulation the cutover replaces.
+/// lua/entities/event_horizon/shared.lua. ENT.Type = "anim", ENT.Base = "base_anim". Both realms include it (init.lua: include("shared.lua"),
+/// cl_init.lua: include("shared.lua")), so it is the base class of the server entity <see cref="EventHorizonEntity"/> and of the client entity
+/// <see cref="EventHorizonCl"/>. The init.lua part is in EventHorizonInit.cs, the modules in EventHorizonTeleport.cs / EventHorizonBullets.cs /
+/// EventHorizonCollision.cs, the cl_init.lua part in EventHorizonCl.cs. The server class is called EventHorizonEntity because
+/// Wire.Cap.Stargate.EventHorizon is the native simulation the cutover replaces.
 /// </summary>
-public partial class EventHorizonEntity : Entity, IGateEventHorizon, IEventHorizon
+public abstract class EventHorizonShared : Entity
 {
 	public string Author = "aVoN";
 	public string WireDebugName = "Eventhorizon";
@@ -109,4 +111,9 @@ public partial class EventHorizonEntity : Entity, IGateEventHorizon, IEventHoriz
 	};
 
 	public readonly string[] KawooshTypesFX = { "sg1", "movie", "supergate", "orlin" };
+}
+
+/// <summary>The server realm of event_horizon (init.lua and its modules, the partial files EventHorizon*.cs) on top of shared.lua.</summary>
+public partial class EventHorizonEntity : EventHorizonShared, IGateEventHorizon, IEventHorizon
+{
 }

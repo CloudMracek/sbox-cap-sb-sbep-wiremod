@@ -75,9 +75,19 @@ public static partial class render
 {
 	/// <summary>render.DrawQuadEasy(pos, normal, width, height, color, rotation): GAP, the engine layer draws the quad of the current material.</summary>
 	public static void DrawQuadEasy( Vec3 pos, Vec3 normal, double width, double height ) => DrawQuadEasy( pos, normal, width, height, Gmod.color_white, 0 );
-	/// <summary>render.DrawQuadEasy(pos, normal, width, height, color, rotation): GAP, the engine layer draws the quad of the current material.</summary>
+	/// <summary>
+	/// render.DrawQuadEasy(pos, normal, width, height, color, rotation): recorded for the engine layer, which draws the quad of the current material.
+	/// TexStart holds the rotation, TexEnd the $frame the Lua set on the material with IMaterial:SetInt at the time of the call (-1 for none), since
+	/// the material is shared and the next call may set another frame.
+	/// </summary>
 	public static void DrawQuadEasy( Vec3 pos, Vec3 normal, double width, double height, WireColor color, double rotation )
-		=> ClientDraw.Log( $"render.DrawQuadEasy({pos},{normal},{width},{height},{rotation})" );
+	{
+		var w = GmodWorld.Current;
+		var m = w.CurrentMaterial;
+		var frame = m != null && m.Ints.TryGetValue( "$frame", out var f ) ? f : -1;
+		w.RaiseRender( new RenderCall( "DrawQuadEasy", m, w.CurrentOverride, pos, normal, width, height, rotation, frame, color, null ) );
+		ClientDraw.Log( $"render.DrawQuadEasy({pos},{normal},{width},{height},{rotation})" );
+	}
 }
 
 public static partial class cam

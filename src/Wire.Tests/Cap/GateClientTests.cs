@@ -274,6 +274,44 @@ public class GateClientTests
 	}
 
 	[Fact]
+	public void TheOpeningHorizonDrawsTheClosingFramesAndTheKawooshSmoke()
+	{
+		var r = new Rig();
+		var b = (CapEntityDevice)EntityRegistry.Create( r.W, "stargate_sg1" )!;
+		var eb = (FakeEntity)r.Game.EntityOf( b )!; eb.Pos = new Vec3( 5000, 0, 0 ); eb.Yaw = 180; r.Game.All.Add( eb );
+		r.A.GateAddr = "ABCDEF"; b.GateAddr = "GHIJKL"; r.A.GateGrp = b.GateGrp = "g";
+		r.Run( 1 );
+		var fx = new System.Collections.Generic.List<string>();
+		void Deliver( WireWorld w, string name, string payload ) { if ( w == r.W ) { fx.Add( name ); r.Client.ReceiveEffect( name, payload ); } }
+		GateHost.EffectToClients += Deliver;
+		try
+		{
+			Assert.True( r.Host.DialFromPanel( r.Dhd, r.Ply, "GHIJKL#", true ) );
+			int maxParticles = 0; var frames = new System.Collections.Generic.HashSet<double>();
+			for ( int i = 0; i < 40 * 20; i++ )
+			{
+				r.W.Tick();
+				r.Sync( r.A, r.EA );
+				for ( int f = 0; f < 3; f++ )
+				{
+					r.Frame();
+					maxParticles = System.Math.Max( maxParticles, r.Client.Particles.Count );
+					foreach ( var c in r.Client.RenderCalls.Where( c => c.Name == "DrawQuadEasy" ) ) frames.Add( c.TexEnd );
+				}
+			}
+			Assert.Contains( "eventhorizon_open", fx );
+			Assert.Contains( "stargate_kawoosh", fx );
+			// eventhorizon_open plays eh_closing backwards: $frame 17 down to 0
+			// (the effect came before the parts of the new event_horizon reached the client: it waited for them)
+			Assert.Contains( 17.0, frames );
+			Assert.Contains( 0.0, frames );
+			// stargate_kawoosh adds Density + 1 smoke particles
+			Assert.True( maxParticles > 100, $"particles {maxParticles}" );
+		}
+		finally { GateHost.EffectToClients -= Deliver; }
+	}
+
+	[Fact]
 	public void PartStateCarriesTheAnimationOfTheProp()
 	{
 		var s = new PartState { Id = 5, Class = "prop_dynamic_override", Anim = "LockUnlock", AnimSeq = 3 };

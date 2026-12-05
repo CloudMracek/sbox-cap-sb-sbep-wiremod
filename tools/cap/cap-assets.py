@@ -48,4 +48,16 @@ for o in OUT:
     im.putalpha(m); im.save(f"{o}/establish_disc.png")
     for n, p in [("establish", "zup/stargate/eventhorizon_establish.vtf"), ("smoke_l", "particle/smoke01_l.vtf"), ("smoke_u", "particle/smoke01_l_u.vtf"), ("smoke_g", "particle/smoke01_g.vtf")]:
         srcmat.vtf_load(open(R + p, "rb").read()).save(f"{o}/{n}.png")
+# The originals themselves for GmodSourceMaterial (sbox/Code): the VMTs and every texture they name, copied byte for byte
+VMTS = ["zup/stargate/effect_02", "zup/stargate/eventhorizon_establish", "zup/stargate/eh_closing", "sgorlin/effect_02", "sgorlin/effect_shock",
+        "sgu/effect_02", "sgu/effect_shock", "particle/smoke01_l", "particle/smoke01_l_u", "particle/smoke01_g"]
+VTFS = ["sgorlin/horizon_new", "sgorlin/horizon_shock", "sgu/horizon_new", "sgu/horizon_shock", "zup/stargate/eventhorizon_establish",
+        "zup/stargate/eh_closing", "particle/smoke01_l", "particle/smoke01_l_u", "particle/smoke01_g", "particle/splash_normal"]
+for o in OUT:
+    if not os.path.isdir(os.path.dirname(o)): continue
+    for n, ext in [(v, ".vmt") for v in VMTS] + [(v, ".vtf") for v in VTFS]:
+        dst = f"{o}/materials/{n}{ext}"
+        if os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(R + n + ext): continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(R + n + ext, dst)
 print("ok")

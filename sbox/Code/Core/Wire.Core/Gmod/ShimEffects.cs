@@ -47,6 +47,8 @@ public sealed partial class GmodWorld
 			p.NextThink = 0;
 			p.ThinkFunction( p );
 		}
+		// the engine removes a particle once its lifetime reaches the die time (CSimpleEmitter::SimulateParticles)
+		Particles.RemoveAll( p => p.GetLifeTime() >= p.DieTime );
 	}
 }
 

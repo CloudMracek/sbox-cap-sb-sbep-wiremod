@@ -153,9 +153,22 @@ public sealed partial class CapVisual
 		bool show = Open || closing;
 		if ( !show )
 		{
-			if ( ehGo != null && ehGo.Enabled ) { ehGo.Enabled = false; closeGo.Enabled = false; openFxGo.Enabled = false; stab1Go.Enabled = false; stab2Go.Enabled = false; lightGo.Enabled = false; }
+			HorizonHide();
 			kawooshStarted = backStarted = idleStarted = false;
 			KawooshTick();
+			return;
+		}
+		if ( PartsText.Length > 0 )
+		{
+			// a device of the translated Lua draws all of it itself through GateClient: the event_horizon entity with its own material, the
+			// eventhorizon_open / _stabilize / _collapse effects, the stargate_kawoosh(_movie) particles and the DynamicLight of event_horizon/cl_init.
+			// The stand-in sprites below are only for a device without the Lua; here they would be drawn twice (the white border and the blocky smoke).
+			HorizonHide();
+			if ( Open && t >= OpenDelay && !idleStarted )
+			{
+				idleStarted = true;
+				if ( !Inbound ) CapScreenFx.Shake( WorldPosition, 2f, 2.5f, 3f, 1000f );
+			}
 			return;
 		}
 		HorizonEnsure();
@@ -269,6 +282,11 @@ public sealed partial class CapVisual
 		}
 		if ( Open && !backStarted && !Inbound && KawooshKind == "movie" && t >= delay + 2.0f ) { backStarted = true; StartKawoosh( -1 ); }
 		KawooshTick();
+	}
+
+	void HorizonHide()
+	{
+		if ( ehGo != null ) { ehGo.Enabled = false; closeGo.Enabled = false; openFxGo.Enabled = false; stab1Go.Enabled = false; stab2Go.Enabled = false; lightGo.Enabled = false; }
 	}
 
 	void HorizonDestroy()

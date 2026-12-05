@@ -48,6 +48,7 @@ public sealed class GateClient
 		Wire.Gmod.Gmod.RegisterDermaMenus(); // the file level of garrysmod/lua/derma/derma_menus.lua
 		StargateMenus.Load(); // the file level of lua/stargate/vgui/stargatemenus.lua (and vgui/init.lua)
 		GmodLightCl.Register( gw ); // gamemodes/sandbox/entities/entities/gmod_light.lua (CLIENT), the lamp of brazier and goauld_ramp
+		Wire.Cap.Effects.EffectClasses.Load( gw ); // lua/effects/*.lua: GMod registers the EFFECT tables on the client, where util.Effect runs them
 		Wire.Cap.Rings.TransportCore.Load( gw ); // lua/effects/transportcore.lua, the light of a ring teleport
 		Wire.Cap.Rings.RingBase.LoadClient(); // the file level of entities/ring_base/cl_init.lua: the white flash of a ring teleport
 	}
@@ -81,10 +82,56 @@ public sealed class GateClient
 	/// <summary>
 	/// util.Effect of the server reached this machine: the EFFECT table of that name runs here (EFFECT:Init with the data, then Think and
 	/// Render every frame). Names the client has no EFFECT for do nothing, as in GMod.
+	/// GMod's client reads the entities of a server update before the effects (temp entities) of the same tick, so an effect always finds the
+	/// entity the server just made (eventhorizon_open names the new event_horizon). Here the effect and the parts of the device travel apart, so an
+	/// effect naming an entity this client does not have yet waits until <see cref="Apply"/> makes it, at most <see cref="EffectWait"/> seconds,
+	/// and then runs with what there is.
 	/// </summary>
 	public void ReceiveEffect( string name, string payload )
 	{
 		var previous = gw.EnterFrom();
+		try
+		{
+			if ( EntityIndexOf( payload ) is int index && !Known( index ) )
+			{
+				pendingEffects.Add( (name, payload, index, gw.CurTime + EffectWait) );
+				return;
+			}
+			RunEffect( name, payload );
+		}
+		finally { GmodWorld.Restore( previous ); }
+	}
+
+	/// <summary>How long an effect waits for its entity (<see cref="ReceiveEffect"/>).</summary>
+	public const double EffectWait = 1;
+	readonly List<(string Name, string Payload, int Index, double Until)> pendingEffects = new();
+
+	/// <summary>The EntIndex of EffectData.Entity in the payload, null for NULL.</summary>
+	static int? EntityIndexOf( string payload )
+	{
+		int? index = null;
+		NetWire.Decode( payload, i => { index = i; return null; } );
+		return index is > 0 ? index : null;
+	}
+
+	/// <summary>The entity of the index is on this client (a part of a device, or what the engine layer answers for, a player ...).</summary>
+	bool Known( int index ) => ByIndex( index ) is { } e && e.IsValid();
+
+	/// <summary>The effects whose entity arrived (or that waited long enough) run now, in the order they came.</summary>
+	void RunPendingEffects()
+	{
+		if ( pendingEffects.Count == 0 ) return;
+		var now = gw.CurTime;
+		foreach ( var p in pendingEffects.ToArray() )
+		{
+			if ( !Known( p.Index ) && now < p.Until ) continue;
+			pendingEffects.Remove( p );
+			RunEffect( p.Name, p.Payload );
+		}
+	}
+
+	void RunEffect( string name, string payload )
+	{
 		try
 		{
 			var v = NetWire.Decode( payload, ByIndex )!;
@@ -98,7 +145,6 @@ public sealed class GateClient
 			gw.StartClientEffect( name, d );
 		}
 		catch ( Exception ex ) { wire.Log?.Invoke( $"util.Effect {name} failed: {ex.Message}" ); }
-		finally { GmodWorld.Restore( previous ); }
 	}
 
 	public GmodWorld World => gw;
@@ -149,6 +195,7 @@ public sealed class GateClient
 		// ENT:Initialize of the new clientside entities (the parents first, as the server made them)
 		foreach ( var e in fresh ) e.Initialize();
 		SetRolls( rolls );
+		RunPendingEffects();
 	}
 
 	void Drop( int id, List<int> ids )
@@ -233,6 +280,7 @@ public sealed class GateClient
 		wire.TickInterval = frameTime;
 		wire.SetTime( now );
 		wire.Tick(); // timers, then Think of the entities (the shim's own Think hook)
+		RunPendingEffects();
 		gw.RunEffects( frameTime );
 		foreach ( var e in byId.OrderBy( kv => kv.Key ).Select( kv => kv.Value ).ToArray() )
 		{
@@ -255,4 +303,8 @@ public sealed class GateClient
 
 	public IReadOnlyList<RenderCall> RenderCalls => gw.RenderCalls;
 	public IReadOnlyList<DLight> DynamicLights => gw.DynamicLights;
+	/// <summary>The live particles the client Lua added (ParticleEmitter:Add), for the engine layer to draw.</summary>
+	public IReadOnlyList<Wire.Gmod.Particle> Particles => gw.Particles;
+	/// <summary>CurTime of the client world (the particles' ages are measured against it).</summary>
+	public double CurTime => gw.CurTime;
 }

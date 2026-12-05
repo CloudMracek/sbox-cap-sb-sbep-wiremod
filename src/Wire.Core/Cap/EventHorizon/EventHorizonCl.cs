@@ -16,9 +16,9 @@ namespace Wire.Cap.Horizon;
 */
 
 /// <summary>lua/entities/event_horizon/cl_init.lua, registered as "event_horizon#cl".</summary>
-public sealed class EventHorizonCl : Entity
+public sealed class EventHorizonCl : EventHorizonShared
 {
-	// include("shared.lua"); include("modules/bullets.lua"); include("modules/collision.lua");  (EventHorizonEntity / EventHorizonCollision)
+	// include("shared.lua"); include("modules/bullets.lua"); include("modules/collision.lua");  (EventHorizonShared, the base class / EventHorizonCollision)
 
 	/// <summary>ENT.RenderGroup: This FUCKING THING avoids the clipping bug I have had for ages since stargate BETA 1.0. DAMN!</summary>
 	public int RenderGroup = RENDERGROUP_BOTH;

@@ -28,7 +28,7 @@ public sealed class StargateKawoosh : EffectBase
 		Entity.SetPos( pos );
 		Entity.SetParent( e );
 		var Universe = util.tobool( math.Round( data.GetRadius() ) );
-		var eh = (EventHorizonEntity)e;
+		var eh = (EventHorizonShared)e; // e.KawooshTypes of shared.lua, which the client entity includes too
 		var KawooshData = eh.KawooshTypes[eh.KawooshTypesFX[(int)math.Round( data.GetMagnitude() )]].KawooshData;
 		if ( StarGate.VisualsMisc( "cl_kawoosh_material", true ) )
 		{

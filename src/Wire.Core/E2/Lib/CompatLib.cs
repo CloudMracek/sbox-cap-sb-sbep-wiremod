@@ -23,6 +23,9 @@ public static class CompatLib
 
 	public static void Register( E2Registry r )
 	{
+		// the cost is inherited from the last __e2setcost of the file loaded before (color.lua)
+		r.SetCost( 2 );
+
 		r.Def( "string number:teamName()", ( s, a, t ) => PlayerLib.TeamIndex( N( a[0] ), out int i ) ? Game( s ).TeamGetName( i ) : "" );
 		r.Def( "number number:teamScore()", ( s, a, t ) => PlayerLib.TeamIndex( N( a[0] ), out int i ) ? Game( s ).TeamGetScore( i ) : 0.0 );
 		r.Def( "number number:teamPlayers()", ( s, a, t ) => (double)PlayerLib.TeamPlayers( s, N( a[0] ) ).Count );

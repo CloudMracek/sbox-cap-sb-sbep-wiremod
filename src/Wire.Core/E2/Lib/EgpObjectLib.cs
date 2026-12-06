@@ -55,8 +55,6 @@ public static class EgpObjectLib
 	{
 		r.RegisterType( "egpobject", "xeo", () => EgpObject.Null, null, null, v => v is not EgpObject );
 		r.SetCost( 2 );
-		// registerOperator("ass", "xeo", "xeo", ...): sets Scopes[scope][lhs], vclk[lhs]; the C# compiler assigns every type itself, so only the registry row exists
-		r.RegisterOperator( "ass", "xeo", "xeo", null );
 
 		r.Def( "number operator_is(egpobject egpo)", ( s, a, t ) => B( O( a[0] ).IsValid ) );
 		r.Def( "number operator==(egpobject lhs, egpobject rhs)", ( s, a, t ) => B( ReferenceEquals( a[0], a[1] ) ) );
@@ -171,7 +169,7 @@ public static class EgpObjectLib
 			Mut( s, a[0], o => ((WireEntityRef)a[1]!).IsValid && o.Set( "material", a[1] ) ) );
 		r.Def( "void egpobject:setFidelity(number fidelity)", ( s, a, t ) =>
 			Mut( s, a[0], o => o.EditObject( D( ("fidelity", Math.Clamp( N( a[1] ), 3, 180 )) ) ) ) );
-		r.Def( "number egpobject:getFidelity()", ( s, a, t ) => O( a[0] ).Num( "fidelity" ) ?? -1.0 , "[nodiscard]");
+		r.Def( "number egpobject:getFidelity()", ( s, a, t ) => O( a[0] ).Num( "fidelity" ) ?? -1.0 );
 
 		// ---- parenting ----
 		r.Def( "void egpobject:parentTo(egpobject parent)", ( s, a, t ) =>
@@ -226,7 +224,7 @@ public static class EgpObjectLib
 			var o = O( a[0] );
 			if ( !o.IsValid ) return s.Throw<object?>( "Invalid EGP Object", WireEntityRef.Null );
 			return o.F.TryGetValue( "parententity", out var p ) && p is WireEntityRef pr && pr.IsValid ? pr : WireEntityRef.Null;
-		}, "[nodiscard]" );
+		} );
 		r.Def( "void egpobject:parentToCursor()", ( s, a, t ) =>
 		{
 			var o = O( a[0] );
@@ -247,7 +245,7 @@ public static class EgpObjectLib
 			return null;
 		} );
 		r.Def( "number egpobject:parentIndex()", ( s, a, t ) =>
-			O( a[0] ).IsValid ? O( a[0] ).Num( "parent" ) ?? 0.0 : s.Throw( "Invalid EGP Object", 0.0 ) , "[nodiscard]");
+			O( a[0] ).IsValid ? O( a[0] ).Num( "parent" ) ?? 0.0 : s.Throw( "Invalid EGP Object", 0.0 ) );
 		r.Def( "egpobject egpobject:parent()", ( s, a, t ) =>
 		{
 			var o = O( a[0] );
@@ -255,7 +253,7 @@ public static class EgpObjectLib
 			var p = o.Num( "parent" );
 			if ( p == null || o.Egp == null ) return EgpObject.Null;
 			return EgpOps.HasObject( o.Egp, p ).Obj ?? EgpObject.Null;
-		} , "[nodiscard]");
+		} );
 
 		// ---- remove ----
 		r.Def( "void wirelink:egpRemove(egpobject obj)", ( s, a, t ) =>
@@ -305,7 +303,7 @@ public static class EgpObjectLib
 			EgpLib.Upd( s, e! );
 			return null;
 		} );
-		r.Def( "number egpobject:isVisible()", ( s, a, t ) => B( O( a[0] ).IsValid && !O( a[0] ).NoDraw ) , "[nodiscard]");
+		r.Def( "number egpobject:isVisible()", ( s, a, t ) => B( O( a[0] ).IsValid && !O( a[0] ).NoDraw ) );
 
 		// ---- getters ----
 		r.SetCost( 20 );
@@ -315,15 +313,15 @@ public static class EgpObjectLib
 			if ( !o.IsValid ) return s.Throw( "Invalid EGP Object", Vec3.Zero );
 			var (_, p, _) = EgpOps.GetGlobalPos( o.Egp!, o );
 			return new Vec3( p.X, p.Y, p.Angle );
-		} , "[nodiscard]");
+		} );
 		r.Def( "array egpobject:globalVertices()", ( s, a, t ) =>
 		{
 			var o = O( a[0] );
 			if ( !o.IsValid ) return s.Throw( "Invalid EGP Object", new List<object?>() );
 			if ( !o.Class!.HasVertices ) return new List<object?>();
 			return EgpLib.GlobalVertexArray( s, o.Egp!, o, new List<object?>() );
-		} , "[nodiscard]");
-		r.Def( "number wirelink:egpHasObject(egpobject object)", ( s, a, t ) => B( ReferenceEquals( a[0], O( a[1] ).Egp ) && a[0] != null ) , "[nodiscard]");
+		} );
+		r.Def( "number wirelink:egpHasObject(egpobject object)", ( s, a, t ) => B( ReferenceEquals( a[0], O( a[1] ).Egp ) && a[0] != null ) );
 
 		r.SetCost( 3 );
 		r.Def( "vector2 egpobject:getPos()", ( s, a, t ) =>
@@ -331,43 +329,43 @@ public static class EgpObjectLib
 			var o = O( a[0] );
 			if ( !o.IsValid ) return s.Throw( "Invalid EGP Object", new[] { -1.0, -1.0 } );
 			return o.Num( "x" ) is { } x && o.Num( "y" ) is { } y ? new[] { x, y } : new[] { -1.0, -1.0 };
-		} , "[nodiscard]");
+		} );
 		r.Def( "vector egpobject:getPosAng()", ( s, a, t ) =>
 		{
 			var o = O( a[0] );
 			if ( !o.IsValid ) return s.Throw( "Invalid EGP Object", new Vec3( -1, -1, -1 ) );
 			return o.Num( "x" ) is { } x && o.Num( "y" ) is { } y && o.Num( "angle" ) is { } g ? new Vec3( x, y, g ) : new Vec3( -1, -1, -1 );
-		} , "[nodiscard]");
+		} );
 		r.Def( "vector2 egpobject:getSize()", ( s, a, t ) =>
 		{
 			var o = O( a[0] );
 			if ( !o.IsValid ) return s.Throw( "Invalid EGP Object", new[] { -1.0, -1.0 } );
 			return o.Num( "w" ) is { } w && o.Num( "h" ) is { } h ? new[] { w, h } : new[] { -1.0, -1.0 };
-		} , "[nodiscard]");
-		r.Def( "number egpobject:getSizeNum()", ( s, a, t ) => O( a[0] ).IsValid ? O( a[0] ).Num( "size" ) ?? -1.0 : s.Throw( "Invalid EGP Object", -1.0 ) , "[nodiscard]");
+		} );
+		r.Def( "number egpobject:getSizeNum()", ( s, a, t ) => O( a[0] ).IsValid ? O( a[0] ).Num( "size" ) ?? -1.0 : s.Throw( "Invalid EGP Object", -1.0 ) );
 		r.Def( "vector4 egpobject:getColor4()", ( s, a, t ) =>
 		{
 			var o = O( a[0] );
 			if ( !o.IsValid ) return s.Throw( "Invalid EGP Object", new[] { -1.0, -1.0, -1.0, -1.0 } );
 			return o.Num( "r" ) is { } cr && o.Num( "g" ) is { } cg && o.Num( "b" ) is { } cb && o.Num( "a" ) is { } ca ? new[] { cr, cg, cb, ca } : new[] { -1.0, -1.0, -1.0, -1.0 };
-		} , "[nodiscard]");
+		} );
 		r.Def( "vector egpobject:getColor()", ( s, a, t ) =>
 		{
 			var o = O( a[0] );
 			if ( !o.IsValid ) return s.Throw( "Invalid EGP Object", new Vec3( -1, -1, -1 ) );
 			return o.Num( "r" ) is { } cr && o.Num( "g" ) is { } cg && o.Num( "b" ) is { } cb ? new Vec3( cr, cg, cb ) : new Vec3( -1, -1, -1 );
-		} , "[nodiscard]");
-		r.Def( "number egpobject:getAlpha()", ( s, a, t ) => O( a[0] ).IsValid ? O( a[0] ).Num( "a" ) ?? -1.0 : s.Throw( "Invalid EGP Object", -1.0 ) , "[nodiscard]");
-		r.Def( "number egpobject:getAngle()", ( s, a, t ) => O( a[0] ).IsValid ? O( a[0] ).Num( "angle" ) ?? -1.0 : s.Throw( "Invalid EGP Object", -1.0 ) , "[nodiscard]");
+		} );
+		r.Def( "number egpobject:getAlpha()", ( s, a, t ) => O( a[0] ).IsValid ? O( a[0] ).Num( "a" ) ?? -1.0 : s.Throw( "Invalid EGP Object", -1.0 ) );
+		r.Def( "number egpobject:getAngle()", ( s, a, t ) => O( a[0] ).IsValid ? O( a[0] ).Num( "angle" ) ?? -1.0 : s.Throw( "Invalid EGP Object", -1.0 ) );
 		r.Def( "string egpobject:getMaterial()", ( s, a, t ) =>
-			O( a[0] ).IsValid ? (O( a[0] ).Has( "material" ) ? Mat( O( a[0] ).F["material"] ) : "nil") : s.Throw( "Invalid EGP Object", "" ) , "[nodiscard]");
-		r.Def( "number egpobject:getRadius()", ( s, a, t ) => O( a[0] ).IsValid ? O( a[0] ).Num( "radius" ) ?? -1.0 : s.Throw( "Invalid EGP Object", -1.0 ) , "[nodiscard]");
+			O( a[0] ).IsValid ? (O( a[0] ).Has( "material" ) ? Mat( O( a[0] ).F["material"] ) : "nil") : s.Throw( "Invalid EGP Object", "" ) );
+		r.Def( "number egpobject:getRadius()", ( s, a, t ) => O( a[0] ).IsValid ? O( a[0] ).Num( "radius" ) ?? -1.0 : s.Throw( "Invalid EGP Object", -1.0 ) );
 
 		r.SetCost( 10 );
-		r.Def( "array egpobject:getVertices()", ( s, a, t ) => Verts( O( a[0] ) ) , "[nodiscard]");
+		r.Def( "array egpobject:getVertices()", ( s, a, t ) => Verts( O( a[0] ) ) );
 
 		r.SetCost( 4 );
-		r.Def( "string egpobject:getObjectType()", ( s, a, t ) => O( a[0] ).Name ?? "Unknown" , "[nodiscard]");
+		r.Def( "string egpobject:getObjectType()", ( s, a, t ) => O( a[0] ).Name ?? "Unknown" );
 
 		r.SetCost( 15 );
 		r.Def( "egpobject wirelink:egpCopy(number index, egpobject from)", ( s, a, t ) =>
@@ -378,7 +376,7 @@ public static class EgpObjectLib
 			var from = O( a[2] );
 			if ( !from.IsValid ) return s.Throw<object?>( "Invalid EGPObject", EgpObject.Null );
 			return EgpLib.CopyTo( s, e!, from, a[1] );
-		} , "[nodiscard]");
+		} );
 		r.Def( "void egpobject:copyFrom(egpobject from)", ( s, a, t ) =>
 		{
 			var o = O( a[0] );
@@ -391,7 +389,7 @@ public static class EgpObjectLib
 		} );
 
 		r.SetCost( 10 );
-		r.Def( "number egpobject:containsPoint(vector2 point)", ( s, a, t ) => B( O( a[0] ).IsValid && O( a[0] ).Contains( V2( a[1] )[0], V2( a[1] )[1] ) ) , "[nodiscard]");
+		r.Def( "number egpobject:containsPoint(vector2 point)", ( s, a, t ) => B( O( a[0] ).IsValid && O( a[0] ).Contains( V2( a[1] )[0], V2( a[1] )[1] ) ) );
 
 		r.SetCost( 5 );
 		r.Def( "egpobject wirelink:egpobject(number index)", ( s, a, t ) =>
@@ -400,12 +398,12 @@ public static class EgpObjectLib
 			if ( !EgpOps.IsAllowed( s, e ) ) return EgpObject.Null;
 			if ( !EgpOps.ValidEgp( e ) ) return s.Throw<object?>( "Invalid wirelink!", EgpObject.Null );
 			return EgpOps.HasObject( e, a[1] ).Obj ?? EgpObject.Null;
-		} , "[nodiscard]");
+		} );
 
 		r.SetCost( 1 );
-		r.Def( "egpobject noegpobject()", ( s, a, t ) => EgpObject.Null , "[nodiscard]");
-		r.Def( "string toString(egpobject egpo)", ( s, a, t ) => O( a[0] ).ToString() , "[nodiscard]");
-		r.Def( "string egpobject:toString() = e2function string toString(egpobject egpo)", ( s, a, t ) => O( a[0] ).ToString() , "[nodiscard]");
+		r.Def( "egpobject noegpobject()", ( s, a, t ) => EgpObject.Null );
+		r.Def( "string toString(egpobject egpo)", ( s, a, t ) => O( a[0] ).ToString() );
+		r.Def( "string egpobject:toString() = e2function string toString(egpobject egpo)", ( s, a, t ) => O( a[0] ).ToString() );
 	}
 
 	public static void PostInit( E2Registry r )

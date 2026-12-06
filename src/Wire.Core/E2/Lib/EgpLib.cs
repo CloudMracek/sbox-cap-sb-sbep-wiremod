@@ -823,7 +823,6 @@ public static class EgpLib
 		} );
 
 		// ---- convars and queue ----
-		r.SetCost( null );
 		r.Def( "number wirelink:egpNumObjects()", ( s, a, t ) =>
 		{
 			var e = W( a[0] );

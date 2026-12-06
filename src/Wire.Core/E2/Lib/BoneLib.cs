@@ -263,7 +263,6 @@ public static class BoneLib
 		r.Def( "string toString(bone b)", ( s, a, t ) => Tostring( a[0] ) );
 
 		// ranger.lua: needs the bone cache
-		r.CurrentExtension = "ranger";
 		r.SetCost( 2 );
 		r.Def( "bone ranger:bone()", ( s, a, t ) =>
 		{

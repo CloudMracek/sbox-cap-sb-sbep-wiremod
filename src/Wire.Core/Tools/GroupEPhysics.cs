@@ -106,6 +106,9 @@ public sealed class HudIndicatorTool : GroupETool
 		["showinhud"] = "0", ["huddesc"] = "", ["hudaddname"] = "0", ["hudshowvalue"] = "0", ["hudx"] = "22", ["hudy"] = "200", ["hudstyle"] = "0",
 		["allowhook"] = "1", ["hookhidehud"] = "0", ["fullcircleangle"] = "0", ["registerdelete"] = "0",
 	};
+	// WireToolSetup.SetupLinking(true, "vehicle"); RightClick, Reload and Think are the tool's own below, as in the Lua
+	public override bool? SingleLink => true;
+	public override string LinkedName => "vehicle";
 	public override string? RightHelp => "Hook/unhook another player's HUD Indicator";
 	public override string? ReloadHelp => "Link to a vehicle (use it on the indicator again to unlink)";
 

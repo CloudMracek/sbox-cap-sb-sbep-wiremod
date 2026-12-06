@@ -37,7 +37,8 @@ public partial class Entity
 		KeyValue( key, v );
 	}
 
-	public string GetName() => Backing != null ? Backing.GetName() : entName;
+	/// <summary>Entity:GetName(): the mapper's name; Player:GetName() is Player:Nick().</summary>
+	public string GetName() => Backing is IGamePlayer ply ? ply.Nick() : Backing != null ? Backing.GetName() : entName;
 	public void SetName( string name ) => entName = name;
 
 	/// <summary>Entity:SetVar(key, value) / Entity:GetVar(key, default) (the entity's table that survives duplication).</summary>

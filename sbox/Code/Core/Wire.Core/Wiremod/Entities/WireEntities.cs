@@ -44,6 +44,7 @@ public static class WireEntities
 		["gmod_wire_waypoint"] = GmodWireWaypoint.Load,
 		["gmod_wire_radio"] = GmodWireRadio.Load,
 		["gmod_wire_twoway_radio"] = GmodWireTwowayRadio.Load,
+		["gmod_wire_target_finder"] = GmodWireTargetFinder.Load,
 		["gmod_wire_dhdd"] = GmodWireDhdd.Load,
 		["gmod_wire_datarate"] = GmodWireDatarate.Load,
 		["gmod_wire_datasocket"] = GmodWireDatasocket.Load,

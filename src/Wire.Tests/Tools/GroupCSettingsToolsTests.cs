@@ -110,9 +110,9 @@ public class GroupCSettingsToolsTests
 		Assert.Equal( "42", s["Channel"] );
 		Assert.Equal( 4.0, s["values"] );
 		Assert.Equal( true, s["Secure"] );
-		var radio = Assert.IsType<WireRadio>( Spawn( env ).Dev );
+		var radio = Assert.IsType<GmodWireRadio>( Assert.IsType<WireEntDevice>( Spawn( env ).Dev ).Scripted );
 		Assert.True( radio.Secure );
-		Assert.Equal( 4, radio.Values );
+		Assert.Equal( 4.0, radio.values );
 	}
 
 	[Fact]

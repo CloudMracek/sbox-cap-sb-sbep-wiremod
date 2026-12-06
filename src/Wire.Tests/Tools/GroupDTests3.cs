@@ -70,8 +70,8 @@ public class GroupDTests3
 		Assert.Equal( 2, env.Made.Count );
 		var a = env.Made[0];
 		var b = env.Made[1];
-		var da = Assert.IsType<WireTwoWayRadio>( env.DeviceOf( a ) );
-		var db = Assert.IsType<WireTwoWayRadio>( env.DeviceOf( b ) );
+		var da = Assert.IsType<GmodWireTwowayRadio>( Assert.IsType<WireEntDevice>( env.DeviceOf( a ) ).Scripted );
+		var db = Assert.IsType<GmodWireTwowayRadio>( Assert.IsType<WireEntDevice>( env.DeviceOf( b ) ).Scripted );
 		Assert.Equal( "models/props_lab/binderblue.mdl", a.Model );
 
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( a, Vec3.Zero, Up ) ) );

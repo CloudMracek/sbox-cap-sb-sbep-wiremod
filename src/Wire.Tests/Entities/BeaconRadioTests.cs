@@ -119,66 +119,76 @@ public class BeaconRadioTests
 		Assert.False( b.GetNextWaypoint()?.IsValid() ?? false );
 	}
 
+	[Fact]
+	public void SensorSettingsAreWhatTheDuplicatorSaves()
+	{
+		var (w, f) = Mk();
+		var sd = Make( w, "gmod_wire_sensor", S( ("xyz_mode", true), ("outbrng", true) ) );
+		Assert.Equal( true, sd.Settings["xyz_mode"] );
+		Assert.Equal( true, sd.Settings["outbrng"] );
+		Assert.Equal( false, sd.Settings["gpscord"] );
+	}
+
 	// ---- radio ----
 
-	static WireRadio Radio( WireWorld w, FakeWorld f, object? channel, object? values, bool secure = false, IGamePlayer? owner = null )
+	// The channels are process wide (file locals of the Lua), so every test here uses its own channel numbers.
+	static WireEntDevice Radio( WireWorld w, FakeWorld f, object? channel, object? values, bool secure = false, IGamePlayer? owner = null )
 	{
 		f.GateOwner = owner ?? f.GateOwner ?? new FakePlayer( 1, "Owner" );
-		var r = new WireRadio( w );
-		r.Setup( channel, values, secure );
-		return r;
+		return Make( w, "gmod_wire_radio", S( ("Channel", channel!), ("values", values!), ("Secure", secure) ).Where( kv => kv.Value != null ).ToDictionary( kv => kv.Key, kv => kv.Value ) );
 	}
+	static GmodWireRadio R( WireEntDevice d ) => Assert.IsType<GmodWireRadio>( d.Scripted );
 
 	[Fact]
 	public void RadiosOnTheSameChannelShareValues()
 	{
 		var (w, f) = Mk();
-		var a = Radio( w, f, 5.0, 2.0 );
-		var b = Radio( w, f, "5", 2.0 );
+		var a = Radio( w, f, 5001.0, 2.0 );
+		var b = Radio( w, f, "5001", 2.0 );
 		Assert.Equal( "gmod_wire_radio", a.ClassName );
-		Assert.Equal( new[] { "1", "2", "Channel" }, a.Inputs!.Keys.ToArray() );
-		Assert.Equal( new[] { "1", "2" }, b.Outputs!.Keys.ToArray() );
-		var c = Radio( w, f, 6.0, 2.0 );
+		Assert.Equal( new[] { "1", "2", "Channel" }, R( a ).Inputs!.Keys.ToArray() );
+		Assert.Equal( new[] { "1", "2" }, R( b ).Outputs!.Keys.ToArray() );
+		var c = Radio( w, f, 5002.0, 2.0 );
 		Dev.Set( Dev.Drive( a, "2" ), 7.0 );
 		Assert.Equal( 7.0, Dev.N( b, "2" ) );
 		Assert.Equal( 0.0, Dev.N( a, "2" ) ); // the sender does not hear itself
 		Assert.Equal( 0.0, Dev.N( c, "2" ) );
-		Assert.Equal( 7.0, b.ReadCell( 1 ) );
-		Assert.Null( b.ReadCell( 2 ) );
-		Assert.True( b.WriteCell( 0, 3.5 ) );
+		Assert.Equal( 7.0, R( b ).ReadCell( 1 ) );
+		Assert.Null( R( b ).ReadCell( 2 ) );
+		Assert.True( R( b ).WriteCell( 0, 3.5 ) );
 		Assert.Equal( 3.5, Dev.N( a, "1" ) );
-		Assert.False( b.WriteCell( 5, 1 ) );
-		// moving to channel 6 copies the OLD channel's data onto the new one, which everyone on it hears
-		Dev.Set( Dev.Drive( b, "Channel" ), 6.0 );
+		Assert.False( R( b ).WriteCell( 5, 1.0 ) );
+		// moving to channel 5002 copies the OLD channel's data onto the new one, which everyone on it hears
+		Dev.Set( Dev.Drive( b, "Channel" ), 5002.0 );
 		Assert.Equal( 7.0, Dev.N( b, "2" ) );
 		Assert.Equal( 7.0, Dev.N( c, "2" ) );
-		Assert.Equal( 6.0, double.Parse( b.ChannelName ) );
+		Assert.Equal( "5002", R( b ).Channel );
 	}
 
 	[Fact]
 	public void RadioOldStyleHasFourNamedValuesAndAnOverlay()
 	{
 		var (w, f) = Mk();
-		var a = Radio( w, f, 3.0, null );
-		var b = Radio( w, f, 3.0, "x" );
-		Assert.Equal( new[] { "A", "B", "C", "D", "Channel" }, a.Inputs!.Keys.ToArray() );
+		var a = Radio( w, f, 5003.0, null );
+		var b = Radio( w, f, 5003.0, "x" );
+		Assert.Equal( new[] { "A", "B", "C", "D", "Channel" }, R( a ).Inputs!.Keys.ToArray() );
 		Dev.Set( Dev.Drive( a, "C" ), 1.23456 );
 		Assert.Equal( 1.23456, Dev.N( b, "C" ) );
 		Dev.Tick( w, 20 );
-		Assert.Equal( "(Channel 3)\nTransmit 1:0 2:0 3:1.235 4:0\nReceive 1:0 2:0 3:0 4:0", a.OverlayText );
-		Assert.Equal( "(Channel 3)\nTransmit 1:0 2:0 3:0 4:0\nReceive 1:0 2:0 3:1.235 4:0", b.OverlayText );
+		Assert.Equal( "(Channel 5003)\nTransmit 1:0 2:0 3:1.235 4:0\nReceive 1:0 2:0 3:0 4:0", a.OverlayText );
+		Assert.Equal( "(Channel 5003)\nTransmit 1:0 2:0 3:0 4:0\nReceive 1:0 2:0 3:1.235 4:0", b.OverlayText );
 	}
 
 	[Fact]
 	public void SecureRadiosOnlyHearTheSameOwner()
 	{
 		var (w, f) = Mk();
-		var alice = new FakePlayer( 1, "Alice" ) { Steam = "STEAM_0:0:1" };
-		var bob = new FakePlayer( 2, "Bob" ) { Steam = "STEAM_0:0:2" };
-		var a = Radio( w, f, 1.0, 1.0, true, alice );
-		var a2 = Radio( w, f, 1.0, 1.0, true, alice );
-		var b = Radio( w, f, 1.0, 1.0, true, bob );
-		var open = Radio( w, f, 1.0, 1.0, false, alice );
+		var alice = new FakePlayer( 1, "Alice" ) { Steam = "STEAM_0:0:5004" };
+		var bob = new FakePlayer( 2, "Bob" ) { Steam = "STEAM_0:0:5005" };
+		var a = Radio( w, f, 5004.0, 1.0, true, alice );
+		var a2 = Radio( w, f, 5004.0, 1.0, true, alice );
+		var b = Radio( w, f, 5004.0, 1.0, true, bob );
+		var open = Radio( w, f, 5004.0, 1.0, false, alice );
 		Dev.Set( Dev.Drive( a, "1" ), 4.0 );
 		Assert.Equal( 4.0, Dev.N( a2, "1" ) );
 		Assert.Equal( 0.0, Dev.N( b, "1" ) );
@@ -191,18 +201,30 @@ public class BeaconRadioTests
 	public void ChannelDataIsLostOnceEveryRadioLeaves()
 	{
 		var (w, f) = Mk();
-		var a = Radio( w, f, 9.0, 1.0 );
-		var b = Radio( w, f, 9.0, 1.0 );
+		var a = Radio( w, f, 5009.0, 1.0 );
+		var b = Radio( w, f, 5009.0, 1.0 );
 		Dev.Set( Dev.Drive( a, "1" ), 9.0 );
 		a.Remove();
-		var c = Radio( w, f, 9.0, 1.0 );
+		var c = Radio( w, f, 5009.0, 1.0 );
 		Assert.Equal( 9.0, Dev.N( c, "1" ) ); // joining reads the channel
 		b.Remove(); c.Remove();
-		var d = Radio( w, f, 9.0, 1.0 );
+		var d = Radio( w, f, 5009.0, 1.0 );
 		Assert.Equal( 0.0, Dev.N( d, "1" ) );
 	}
 
+	[Fact]
+	public void RadioSettingsAreWhatTheDuplicatorSaves()
+	{
+		var (w, f) = Mk();
+		var a = Radio( w, f, 5010.0, 3.0, true );
+		Assert.Equal( "5010", a.Settings["Channel"] );
+		Assert.Equal( 3.0, a.Settings["values"] );
+		Assert.Equal( true, a.Settings["Secure"] );
+	}
+
 	// ---- two-way radio ----
+
+	static GmodWireTwowayRadio T( WireEntDevice d ) => Assert.IsType<GmodWireTwowayRadio>( d.Scripted );
 
 	[Fact]
 	public void TwoWayRadiosPairAndForwardInputs()
@@ -210,36 +232,40 @@ public class BeaconRadioTests
 		var (w, f) = Mk();
 		var me = new FakePlayer( 1, "Me" );
 		f.GateOwner = me;
-		var a = new WireTwoWayRadio( w ); var b = new WireTwoWayRadio( w );
-		Assert.Equal( "gmod_wire_twoway_radio", a.ClassName );
-		a.ApplySettings( S() ); b.ApplySettings( S() );
-		Assert.Equal( "(Not Paired) Transmit: 0, 0, 0, 0", a.OverlayText );
+		var ad = Make( w, "gmod_wire_twoway_radio", S() ); var bd = Make( w, "gmod_wire_twoway_radio", S() );
+		var a = T( ad ); var b = T( bd );
+		Assert.Equal( "gmod_wire_twoway_radio", ad.ClassName );
+		Assert.Equal( "(Not Paired) Transmit: 0, 0, 0, 0", ad.OverlayText );
 		Assert.Equal( (false, "Cannot link Two-Way Radio to itself"), a.LinkEnt( a ) );
-		Assert.Equal( (false, "Must link to another Two-Way Radio"), a.LinkEnt( Make( w, "gmod_wire_locator" ) ) );
+		Assert.Equal( (false, "Must link to another Two-Way Radio"), a.LinkEnt( Make( w, "gmod_wire_locator" ).Scripted ) );
 		Assert.Equal( (true, (string?)null), a.LinkEnt( b ) );
-		Assert.Equal( new[] { ("The Radios are now paired. Pair ID is 1.", 0, 7.0) }, me.Notifies.ToArray() );
+		var id = a.PairID!.Value;
+		Assert.Equal( new[] { ("The Radios are now paired. Pair ID is " + id + ".", 0, 7.0) }, me.Notifies.ToArray() );
 		Assert.Equal( (false, (string?)null), a.LinkEnt( b ) );
-		Dev.Set( Dev.Drive( a, "B" ), 2.5 );
-		Assert.Equal( 2.5, Dev.N( b, "B" ) );
-		Assert.Equal( 0.0, Dev.N( a, "B" ) );
-		Assert.Equal( "(Pair ID: 1)\nTransmit A: 0 B: 2.5 C: 0 D: 0\nReceive A: 0 B: 0 C: 0 D: 0", a.OverlayText );
-		Assert.Equal( "(Pair ID: 1)\nTransmit A: 0 B: 0 C: 0 D: 0\nReceive A: 0 B: 2.5 C: 0 D: 0", b.OverlayText );
+		Dev.Set( Dev.Drive( ad, "B" ), 2.5 );
+		Assert.Equal( 2.5, Dev.N( bd, "B" ) );
+		Assert.Equal( 0.0, Dev.N( ad, "B" ) );
+		Dev.Tick( w, 20 );
+		Assert.Equal( "(Pair ID: " + id + ")\nTransmit A: 0 B: 2.5 C: 0 D: 0\nReceive A: 0 B: 0 C: 0 D: 0", ad.OverlayText );
+		Assert.Equal( "(Pair ID: " + id + ")\nTransmit A: 0 B: 0 C: 0 D: 0\nReceive A: 0 B: 2.5 C: 0 D: 0", bd.OverlayText );
 		Assert.True( a.UnlinkEnt() );
 		Assert.Null( a.Other );
 		Assert.Null( b.Other );
-		Assert.Equal( "(Not Paired) Transmit: 0, 0, 0, 0", b.OverlayText );
-		var c = new WireTwoWayRadio( w );
+		Dev.Tick( w, 20 );
+		Assert.Equal( "(Not Paired) Transmit: 0, 0, 0, 0", bd.OverlayText );
+		var c = T( Make( w, "gmod_wire_twoway_radio", S() ) );
 		c.LinkEnt( b );
-		Assert.Equal( 2.0, b.PairID ); // ids keep counting
+		Assert.Equal( id + 1, b.PairID ); // ids keep counting
 	}
 
 	[Fact]
 	public void TwoWayRadioForgetsARemovedPartner()
 	{
 		var (w, f) = Mk();
-		var a = new WireTwoWayRadio( w ); var b = new WireTwoWayRadio( w );
-		a.LinkEnt( b );
-		b.Remove();
+		f.GateOwner = new FakePlayer( 1, "Me" );
+		var a = T( Make( w, "gmod_wire_twoway_radio", S() ) ); var bd = Make( w, "gmod_wire_twoway_radio", S() );
+		a.LinkEnt( T( bd ) );
+		bd.Remove();
 		Dev.Tick( w, 20 );
 		Assert.Null( a.Other );
 		Assert.Null( a.PairID );

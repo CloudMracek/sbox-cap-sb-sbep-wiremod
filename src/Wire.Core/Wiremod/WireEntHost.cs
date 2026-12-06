@@ -29,6 +29,13 @@ public sealed class WireEntDevice : WireDevice, IE2Linkable
 	/// <summary>The ENT:LinkEnt / UnlinkEnt / ClearEntities of the scripted entity, as the wiring E2 extension and the link stools call them.</summary>
 	public bool? E2Link( IGameEntity ent ) { var (h, r) = WireEntHost.For( World ).CallLua( this, "LinkEnt", ent ); return h ? Lua.Truthy( FirstOf( r ) ) : null; }
 	public bool? E2Unlink( IGameEntity ent ) { var (h, r) = WireEntHost.For( World ).CallLua( this, "UnlinkEnt", ent ); return h ? Lua.Truthy( FirstOf( r ) ) : null; }
+	/// <summary>ENT:LinkEnt(ent) / ENT:UnlinkEnt(ent) as the link stools call them: the entity's multiple results (success, message); null when the entity has no such function.</summary>
+	public (bool Ok, string? Error)? CallLink( string fn, IGameEntity? ent )
+	{
+		var (has, r) = WireEntHost.For( World ).CallLua( this, fn, ent );
+		if ( !has ) return null;
+		return r is System.Collections.IList l ? (Lua.Truthy( l.Count > 0 ? l[0] : null ), l.Count > 1 ? l[1] as string : null) : (Lua.Truthy( r ), null);
+	}
 	public bool E2Clear()
 	{
 		var host = WireEntHost.For( World );
@@ -204,9 +211,9 @@ public sealed class WireEntHost
 		return (true, e.Call( method, args.Select( a => a is IGameEntity g ? ArgEntity( g ) : a ).ToArray() ));
 	}
 
-	/// <summary>An engine entity given to a Lua method: the wrapper, or the proxy when a typed device not yet translated stands on it (a beacon the sensor links to).</summary>
+	/// <summary>An engine entity given to a Lua method: the translated entity standing on it, the wrapper, or the proxy when a typed device not yet translated stands on it (a beacon the sensor links to).</summary>
 	Entity ArgEntity( IGameEntity g )
-		=> world.Game?.NodeOf( g ) is WireNode n && n is not WireEntDevice ? ProxyOf( n ) : gw.Wrap( g );
+		=> world.Game?.NodeOf( g ) switch { WireEntDevice sd when EntityOf( sd ) is { } se => se, WireEntDevice => gw.Wrap( g ), WireNode n => ProxyOf( n ), _ => gw.Wrap( g ) };
 
 	readonly Dictionary<WireNode, TypedDeviceEntity> proxies = new();
 

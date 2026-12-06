@@ -275,7 +275,11 @@ public class GmodWireSensor : BaseWireEntity
 	}
 
 	// ent:Setup / LinkEnt / UnlinkEnt by name (WireLib.MakeWireEnt, the link stools, E2's wiring extension)
-	protected override object? TblMember( string key ) => key switch { "ToSense" => ToSense, "Active" => Active, _ => null };
+	protected override object? TblMember( string key ) => key switch
+	{
+		"ToSense" => ToSense, "Active" => Active, "xyz_mode" => xyz_mode, "outdist" => outdist, "outbrng" => outbrng, "gpscord" => gpscord,
+		"direction_vector" => direction_vector, "direction_normalized" => direction_normalized, "target_velocity" => target_velocity, "velocity_normalized" => velocity_normalized, _ => null,
+	};
 	public override bool Has( string name ) => name is "Setup" or "LinkEnt" or "UnlinkEnt" || base.Has( name );
 	public override object? Call( string name, params object?[] args )
 	{

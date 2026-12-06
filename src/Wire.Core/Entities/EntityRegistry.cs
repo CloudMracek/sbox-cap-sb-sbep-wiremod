@@ -34,8 +34,6 @@ public static class EntityRegistry
 		Add( w => new WireGraphicsTablet( w ) );
 		Add( w => new WireUser( w ) );
 		Add( w => new WireTrigger( w ) );
-		Add( w => new WireRadio( w ) );
-		Add( w => new WireTwoWayRadio( w ) );
 		Add( w => new WireWeight( w ) );
 		Add( w => new WireSpawner( w ) );
 		Add( w => new WireRanger( w ) );

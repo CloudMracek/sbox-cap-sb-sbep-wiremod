@@ -167,7 +167,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_pixel.lua | 63 | Entities/Displays.cs | by-reading |
 | entities/gmod_wire_plug.lua | 200 | Wiremod/Entities/GmodWirePlug.cs | translated whole on BaseWireEntity (ArrayInput / number ports, SetValue, WriteCell / ReadCell, ResendValues / ResetValues); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
 | entities/gmod_wire_pod.lua | 726 | Entities/Pod.cs | by-reading |
-| entities/gmod_wire_radio.lua | 210 | Entities/Radios.cs | by-reading |
+| entities/gmod_wire_radio.lua | 210 | Wiremod/Entities/GmodWireRadio.cs | translated whole on BaseWireEntity (Channel objects, Channels / Secure_Channels tables, Setup, Register / Unregister, NotifyDataRecieved, ReadCell / WriteCell, ShowOutput, OnRestore / OnRemove); legacy class removed; channel tables are process wide as the Lua file locals |
 | entities/gmod_wire_ranger.lua | 344 | Entities/Ranger.cs | by-reading |
 | entities/gmod_wire_relay.lua | 163 | Wiremod/Entities/GmodWireRelay.cs | translated whole |
 | entities/gmod_wire_rt_camera.lua | 224 | Entities/Media.cs | by-reading |
@@ -193,7 +193,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_trigger.lua | 103 | Entities/Detectors.cs | by-reading |
 | entities/gmod_wire_trigger_entity.lua | 63 | Entities/Detectors.cs | by-reading |
 | entities/gmod_wire_turret.lua | 164 | Entities/Weapons.cs | by-reading |
-| entities/gmod_wire_twoway_radio.lua | 178 | Entities/Radios.cs | by-reading |
+| entities/gmod_wire_twoway_radio.lua | 178 | Wiremod/Entities/GmodWireTwowayRadio.cs | translated whole on BaseWireEntity (RadioLink, ReceiveRadio, LinkEnt / UnlinkEnt, ShowOutput, dupe info; the Lua self.Other.UnlinkEnt() call without self is kept as a call on nil); legacy class removed |
 | entities/gmod_wire_user.lua | 44 | Entities/Detectors.cs | by-reading |
 | entities/gmod_wire_value.lua | 153 | Wiremod/Entities/GmodWireValue.cs | translated whole on BaseWireEntity (Initialize, types_lookup, SetupLegacy, the parsers with their Lua patterns, ParseValue, Setup with the in-place DataType upper-casing and the Gmod12 ValueN names, ReadCell, RegisterEntityClass); legacy WireValue removed; ValueEntry is the { DataType, Value } row; tests in Wire.Tests/Entities/WireValueTests.cs. The host forwards ent.ReadCell, hands VECTOR2/VECTOR4 tables to the device as double[] and delivers WireLib.AddNotify (net wire_addnotify) to the engine player |
 | entities/gmod_wire_vectorthruster.lua | 296 | Entities/Thrusters.cs | by-reading |

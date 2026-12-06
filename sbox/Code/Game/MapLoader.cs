@@ -213,6 +213,10 @@ public sealed class GmodMap : Component
 		if ( !RespawnPlayers ) return;
 		// the scene's own system (with GameManager.Current after the await no player was respawned, measured)
 		var gm = Scene.GetSystem<GameManager>();
+		// GameManager.Respawn destroys the old player and spawns at once, but Destroy is deferred and SpawnPlayer still finds that Player for the
+		// owner and returns null (measured: "respawned at nowhere" with the player gone). Destroy first, let the frame end, then respawn.
+		foreach ( var c in Connection.All ) { var old = Player.FindForConnection( c ); if ( old.IsValid() ) old.GameObject.Destroy(); }
+		await Task.Frame();
 		foreach ( var c in Connection.All ) Log.Info( $"gmod_map: respawned {c.DisplayName} at {gm?.Respawn( c )?.WorldPosition.ToString() ?? "nowhere"}" );
 	}
 

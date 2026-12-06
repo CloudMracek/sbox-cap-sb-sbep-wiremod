@@ -130,49 +130,7 @@ public sealed class FxEmitterTool : WireTool
 
 
 
-/// <summary>wire_grabber (lua/wire/stools/grabber.lua)</summary>
-public sealed class GrabberTool : LinkToolB
-{
-	public override string ToolName => "grabber";
-	public override string DisplayName => "Grabber";
-	public override string WireClass => "gmod_wire_grabber";
-	public override string PluralName => "Grabbers";
-	public override string Category => "Physics/Constraints";
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string>
-	{
-		["model"] = "models/jaanus/wiretool/wiretool_range.mdl", ["Range"] = "100", ["Gravity"] = "1",
-	};
-	public override bool? SingleLink => true;
-	public override string LinkedName => "prop";
 
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object> { ["Range"] = Num( "Range" ), ["Gravity"] = Num( "Gravity" ) != 0 };
-
-	protected override double? GetGhostMin( Vec3 min, TraceResult trace )
-		=> GetModel() == "models/jaanus/wiretool/wiretool_grabber_forcer.mdl" ? min.Z + 20 : min.Z;
-
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => (Dev<WireGrabber>( controller )?.LinkEnt( target ) ?? false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => (Dev<WireGrabber>( controller )?.UnlinkEnt() ?? false, null);
-	protected override void UnlinkAll( IGameEntity controller ) => Dev<WireGrabber>( controller )?.UnlinkEnt();
-}
-
-/// <summary>wire_graphics_tablet (lua/wire/stools/graphics_tablet.lua)</summary>
-public sealed class GraphicsTabletTool : WireTool
-{
-	public override string ToolName => "graphics_tablet";
-	public override string DisplayName => "Graphics Tablet";
-	public override string WireClass => "gmod_wire_graphics_tablet";
-	public override string PluralName => "Graphics Tablet";
-	public override string Category => "Input, Output/Mouse Interaction";
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string>
-	{
-		["model"] = "models/kobilica/wiremonitorbig.mdl", ["outmode"] = "0", ["createflat"] = "1", ["draw_background"] = "1",
-	};
-
-	public override IReadOnlyDictionary<string, object> GetDataTables() => new Dictionary<string, object>
-	{
-		["DrawBackground"] = Num( "draw_background" ) != 0, ["CursorMode"] = Num( "outmode" ) != 0,
-	};
-}
 
 
 /// <summary>wire_holoemitter (lua/wire/stools/holoemitter.lua)</summary>

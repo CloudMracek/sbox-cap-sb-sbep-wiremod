@@ -11,17 +11,17 @@ public static class ToolsGroupB
 	public static IEnumerable<Func<WireTool>> All => new Func<WireTool>[]
 	{
 		() => new EyePodTool(),
-		() => new ForcerTool(),
+		
 		() => new FriendsListTool(),
 		() => new FxEmitterTool(),
-		() => new GrabberTool(),
-		() => new GraphicsTabletTool(),
+		
+		
 		() => new HoloEmitterTool(),
 		() => new HoloGridTool(),
 		() => new HoverballTool(),
 		() => new IgniterTool(),
 		() => new IndicatorTool(),
-		() => new InteractivePropTool(),
+		
 		() => new KeyboardTool(),
 		() => new KeypadTool(),
 	};
@@ -99,25 +99,4 @@ public sealed class EyePodTool : LinkToolB
 	protected override void UnlinkAll( IGameEntity controller ) => Dev<WireEyePod>( controller )?.UnlinkEnt();
 }
 
-/// <summary>wire_forcer (lua/wire/stools/forcer.lua)</summary>
-public sealed class ForcerTool : WireTool
-{
-	public override string ToolName => "forcer";
-	public override string DisplayName => "Forcer";
-	public override string WireClass => "gmod_wire_forcer";
-	public override string PluralName => "Forcers";
-	public override string Category => "Physics/Force";
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string>
-	{
-		["multiplier"] = "1", ["length"] = "100", ["beam"] = "1", ["reaction"] = "0", ["model"] = "models/jaanus/wiretool/wiretool_siren.mdl",
-	};
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["Force"] = Num( "multiplier" ), ["Length"] = Num( "length" ), ["ShowBeam"] = Num( "beam" ) == 1, ["Reaction"] = Num( "reaction" ) == 1,
-	};
-
-	protected override double? GetGhostMin( Vec3 min, TraceResult trace )
-		=> GetModel() == "models/jaanus/wiretool/wiretool_grabber_forcer.mdl" ? min.Z + 20 : min.Z;
-}
 

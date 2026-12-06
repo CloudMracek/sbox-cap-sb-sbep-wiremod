@@ -107,6 +107,18 @@ public sealed class WireToolObj : WireTool
 	public Func<WireToolObj, string>? GetModelFn;
 	/// <summary>function TOOL:PostMake(ent, trace)</summary>
 	public Action<WireToolObj, IGameEntity, TraceResult>? PostMakeFn;
+	/// <summary>function TOOL:MakeEnt(ply, model, Ang, trace) return ent end</summary>
+	public Func<WireToolObj, string, Ang, TraceResult, IGameEntity?>? MakeEntFn;
+	/// <summary>function TOOL:LeftClick_Make(trace, ply)</summary>
+	public Func<WireToolObj, TraceResult, Made>? LeftClick_MakeFn2;
+	/// <summary>function TOOL:LeftClick_PostMake(ent, ply, trace)</summary>
+	public Func<WireToolObj, Made, TraceResult, bool>? LeftClick_PostMakeFn;
+	/// <summary>function TOOL:LeftClick_Update(trace)</summary>
+	public Action<WireToolObj, TraceResult>? LeftClick_UpdateFn;
+	/// <summary>function TOOL:PostMake_SetPos(ent, trace)</summary>
+	public Action<WireToolObj, IGameEntity, TraceResult>? PostMake_SetPosFn;
+	/// <summary>The WireToolObj.MakeEnt the file's own MakeEnt may call (WireToolObj.MakeEnt(self, ply, model, Ang, trace)).</summary>
+	public IGameEntity? BaseMakeEnt( string model, Ang ang, TraceResult trace ) => base.MakeEnt( model, ang, trace );
 	/// <summary>TOOL.NoLeftOnClass / NoGhostOn / ReloadSetsModel / GhostAngle / GhostMin / Model: the fields WireToolObj:LeftClick, GetAngle... read</summary>
 	public bool NoLeftOnClassField, ReloadSetsModelField;
 	public List<string> NoGhostOnField = new();
@@ -130,8 +142,20 @@ public sealed class WireToolObj : WireTool
 	protected override Ang? GetGhostAngle( TraceResult trace ) => GetGhostAngleFn?.Invoke( this, trace );
 	protected override double? GetGhostMin( Vec3 min, TraceResult trace ) => GetGhostMinFn?.Invoke( this, min, trace );
 	public override string GetModel() => GetModelFn != null ? GetModelFn( this ) : base.GetModel();
+	protected override IGameEntity? MakeEnt( string model, Ang ang, TraceResult trace ) => MakeEntFn != null ? MakeEntFn( this, model, ang, trace ) : base.MakeEnt( model, ang, trace );
+	protected override Made LeftClickMake( TraceResult trace ) => LeftClick_MakeFn2 != null ? LeftClick_MakeFn2( this, trace ) : base.LeftClickMake( trace );
+	protected override bool LeftClickPostMake( Made made, TraceResult trace ) => LeftClick_PostMakeFn != null ? LeftClick_PostMakeFn( this, made, trace ) : base.LeftClickPostMake( made, trace );
+	protected override void LeftClickUpdate( TraceResult trace ) { if ( LeftClick_UpdateFn != null ) LeftClick_UpdateFn( this, trace ); else base.LeftClickUpdate( trace ); }
+	protected override void PostMakeSetPos( IGameEntity ent, TraceResult trace ) { if ( PostMake_SetPosFn != null ) PostMake_SetPosFn( this, ent, trace ); else base.PostMakeSetPos( ent, trace ); }
 	protected override void PostMake( IGameEntity ent, TraceResult trace ) { if ( PostMakeFn != null ) PostMakeFn( this, ent, trace ); }
 
+	/// <summary>self:CheckHitOwnClass(trace) / self:CheckMaxLimit() / self:LeftClick_Update(trace) / self:LeftClick_Make(trace): the WireToolObj methods a file's own functions call</summary>
+	public bool CallCheckHitOwnClass( TraceResult trace ) => CheckHitOwnClass( trace );
+	public bool CallCheckMaxLimit() => CheckMaxLimit();
+	public void CallLeftClick_Update( TraceResult trace ) => LeftClickUpdate( trace );
+	public Made CallBaseLeftClick_Make( TraceResult trace ) => base.LeftClickMake( trace );
+	public bool CallBaseLeftClick_PostMake( Made made, TraceResult trace ) => base.LeftClickPostMake( made, trace );
+	public void CallBasePostMake_SetPos( IGameEntity ent, TraceResult trace ) => base.PostMakeSetPos( ent, trace );
 	/// <summary>TOOL:GetClientNumber(name)</summary>
 	public double GetClientNumber( string name ) => Num( name );
 	/// <summary>TOOL:GetClientBool(name)</summary>
@@ -192,7 +216,8 @@ public static class GmodTools
 public static class WireToolSetup
 {
 	/// <summary>CLIENT; the stool files are loaded by the toolgun host (SERVER) with or without a GmodWorld.</summary>
-	public static bool IsClient => ForceClient || (GmodWorld.CurrentOrNull?.IsClient ?? false);
+	/// <summary>The realm of the file being run: the toolgun host is the server; ForceClient re-runs a file as the client (Information, language strings). The world a thread last entered is NOT consulted: pooled test threads keep a stale one.</summary>
+	public static bool IsClient => ForceClient;
 	/// <summary>Set while WireStools runs a file in the CLIENT realm (the toolgun host takes the toolgun texts from that run).</summary>
 	[ThreadStatic] public static bool ForceClient;
 	/// <summary>The global TOOL of the Lua while a stool file is being set up.</summary>

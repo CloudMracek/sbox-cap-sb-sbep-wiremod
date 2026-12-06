@@ -261,6 +261,8 @@ public static class list
 	public static IReadOnlyDictionary<string, object?> GetForEdit( string name ) => Get( name );
 	/// <summary>`list.Get(name)[key] = nil`: the entry is removed.</summary>
 	public static void Remove( string name, string key ) { lock ( writers ) { if ( sets.TryGetValue( name, out var d ) ) d.Remove( key ); } }
+	/// <summary>list.HasEntry(name, key)</summary>
+	public static bool HasEntry( string name, string key ) => sets.TryGetValue( name, out var d ) && d.ContainsKey( key );
 	public static IReadOnlyList<object?> GetAdded( string name ) => adds.TryGetValue( name, out var l ) ? l : new List<object?>();
 }
 

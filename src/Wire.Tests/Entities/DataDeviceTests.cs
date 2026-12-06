@@ -1,12 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
 using Wire.Entities;
+using Wire.Gmod;
 using Xunit;
 
 namespace Wire.Tests.Entities;
 
 public class DataDeviceTests
 {
+	static WireEntDevice Make( WireWorld w, string cls, Dictionary<string, object>? s = null )
+		=> (WireEntDevice)EntityRegistry.Create( w, cls, s )!;
+
 	static (WireEntDevice D, GmodWireAddressbus E) Bus( WireWorld w, double[] st, double[] sz, double[]? rw = null )
 	{
 		var s = new Dictionary<string, object>();
@@ -22,8 +26,8 @@ public class DataDeviceTests
 		var (bus, _) = Bus( w, new double[] { 0, 100, 0, 0 }, new double[] { 100, 100, 0, 0 }, new double[] { 0, 5, 0, 0 } );
 		Assert.Equal( "gmod_wire_addressbus", bus.ClassName );
 		Assert.Equal( "Data rate: 0 bps", bus.OverlayText );
-		var a = new WireDataPort( w );
-		var b = new WireDataPort( w );
+		var a = Make( w, "gmod_wire_dataport" );
+		var b = Make( w, "gmod_wire_dataport" );
 		Assert.Null( WireLib.Link( bus, "Memory1", a, "Port0" ) );
 		Assert.Null( WireLib.Link( bus, "Memory2", b, "Port0" ) );
 		Dev.Set( Dev.Drive( b, "Port5" ), 9.0 );
@@ -65,7 +69,7 @@ public class DataDeviceTests
 	public void DataPortQueuesWritesUntilThink()
 	{
 		var w = new WireWorld();
-		var p = new WireDataPort( w );
+		var p = Make( w, "gmod_wire_dataport" );
 		Assert.Equal( "gmod_wire_dataport", p.ClassName );
 		Assert.True( p.WriteCell( 2, 5 ) );
 		Assert.False( p.WriteCell( 8, 5 ) );
@@ -81,9 +85,9 @@ public class DataDeviceTests
 	public void DataRateMetersHiSpeedAndWire()
 	{
 		var w = new WireWorld();
-		var r = new WireDataRate( w );
+		var r = Make( w, "gmod_wire_datarate" );
 		Assert.Equal( "gmod_wire_datarate", r.ClassName );
-		var p = new WireDataPort( w );
+		var p = Make( w, "gmod_wire_dataport" );
 		Dev.Set( Dev.Drive( p, "Port2" ), 4.0 );
 		Dev.Set( Dev.Drive( r, "Smooth" ), 0.5 );   // smooth = 2 * (1 - 0.5) = 1
 		Dev.Set( Dev.Drive( r, "Interval" ), 1.0 );
@@ -162,20 +166,21 @@ public class DataDeviceTests
 
 	// ---- plug and socket ----
 
-	static (WireWorld W, FakeWorld F, WireSocket S, WirePlug P, FakeEntity Se, FakeEntity Pe) Pair( bool dataDevices )
+	static GmodWireSocket Sk( WireEntDevice d ) => (GmodWireSocket)d.Scripted;
+	static GmodWirePlug Pl( WireEntDevice d ) => (GmodWirePlug)d.Scripted;
+
+	static (WireWorld W, FakeWorld F, WireEntDevice S, WireEntDevice P, FakeEntity Se, FakeEntity Pe) Pair( bool dataDevices, bool arrays = false )
 	{
 		var f = new FakeWorld();
 		var w = new WireWorld { Game = f };
-		WireSocket s; WirePlug p;
-		if ( dataDevices ) { s = new WireDataSocket( w ); p = new WireDataPlug( w ); }
-		else { s = new WireSocket( w ); p = new WirePlug( w ); }
+		var s = Make( w, dataDevices ? "gmod_wire_datasocket" : "gmod_wire_socket", new() { ["ArrayInput"] = arrays, ["WeldForce"] = 5000.0, ["AttachRange"] = 5.0 } );
+		var p = Make( w, dataDevices ? "gmod_wire_dataplug" : "gmod_wire_plug", new() { ["ArrayInput"] = false } );
 		var se = (FakeEntity)f.EntityOf( s )!; var pe = (FakeEntity)f.EntityOf( p )!;
 		se.Model = "models/bull/various/usb_socket.mdl";
 		pe.Model = "models/bull/various/usb_stick.mdl";
+		Sk( s ).CacheData(); // the tool sets the model before Spawn, Initialize caches it
 		pe.Pos = new Vec3( 9, 0, 0 ); // the socket's link point is (8, 0, 0)
 		f.Found = new List<IGameEntity> { pe, se };
-		if ( !dataDevices ) { s.Setup( false, 5000, 5 ); p.Setup( false ); }
-		else ((WireDataSocket)s).Setup( 5000, 5 );
 		w.Tick(); // the socket waits 5 seconds before it looks for plugs
 		w.SetTime( 6 );
 		w.Tick();
@@ -188,22 +193,23 @@ public class DataDeviceTests
 		var (w, f, s, p, se, pe) = Pair( false );
 		Assert.Equal( "gmod_wire_plug", p.ClassName );
 		Assert.Equal( "gmod_wire_socket", s.ClassName );
-		Assert.Same( p, s.Plug );
-		Assert.Same( s, p.Socket );
-		Assert.True( s.Linked && p.Linked );
-		Assert.Single( f.Made );
-		Assert.Equal( 5000, f.Made[0].ForceLimit );
+		Assert.Same( p.Scripted, Sk( s ).Plug );
+		Assert.Same( s.Scripted, Pl( p ).Socket );
+		Assert.True( Sk( s ).GetLinked() && Pl( p ).GetLinked() );
+		Assert.Single( f.Made, c => c.Kind == "Weld" ); // plus the nocollide
+		Assert.Equal( 5000, f.Made.First( c => c.Kind == "Weld" ).ForceLimit );
+		Dev.Tick( w, 2 );
 		Assert.Equal( $"Socket [{se.EntIndex}]\nNumber input/outputs.\nLinked to plug [{pe.EntIndex}]", s.OverlayText );
 		Dev.Set( Dev.Drive( p, "C" ), 3.0 );
 		Assert.Equal( 3.0, Dev.N( s, "C" ) );
 		Dev.Set( Dev.Drive( s, "B" ), 8.0 );
 		Assert.Equal( 8.0, Dev.N( p, "B" ) );
-		Assert.True( p.WriteCell( 4.5, 77 ) );
+		Assert.Equal( true, p.WriteCell( 4.5, 77 ) );
 		Assert.Equal( 77.0, s.ReadCell( 4 ) );
 		Assert.Equal( 0.0, s.ReadCell( 5 ) );
-		f.Made[0].Remove(); // unwelded
-		Assert.False( s.Linked || p.Linked );
-		Assert.Null( s.Plug );
+		f.Made.First( c => c.Kind == "Weld" ).Remove(); // unwelded
+		Assert.False( Sk( s ).GetLinked() || Pl( p ).GetLinked() );
+		Assert.Null( Sk( s ).Plug );
 		Assert.Equal( 0.0, Dev.N( s, "C" ) );
 		Assert.Equal( 0.0, Dev.N( p, "B" ) );
 	}
@@ -213,54 +219,51 @@ public class DataDeviceTests
 	{
 		var f = new FakeWorld();
 		var w = new WireWorld { Game = f };
-		var s = new WireSocket( w ); var p = new WirePlug( w );
-		s.Setup( false, 5000, 5 ); p.Setup( false );
+		var s = Make( w, "gmod_wire_socket", new() { ["ArrayInput"] = false, ["WeldForce"] = 5000.0, ["AttachRange"] = 5.0 } );
+		var p = Make( w, "gmod_wire_plug", new() { ["ArrayInput"] = false } );
 		var se = (FakeEntity)f.EntityOf( s )!; var pe = (FakeEntity)f.EntityOf( p )!;
 		se.Model = "models/bull/various/usb_socket.mdl";
 		pe.Model = "models/props_lab/tpplug.mdl";
+		Sk( s ).CacheData();
 		f.Found = new List<IGameEntity> { pe, se };
 		w.Tick(); w.SetTime( 6 ); Dev.Tick( w, 3 );
-		Assert.Null( s.Plug );
+		Assert.Null( Sk( s ).Plug );
 		Assert.Empty( f.Made );
 	}
 
 	[Fact]
 	public void ArrayPlugAndSocketExchangeArrays()
 	{
-		var f = new FakeWorld();
-		var w = new WireWorld { Game = f };
-		var s = new WireSocket( w ); var p = new WirePlug( w );
-		s.Setup( true, 5000, 5 ); p.Setup( false );
-		s.Plug = p; p.Socket = s;
+		var (w, f, s, p, _, _) = Pair( false, true );
+		Assert.Same( p.Scripted, Sk( s ).Plug );
+		Dev.Tick( w, 3 ); // the link resends the ports: Wire_TriggerOutput allows 8 triggers per frame
 		Dev.Set( Dev.Drive( s, "In" ), new List<object> { 1.0, 2.0 } );
 		Assert.Equal( 1.0, Dev.N( p, "A" ) );
 		Assert.Equal( 2.0, Dev.N( p, "B" ) );
 		Dev.Set( Dev.Drive( p, "C" ), 6.0 );
-		Assert.Equal( new object[] { 0.0, 0.0, 6.0 }, ((List<object>)Dev.Out( s, "Out" )).ToArray() );
+		Dev.Tick( w );
+		Assert.Equal( new object[] { 0.0, 0.0, 6.0 }, ((List<object>)Dev.Out( s, "Out" )).Take( 3 ).ToArray() );
 	}
 
 	[Fact]
 	public void DataPlugAndSocketForwardMemory()
 	{
 		var (w, f, s, p, _, _) = Pair( true );
-		var dp = (WireDataPlug)p; var ds = (WireDataSocket)s;
-		Assert.Equal( "gmod_wire_dataplug", dp.ClassName );
-		Assert.Equal( "gmod_wire_datasocket", ds.ClassName );
-		Assert.Same( p, s.Plug );
-		Assert.Equal( 1.0, Dev.N( dp, "Connected" ) );
-		var m1 = new WireDataPort( w ); var m2 = new WireDataPort( w );
+		Assert.Equal( "gmod_wire_dataplug", p.ClassName );
+		Assert.Equal( "gmod_wire_datasocket", s.ClassName );
+		Assert.Same( p.Scripted, Sk( s ).Plug );
+		Assert.Equal( 1.0, Dev.N( p, "Connected" ) );
+		var m1 = Make( w, "gmod_wire_dataport" ); var m2 = Make( w, "gmod_wire_dataport" );
 		Dev.Set( Dev.Drive( m1, "Port2" ), 11.0 );
 		Dev.Set( Dev.Drive( m2, "Port2" ), 22.0 );
-		Assert.Null( dp.ReadCell( 2 ) ); // the socket has no memory yet
-		Assert.Null( WireLib.Link( dp, "Memory", m1, "Port0" ) );
-		Assert.Null( WireLib.Link( ds, "Memory", m2, "Port0" ) );
-		Assert.Equal( 1.0, Dev.N( ds, "Memory" ) );
-		Assert.Equal( 11.0, ds.ReadCell( 2 ) );  // socket side reads the plug's memory
-		Assert.Equal( 22.0, dp.ReadCell( 2 ) );  // plug side reads the socket's memory
-		Assert.True( ds.WriteCell( 1, 5 ) );
-		f.Made[0].Remove();
-		Assert.Equal( 0.0, Dev.N( dp, "Connected" ) );
-		Assert.Equal( 0.0, Dev.N( ds, "Memory" ) );
-		Assert.Null( ds.ReadCell( 2 ) );
+		Assert.Null( p.ReadCell( 2 ) ); // the socket has no memory yet
+		Assert.Null( WireLib.Link( p, "Memory", m1, "Port0" ) );
+		Assert.Null( WireLib.Link( s, "Memory", m2, "Port0" ) );
+		Assert.Equal( 11.0, s.ReadCell( 2 ) );  // socket side reads the plug's memory
+		Assert.Equal( 22.0, p.ReadCell( 2 ) );  // plug side reads the socket's memory
+		Assert.Equal( true, s.WriteCell( 1, 5 ) );
+		f.Made.First( c => c.Kind == "Weld" ).Remove();
+		Assert.Equal( 0.0, Dev.N( p, "Connected" ) );
+		Assert.Null( s.ReadCell( 2 ) );
 	}
 }

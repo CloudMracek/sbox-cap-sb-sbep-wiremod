@@ -97,13 +97,19 @@ public sealed class DataSatelliteDishTool : WireTool
 	public override string? RightHelp => "Select a " + DisplayName + " to link";
 	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
 
-	protected override (bool Ok, string? Error) Link( IGameEntity c, IGameEntity t )
-		=> Env.LookupDevice( c ) is WireDataSatelliteDish d ? d.LinkEnt( Env.LookupDevice( t ) ) : (false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity c, IGameEntity t )
-		=> Env.LookupDevice( c ) is WireDataSatelliteDish d ? (d.UnlinkEnt(), null) : (false, null);
+	/// <summary>self.Controller:LinkEnt(ent) / UnlinkEnt(ent): the entity's multiple results (success, message).</summary>
+	(bool Ok, string? Error) CallDish( IGameEntity c, string fn, IGameEntity? t )
+	{
+		if ( Env.LookupDevice( c ) is not WireEntDevice d ) return (false, null);
+		var (has, r) = WireEntHost.For( d.World ).CallLua( d, fn, t );
+		if ( !has ) return (false, null);
+		return r is System.Collections.IList l ? (Lua.Truthy( l.Count > 0 ? l[0] : null ), l.Count > 1 ? l[1] as string : null) : (Lua.Truthy( r ), null);
+	}
+	protected override (bool Ok, string? Error) Link( IGameEntity c, IGameEntity t ) => CallDish( c, "LinkEnt", t );
+	protected override (bool Ok, string? Error) Unlink( IGameEntity c, IGameEntity t ) => CallDish( c, "UnlinkEnt", t );
 	// the dish has no ClearEntities: Reload on it calls ENT:UnlinkEnt()
 	protected override bool ClearEntities( IGameEntity c ) => false;
-	protected override void UnlinkAll( IGameEntity c ) { if ( Env.LookupDevice( c ) is WireDataSatelliteDish d ) d.UnlinkEnt(); }
+	protected override void UnlinkAll( IGameEntity c ) => CallDish( c, "UnlinkEnt", null );
 }
 
 /// <summary>wire_data_store (lua/wire/stools/data_store.lua)</summary>

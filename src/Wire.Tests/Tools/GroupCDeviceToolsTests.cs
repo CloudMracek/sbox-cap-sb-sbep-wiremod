@@ -189,7 +189,7 @@ public class GroupCDeviceToolsTests
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( plug, Vec3.Zero, Up ) ) );
 		Assert.Single( env.Made );
 		Assert.Contains( "setup gmod_wire_plug", env.Log );
-		Assert.True( Assert.IsType<WirePlug>( env.DeviceOf( plug ) ).ArrayInput );
+		Assert.True( Assert.IsType<GmodWirePlug>( ((WireEntDevice)env.DeviceOf( plug )).Scripted ).ArrayInput );
 
 		// never a player
 		Assert.False( env.Tool.RightClick( FakeToolEnv.Hit( env.Player, Vec3.Zero, Up ) ) );

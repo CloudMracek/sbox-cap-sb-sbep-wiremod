@@ -31,6 +31,16 @@ public static class WireEntities
 		["gmod_wire_relay"] = GmodWireRelay.Load,
 		["gmod_wire_speedometer"] = GmodWireSpeedometer.Load,
 		["gmod_wire_value"] = GmodWireValue.Load,
+		["gmod_wire_data_satellitedish"] = GmodWireDataSatellitedish.Load,
+		["gmod_wire_data_store"] = GmodWireDataStore.Load,
+		["gmod_wire_data_transferer"] = GmodWireDataTransferer.Load,
+		["gmod_wire_dataplug"] = GmodWireDataplug.Load,
+		["gmod_wire_dataport"] = GmodWireDataport.Load,
+		["gmod_wire_datarate"] = GmodWireDatarate.Load,
+		["gmod_wire_datasocket"] = GmodWireDatasocket.Load,
+		["gmod_wire_extbus"] = GmodWireExtbus.Load,
+		["gmod_wire_plug"] = GmodWirePlug.Load,
+		["gmod_wire_socket"] = GmodWireSocket.Load,
 	};
 
 	public static void Load()

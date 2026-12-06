@@ -17,6 +17,9 @@ public sealed class TypedDeviceEntity : Entity
 
 	WireDevice? Dev => Node as WireDevice;
 
+	/// <summary>gate.LatchStore (the memory gates' table of cells, which data rate meters and the memory callers read off the gate entity).</summary>
+	protected override object? TblMember( string key ) => key == "LatchStore" && Node is Wire.Gates.WireGate g ? g["LatchStore"] as Dictionary<double, object> : null;
+
 	public override bool Has( string name )
 		=> (name == "ReadCell" && Dev?.HasReadCell == true) || (name == "WriteCell" && Dev?.HasWriteCell == true) || base.Has( name );
 

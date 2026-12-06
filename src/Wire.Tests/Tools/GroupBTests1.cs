@@ -114,7 +114,7 @@ public class GroupBTests1
 		Assert.Equal( "extbus", env.Tool.ToolName );
 		Assert.Equal( "Create/Update extended bus", env.Tool.LeftHelp );
 		var e = GBT.Spawn( env );
-		Assert.IsType<WireExtBus>( env.DeviceOf( e ) );
+		Assert.Equal( "gmod_wire_extbus", env.DeviceOf( e ).ClassName );
 		Assert.Contains( "make gmod_wire_extbus models/jaanus/wiretool/wiretool_gate.mdl pos=0 0 0 ang=360 0 0", env.Log );
 		Assert.Equal( "Advanced", env.Tool.Category );
 	}

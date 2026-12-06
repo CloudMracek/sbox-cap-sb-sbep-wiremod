@@ -61,13 +61,13 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_customprop/init.lua | 234 | Entities/CustomProp.cs | by-reading |
 | entities/gmod_wire_customprop/shared.lua | 104 | Entities/CustomProp.cs | by-reading |
 | entities/gmod_wire_damage_detector.lua | 296 | Entities/Mechanics.cs | by-reading |
-| entities/gmod_wire_data_satellitedish.lua | 50 | Entities/DataStorage.cs | by-reading |
-| entities/gmod_wire_data_store.lua | 15 | Entities/DataStorage.cs | by-reading |
-| entities/gmod_wire_data_transferer.lua | 144 | Entities/DataStorage.cs | by-reading |
-| entities/gmod_wire_dataplug.lua | 63 | Entities/PlugSocket.cs | by-reading |
-| entities/gmod_wire_dataport.lua | 66 | Entities/DataDevices.cs | by-reading |
-| entities/gmod_wire_datarate.lua | 90 | Entities/DataDevices.cs | by-reading |
-| entities/gmod_wire_datasocket.lua | 135 | Entities/PlugSocket.cs | by-reading |
+| entities/gmod_wire_data_satellitedish.lua | 50 | Wiremod/Entities/GmodWireDataSatellitedish.cs | translated whole on BaseWireEntity (LinkEnt / UnlinkEnt with the WireLib.SendMarks call, ShowOutput, dupe info); the transferer reads Transmitter through TblMember; legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
+| entities/gmod_wire_data_store.lua | 15 | Wiremod/Entities/GmodWireDataStore.cs | translated whole on BaseWireEntity (Values A..H, shared with the transferer through TblMember); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
+| entities/gmod_wire_data_transferer.lua | 144 | Wiremod/Entities/GmodWireDataTransferer.cs | translated whole on BaseWireEntity (Think trace upwards, BeamLength NetworkVar, store / dish / transferer branches, ReceiveValue); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
+| entities/gmod_wire_dataplug.lua | 63 | Wiremod/Entities/GmodWireDataplug.cs | translated whole on BaseWireEntity extending gmod_wire_plug (Memory input, Connected output, ReadCell / WriteCell through the socket with the infloop guard); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
+| entities/gmod_wire_dataport.lua | 66 | Wiremod/Entities/GmodWireDataport.cs | translated whole on BaseWireEntity (Ports / OutPorts, queued writes until Think, ReadCell / WriteCell); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
+| entities/gmod_wire_datarate.lua | 90 | Wiremod/Entities/GmodWireDatarate.cs | translated whole on BaseWireEntity (smoothed data rates, ReadCell / WriteCell through the Memory entity, LatchStore of typed gates reached with TblMember); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
+| entities/gmod_wire_datasocket.lua | 135 | Wiremod/Entities/GmodWireDatasocket.cs | translated whole on BaseWireEntity extending gmod_wire_socket (SetMemory, ReadCell / WriteCell with the infloop guard, own client block); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
 | entities/gmod_wire_detonator.lua | 67 | Entities/Mechanics.cs | by-reading |
 | entities/gmod_wire_dhdd.lua | 144 | Entities/Drives.cs | by-reading |
 | entities/gmod_wire_digitalscreen/cl_init.lua | 352 | client half folded into Entities/Screens.cs | by-reading |
@@ -111,7 +111,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_emarker.lua | 83 | Wiremod/Entities/GmodWireEmarker.cs | translated whole on BaseWireEntity (LinkEnt, UnlinkEnt, OnRemove, BuildDupeInfo / ApplyDupeInfo, RegisterEntityClass "Data"); legacy WireEmarker removed; tests in Wire.Tests/Entities/MarkerTests.cs |
 | entities/gmod_wire_exit_point.lua | 204 | Entities/Mechanics.cs | by-reading |
 | entities/gmod_wire_explosive.lua | 275 | Entities/Weapons.cs | by-reading |
-| entities/gmod_wire_extbus.lua | 204 | Entities/DataStorage.cs | by-reading |
+| entities/gmod_wire_extbus.lua | 204 | Wiremod/Entities/GmodWireExtbus.cs | translated whole on BaseWireEntity (control area, device scan with the file-level recursiveCounter, ReadCell / WriteCell); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
 | entities/gmod_wire_eyepod.lua | 382 | Entities/Vehicles.cs | by-reading |
 | entities/gmod_wire_forcer.lua | 137 | Entities/Tools.cs | by-reading |
 | entities/gmod_wire_fpga/cl_init.lua | 392 | client half | missing |
@@ -163,7 +163,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_output.lua | 66 | Wiremod/Entities/GmodWireOutput.cs | translated whole |
 | entities/gmod_wire_painter.lua | 43 | Entities/Tools.cs | by-reading |
 | entities/gmod_wire_pixel.lua | 63 | Entities/Displays.cs | by-reading |
-| entities/gmod_wire_plug.lua | 200 | Entities/PlugSocket.cs | by-reading |
+| entities/gmod_wire_plug.lua | 200 | Wiremod/Entities/GmodWirePlug.cs | translated whole on BaseWireEntity (ArrayInput / number ports, SetValue, WriteCell / ReadCell, ResendValues / ResetValues); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
 | entities/gmod_wire_pod.lua | 726 | Entities/Pod.cs | by-reading |
 | entities/gmod_wire_radio.lua | 210 | Entities/Radios.cs | by-reading |
 | entities/gmod_wire_ranger.lua | 344 | Entities/Ranger.cs | by-reading |
@@ -173,7 +173,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_screen.lua | 162 | Entities/Displays.cs | by-reading |
 | entities/gmod_wire_sensor.lua | 213 | Entities/Beacons.cs | by-reading |
 | entities/gmod_wire_simple_explosive.lua | 93 | Entities/Weapons.cs | by-reading |
-| entities/gmod_wire_socket.lua | 399 | Entities/PlugSocket.cs | by-reading |
+| entities/gmod_wire_socket.lua | 399 | Wiremod/Entities/GmodWireSocket.cs | translated whole on BaseWireEntity (GetClosestPlug, weld with CallOnRemove, dupe info with the delayed weld search, client link helper line). GAP: Vec3:ToScreen has no camera in the shim (GmodWirePlugGap.ToScreen); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
 | entities/gmod_wire_soundemitter.lua | 206 | Entities/Media.cs | by-reading |
 | entities/gmod_wire_spawner.lua | 255 | Entities/Spawner.cs | by-reading |
 | entities/gmod_wire_speedometer.lua | 70 | Wiremod/Entities/GmodWireSpeedometer.cs | translated whole on BaseWireEntity (Initialize, Setup, Think, PrepareOverlayData, RegisterEntityClass "Data", "z_only", "AngVel"); legacy WireSpeedometer removed; the stool hands Setup its values under those names |

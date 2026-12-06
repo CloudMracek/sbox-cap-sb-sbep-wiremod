@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using Wire.Entities;
+using Wire.Gmod;
 using Xunit;
 
 namespace Wire.Tests.Entities;
@@ -12,14 +14,18 @@ public class DataStorageTests
 		return (new WireWorld { Game = f }, f);
 	}
 
+	static WireEntDevice Make( WireWorld w, string cls, Dictionary<string, object>? s = null )
+		=> (WireEntDevice)EntityRegistry.Create( w, cls, s )!;
+
 	[Fact]
 	public void TransfererReadsAndWritesDataStore()
 	{
 		var (w, f) = Mk();
-		var store = new WireDataStore( w );
+		var store = Make( w, "gmod_wire_data_store" );
 		Assert.Equal( "gmod_wire_data_store", store.ClassName );
-		store.Values["C"] = 7;
-		var t = new WireDataTransferer( w );
+		var sv = ((GmodWireDataStore)store.Scripted).Values;
+		sv["C"] = 7.0;
+		var t = Make( w, "gmod_wire_data_transferer" );
 		Assert.Equal( "gmod_wire_data_transferer", t.ClassName );
 		var te = (FakeEntity)f.EntityOf( t )!;
 		te.Pos = new Vec3( 1, 2, 3 );
@@ -30,30 +36,30 @@ public class DataStorageTests
 		Assert.Equal( new Vec3( 1, 2, 3 + 32000 ), f.LastTrace!.EndPos ); // up * clamp( range, 0, 32000 )
 		Assert.Equal( new WireColor( 0, 255, 0, 255 ), te.Color );
 		Assert.Equal( 7.0, Dev.N( t, "C" ) );
-		Assert.Equal( 0.0, store.Values["A"] ); // not sending
+		Assert.Equal( 0.0, sv["A"] ); // not sending
 		Dev.Set( Dev.Drive( t, "Send" ), 1.0 );
 		for ( int i = 0; i < 20; i++ ) w.Tick();
-		Assert.Equal( 4.0, store.Values["A"] );
-		Assert.Equal( 0.0, store.Values["C"] ); // input C is 0 and is stored
+		Assert.Equal( 4.0, sv["A"] );
+		Assert.Equal( 0.0, sv["C"] ); // input C is 0 and is stored
 	}
 
 	[Fact]
 	public void TransfererToTransfererHonoursIgnoreZeroAndDefaultZero()
 	{
 		var (w, f) = Mk();
-		var a = new WireDataTransferer( w );
-		var b = new WireDataTransferer( w );
-		b.Setup( null, true, true );
+		var a = Make( w, "gmod_wire_data_transferer" );
+		var b = Make( w, "gmod_wire_data_transferer", new() { ["Range"] = 25000.0, ["DefaultZero"] = true, ["IgnoreZero"] = true } );
+		var be = (GmodWireDataTransferer)b.Scripted;
 		f.TraceFn = ( _, d ) => new TraceResult { Entity = f.EntityOf( b ) };
 		Dev.Set( Dev.Drive( a, "B" ), 3.0 );
 		w.Tick(); // first think at CurTime >= 0.125 needs more ticks
 		for ( int i = 0; i < 20; i++ ) w.Tick();
 		Assert.Equal( 3.0, Dev.N( b, "B" ) );
-		Assert.Equal( 25000.0, a.BeamLength );
-		Assert.True( b.Activated );
+		Assert.Equal( 25000.0, ((GmodWireDataTransferer)a.Scripted).GetBeamLength() );
+		Assert.True( be.Activated );
 		// IgnoreZero: a zero is not forwarded, so b.A keeps its value
-		b.ReceiveValue( "A", 9 );
-		b.ReceiveValue( "A", 0 );
+		be.ReceiveValue( "A", 9.0 );
+		be.ReceiveValue( "A", 0.0 );
 		Assert.Equal( 9.0, Dev.N( b, "A" ) );
 	}
 
@@ -61,21 +67,25 @@ public class DataStorageTests
 	public void TransfererThroughDishNeedsTransmitterElseRed()
 	{
 		var (w, f) = Mk();
-		var a = new WireDataTransferer( w );
-		var dish = new WireDataSatelliteDish( w );
+		var a = Make( w, "gmod_wire_data_transferer" );
+		var dish = Make( w, "gmod_wire_data_satellitedish" );
+		var de = (GmodWireDataSatellitedish)dish.Scripted;
 		Assert.Equal( "gmod_wire_data_satellitedish", dish.ClassName );
+		Dev.Tick( w, 2 );
 		Assert.Equal( "Unlinked", dish.OverlayText );
-		var tx = new WireDataTransferer( w );
+		var tx = Make( w, "gmod_wire_data_transferer" );
 		f.TraceFn = ( _, d ) => d.Filter![0] == f.EntityOf( a ) ? new TraceResult { Entity = f.EntityOf( dish ) } : null;
 		Dev.Set( Dev.Drive( a, "D" ), 5.0 );
 		for ( int i = 0; i < 20; i++ ) w.Tick();
 		Assert.Equal( new WireColor( 255, 0, 0, 255 ), ((FakeEntity)f.EntityOf( a )!).Color );
-		Assert.Equal( (false, "Satellite Dishes can only be linked to Wire Data Transferers!"), dish.LinkEnt( dish ) );
-		Assert.Equal( (true, null), dish.LinkEnt( tx ) );
+		Assert.Equal( (false, "Satellite Dishes can only be linked to Wire Data Transferers!"), de.LinkEnt( de ) );
+		Assert.Equal( (true, null), de.LinkEnt( tx.Scripted ) );
+		Dev.Tick( w, 2 );
 		Assert.Equal( "Linked", dish.OverlayText );
 		for ( int i = 0; i < 20; i++ ) w.Tick();
 		Assert.Equal( 5.0, Dev.N( tx, "D" ) );
-		Assert.True( dish.UnlinkEnt() );
+		Assert.True( de.UnlinkEnt() );
+		Dev.Tick( w, 2 );
 		Assert.Equal( "Unlinked", dish.OverlayText );
 	}
 
@@ -83,26 +93,26 @@ public class DataStorageTests
 	public void ExtBusControlAreaAndMapping()
 	{
 		var w = new WireWorld();
-		var bus = new WireExtBus( w );
+		var bus = Make( w, "gmod_wire_extbus" );
 		Assert.Equal( "gmod_wire_extbus", bus.ClassName );
-		var port = new WireDataPort( w );
+		var port = Make( w, "gmod_wire_dataport" );
 		Assert.Null( WireLib.Link( bus, "Memory2", port, "Port0" ) );
 		Dev.Set( Dev.Drive( port, "Port3" ), 8.0 );
-		Assert.True( bus.WriteCell( 2, 10 ) );  // slot 2 start
-		Assert.True( bus.WriteCell( 3, 20 ) );  // slot 2 end
+		Assert.Equal( true, bus.WriteCell( 2, 10 ) );  // slot 2 start
+		Assert.Equal( true, bus.WriteCell( 3, 20 ) );  // slot 2 end
 		Assert.Equal( 10.0, bus.ReadCell( 2 ) );
 		Assert.Equal( 20.0, bus.ReadCell( 3 ) );
 		Assert.Equal( 8.0, bus.ReadCell( 32 + 10 + 3 ) );   // control size 32 + start 10 + cell 3
 		Assert.Equal( 0.0, bus.ReadCell( 32 + 10 + 9 ) );   // port 9 does not exist: cell nil -> 0
 		Assert.Null( bus.ReadCell( 32 + 30 ) );             // outside every slot
-		Assert.True( bus.WriteCell( 32 + 10 + 4, 6 ) );
-		Assert.False( bus.WriteCell( 32 + 40, 6 ) );
+		Assert.Equal( true, bus.WriteCell( 32 + 10 + 4, 6 ) );
+		Assert.Equal( false, bus.WriteCell( 32 + 40, 6 ) );
 		for ( int i = 0; i < 40; i++ ) w.Tick();
 		Assert.Equal( 6.0, Dev.N( port, "Port4" ) );
 		Assert.Equal( 32.0, bus.ReadCell( 16 ) );
 		Assert.Equal( 1.0, bus.ReadCell( 20 ) );
 		Assert.Equal( 0.0, bus.ReadCell( 25 ) );
-		Assert.True( bus.WriteCell( 16, 5 ) );
+		Assert.Equal( true, bus.WriteCell( 16, 5 ) );
 		Assert.Equal( 32.0, bus.ReadCell( 16 ) ); // max( 32, 5 )
 	}
 
@@ -110,9 +120,9 @@ public class DataStorageTests
 	public void ExtBusDeviceScanListsRecursiveDevices()
 	{
 		var w = new WireWorld();
-		var bus = new WireExtBus( w );
-		var inner = (WireEntDevice)EntityRegistry.Create( w, "gmod_wire_addressbus", new Dictionary<string, object>() )!;
-		var port = new WireDataPort( w );
+		var bus = Make( w, "gmod_wire_extbus" );
+		var inner = Make( w, "gmod_wire_addressbus" );
+		var port = Make( w, "gmod_wire_dataport" );
 		Assert.Null( WireLib.Link( bus, "Memory1", inner, "Memory" ) );
 		Assert.Null( WireLib.Link( bus, "Memory3", port, "Port0" ) );
 		Assert.Null( WireLib.Link( inner, "Memory2", port, "Port0" ) );
@@ -123,7 +133,7 @@ public class DataStorageTests
 		for ( int i = 0; i < expect.Length; i++ ) Assert.Equal( expect[i], bus.ReadCell( 32 + i ) );
 		bus.WriteCell( 20, 0 );  // no recursive scan
 		bus.WriteCell( 17, 1 );
-		Assert.Equal( new double[] { 3, 0, 19, 0, 0, 0, 0, 0 }, bus.ControlData.ToArray() );
+		Assert.Equal( new double[] { 3, 0, 19, 0, 0, 0, 0, 0 }, ((GmodWireExtbus)bus.Scripted).ControlData.Select( x => (double)x! ).ToArray() );
 	}
 
 	// ---- hdd ----

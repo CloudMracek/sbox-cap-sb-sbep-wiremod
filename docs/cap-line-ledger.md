@@ -10,20 +10,20 @@ The function check is mechanical (identifier present), it does not prove the bod
 
 | status | files | Lua lines |
 |---|---|---|
-| whole | 588 | 135534 |
-| partial | 17 | 9106 |
-| uncited | 4 | 2136 |
+| whole | 605 | 144257 |
+| partial | 1 | 80 |
+| uncited | 0 | 0 |
 | missing | 0 | 0 |
-| engine | 0 | 0 |
+| engine | 3 | 2439 |
 
 ## Files
 
 | Lua file | lines | C# files | status | absent functions |
 |---|---|---|---|---|
-| autorun/a_gmod13.lua | 215 | ShimGmod13.cs | partial | GetAddonListJson, GetAddonInfoJson, ShouldSaveEntity, LoadMap, Gmod13Lib*, Open*, Find*, Vertex*, GetAddonList*, GetAddonInfo* |
+| autorun/a_gmod13.lua | 215 | ShimGmod13.cs | whole |  |
 | autorun/sg_language_lib.lua | 284 | SgLanguageLib.cs | whole |  |
 | autorun/stargate.lua | 170 | StargateAutorun.cs | whole |  |
-| autorun/swep_fix.lua | 63 | (probable) src/Wire.Core/Gmod/ShimSwep.cs, (probable) src/Wire.Core/Cap/Weapons/WraithGrenade.cs | uncited | PrimaryAttack*, SecondaryAttack*, SetNextPrimaryFire*, SetNextSecondaryFire* |
+| autorun/swep_fix.lua | 63 | SwepFix.cs | whole |  |
 | autorun/z_mac_fix.lua | 29 | StargateAutorun.cs | whole |  |
 | cap_res_req.lua | 1 | StargateAutorun.cs | whole |  |
 | cap_ver.lua | 1 | StargateAutorun.cs, LanguageFiles.cs, StarGateClientCap.cs | whole |  |
@@ -188,8 +188,8 @@ The function check is mechanical (identifier present), it does not prove the bod
 | data/language/tr/stargate_settings.lua | 113 | LanguageFiles.cs | whole |  |
 | data/starfall/cap_shared/test_sg.lua | 16 | CapDataFiles.cs | whole |  |
 | data/stargate/How to create your own config.lua | 18 | CapDataFiles.cs | whole |  |
-| data/stargate/config.lua | 438 | CapDataFiles.cs, Drones.cs | whole |  |
-| data/stargate/custom_groups.lua | 12 | CapDataFiles.cs | whole |  |
+| data/stargate/config.lua | 438 | CapDataFiles.cs, StarGateServerInitConfig.cs, Drones.cs | whole |  |
+| data/stargate/custom_groups.lua | 12 | CapDataFiles.cs, StarGateServerInitConfig.cs | whole |  |
 | effects/ag3_beams.lua | 75 | Ag3Beams.cs | whole |  |
 | effects/arthur_cloak.lua | 53 | ArthurCloak.cs | whole |  |
 | effects/arthur_cloak_light.lua | 90 | ArthurCloakLight.cs | whole |  |
@@ -264,7 +264,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/ag_3.lua | 429 | Ag3.cs | whole |  |
 | entities/ancient_control_panel.lua | 343 | AncientControlPanel.cs | whole |  |
 | entities/ancient_obelisk.lua | 312 | AncientObelisk.cs | whole |  |
-| entities/anti_prior.lua | 233 | AntiPrior.cs | partial | SetImmunity, MenuOpen* |
+| entities/anti_prior.lua | 233 | AntiPrior.cs | whole |  |
 | entities/apple_core.lua | 508 | AppleCore.cs | whole |  |
 | entities/arthur_mantle/cl_data.lua | 12 | ArthurMantleCl.cs, ArthurMantleClData.cs | whole |  |
 | entities/arthur_mantle/cl_init.lua | 348 | ArthurMantleCl.cs | whole |  |
@@ -299,8 +299,8 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/dakara_door.lua | 81 | DakaraDoor.cs | whole |  |
 | entities/dakara_wave.lua | 249 | DakaraWave.cs, OrlinClasses.cs | whole |  |
 | entities/dart_harvester.lua | 393 | DartHarvester.cs, DartHarvesterCl.cs | whole |  |
-| entities/destiny_console/cl_init.lua | 373 | (probable) src/Wire.Core/Cap/Molecular/MolecularConstructionDeviceCl.cs, (probable) src/Wire.Core/Cap/Ents/ComstonesTablet.cs | partial | SetValText, Initialize*, Think*, Draw*, Init*, Paint*, DoClick*, SetEntity*, DestConsole* |
-| entities/destiny_console/init.lua | 491 | (probable) src/Wire.Core/Cap/GateExtras/DestinyConsole.cs, (probable) src/Wire.Core/Cap/Weapons/IrisComputer.cs | uncited | Initialize*, SpawnButtons*, SpawnFunction*, Touch*, OnRemove*, TriggerInput*, FlashButton*, Use*, Think*, OpenMenu*, PreEntityCopy*, PostEntityPaste* |
+| entities/destiny_console/cl_init.lua | 373 | DestinyConsoleCl.cs, GateExtrasClasses.cs | whole |  |
+| entities/destiny_console/init.lua | 491 | DestinyConsole.cs | whole |  |
 | entities/destiny_console/shared.lua | 55 | DestinyConsole.cs | whole |  |
 | entities/destiny_timer.lua | 701 | DestinyTimer.cs, DestinyTimerCl.cs | whole |  |
 | entities/dhd_atlantis.lua | 62 | DhdAtlantis.cs | whole |  |
@@ -365,7 +365,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/ori_beam_cannon.lua | 232 | OriBeamCannon.cs | whole |  |
 | entities/ori_satellite.lua | 462 | OriSatellite.cs | whole |  |
 | entities/puddle_jumper/cl_init.lua | 555 | PuddleJumperCl.cs | whole |  |
-| entities/puddle_jumper/init.lua | 655 | (probable) src/Wire.Core/Cap/Ships/PuddleJumper.cs, (probable) src/Wire.Core/Cap/Ships/SgVehicleTeltac.cs | uncited | gcbt_breakactions*, SpawnFunction*, HangarSpawn*, Initialize*, OnRemove*, Think*, Use*, ShowOutput*, OpenDHD*, FindGate*, Enabled*, TriggerInput*, LSSupport*, PreEntityCopy*, PostEntityPaste* |
+| entities/puddle_jumper/init.lua | 655 | PuddleJumper.cs | whole |  |
 | entities/puddle_jumper/server/sv_control.lua | 181 | PuddleJumper.cs, PuddleJumperSvControl.cs | whole |  |
 | entities/puddle_jumper/server/sv_damage.lua | 117 | PuddleJumperSvDamage.cs | whole |  |
 | entities/puddle_jumper/server/sv_drones.lua | 165 | PuddleJumper.cs, PuddleJumperSvDrones.cs | whole |  |
@@ -402,7 +402,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/sg_vehicle_daedalus/shared.lua | 12 | SgVehicleDaedalusShared.cs | whole |  |
 | entities/sg_vehicle_dart.lua | 409 | SgVehicleDart.cs, SgVehicleDartCl.cs | whole |  |
 | entities/sg_vehicle_f302/cl_init.lua | 416 | SgVehicleF302Cl.cs | whole |  |
-| entities/sg_vehicle_f302/init.lua | 927 | (probable) src/Wire.Core/Cap/Ships/SgVehicleF302.cs | uncited | SpawnFunction*, HangarSpawn*, Initialize*, Bang*, OnTakeDamage*, OnRemove*, Use*, ToggleCockpit*, Enter*, Exit*, Think*, FireMissiles*, Flares*, ToggleWheels*, EjectorSeat*, FireMissile*, ShowOutput*, TriggerInput*, SpawnMissile*, Turrets*, CockpitSpawn*, SpawnRocketClamps*, SpawnSeats*, SpawnWheels*, PhysicsSimulate*, PreEntityCopy*, PostEntityPaste* |
+| entities/sg_vehicle_f302/init.lua | 927 | SgVehicleF302.cs | whole |  |
 | entities/sg_vehicle_f302/shared.lua | 11 | SgVehicleF302.cs | whole |  |
 | entities/sg_vehicle_gate_glider.lua | 317 | SgVehicleGateGlider.cs, SgVehicleGateGliderCl.cs | whole |  |
 | entities/sg_vehicle_glider.lua | 258 | SgVehicleGlider.cs, SgVehicleGliderCl.cs | whole |  |
@@ -528,33 +528,33 @@ The function check is mechanical (identifier present), it does not prove the bod
 | entities/zpm_mk3.lua | 293 | ZpmMk3.cs | whole |  |
 | entities/zpmhub.lua | 743 | ZpmHub.cs | whole |  |
 | expadv/components/custom/stargate.lua | 1107 | CapDevice.cs, StargateLib.cs | whole |  |
-| starfall/libs_sv/stargate.lua | 995 | (probable) src/Wire.Core/E2/Lib/StargateLib.cs | partial | canModify, IsInJamming, stargateAddress*, stargateSetAddress*, stargateGroup*, stargateSetGroup*, stargateName*, stargateSetName*, stargatePrivate*, stargateSetPrivate*, stargateLocal*, stargateSetLocal*, stargateBlocked*, stargateSetBlocked*, stargateGalaxy*, stargateSetGalaxy*, stargateUnstable*, stargateGetRingAngle*, stargateGetWireInput*, stargateOverload*, stargateOverloadPerc*, stargateOverloadTime*, stargateAsuranBeam*, stargateDial*, stargateClose*, stargateIrisActive*, stargateIrisToggle*, stargateDHDPressButton*, stargateGetEnergyFromAddress*, stargateGetDistanceFromAddress*, stargateAddressList*, stargateRandomAddress*, stargateTransferEnergy*, stargateTransferResource*, SystemType*, stargateRingAddress*, stargateRingSetAddress*, stargateRingDial*, stargateRingDialClosest*, stargateAsgardTeleport*, stargateAtlantisTPGetName*, stargateAtlantisTPSetName*, stargateAtlantisTPGetGroup*, stargateAtlantisTPSetGroup*, stargateAtlantisTPGetPrivate*, stargateAtlantisTPSetPrivate*, stargateAtlantisTPGetLocal*, stargateAtlantisTPSetLocal*, stargateAtlantisTPTeleport*, stargateAtlantisTPAddressList* |
-| starfall/libs_sv/stargate_ex.lua | 949 | (probable) src/Wire.Core/E2/Lib/StargateLib.cs | partial | canModify, stargateNoxDial, IsInJamming, stargateAddress*, stargateSetAddress*, stargateGroup*, stargateSetGroup*, stargateName*, stargateSetName*, stargatePrivate*, stargateSetPrivate*, stargateLocal*, stargateSetLocal*, stargateBlocked*, stargateSetBlocked*, stargateGalaxy*, stargateSetGalaxy*, stargateUnstable*, stargateGetRingAngle*, stargateOverload*, stargateOverloadPerc*, stargateOverloadTime*, stargateAsuranBeam*, stargateDial*, stargateClose*, stargateIrisActive*, stargateIrisToggle*, stargateDHDPressButton*, stargateGetEnergyFromAddress*, stargateGetDistanceFromAddress*, stargateAddressList*, stargateRandomAddress*, stargateTransferEnergy*, stargateTransferResource*, SystemType*, stargateRingAddress*, stargateRingSetAddress*, stargateRingDial*, stargateRingDialClosest*, stargateAsgardTeleport*, stargateAtlantisTPGetName*, stargateAtlantisTPSetName*, stargateAtlantisTPGetGroup*, stargateAtlantisTPSetGroup*, stargateAtlantisTPGetPrivate*, stargateAtlantisTPSetPrivate*, stargateAtlantisTPGetLocal*, stargateAtlantisTPSetLocal*, stargateAtlantisTPTeleport*, stargateAtlantisTPAddressList* |
+| starfall/libs_sv/stargate.lua | 995 | (probable) src/Wire.Core/E2/Lib/StargateLib.cs | engine | canModify, IsInJamming, stargateAddress*, stargateSetAddress*, stargateGroup*, stargateSetGroup*, stargateName*, stargateSetName*, stargatePrivate*, stargateSetPrivate*, stargateLocal*, stargateSetLocal*, stargateBlocked*, stargateSetBlocked*, stargateGalaxy*, stargateSetGalaxy*, stargateUnstable*, stargateGetRingAngle*, stargateGetWireInput*, stargateOverload*, stargateOverloadPerc*, stargateOverloadTime*, stargateAsuranBeam*, stargateDial*, stargateClose*, stargateIrisActive*, stargateIrisToggle*, stargateDHDPressButton*, stargateGetEnergyFromAddress*, stargateGetDistanceFromAddress*, stargateAddressList*, stargateRandomAddress*, stargateTransferEnergy*, stargateTransferResource*, SystemType*, stargateRingAddress*, stargateRingSetAddress*, stargateRingDial*, stargateRingDialClosest*, stargateAsgardTeleport*, stargateAtlantisTPGetName*, stargateAtlantisTPSetName*, stargateAtlantisTPGetGroup*, stargateAtlantisTPSetGroup*, stargateAtlantisTPGetPrivate*, stargateAtlantisTPSetPrivate*, stargateAtlantisTPGetLocal*, stargateAtlantisTPSetLocal*, stargateAtlantisTPTeleport*, stargateAtlantisTPAddressList* |
+| starfall/libs_sv/stargate_ex.lua | 949 | (probable) src/Wire.Core/E2/Lib/StargateLib.cs | engine | canModify, stargateNoxDial, IsInJamming, stargateAddress*, stargateSetAddress*, stargateGroup*, stargateSetGroup*, stargateName*, stargateSetName*, stargatePrivate*, stargateSetPrivate*, stargateLocal*, stargateSetLocal*, stargateBlocked*, stargateSetBlocked*, stargateGalaxy*, stargateSetGalaxy*, stargateUnstable*, stargateGetRingAngle*, stargateOverload*, stargateOverloadPerc*, stargateOverloadTime*, stargateAsuranBeam*, stargateDial*, stargateClose*, stargateIrisActive*, stargateIrisToggle*, stargateDHDPressButton*, stargateGetEnergyFromAddress*, stargateGetDistanceFromAddress*, stargateAddressList*, stargateRandomAddress*, stargateTransferEnergy*, stargateTransferResource*, SystemType*, stargateRingAddress*, stargateRingSetAddress*, stargateRingDial*, stargateRingDialClosest*, stargateAsgardTeleport*, stargateAtlantisTPGetName*, stargateAtlantisTPSetName*, stargateAtlantisTPGetGroup*, stargateAtlantisTPSetGroup*, stargateAtlantisTPGetPrivate*, stargateAtlantisTPSetPrivate*, stargateAtlantisTPGetLocal*, stargateAtlantisTPSetLocal*, stargateAtlantisTPTeleport*, stargateAtlantisTPAddressList* |
 | stargate/client/init.lua | 388 | ShimClientInit.cs, StarGateClientCap.cs | whole |  |
 | stargate/client/keyboard.lua | 235 | GateInput.cs, GateClient.cs, StargateKeyBoard.cs, StargateKeyBoardCl.cs, ShimKeyBoard.cs | whole |  |
-| stargate/client/menu.lua | 1249 | StargateMisc.cs, ShimClientMenu.cs, StarGateClientMenu.cs | partial | SetAdminOnly, DoPopulate, OpenMenu*, DoMiddleClick* |
+| stargate/client/menu.lua | 1249 | StargateMisc.cs, ShimClientMenu.cs, ShimSbepClient.cs, StarGateClientMenu.cs, StarGateClientMenuSpawn.cs | whole |  |
 | stargate/client/rt_mgr.lua | 85 | StargateRtMgr.cs | whole |  |
 | stargate/client/ship_settings.lua | 594 | ShipSettings.cs | whole |  |
-| stargate/server/cap.lua | 877 | GateExtrasShim.cs, GateHost.cs, IShieldCoreShape.cs, ShimDhd.cs, ShimShieldCoreProvisional.cs, ShimTemperature.cs, StarGate.Cap.cs, StarGateServerCap.cs | partial | IsJammingOnline, ReloadedSystemMessage, RegisterWithDamageSystem, ReloadSystem* |
-| stargate/server/convars.lua | 147 | GateExtrasClasses.cs, CapSettings.cs, ShimCapSettings.cs, ShimShieldCore.cs, ShimStargateBase.cs | partial | FirstSpawn |
+| stargate/server/cap.lua | 877 | GateExtrasShim.cs, GateHost.cs, IShieldCoreShape.cs, ShimDhd.cs, ShimShieldCoreProvisional.cs, ShimTemperature.cs, ShimUniverse.cs, StarGate.Cap.cs, StarGateServerCap.cs | whole |  |
+| stargate/server/convars.lua | 147 | GateExtrasClasses.cs, CapSettings.cs, ShimCapSettings.cs, ShimShieldCore.cs, ShimStargateBase.cs | whole |  |
 | stargate/server/entity.lua | 377 | Constraint.cs, Entity.cs, ShimDerive.cs, ShimDrone.cs, ShimStargate.cs, ShimSwep.cs | whole | CAP_GmodDuplicator*, SetNoDraw*, SetKeyValue* |
 | stargate/server/ini_parser.lua | 150 | StarGateServerIniParser.cs | whole |  |
-| stargate/server/init.lua | 763 | GateHost.cs, StargateServerInit.cs, ShimCapSettings.cs, CapCreator.cs | partial | CAP_CCGiveSWEP, InternalSpawnNPC |
+| stargate/server/init.lua | 763 | GateHost.cs, StargateServerInit.cs, Libs.cs, StarGateServerInitConfig.cs, CapCreator.cs | whole |  |
 | stargate/server/spawner.lua | 966 | WireSystem.cs, StarGateServerSpawner.cs | whole |  |
 | stargate/server/teleport.lua | 91 | ShimSwep.cs | whole |  |
 | stargate/server/tool.lua | 77 | StargateBaseTool.cs, StargateToolShim.cs | whole |  |
-| stargate/server/wire_rd.lua | 579 | ShieldGenerator.cs, Entity.cs, ShimJumper.cs, ShimShield.cs, ShimStargateBase.cs | partial | RDEnv, RDTwo, Environments_ApplyDupeInfo, Link*, GetResourceAmount*, Unlink*, OnRestore*, GetEntListTable* |
-| stargate/shared/cap.lua | 544 | IShieldCoreShape.cs, ShimRamps.cs, ShimShield.cs, ShimTemperature.cs, StarGate.Cap.cs, StarGateSharedCap.cs | partial | WorldToScreen, IsInScreenBox, IsEntityValid, GetEntityCentre2, TableRemove*, InitPostEntity*, RegisterEventHorizon* |
+| stargate/server/wire_rd.lua | 579 | ShieldGenerator.cs, Entity.cs, ShimJumper.cs, ShimShield.cs, ShimStargateBase.cs, StarGateWireRD.cs | whole | GetEntListTable* |
+| stargate/shared/cap.lua | 544 | IShieldCoreShape.cs, ShimRamps.cs, ShimShield.cs, ShimTemperature.cs, StarGate.Cap.cs, StarGateServerCap.cs, StarGateSharedCap.cs | whole | RegisterEventHorizon* |
 | stargate/shared/cap_settings.lua | 2506 | OrlinClasses.cs, CapSettings.cs, CapSettingsClient.cs, ShimCapSettings.cs | whole | Paint* |
-| stargate/shared/capcheck.lua | 495 | StargateAutorun.cs, ShimClientInit.cs, ShimGateSpawner.cs | partial | Workshop_res_Check, CAP_ShowError, CAP_DebugError, Workshop_res_Installed, CAP_dxlevel*, Paint*, DoClick*, ShowError* |
-| stargate/shared/init.lua | 417 | Libs.cs, ShimDhd.cs, ShimRamps.cs, ShimShield.cs, AnimRamps.cs, CapStoolShimB.cs, NonAnimRamps.cs, RingRamps.cs | partial | do_print_r, DropBindPress, Init*, print_r*, Drop* |
+| stargate/shared/capcheck.lua | 495 | StargateAutorun.cs, ShimClientInit.cs, ShimGateSpawner.cs | engine | Workshop_res_Check, CAP_ShowError, CAP_DebugError, Workshop_res_Installed, CAP_dxlevel*, Paint*, DoClick* |
+| stargate/shared/init.lua | 417 | Libs.cs, ShimDhd.cs, ShimRamps.cs, ShimShield.cs, StarGateServerCap.cs, StarGateSharedInit.cs, AnimRamps.cs, CapStoolShimB.cs, NonAnimRamps.cs, RingRamps.cs | whole |  |
 | stargate/shared/keyboard.lua | 233 | GateHost.cs, StargateKeyBoard.cs, ShimKeyBoard.cs | whole |  |
 | stargate/shared/lib.lua | 80 | CapSettingsClient.cs | partial | GetLocalVars, GetLocalVar |
-| stargate/shared/matrix.lua | 424 | ShimTransporter.cs | partial | __unm, __AddAndSubstract, __IsMatrix, Adjugate, Determinant, Stroke, __error, New*, __eq*, __call*, Copy*, Sub*, Divide*, Trace*, Invert*, Transpose* |
+| stargate/shared/matrix.lua | 424 | ShimTransporter.cs, StarGateSharedMatrix.cs | whole |  |
 | stargate/shared/misc.lua | 317 | GateHost.cs, StargateMisc.cs | whole |  |
 | stargate/shared/protection.lua | 147 | GateExtrasClasses.cs, Protection.cs | whole |  |
 | stargate/shared/tracelines.lua | 287 | StarGateTracelines.cs | whole |  |
-| stargate/vgui/init.lua | 463 | GateClient.cs, StargateMenus.cs, StargateVguiInit.cs, DPropertyCapNumber.cs | partial | SetLayout, OnClick, OnDoubleClick, SetNewBind, OnInitialize, OnContextMenuClose, OnSpawnMenuClose, SetData*, SetKey*, OnValueChange* |
+| stargate/vgui/init.lua | 463 | GateClient.cs, StargateMenus.cs, StargateVguiInit.cs, DPropertyCapNumber.cs, SKeyboardKey.cs, ShimSwep.cs | whole |  |
 | stargate/vgui/jumper.lua | 292 | JumperVgui.cs, PuddleJumperCl.cs | whole | Paint* |
 | stargate/vgui/stargatemenus.lua | 2621 | GateClient.cs, StargateMenus.cs, ShimDerma.cs | whole |  |
 | vgui/dmultichoice.lua | 263 | StargateMenus.cs, DMultiChoice.cs, ShimDerma.cs | whole |  |
@@ -562,7 +562,7 @@ The function check is mechanical (identifier present), it does not prove the bod
 | weapons/atanik_armband.lua | 152 | AtanikArmband.cs | whole |  |
 | weapons/dagger.lua | 153 | Dagger.cs | whole |  |
 | weapons/fnp90.lua | 1023 | Fnp90.cs | whole |  |
-| weapons/gmod_tool/stargate_base_tool.lua | 303 | StargateAutorun.cs, Capdoors.cs, CapdoorsContr.cs, Drones.cs, GoauldIris.cs, Jamming.cs, Naqbomb.cs, StargateDhd.cs, StargateIris.cs, SupergateDhd.cs, TollanDisabler.cs, WraithBomb.cs, StargateBaseTool.cs, StargateToolShim.cs | partial | DrawGhostEntity, Think* |
+| weapons/gmod_tool/stargate_base_tool.lua | 303 | StargateAutorun.cs, Capdoors.cs, CapdoorsContr.cs, Drones.cs, GoauldIris.cs, Jamming.cs, Naqbomb.cs, StargateDhd.cs, StargateIris.cs, SupergateDhd.cs, TollanDisabler.cs, WraithBomb.cs, StargateBaseTool.cs, StargateToolShim.cs | whole |  |
 | weapons/gmod_tool/stools/anim_ramps.lua | 123 | AnimRamps.cs | whole |  |
 | weapons/gmod_tool/stools/ashen_weapon.lua | 49 | AshenWeapon.cs | whole |  |
 | weapons/gmod_tool/stools/asuran_zpm_hub.lua | 54 | AsuranZpmHub.cs | whole |  |

@@ -16,6 +16,7 @@ public static class WireLoad
 		WireLib.LoadShared(); // include("wire/wireshared.lua"), the SERVER half and the shared part
 		WireLib.LoadWirelib(); // include("wire/server/wirelib.lua"), the file level code
 		WireLib.LoadDebuggerlib(); // include("wire/server/debuggerlib.lua")
+		WireLib.LoadSentsRegistry(); // include("wire/server/sents_registry.lua")
 		WireLib.LoadWireMapInterface(); // include("wire/server/wire_map_interface.lua")
 		WireLib.LoadSharedClient(); // include("wire/wireshared.lua"), the CLIENT half
 		// include("wire/wirenet.lua"), the SERVER half and the CLIENT half

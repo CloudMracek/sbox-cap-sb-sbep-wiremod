@@ -61,9 +61,9 @@ public sealed class EmarkerTool : LinkToolB
 	public override IReadOnlyDictionary<string, string> ClientConVar => GB.SirenModel;
 	public override bool? SingleLink => true;
 
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => (Dev<WireEmarker>( controller )?.LinkEnt( target ) ?? false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => (Dev<WireEmarker>( controller )?.UnlinkEnt() ?? false, null);
-	protected override void UnlinkAll( IGameEntity controller ) => Dev<WireEmarker>( controller )?.UnlinkEnt();
+	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => (Dev<WireEntDevice>( controller )?.E2Link( target ) ?? false, null);
+	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => (Dev<WireEntDevice>( controller )?.E2Unlink( target ) ?? false, null);
+	protected override void UnlinkAll( IGameEntity controller ) => Dev<WireEntDevice>( controller )?.E2Clear();
 }
 
 /// <summary>wire_exit_point (lua/wire/stools/exit_point.lua)</summary>

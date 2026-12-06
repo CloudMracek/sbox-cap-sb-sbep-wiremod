@@ -7,24 +7,31 @@ namespace Wire.Tests.Entities;
 
 public class DataDeviceTests
 {
+	static (WireEntDevice D, GmodWireAddressbus E) Bus( WireWorld w, double[] st, double[] sz, double[]? rw = null )
+	{
+		var s = new Dictionary<string, object>();
+		for ( int i = 0; i < 4; i++ ) { s["Mem" + (i + 1) + "st"] = st[i]; s["Mem" + (i + 1) + "sz"] = sz[i]; if ( rw != null ) s["Mem" + (i + 1) + "rw"] = rw[i]; }
+		var d = (WireEntDevice)EntityRegistry.Create( w, "gmod_wire_addressbus", s )!;
+		return (d, Assert.IsType<GmodWireAddressbus>( d.Scripted ));
+	}
+
 	[Fact]
 	public void AddressBusMapsRangesAndCountsBytes()
 	{
 		var w = new WireWorld();
-		var bus = new WireAddressBus( w );
+		var (bus, _) = Bus( w, new double[] { 0, 100, 0, 0 }, new double[] { 100, 100, 0, 0 }, new double[] { 0, 5, 0, 0 } );
 		Assert.Equal( "gmod_wire_addressbus", bus.ClassName );
 		Assert.Equal( "Data rate: 0 bps", bus.OverlayText );
 		var a = new WireDataPort( w );
 		var b = new WireDataPort( w );
 		Assert.Null( WireLib.Link( bus, "Memory1", a, "Port0" ) );
 		Assert.Null( WireLib.Link( bus, "Memory2", b, "Port0" ) );
-		bus.Setup( new double[] { 0, 100, 0, 0 }, new double[] { 100, 100, 0, 0 }, new double[] { 0, 5, 0, 0 } );
 		Dev.Set( Dev.Drive( b, "Port5" ), 9.0 );
 		Assert.Equal( 9.0, bus.ReadCell( 100.7 ) ); // floor 100 -> b cell 100 + 5 - 100
 		Assert.Null( bus.ReadCell( 500 ) );
 		Assert.True( bus.WriteCell( 3, 7 ) );
 		Assert.False( bus.WriteCell( 500, 1 ) );
-		w.Tick();
+		Dev.Tick( w, 1 );
 		Assert.Equal( 2.0, Dev.N( bus, "Memory" ) );
 		Assert.Equal( "Data rate: 4 bps", bus.OverlayText );
 		Assert.Equal( 7.0, Dev.N( a, "Port3" ) );
@@ -34,10 +41,24 @@ public class DataDeviceTests
 	public void AddressBusEmptySlotReadsZeroAndMemoryWithoutReadFallsThrough()
 	{
 		var w = new WireWorld();
-		var bus = new WireAddressBus( w );
-		bus.Setup( new double[] { 0, 0, 0, 0 }, new double[] { 10, 0, 0, 0 }, new double[4] );
+		var (bus, _) = Bus( w, new double[4], new double[] { 10, 0, 0, 0 } );
 		Assert.Equal( 0.0, bus.ReadCell( 4 ) );
 		Assert.True( bus.WriteCell( 4, 1 ) );
+	}
+
+	[Fact]
+	public void AddressBusLinkedToATranslatedDeviceSeesItsEntity()
+	{
+		var w = new WireWorld();
+		var (bus, e) = Bus( w, new double[] { 0, 0, 0, 0 }, new double[] { 4, 0, 0, 0 } );
+		var v = (WireEntDevice)EntityRegistry.Create( w, "gmod_wire_value", new Dictionary<string, object> { ["value"] = new List<ValueEntry> { new( "NORMAL", "6" ) } } )!;
+		Assert.Null( WireLib.Link( bus, "Memory1", v, "1" ) );
+		Assert.Same( v.Scripted, e.Memory[0] );
+		Assert.Equal( 6.0, bus.ReadCell( 0 ) );
+		Assert.Equal( new double[] { 0, 0, 0, 0 }.Length, e.MemStart.Length );
+		WireLib.LinkClear( bus, "Memory1" );
+		Assert.Null( e.Memory[0] );
+		Assert.Equal( 0.0, bus.ReadCell( 0 ) );
 	}
 
 	[Fact]

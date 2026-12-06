@@ -38,8 +38,8 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | wire/wiregates.lua | 57 | Gates/GateAction.cs, Gates/WireGate.cs | by-reading |
 | wire/wirenet.lua | 215 | Wiremod/WireNet.cs | translated whole (server and client Lua states are WireLib.Net and WireLib.NetClient; util.Compress / net streams are identity gaps in the shim) |
 | wire/wireshared.lua | 1626 | Wiremod/WireShared.cs, Gmod/ShimWireshared.cs | translated whole (Lua-shaped Inputs/Outputs tables beside the typed WireTypes; WireLib.DT is the Lua-shaped parallel). Gaps: E2Lib.Function recognition in e2t_infer_tp, E2Lib.getOwner (GmodWorld.E2LibGetOwner until e2lib.lua is translated), the shim net is value-based so BytesWritten counts values, the Debugger field is nil until wire_debugger.lua |
-| entities/gmod_wire_addressbus.lua | 103 | Entities/DataDevices.cs | by-reading |
-| entities/gmod_wire_adv_emarker.lua | 161 | Entities/Markers.cs | by-reading |
+| entities/gmod_wire_addressbus.lua | 103 | Wiremod/Entities/GmodWireAddressbus.cs | translated whole on BaseWireEntity (Initialize, Setup, Think data rate, ReadCell / WriteCell over the four Memory inputs, TriggerInput, RegisterEntityClass); legacy WireAddressBus removed; tests in Wire.Tests/Entities/DataDeviceTests.cs. Inputs[].Src of a typed device reaches it as a TypedDeviceEntity proxy (GAP, goes with the last typed device) |
+| entities/gmod_wire_adv_emarker.lua | 161 | Wiremod/Entities/GmodWireAdvEmarker.cs | translated whole on BaseWireEntity (CheckEnt, LinkEnt, UnlinkEnt with CallOnRemove, ClearEntities, UpdateOutputs, WireLib.SendMarks, BuildDupeInfo / ApplyDupeInfo, RegisterEntityClass); legacy WireAdvEmarker removed; tests in Wire.Tests/Entities/MarkerTests.cs |
 | entities/gmod_wire_adv_input.lua | 105 | Entities/NumpadDevices.cs | by-reading |
 | entities/gmod_wire_balloondeployer.lua | 148 | Entities/Linked.cs | by-reading |
 | entities/gmod_wire_buoyancy.lua | 153 | Entities/Linked.cs | by-reading |
@@ -108,7 +108,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_egp_hud/huddraw.lua | 270 | Entities/Egp.cs | by-reading |
 | entities/gmod_wire_egp_hud/init.lua | 125 | Entities/Egp.cs | by-reading |
 | entities/gmod_wire_egp_hud/shared.lua | 16 | Entities/Egp.cs | by-reading |
-| entities/gmod_wire_emarker.lua | 83 | Entities/Markers.cs | by-reading |
+| entities/gmod_wire_emarker.lua | 83 | Wiremod/Entities/GmodWireEmarker.cs | translated whole on BaseWireEntity (LinkEnt, UnlinkEnt, OnRemove, BuildDupeInfo / ApplyDupeInfo, RegisterEntityClass "Data"); legacy WireEmarker removed; tests in Wire.Tests/Entities/MarkerTests.cs |
 | entities/gmod_wire_exit_point.lua | 204 | Entities/Mechanics.cs | by-reading |
 | entities/gmod_wire_explosive.lua | 275 | Entities/Weapons.cs | by-reading |
 | entities/gmod_wire_extbus.lua | 204 | Entities/DataStorage.cs | by-reading |
@@ -134,7 +134,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_hdd.lua | 330 | Entities/Drives.cs | by-reading |
 | entities/gmod_wire_holoemitter.lua | 430 | Entities/Holo.cs | by-reading |
 | entities/gmod_wire_hologram.lua | 445 | Entities/Holo.cs | by-reading |
-| entities/gmod_wire_hologrid.lua | 74 | Entities/Markers.cs | by-reading |
+| entities/gmod_wire_hologrid.lua | 74 | Wiremod/Entities/GmodWireHologrid.cs | translated whole on BaseWireEntity (Initialize, Setup, TriggerInput, Use, BuildDupeInfo / ApplyDupeInfo, RegisterEntityClass "Data","usegps"); legacy WireHoloGrid removed; tests in Wire.Tests/Entities/MarkerTests.cs. GAP: the client reads NWEntity "reference" (the holoemitter draw), not drawn here |
 | entities/gmod_wire_hoverball.lua | 242 | Entities/Constrained.cs | by-reading |
 | entities/gmod_wire_hudindicator/cl_init.lua | 281 | client half folded into Entities/HudIndicator.cs | by-reading |
 | entities/gmod_wire_hudindicator/init.lua | 390 | Entities/HudIndicator.cs | by-reading |

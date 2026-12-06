@@ -33,7 +33,6 @@ public static class EntityRegistry
 		Add( w => new WireFriendsList( w ) );
 		Add( w => new WireTextScreen( w ) );
 		Add( w => new WireKeyboard( w ) );
-		Add( w => new WireAddressBus( w ) );
 		Add( w => new WireDataPort( w ) );
 		Add( w => new WireDataRate( w ) );
 		Add( w => new WirePlug( w ) );
@@ -69,9 +68,6 @@ public static class EntityRegistry
 		Add( w => new WireEyePod( w ) );
 		Add( w => new WirePod( w ) );
 		Add( w => new WireTeleporter( w ) );
-		Add( w => new WireAdvEmarker( w ) );
-		Add( w => new WireEmarker( w ) );
-		Add( w => new WireHoloGrid( w ) );
 		Add( w => new WireHoloEmitter( w ) );
 		Add( w => new WireLasReceiver( w ) );
 		Add( w => new WireDetonator( w ) );

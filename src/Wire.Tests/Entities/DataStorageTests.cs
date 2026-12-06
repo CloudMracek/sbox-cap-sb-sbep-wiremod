@@ -111,7 +111,7 @@ public class DataStorageTests
 	{
 		var w = new WireWorld();
 		var bus = new WireExtBus( w );
-		var inner = new WireAddressBus( w );
+		var inner = (WireEntDevice)EntityRegistry.Create( w, "gmod_wire_addressbus", new Dictionary<string, object>() )!;
 		var port = new WireDataPort( w );
 		Assert.Null( WireLib.Link( bus, "Memory1", inner, "Memory" ) );
 		Assert.Null( WireLib.Link( bus, "Memory3", port, "Port0" ) );

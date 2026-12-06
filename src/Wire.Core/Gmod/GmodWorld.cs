@@ -81,6 +81,8 @@ public sealed partial class GmodWorld
 	public Func<Entity, TraceRes?>? EyeTrace;
 	/// <summary>Player:IsAdmin().</summary>
 	public Func<Entity, bool>? IsAdmin;
+	/// <summary>Player:IsUserGroup(name): the engine layer knows the group of a player; unset: only "user" (and "admin" for an admin).</summary>
+	public Func<Entity, string, bool>? IsUserGroup;
 	/// <summary>Entity:SetMaterial / ...: (entity, "material", value).</summary>
 	public event Action<Entity, string, object?>? OnAppearance;
 	/// <summary>ENT:Hit on an entity that has no own Hit (an engine entity): (target, inflictor, pos, damage, normal, frequency).</summary>
@@ -201,6 +203,12 @@ public sealed partial class GmodWorld
 	{
 		e.Backing = backing;
 		wrapped[backing] = e;
+	}
+
+	/// <summary>The engine entity went away (EntityRemoved): the Lua entity wrapping it is removed too, so its Entity:CallOnRemove callbacks run. A scripted entity standing on it answers for itself.</summary>
+	public void EngineEntityRemoved( IGameEntity g )
+	{
+		if ( wrapped.TryGetValue( g, out var e ) && e.GetType() == typeof( Entity ) ) e.NativeRemove();
 	}
 
 	internal IReadOnlyList<Entity> All => all;

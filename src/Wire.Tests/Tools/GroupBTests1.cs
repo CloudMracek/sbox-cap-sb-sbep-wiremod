@@ -36,14 +36,14 @@ public class GroupBTests1
 		Assert.Equal( "wire_emarker", env.Tool.Mode );
 		Assert.Equal( 30, env.Tool.MaxDefault );
 		var ctl = GBT.Spawn( env );
-		var mark = (WireEmarker)env.DeviceOf( ctl );
+		var mark = (GmodWireEmarker)((WireEntDevice)env.DeviceOf( ctl )).Scripted!;
 		var target = GBT.Prop( 50 );
 		Assert.False( env.Tool.RightClick( GBT.Hit( target ) ) ); // stage 0 needs our own class
 		Assert.True( env.Tool.RightClick( GBT.Hit( ctl ) ) );
 		Assert.Equal( 1, env.Tool.Stage );
 		Assert.True( env.Tool.RightClick( GBT.Hit( target ) ) );
 		Assert.Equal( 0, env.Tool.Stage ); // SingleLink: back to stage 0 even though no shift
-		Assert.Same( target, mark.Mark );
+		Assert.Same( target, mark.Mark!.Backing );
 		Assert.Equal( "Linked entity: Entity [50][prop_physics] to the Entity Marker", env.Notes.Last() );
 		Assert.True( env.Tool.Reload( GBT.Hit( ctl ) ) );
 		Assert.Null( mark.Mark );

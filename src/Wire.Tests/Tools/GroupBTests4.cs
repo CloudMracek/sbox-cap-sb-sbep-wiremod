@@ -42,7 +42,7 @@ public class GroupBTests4
 		env.ConVars.Set( "usegps", "1" );
 		Assert.Equal( true, env.Tool.GetConVars()["usegps"] );
 		var grid = GBT.Spawn( env );
-		Assert.IsType<WireHoloGrid>( env.DeviceOf( grid ) );
+		Assert.IsType<GmodWireHologrid>( ((WireEntDevice)env.DeviceOf( grid )).Scripted );
 		Assert.False( env.Tool.RightClick( GBT.Hit( GBT.Prop( 101 ) ) ) );
 		Assert.Equal( "That's not a holoemitter.", env.Player.Chat.Last() );
 		// the Lua TOOL.Reload is dot-defined and errors out: nothing happens

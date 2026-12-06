@@ -70,16 +70,16 @@ public class GroupATests1
 		Assert.Equal( 10, env.Tool.MaxDefault );
 		env.Tool.LeftClick( GroupAT.OnWorld() );
 		var marker = env.Made[0];
-		var d = (WireAdvEmarker)env.DeviceOf( marker );
+		var d = (GmodWireAdvEmarker)((WireEntDevice)env.DeviceOf( marker )).Scripted!;
 		var prop = GroupAT.Prop();
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( marker, Vec3.Zero, GroupAT.Up ) ) );
 		Assert.Equal( 1, env.Tool.Stage );
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( prop, Vec3.Zero, GroupAT.Up ) ) );
-		Assert.True( d.CheckEnt( prop ) );
+		Assert.Single( d.Marks );
 		Assert.Equal( 0, env.Tool.Stage ); // shift not held
 		// reload on the marker clears everything
 		Assert.True( env.Tool.Reload( FakeToolEnv.Hit( marker, Vec3.Zero, GroupAT.Up ) ) );
-		Assert.False( d.CheckEnt( prop ) );
+		Assert.Empty( d.Marks );
 		Assert.Contains( "All entities unlinked from the Adv Entity Marker", env.Notes );
 	}
 
@@ -110,7 +110,7 @@ public class GroupATests1
 		env.ConVars.Set( "addrspace1sz", "16" );
 		env.ConVars.Set( "addrspace1rw", "7" );
 		env.Tool.LeftClick( GroupAT.OnWorld() );
-		var bus = (WireAddressBus)env.DeviceOf( env.Made[0] );
+		var bus = (GmodWireAddressbus)((WireEntDevice)env.DeviceOf( env.Made[0] )).Scripted!;
 		Assert.Equal( 100, bus.MemStart[0] );
 		Assert.Equal( 115, bus.MemEnd[0] );
 		Assert.Equal( 7, bus.MemOffsets[0] );

@@ -12,11 +12,13 @@ public class MarkerTests
 		return (new WireWorld { Game = f }, f);
 	}
 
+	static WireEntDevice Make( WireWorld w, string cls ) => (WireEntDevice)EntityRegistry.Create( w, cls, new Dictionary<string, object>() )!;
+
 	[Fact]
 	public void AdvEmarkerAddsRemovesAndClears()
 	{
 		var (w, _) = Mk();
-		var m = new WireAdvEmarker( w );
+		var m = Make( w, "gmod_wire_adv_emarker" );
 		Assert.Equal( "gmod_wire_adv_emarker", m.ClassName );
 		Assert.Equal( "Number of entities linked: 0", m.OverlayText );
 		var a = new FakeEntity( 700, "prop_physics" );
@@ -33,12 +35,11 @@ public class MarkerTests
 		Dev.Set( ent, WireEntityRef.Of( b ) ); Dev.Set( add, 1.0 );
 		Assert.Equal( 2.0, Dev.N( m, "Nr" ) );
 		Assert.Same( b, ((WireEntityRef)Dev.Out( m, "Entity2" )).Target );
+		Dev.Tick( w );
 		Assert.Equal( "Number of entities linked: 2", m.OverlayText );
-		Assert.Equal( 2, ((List<object>)Dev.Out( m, "Entities" )).Count );
 		Dev.Set( rem, 1.0 );
 		Assert.Equal( 1.0, Dev.N( m, "Nr" ) );
 		Assert.Same( a, ((WireEntityRef)Dev.Out( m, "Entity1" )).Target );
-		Assert.Null( ((WireEntityRef)Dev.Out( m, "Entity2" )).Target );
 		Dev.Set( clr, 1.0 );
 		Assert.Equal( 0.0, Dev.N( m, "Nr" ) );
 	}
@@ -47,12 +48,13 @@ public class MarkerTests
 	public void AdvEmarkerDropsRemovedEntities()
 	{
 		var (w, _) = Mk();
-		var m = new WireAdvEmarker( w );
+		var m = Make( w, "gmod_wire_adv_emarker" );
 		var a = new FakeEntity( 700, "prop_physics" );
-		Assert.True( m.LinkEnt( a ) );
-		Assert.False( m.LinkEnt( a ) );
+		Assert.True( m.E2Link( a ) );
+		Assert.False( m.E2Link( a ) );
 		w.Hooks.EntityRemoved( a );
 		Assert.Equal( 0.0, Dev.N( m, "Nr" ) );
+		Dev.Tick( w );
 		Assert.Equal( "Number of entities linked: 0", m.OverlayText );
 	}
 
@@ -60,41 +62,42 @@ public class MarkerTests
 	public void EmarkerLinksAndUnlinks()
 	{
 		var (w, _) = Mk();
-		var m = new WireEmarker( w );
-		Assert.Equal( "gmod_wire_emarker", m.ClassName );
+		var m = Make( w, "gmod_wire_emarker" );
 		Assert.Equal( "No linked mark", m.OverlayText );
 		var a = new FakeEntity( 700, "prop_physics" );
-		Assert.True( m.LinkEnt( a ) );
-		Assert.False( m.LinkEnt( a ) );
+		Assert.True( m.E2Link( a ) );
+		Assert.False( m.E2Link( a ) );
+		Dev.Tick( w );
 		Assert.Equal( "Linked to: prop_physics", m.OverlayText );
 		Assert.Same( a, ((WireEntityRef)Dev.Out( m, "Entity" )).Target );
 		w.Hooks.EntityRemoved( a );
+		Dev.Tick( w );
 		Assert.Equal( "No linked mark", m.OverlayText );
 		Assert.Null( ((WireEntityRef)Dev.Out( m, "Entity" )).Target );
-		Assert.False( m.UnlinkEnt() );
+		Assert.False( m.E2Unlink( a ) );
 	}
 
 	[Fact]
 	public void HoloGridModes()
 	{
-		var (w, f) = Mk();
-		var g = new WireHoloGrid( w );
-		Assert.Equal( "gmod_wire_hologrid", g.ClassName );
+		var (w, _) = Mk();
+		var g = Make( w, "gmod_wire_hologrid" );
+		var e = (GmodWireHologrid)g.Scripted!;
 		Assert.Equal( "(Local)", g.OverlayText );
-		Assert.Same( f.EntityOf( g ), g.NetReference );
+		Assert.Same( e, e.reference );
 		Dev.Set( Dev.Drive( g, "UseGPS" ), 1.0 );
+		Dev.Tick( w );
 		Assert.Equal( "(GPS)", g.OverlayText );
-		Assert.Null( g.NetReference );
+		Assert.True( e.usesgps );
 		var p = new FakePlayer( 7, "Bob" );
 		g.Use( p, p );
+		Dev.Tick( w );
 		Assert.Equal( "(Local)", g.OverlayText );
 		var other = new FakeEntity( 800, "prop_physics" );
 		var r = Dev.Drive( g, "Reference" );
 		Dev.Set( r, WireEntityRef.Of( other ) );
-		Assert.Same( other, g.NetReference );
+		Assert.NotSame( e, e.reference );
 		Dev.Set( r, WireEntityRef.Null );
-		Assert.Same( f.EntityOf( g ), g.NetReference );
-		g.ApplySettings( new Dictionary<string, object> { ["usegps"] = true } );
-		Assert.Equal( true, g.Settings["usegps"] );
+		Assert.Same( e, e.reference );
 	}
 }

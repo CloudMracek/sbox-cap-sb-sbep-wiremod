@@ -182,6 +182,9 @@ public static class Lua
 	/// sign, decimal with exponent, hex "0x" with optional fraction and binary "p" exponent, "inf",
 	/// "infinity" and "nan" (case-insensitive). Anything else (including "", "0x", "1e") is nil.
 	/// </summary>
+	/// <summary>tonumber(v) of any value: a number is itself, a string is parsed, anything else is nil.</summary>
+	public static double? ToNumber( object? v ) => v switch { double d => d, int i => i, long l => l, float f => f, string s => ToNumber( s ), _ => null };
+
 	public static double? ToNumber( string s )
 	{
 		int p = 0, e = s.Length;

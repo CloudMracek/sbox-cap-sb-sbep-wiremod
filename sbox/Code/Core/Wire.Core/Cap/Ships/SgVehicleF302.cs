@@ -9,7 +9,7 @@ using static Wire.Gmod.GmodConst;
 namespace Wire.Cap.Ships;
 
 /// <summary>
-/// lua/entities/sg_vehicle_f302/shared.lua + init.lua (F302 for GarrysMod 10, Copyright (C) 2009-2010 RononDex): the F-302. ENT.Type = "vehicle", ENT.Base = "sg_vehicle_base".
+/// lua/entities/sg_vehicle_f302/shared.lua + lua/entities/sg_vehicle_f302/init.lua (F302 for GarrysMod 10, Copyright (C) 2009-2010 RononDex): the F-302. ENT.Type = "vehicle", ENT.Base = "sg_vehicle_base".
 /// The client half (cl_init.lua) is <see cref="SgVehicleF302Cl"/>.
 /// GAPS: SetNetworkedInt takes an int in the shim (the fractional damage / 5 is truncated); prop_dynamic animations (Fire("setanimation")) and the prisoner pod seat are the engine layer's;
 /// the duplicator is the engine layer's.

@@ -24,9 +24,8 @@ public static partial class StarGate
 
 	/// <summary>
 	/// The sgconvars loop of lua/stargate/server/convars.lua: CreateConVar(val[1], tostring(val[2]), flags) of every entry ("From stargate group
-	/// system by AlexALX"). The flags (FCVAR_ARCHIVE, and FCVAR_NOTIFY / FCVAR_GAMEDLL for stargate_group_system) and the change callbacks
-	/// (cvars.AddChangeCallback of stargate_gatespawner_enabled / _protect / stargate_group_system) are GAP: S&amp;box convars have no flags
-	/// and no callback registry in this shim.
+	/// system by AlexALX"). The flags (FCVAR_ARCHIVE, and FCVAR_NOTIFY / FCVAR_GAMEDLL for stargate_group_system) are GAP: S&amp;box convars have no flags
+	/// in this shim. The change callbacks, the stargate_systemtype net message and FirstSpawn of the same file follow the loop.
 	/// </summary>
 	public static void CreateSGConvars()
 	{
@@ -65,6 +64,61 @@ public static partial class StarGate
 			Gmod.CreateConVar( val.Item1, val.Item2.ToString( System.Globalization.CultureInfo.InvariantCulture ) );
 			CAP_SGConvars[val.Item1] = val.Item2;
 		}
+
+		var count = cvars.GetConVarCallbacks( "stargate_gatespawner_enabled" ) ?? new(); // add callback only once
+		if ( count.Count == 0 )
+		{
+			cvars.AddChangeCallback( "stargate_gatespawner_enabled", ( CVar, PreviousValue, NewValue ) =>
+			{
+				if ( util.tobool( Gmod.tonumber( PreviousValue ) ) == util.tobool( Gmod.tonumber( NewValue ) ) ) return; // or not (StarGate and StarGate.GateSpawner and StarGate.GateSpawner.InitialSpawn): the shim always has it
+				timer.Remove( "stargate_gatespawner_reload" );
+				timer.Create( "stargate_gatespawner_reload", 0.5, 1, () => { GateSpawner.InitialSpawn( true ); } );
+			} );
+		}
+
+		count = cvars.GetConVarCallbacks( "stargate_gatespawner_protect" ) ?? new(); // add callback only once
+		if ( count.Count == 0 )
+		{
+			cvars.AddChangeCallback( "stargate_gatespawner_protect", ( CVar, PreviousValue, NewValue ) =>
+			{
+				if ( util.tobool( Gmod.tonumber( PreviousValue ) ) == util.tobool( Gmod.tonumber( NewValue ) ) ) return;
+				if ( GateSpawner.T.Spawned )
+				{
+					var protect = util.tobool( Gmod.tonumber( NewValue ) );
+					foreach ( var v in GateSpawner.T.Ents )
+					{
+						if ( v.Entity != null && Gmod.IsValid( v.Entity ) )
+						{
+							v.Entity.GateSpawnerProtected = protect;
+							v.Entity.SetNetworkedBool( "GateSpawnerProtected", protect );
+						}
+					}
+				}
+			} );
+		}
+
+		count = cvars.GetConVarCallbacks( "stargate_group_system" ) ?? new(); // add callback only once
+		if ( count.Count == 0 )
+		{
+			cvars.AddChangeCallback( "stargate_group_system", ( CVar, PreviousValue, NewValue ) =>
+			{
+				net.Start( "stargate_systemtype" );
+				net.WriteBit( util.tobool( NewValue ) );
+				net.Broadcast();
+			} );
+		}
+		util.AddNetworkString( "stargate_systemtype" );
+
+		// send system type to client
+		hook.Add( "PlayerInitialSpawn", "StarGate.SystemType", a => { FirstSpawn( (Entity)a[0]! ); return null; } );
+	}
+
+	// local function FirstSpawn( ply )
+	static void FirstSpawn( Entity ply )
+	{
+		net.Start( "stargate_systemtype" );
+		net.WriteBit( util.tobool( Gmod.GetConVarNumber( "stargate_group_system" ) ) );
+		net.Send( ply );
 	}
 
 	/// <summary>

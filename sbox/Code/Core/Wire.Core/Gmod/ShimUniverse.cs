@@ -63,10 +63,6 @@ public static partial class StarGate
 	/// <summary>StarGate.RegisterEventHorizon(name, tbl).</summary>
 	public static void RegisterEventHorizon( string name, EventHorizonType tbl ) => EventHorizonTypes[name] = tbl;
 
-	/// <summary>
-	/// StarGate.ReloadSystem(groupsystem) (lua/stargate/server/gate_list.lua): rebuilds the gate list for the new group system and tells the
-	/// clients. GAP: the gate list is not translated; nothing happens.
-	/// </summary>
-	public static void ReloadSystem( bool groupsystem ) { }
+	// StarGate.ReloadSystem(groupsystem): StarGateServerCap.cs (lua/stargate/server/cap.lua)
 
 }

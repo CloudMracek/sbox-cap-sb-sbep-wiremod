@@ -10,7 +10,7 @@ using static Wire.Gmod.GmodConst;
 
 namespace Wire.Cap.GateExtras;
 
-/// <summary>lua/entities/destiny_console/shared.lua, init.lua (Madman07, assassin21): the Destiny console, SERVER block and the shared button table.</summary>
+/// <summary>lua/entities/destiny_console/shared.lua, lua/entities/destiny_console/init.lua (Madman07, assassin21): the Destiny console, SERVER block and the shared button table.</summary>
 public class DestinyConsoleEntity : Entity
 {
 	static bool IsValid( Entity? e ) => Wire.Gmod.Gmod.IsValid( e );
@@ -51,12 +51,14 @@ public class DestinyConsoleEntity : Entity
 		[18] = new Vec3( -7.8, -1.4, 43.7 ), // Settings
 	};
 
-	public int? GetAimingButton( Entity p )
+	public int? GetAimingButton( Entity p ) => AimingButton( this, p );
+
+	/// <summary>ENT:GetAimingButton(p) of shared.lua with the entity as an argument: the server's class and the client's mirror (<see cref="DestinyConsoleCl"/>) both run it.</summary>
+	public static int? AimingButton( Entity e, Entity p )
 	{
-		var e = this;
 		var c = ButtonPos;
 		var t = p.GetEyeTrace();
-		var cv = WorldToLocal( t.HitPos );
+		var cv = e.WorldToLocal( t.HitPos );
 		int? btn = null;
 		double lastd = 5;
 		foreach ( var k in c.Keys )

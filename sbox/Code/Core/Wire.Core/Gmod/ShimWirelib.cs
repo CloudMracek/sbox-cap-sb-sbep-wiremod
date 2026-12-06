@@ -53,6 +53,8 @@ public static class cvars
 		if ( !w.ConVars.TryGetValue( name, out var c ) ) return;
 		c.ChangeCallbacks.Add( ( cv, o, n ) => callback( name, o, n ) );
 	}
+	/// <summary>cvars.GetConVarCallbacks(name): the callbacks of the convar, nil (null) when it does not exist.</summary>
+	public static List<Action<ConVar, string, string>>? GetConVarCallbacks( string name ) => GmodWorld.Current.ConVars.TryGetValue( name, out var c ) ? c.ChangeCallbacks : null;
 }
 
 public static partial class player

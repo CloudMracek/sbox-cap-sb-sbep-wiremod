@@ -114,6 +114,8 @@ public static partial class ents
 /// <summary>player.GetAll().</summary>
 public static partial class player
 {
+	/// <summary>player.GetHumans(): the players that are not bots.</summary>
+	public static List<Entity> GetHumans() => GetAll().Where( p => !(p.AsPlayer?.IsBot() ?? false) ).ToList();
 	public static List<Entity> GetAll() { var w = GmodWorld.Current; return w.Game.GetAllPlayers().Select( p => w.Wrap( p ) ).ToList(); }
 }
 
@@ -261,12 +263,46 @@ public static partial class StarGate
 		"models/madman07/spawn_ramp/spawn_ring.mdl", "models/boba_fett/rings/ring_platform.mdl", "models/boba_fett/ramps/ring_ramps/ring_ramp.mdl",
 		"models/boba_fett/ramps/ring_ramps/ring_ramp2.mdl", "models/boba_fett/ramps/ring_ramps/ring_ramp3.mdl",
 	};
-	/// <summary>StarGate.NotSpawnable(class, ply): the server's list of classes a duplicator may not paste (nothing is listed).</summary>
-	public static bool NotSpawnable( string cls, Entity? ply ) => false;
-	/// <summary>StarGate.NotSpawnable(class, ply, type): the same list (nothing is listed).</summary>
-	public static bool NotSpawnable( string cls, Entity? ply, string type ) => false;
-	/// <summary>StarGate.NotSpawnable(class, ply, type, tool): the same list (nothing is listed).</summary>
-	public static bool NotSpawnable( string cls, Entity? ply, string type, bool tool ) => false;
+	/// <summary>StarGate.NotSpawnable(class,player,mode,nomsg) (lua/stargate/server/init.lua): the disabled classes and the group restrictions of the config.</summary>
+	public static bool NotSpawnable( string cls, Entity? player, string? mode = null, bool nomsg = false )
+	{
+		if ( mode == null ) mode = "ent";
+		if ( StarGateCfg.Get<bool>( "cap_disabled_" + mode, cls, false ) )
+		{
+			if ( !nomsg && Gmod.IsValid( player ) )
+			{
+				player!.SendLua( "GAMEMODE:AddNotify(SGLanguage.GetMessage(\"cap_disabled_" + mode + "\"), NOTIFY_ERROR, 5); surface.PlaySound( \"buttons/button2.wav\" )" );
+			}
+			return true;
+		}
+		if ( !Gmod.IsValid( player ) ) return false;
+		if ( StarGateCfg.Get<bool>( mode + "_groups_only", cls, false ) )
+		{
+			var tbl = StarGateCfg.TrimExplode( StarGateCfg.Get<string>( mode + "_groups_only", cls, "" ), "," ); // a plain "true" in the config is a bool, on which the Lua :TrimExplode errors; here it reads as ""
+			var disallow = true;
+			var exclude = false;
+			if ( Array.IndexOf( tbl, "exclude_mod" ) >= 0 ) { exclude = true; disallow = false; }
+			foreach ( var v in tbl )
+			{
+				if ( v == "add_shield" || v == "exclude_mod" ) continue;
+				if ( player!.IsUserGroup( v ) )
+				{
+					disallow = exclude;
+					break;
+				}
+			}
+			if ( tbl.Length == 0 ) disallow = false;
+			if ( disallow )
+			{
+				if ( !nomsg )
+				{
+					player!.SendLua( "GAMEMODE:AddNotify(SGLanguage.GetMessage(\"cap_group_" + mode + "\"), NOTIFY_ERROR, 5); surface.PlaySound( \"buttons/button2.wav\" )" );
+				}
+				return true;
+			}
+		}
+		return false;
+	}
 	/// <summary>StarGate.WireRD.PostEntityPaste(self, ply, ent, created): GAP, the wire / resource distribution paste hook is the engine layer's.</summary>
 	public static void WireRDPostEntityPaste( Entity self, Entity? ply, Entity ent, object? created ) { }
 }

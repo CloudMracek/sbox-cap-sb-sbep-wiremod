@@ -19,6 +19,66 @@ public interface IHasSplodePos { Vec3 SplodePos { get; } }
 /// <summary>lua/stargate/shared/cap.lua: a global library with bunch of usefull functions often used in entities on both sides. Copyright (C) 2011 Madman07</summary>
 public static partial class StarGate
 {
+	public static List<T> TableRemove<T>( IEnumerable<T> reftable, T value )
+	{
+		var new_t = new List<T>();
+		foreach ( var v in reftable )
+		{
+			if ( !Equals( v, value ) )
+			{
+				new_t.Add( v );
+			}
+		}
+		return new_t;
+	}
+
+	public static (double, double) WorldToScreen( Vec3 vWorldPos, Vec3 vPos, double vScale, Ang aRot )
+	{
+		vWorldPos = vWorldPos - vPos;
+		vWorldPos = vWorldPos.Rotate( new Ang( 0, -aRot.Y, 0 ) );
+		vWorldPos = vWorldPos.Rotate( new Ang( -aRot.P, 0, 0 ) );
+		vWorldPos = vWorldPos.Rotate( new Ang( 0, 0, -aRot.R ) );
+		return (vWorldPos.X / vScale, (-vWorldPos.Y) / vScale);
+	}
+
+	public static bool IsInScreenBox( double boxx, double boxy, double sizex, double sizey, double x, double y )
+	{
+		if ( ( x > boxx && x < boxx + sizex ) && ( y > boxy && y < boxy + sizey ) )
+		{
+			return true;
+		}
+		else
+		{
+			return false;
+		}
+	}
+
+	// local function InitPostEntity(): physenv.GetPerformanceSettings().MaxVelocity = 20000; physenv.SetPerformanceSettings( settings ).
+	// GAP: the physics engine of S&box has no performance settings table; the hook "InitPostEntity" / "LoadPhysicsModule" is registered in RegisterServerCapHooks and the body stays the Lua as comments.
+	public static void InitPostEntity()
+	{
+		// local settings = physenv.GetPerformanceSettings();
+		// change velocity for bullets
+		// settings.MaxVelocity = 20000;
+		// physenv.SetPerformanceSettings( settings );
+	}
+
+	public static bool IsEntityValid( Entity? entity ) => Gmod.IsValid( entity );
+
+	public static Vec3? GetEntityCentre2( Entity? entity ) // Get the centre of the gate
+	{
+		if ( entity == null )
+		{
+			Gmod.Msg( "Entity passed to GetEntityCentre(entity) cannot be nil.\n" );
+			return null;
+		}
+
+		var (min, max) = entity.WorldSpaceAABB();
+		var offset = ( min + max ) / 2;
+
+		return offset;
+	}
+
 	/// <summary>StarGate.IsStargateOutbound(gate) (shared/cap.lua): IsStargateOpen(gate) == true and (gate.outbound == true or gate.Outbound == true).</summary>
 	public static bool IsStargateOutbound( Entity gate ) => IsStargateOpen( gate ) == true && ( gate["outbound"] is true || gate["Outbound"] is true );
 

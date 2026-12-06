@@ -9,7 +9,7 @@ namespace Wire.Gmod;
 // ======================================================================================================================================
 // What stargate/shared/cap_settings.lua (Cap/Settings/CapSettings.cs) needs of the GMod / CAP environment, under the names of the Lua:
 // file.Delete, net.WriteDouble / ReadDouble, and the two convar helpers of lua/stargate/server/convars.lua
-// (StarGate.CAP_Convars, StarGate.LoadConvars). StarGate.LoadConfig / LoadGroupConfig (lua/stargate/server/init.lua) stay GAPs, see below.
+// (StarGate.CAP_Convars, StarGate.LoadConvars). StarGate.LoadConfig / LoadGroupConfig are in Cap/Stargate/StargateServerInit.cs.
 // ======================================================================================================================================
 
 public static partial class gmfile
@@ -111,21 +111,6 @@ public static partial class StarGate
 		}
 		return rtbl;
 	}
-
-	/// <summary>
-	/// GAP: StarGate.LoadConfig(p, cmd, args) of lua/stargate/server/init.lua (the INI config of stargate/cfg/config.txt + custom_config.txt into
-	/// StarGate.CFG, the SYNC table, the disabled tools) is not translated; the host that has it sets this. cap_settings.lua calls it after it
-	/// wrote custom_config.txt or when config.txt is missing.
-	/// </summary>
-	public static Action? LoadConfigHost;
-	public static void LoadConfig() => LoadConfigHost?.Invoke();
-
-	/// <summary>
-	/// GAP: StarGate.LoadGroupConfig() of lua/stargate/server/init.lua (stargate/cfg/custom_groups.txt into StarGate.CUSTOM_GROUPS / CUSTOM_TYPES and
-	/// the _SGCUSTOM_GROUPS net message) is not translated; the host that has it sets this.
-	/// </summary>
-	public static Action? LoadGroupConfigHost;
-	public static void LoadGroupConfig() => LoadGroupConfigHost?.Invoke();
 }
 
 public static partial class gui

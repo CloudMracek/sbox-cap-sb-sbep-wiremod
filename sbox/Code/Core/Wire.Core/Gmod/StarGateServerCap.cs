@@ -515,9 +515,85 @@ public static partial class StarGate
 		}
 	}
 
+	// -- IsJammingOnline(pos,ent) is inside a /* this will be added later when finish function */ comment block of cap.lua (it does not even parse): not code.
+
+	// From stargate group system by AlexALX
+	// messageblock = messageblock or {};
+	static readonly Dictionary<string, bool> messageblock = new();
+
+	public static void ReloadSystem( bool groupsystem )
+	{
+		if ( messageblock.TryGetValue( groupsystem.ToString().ToLower(), out var blocked ) && blocked ) { return; }
+		var system = "Galaxy System";
+		if ( groupsystem )
+		{
+			system = "Group System";
+		}
+		foreach ( var v in player.GetHumans() )
+		{
+			v.SendLua( "LocalPlayer():ChatPrint(SGLanguage.GetMessage(\"stargate_reload\",\"" + system + "\"))" );
+		}
+		RunConsoleCommand( "stargate_reload" );
+		if ( groupsystem.ToString().ToLower() == "true" )
+		{
+			messageblock["false"] = false;
+		}
+		else if ( groupsystem.ToString().ToLower() == "false" )
+		{
+			messageblock["true"] = false;
+		}
+		messageblock[groupsystem.ToString().ToLower()] = true;
+		timer.Remove( "_StarGate.ReloadSystemMessage" );
+		timer.Create( "_StarGate.ReloadSystemMessage", 5.25, 1,
+			() =>
+			{
+				messageblock[groupsystem.ToString().ToLower()] = false;
+				ReloadedSystemMessage();
+			}
+		);
+	}
+
+	public static void ReloadedSystemMessage()
+	{
+		foreach ( var v in player.GetHumans() )
+		{
+			v.SendLua( "LocalPlayer():ChatPrint(SGLanguage.GetMessage(\"stargate_reloaded\"))" );
+		}
+	}
+
+	// hook.Add("PlayerAuthed","CAP_PlayerAuthedMSG",function(ply) ... end)  (registered by RegisterServerCapHooks)
+	static object? CAP_PlayerAuthedMSG( object?[] a )
+	{
+		var ply = (Entity)a[0]!;
+		if ( game.SinglePlayer() ) return null;
+		var tbl = new[] { "STEAM_0:0:15310103", "STEAM_0:1:44681506", "STEAM_0:0:30148988" };
+		if ( Array.IndexOf( tbl, ply.AsPlayer?.SteamID() ) >= 0 )
+		{
+			PrintMessage( HUD_PRINTTALK, ply.Name() + ", one of the creators of the Carter Addon Pack has joined the game." );
+			PrintMessage( HUD_PRINTTALK, "Great him welcome and feel free to ask any questions regarding the addon." );
+		}
+		return null;
+	}
+
+	//####################
+	// stargateextras.lua
+	//####################
+
+	// Registers an entity with the system
+	public static bool RegisterWithDamageSystem( Entity entity )
+	{
+		// if(CombatDamageSystem) then CDS_Spawned(entity) return true
+		// elseif(gcombat) then gcombat.registerent(entity, entity:Health()) return true
+		// GAP: neither CombatDamageSystem nor gcombat exist in S&box (both globals are nil), so the Lua answers false here too
+		return false;
+	}
+
 	/// <summary>The file level of cap.lua: hook.Add("PlayerSpawnedSENT","RandomGateName",StarGate.RandomGateName).</summary>
 	public static void RegisterServerCapHooks()
 	{
 		hook.Add( "PlayerSpawnedSENT", "RandomGateName", a => { RandomGateName( a.Length > 0 ? a[0] : null, a.Length > 1 ? a[1] : null, a.Length > 2 ? a[2] : null, a.Length > 3 ? a[3] : null, a.Length > 4 ? a[4] : null ); return null; } );
+		hook.Add( "PlayerAuthed", "CAP_PlayerAuthedMSG", CAP_PlayerAuthedMSG );
+		RegisterSharedInitHooks(); // shared/init.lua weapon.lua part
+		hook.Add( "InitPostEntity", "LoadPhysicsModule", a => { InitPostEntity(); return null; } ); // shared/cap.lua
 	}
 }

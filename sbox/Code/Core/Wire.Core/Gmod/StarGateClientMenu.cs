@@ -117,8 +117,8 @@ public static partial class StarGate
 		hook.Remove( "PlayerBindPress", "StarGate.Hook.ResetDynamicLights" );
 	}
 
-	// NOT YET TRANSLATED from this file: the spawnmenu.AddContentType blocks (cap_npc, cap_entity, cap_weapon), StargateAddTab, the
-	// StargateTab populate hook, info_page and StarGate.Hook.AddToolTab (AddToolMenuTabs).
+	// The spawnmenu.AddContentType blocks, StargateAddTab, the StargateTab populate hook, info_page and StarGate.Hook.AddToolTab
+	// (AddToolMenuTabs) are in StarGateClientMenuSpawn.cs.
 
 	public static string global_menu_prefix = "StarGate.";
 
@@ -734,8 +734,10 @@ public static partial class StarGate
 	/// <summary>The top level of lua/stargate/client/menu.lua (the convar, hook.Add and concommand.Add calls), in file order.</summary>
 	public static void LoadClientMenu()
 	{
+		Gmod13Fonts(); // a_gmod13.lua (autorun, before the stargate files): if (CLIENT) then the fonts SandboxLabel and ScoreboardText
 		ResetDynamicLightsVar = CreateClientConVar( "cl_reset_dynamic_lights", "0", true, false );
 		hook.Add( "PlayerBindPress", "StarGate.Hook.ResetDynamicLights", a => { ResetDynamicLights( a.Length > 0 ? a[0] : null, a.Length > 1 ? a[1] as string : null ); return null; } );
 		concommand.Add( "CAP_Outdated", ( _, _, _ ) => CAP_Outdated() );
+		LoadClientMenuSpawn();
 	}
 }

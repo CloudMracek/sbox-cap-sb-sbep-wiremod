@@ -54,8 +54,8 @@ public static partial class StarGate
 {
 	public static partial class WireRD
 	{
-		/// <summary>StarGate.WireRD.GetEntListTable(ent) (wire_rd.lua): the entities of the resource network of <paramref name="ent"/>. GAP: Resource Distribution is not part of S&amp;box, the Lua of it starts with "if(self.HasRD)" and returns nil without.</summary>
-		public static List<Entity>? GetEntListTable( Entity? ent ) => null;
+		/// <summary>StarGate.WireRD.GetEntListTable(ent) (wire_rd.lua): the entities of the resource network of <paramref name="ent"/>. GAP: Resource Distribution is not part of S&amp;box; every RD branch is behind StarGate.HasResourceDistribution, without it the Lua ends in <c>return {}</c>.</summary>
+		public static List<Entity> GetEntListTable( Entity? ent ) => new();
 	}
 }
 

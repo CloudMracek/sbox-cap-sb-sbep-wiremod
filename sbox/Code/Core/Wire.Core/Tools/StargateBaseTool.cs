@@ -131,9 +131,62 @@ public abstract class StargateBaseTool : CapTool
 		return e;
 	}
 
+	//################# Updates the GhostPreview for the SENT @aVoN
+	// function TOOL:UpdateGhostSENT(e,p)
+	//   if(not (self.Entity.Class and IsValid(e))) then return end;
+	//   local trace = util.TraceLine(util.GetPlayerTrace(p,p:GetAimVector())) if(not trace.Hit) then return end;
+	//   self:SetPositionAndAngles(e,trace);
+	//   if(IsValid(trace.Entity)) then local class = trace.Entity:GetClass();
+	//     if(trace.Entity:IsPlayer() or (class == self.Entity.Class or table.HasValue(self.GhostExceptions,class))) then e:SetNoDraw(true); end return; end
+	//   e:SetNoDraw(false);
+	// end
+	// The engine layer calls this with the trace of the owner's aim (util.TraceLine(util.GetPlayerTrace(p,p:GetAimVector()))) and draws the ghost when it answers
+	// an angle and position; null is "not drawn": NoDraw as the Lua left it (a trace that hit nothing or a valid entity the ghost is allowed on leaves it as it was).
+	bool ghostNoDraw;
+	public override (Ang Angle, Vec3 Pos)? UpdateGhost( IGameEntity e, TraceResult trace )
+	{
+		if ( !(!string.IsNullOrEmpty( EntityClass ) && e.IsValid) ) return null;
+		if ( !trace.Hit ) return ghostNoDraw ? null : (e.GetAngles(), e.GetPos());
+		SetPositionAndAngles( e, trace );
+		if ( trace.Entity is { IsValid: true } te )
+		{
+			if ( GhostHiddenOn( trace ) ) ghostNoDraw = true; // e:SetNoDraw(true)
+			return ghostNoDraw ? null : (e.GetAngles(), e.GetPos());
+		}
+		ghostNoDraw = false; // e:SetNoDraw(false)
+		return (e.GetAngles(), e.GetPos());
+	}
+
 	/// <summary>TOOL:UpdateGhostSENT: the ghost is hidden on a player, the tool's own class and GhostExceptions.</summary>
 	public bool GhostHiddenOn( TraceResult trace )
 		=> trace.Entity is { IsValid: true } e && (e.IsPlayer() || e.ClassName == EntityClass || Array.IndexOf( new List<string>( GhostExceptions ).ToArray(), e.ClassName ) >= 0);
+
+	//################# Draws the GhostEntity @aVoN
+	/// <summary>self.GhostEntity: the ghost model the engine layer made (TOOL:MakeGhostEntity of gmod_tool/ghostentity.lua, <see cref="MakeGhostEntity"/>).</summary>
+	public IGameEntity? GhostEntity;
+	/// <summary>TOOL:MakeGhostEntity(mdl, Vector(0,0,0), Angle(0,0,0)): GAP, the engine layer makes the client prop; it assigns <see cref="GhostEntity"/>.</summary>
+	public Action<string>? MakeGhostEntity;
+	public void DrawGhostEntity( TraceResult trace )
+	{
+		var mdl = GetClientInfo( "model" );
+		if ( GhostEntity is { IsValid: true } )
+		{
+			if ( GhostEntity.GetModel() != mdl )
+			{
+				MakeGhostEntity?.Invoke( mdl );
+			}
+		}
+		else
+		{
+			if ( !string.IsNullOrEmpty( mdl ) )
+			{
+				MakeGhostEntity?.Invoke( mdl );
+			}
+		}
+		if ( GhostEntity != null ) UpdateGhost( GhostEntity, trace );
+	}
+	/// <summary>function TOOL:Think() self:DrawGhostEntity() end</summary>
+	public void Think( TraceResult trace ) => DrawGhostEntity( trace );
 
 	/// <summary>The spawner of StarGate.TOOL (tool.lua) calls these on the tool.</summary>
 	internal IGameEntity? SpawnerMake( IGamePlayer p, string cls, Ang ang, Vec3 pos, object?[] args )

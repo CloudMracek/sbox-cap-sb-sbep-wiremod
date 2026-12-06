@@ -74,3 +74,16 @@ public partial class Entity
 	/// </summary>
 	public bool KeyDown( object name, string key ) => StarGateKeyBoard.Pressed( this, name ).TryGetValue( key, out var down ) && down;
 }
+
+public static partial class input
+{
+	/// <summary>input.StartKeyTrapping(): the next key press is held for input.CheckKeyTrapping(). GAP: the engine layer traps the key; the Func / Funcs are its.</summary>
+	public static Action? StartKeyTrappingProvider;
+	public static void StartKeyTrapping() => StartKeyTrappingProvider?.Invoke();
+	/// <summary>input.IsKeyTrapping(): true while a key is being trapped.</summary>
+	public static Func<bool>? IsKeyTrappingProvider;
+	public static bool IsKeyTrapping() => IsKeyTrappingProvider?.Invoke() ?? false;
+	/// <summary>input.CheckKeyTrapping(): the code of the trapped key, nil while there is none.</summary>
+	public static Func<int?>? CheckKeyTrappingProvider;
+	public static int? CheckKeyTrapping() => CheckKeyTrappingProvider?.Invoke();
+}

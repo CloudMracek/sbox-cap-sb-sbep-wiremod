@@ -41,7 +41,7 @@ def expr(e):
     e = re.sub(r'self:GetClientNumber\(\s*("[^"]*")\s*\)', r'self.GetClientNumber( \1 )', e)
     e = re.sub(r'self:GetClientBool\(\s*("[^"]*")\s*\)', r'self.GetClientBool( \1 )', e)
     e = re.sub(r'self:GetClientInfo\(\s*("[^"]*")\s*\)', r'self.GetClientInfo( \1 )', e)
-    if 'self:' in e or 'self.' in e.replace('self.GetClientNumber', '').replace('self.GetClientInfo', ''):
+    if 'self:' in e or 'self.' in e.replace('self.GetClientNumber', '').replace('self.GetClientInfo', '').replace('self.GetClientBool', ''):
         die('expression uses self: ' + e)
     e = e.replace('~=', '!=').replace('TOOL.Name', 'TOOL.Name')
     e = re.sub(r'\bnil\b', 'null', e)
@@ -49,6 +49,9 @@ def expr(e):
     masked = re.sub(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'', '""', e)
     if re.search(r'\b(and|or|not|function|string\.|tostring|Vector|Angle|Color|Entity|IsValid)\b|#', masked):
         die('expression: ' + e)
+    for w in re.findall(r'(?<![\w.])[A-Za-z_]\w*', masked):
+        if w not in ('self', 'TOOL', 'math', 'tobool', 'tonumber', 'true', 'false', 'null', 'new'):
+            die('expression uses global ' + w + ': ' + e)
     return e
 
 def parse_table(body, n):
@@ -115,6 +118,7 @@ def block_delta(code):
         elif w == 'end': b -= 1
     return d, b
 
+HAND = None
 ARGS = {}
 CLASS = None
 for _l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'setup_args.tsv')):
@@ -125,29 +129,31 @@ def translate(path):
     global CLASS
     raw_lines = open(path).read().split('\n')
     stmts, cur, dd, bb = [], '', 0, 0
+    start = 0
     in_block_comment = False
     for ln, raw in enumerate(raw_lines, 1):
         if not cur and raw.strip().startswith('--') and not raw.strip().startswith('--[['):
-            stmts.append((ln, 'COMMENT', raw.strip())); continue
+            stmts.append((ln, 'COMMENT', raw.strip(), ln)); continue
         if not cur and not raw.strip():
-            stmts.append((ln, 'BLANK', '')); continue
+            stmts.append((ln, 'BLANK', '', ln)); continue
         code = strip_comments(raw + '\n').rstrip('\n').strip()
         if not code and not cur: continue
+        if not cur: start = ln
         cur += (' ' if cur else '') + code
         d, b = block_delta(code)
         dd += d; bb += b
         if dd == 0 and bb <= 0 and not (cur.startswith(('if ', 'if(')) and bb == 1):
             # a block statement is complete when its blocks closed; for if CLIENT/SERVER we open a C# block instead
-            stmts.append((ln, 'CODE', cur)); cur = ''; dd = 0; bb = 0
+            stmts.append((ln, 'CODE', cur, start)); cur = ''; dd = 0; bb = 0
         elif dd == 0 and re.fullmatch(r'if\s*\(?\s*(CLIENT|SERVER)\s*\)?\s*then', cur):
-            stmts.append((ln, 'CODE', cur)); cur = ''; dd = 0; bb = 0
+            stmts.append((ln, 'CODE', cur, start)); cur = ''; dd = 0; bb = 0
     out = []
     ind = [2]
     def emit(s): out.append('\t' * ind[0] + s if s else '')
     stack = []  # block kinds
     skipping = 0
     pending_func = None
-    for ln, kind, text in stmts:
+    for ln, kind, text, first in stmts:
         if skipping:
             # skip BuildCPanel body: count block openers/closers
             t = text if kind == 'CODE' else ''
@@ -215,14 +221,27 @@ def translate(path):
             continue
         m = re.fullmatch(r'TOOL\.(NoLeftOnClass|ReloadSetsModel)\s*=\s*(true|false)', t)
         if m: emit(f'TOOL.{m.group(1)}Field = {m.group(2)};'); continue
+        m = re.fullmatch(r'TOOL\.GhostAngle\s*=\s*Angle\((.*)\)', t)
+        if m: emit(f'TOOL.GhostAngleField = new Ang( {m.group(1)} );'); continue
+        m = re.fullmatch(r'TOOL\.GhostMin\s*=\s*"(\w)"', t)
+        if m: emit(f"TOOL.GhostMinField = '{m.group(1)}';"); continue
+        m = re.fullmatch(r'TOOL\.MaxLimitName\s*=\s*("[^"]*")', t)
+        if m: emit(f'TOOL.MaxLimitNameField = {m.group(1)};'); continue
+        m = re.fullmatch(r'function TOOL:GetModel\(\)\s*return\s+("[^"]*")\s*end', t)
+        if m: emit(f'TOOL.GetModelFn = self => {m.group(1)};'); continue
         m = re.fullmatch(r'TOOL\.Model\s*=\s*("[^"]*")', t)
         if m: emit(f'TOOL.ModelField = {m.group(1)};'); continue
-        die(t[:140], ln)
+        if HAND is None: die(t[:140], ln)
+        HAND.append(ln)
+        emit('//@@HAND lua lines %d-%d, translate by hand:' % (first, ln))
+        for rl in raw_lines[first - 1:ln]: emit('//   ' + rl.strip())
     return out
 
 def main():
     path = sys.argv[1]
     base = os.path.basename(path)[:-4]
+    global HAND
+    HAND = [] if '--draft' in sys.argv else None
     body = translate(path)
     cls = 'WireStool' + camel(base)
     cs = f'''using System.Collections.Generic;
@@ -243,6 +262,9 @@ public static class {cls}
 	}
 }
 '''
+    if HAND:
+        d = os.path.join(os.path.dirname(__file__), '../../build/stooltodo'); os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, cls + '.cs'), 'w').write(cs); print(cls, 'DRAFT with', len(HAND), 'hand parts'); return
     open(os.path.join(os.path.dirname(__file__), '../../src/Wire.Core/Wiremod/Stools', cls + '.cs'), 'w').write(cs)
     print(cls)
 main()

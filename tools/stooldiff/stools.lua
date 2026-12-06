@@ -7,6 +7,8 @@ local auto = {}
 setmetatable(auto, {__index = function(t, k) return auto end, __call = function() return auto end, __concat = function(a, b) return "" end,
   __add = function() return 0 end, __sub = function() return 0 end, __mul = function() return 0 end, __div = function() return 0 end, __lt = function() return false end, __le = function() return false end, __len = function() return 0 end})
 setmetatable(_G, {__index = function(t, k) return auto end})
+function math.Clamp(v, lo, hi) return math.min(math.max(v, lo), hi) end
+function math.Round(v, d) local m = 10 ^ (d or 0) return math.floor(v * m + 0.5) / m end
 local function isauto(v) return v == auto end
 
 local out = {}
@@ -15,6 +17,7 @@ local ToolMeta = {}
 ToolMeta.__index = ToolMeta
 function ToolMeta:GetClientNumber(n, d) return tonumber(self.ClientConVar[n]) or d or 0 end
 function ToolMeta:GetClientInfo(n) local v = self.ClientConVar[n] if v == nil then return "" end return tostring(v) end
+function ToolMeta:GetClientBool(n, d) return (tonumber(self.ClientConVar[n]) or d or 0) ~= 0 end
 function ToolMeta:GetOwner() return auto end
 function ToolMeta:GetSWEP() return auto end
 function ToolMeta:CreateConVars() end

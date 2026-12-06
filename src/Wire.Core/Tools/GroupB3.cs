@@ -64,16 +64,6 @@ public sealed class IndicatorTool : WireTool
 }
 
 
-/// <summary>wire_interactiveprop (lua/wire/stools/interactiveprop.lua); its GetDataTables returns an empty table.</summary>
-public sealed class InteractivePropTool : WireTool
-{
-	public override string ToolName => "interactiveprop";
-	public override string DisplayName => "Interactive Prop";
-	public override string WireClass => "gmod_wire_interactiveprop";
-	public override string PluralName => "Interactive Props";
-	public override string Category => "Input, Output";
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string> { ["model"] = "models/props_lab/receiver01a.mdl" };
-}
 
 /// <summary>wire_keyboard (lua/wire/stools/keyboard.lua); the Lua also lists the "Vehicle Control" category (Wire_MultiCategories).</summary>
 public sealed class KeyboardTool : LinkToolB

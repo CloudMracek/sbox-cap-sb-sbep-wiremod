@@ -8,7 +8,7 @@ public static class ToolsGroupD
 {
 	public static IEnumerable<Func<WireTool>> All => new Func<WireTool>[]
 	{
-		() => new SoundEmitterTool(),
+		
 		() => new SpawnerTool(),
 		() => new TargetFinderTool(),
 		() => new TeleporterTool(),
@@ -17,7 +17,7 @@ public static class ToolsGroupD
 		() => new ThrusterTool(),
 		() => new TrailTool(),
 		() => new TriggerTool(),
-		() => new TurretTool(),
+		
 		() => new WaypointTool(),
 		() => new WheelTool(),
 		() => new ValueTool(),
@@ -51,22 +51,6 @@ public abstract class GroupDTool : WireTool
 	protected static bool IsClass( IGameEntity? e, string cls ) => e is { IsValid: true } && e.ClassName == cls;
 }
 
-/// <summary>wire_soundemitter (lua/wire/stools/soundemitter.lua). The right click only opens the client's sound browser.</summary>
-public sealed class SoundEmitterTool : WireTool
-{
-	public override string ToolName => "soundemitter";
-	public override string DisplayName => "Sound Emitter";
-	public override string WireClass => "gmod_wire_soundemitter";
-	public override string PluralName => "Sound Emitters";
-	public override string Category => "Other/Sound";
-	public override int MaxDefault => 10;
-	public override string? RightHelp => "Open Sound Browser";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/cheeze/wires/speaker.mdl", ["sound"] = "synth/square.wav",
-	};
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object> { ["sound"] = Info( "sound" ) };
-}
 
 
 /// <summary>wire_target_finder (lua/wire/stools/target_finder.lua)</summary>
@@ -192,27 +176,6 @@ public sealed class TriggerTool : WireTool
 	};
 }
 
-/// <summary>wire_turret (lua/wire/stools/turret.lua)</summary>
-public sealed class TurretTool : WireTool
-{
-	public override string ToolName => "turret";
-	public override string DisplayName => "Turret";
-	public override string WireClass => "gmod_wire_turret";
-	public override string PluralName => "Turrets";
-	public override string Category => "Other";
-	public override Ang? GhostAngle => new Ang( -90, 0, 0 );
-	protected override double? GetGhostMin( Vec3 min, TraceResult trace ) => -2;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["delay"] = "0.05", ["force"] = "1", ["sound"] = "", ["damage"] = "10", ["spread"] = "0", ["numbullets"] = "1", ["automatic"] = "1",
-		["tracer"] = "Tracer", ["tracernum"] = "1", ["model"] = "models/weapons/w_smg1.mdl",
-	};
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["delay"] = Num( "delay" ), ["damage"] = Num( "damage" ), ["force"] = Num( "force" ), ["sound"] = Info( "sound" ),
-		["numbullets"] = Num( "numbullets" ), ["spread"] = Num( "spread" ), ["tracer"] = Info( "tracer" ), ["tracernum"] = Num( "tracernum" ),
-	};
-}
 
 
 

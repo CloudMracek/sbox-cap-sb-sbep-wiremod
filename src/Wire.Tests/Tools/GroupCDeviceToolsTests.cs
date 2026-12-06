@@ -272,6 +272,6 @@ public class GroupCDeviceToolsTests
 		var dhdd = Assert.IsType<GmodWireDhdd>( Assert.IsType<WireEntDevice>( env.DeviceOf( env.Made[0] ) ).Scripted );
 		Assert.True( dhdd.ROM );
 		Assert.Contains( "limit wire_dhdds", env.Log );
-		Assert.Equal( "models/props_c17/oildrum001.mdl", env.Tool.FallbackModel );
+		Assert.Null( env.Tool.FallbackModel ); // rom.lua has no fallback model
 	}
 }

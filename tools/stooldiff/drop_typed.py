@@ -21,9 +21,12 @@ for f in glob.glob(os.path.join(root, 'Tools', '*.cs')):
             return ''
         return m.group(0)
     s = pat.sub(rep, s)
+    if s != o: open(f, 'w').write(s)
+for f in glob.glob(os.path.join(root, 'Tools', '*.cs')):
+    s = open(f).read(); o = s
     for cls, _ in removed:
-        s = re.sub(r'[ \t]*\(\) => new %s\(\),?[ \t]*\n' % cls, '', s)
-        s = re.sub(r'new %s\(\),?\s*' % cls, '', s)
+        s = re.sub(r'\(\) => new %s\(\),?[ \t]*' % cls, '', s)
+    s = re.sub(r'\n[ \t]*\n(?=[ \t]*\};)', '\n', s)
     if s != o: open(f, 'w').write(s)
 print(len(removed), 'removed;', len(names), 'tools translated')
 missing = names - {t for _, t in removed}

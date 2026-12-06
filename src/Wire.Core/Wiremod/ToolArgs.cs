@@ -13,7 +13,7 @@ namespace Wire;
 /// </summary>
 public static class WireToolArgs
 {
-	public static readonly Dictionary<string, string[]> Names = new();
+	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string[]> Names = new();
 
 	public static IReadOnlyDictionary<string, object> ToSettings( string? wireClass, object?[] args )
 	{

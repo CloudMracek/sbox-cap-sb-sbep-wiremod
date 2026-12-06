@@ -63,28 +63,6 @@ public sealed class DataPlugTool : WireTool
 
 
 
-/// <summary>wire_detonator (lua/wire/stools/detonator.lua): the new detonator targets the entity it was placed on.</summary>
-public sealed class DetonatorTool : WireTool
-{
-	public override string ToolName => "detonator";
-	public override string DisplayName => "Detonator";
-	public override string WireClass => "gmod_wire_detonator";
-	public override string PluralName => "Detonators";
-	public override string Category => "Physics";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["damage"] = "1", ["model"] = "models/props_combine/breenclock.mdl",
-	};
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object> { ["damage"] = Num( "damage" ) };
-
-	protected override IGameEntity? MakeEnt( string model, Ang ang, TraceResult trace )
-	{
-		var ent = base.MakeEnt( model, ang, trace );
-		if ( ent != null && Env.LookupDevice( ent ) is WireDetonator d ) d.Target = trace.Entity;
-		return ent;
-	}
-}
 
 
 

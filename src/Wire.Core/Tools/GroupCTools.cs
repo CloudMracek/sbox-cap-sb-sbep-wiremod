@@ -108,59 +108,6 @@ public sealed class LampTool : WireTool
 	}
 }
 
-/// <summary>wire_light (lua/wire/stools/light.lua)</summary>
-public sealed class LightTool : WireTool
-{
-	public override string ToolName => "light";
-	public override string DisplayName => "Light";
-	public override string WireClass => "gmod_wire_light";
-	public override string PluralName => "Lights";
-	public override string Category => "Visuals/Lights";
-	public override int MaxDefault => 8;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/jaanus/wiretool/wiretool_siren.mdl", ["directional"] = "0", ["radiant"] = "0", ["glow"] = "0",
-		["ropelength"] = "64", ["brightness"] = "2", ["size"] = "256", ["const"] = "weld", ["r"] = "0", ["g"] = "0", ["b"] = "0",
-		["spritesize"] = "128", ["starton"] = "0",
-	};
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["directional"] = Num( "directional" ) != 0, ["radiant"] = Num( "radiant" ) != 0, ["glow"] = Num( "glow" ) != 0,
-		["brightness"] = Num( "brightness" ), ["size"] = Num( "size" ), ["R"] = Num( "r" ), ["G"] = Num( "g" ), ["B"] = Num( "b" ),
-		["spritesize"] = Num( "spritesize" ), ["startOn"] = Num( "starton" ) != 0,
-	};
-
-	protected override bool LeftClickPostMake( Made made, TraceResult trace )
-	{
-		if ( made.IsTrue ) return true;
-		if ( made.Entity is not { IsValid: true } ent ) return false;
-		var constType = Info( "const" );
-		var undo = new List<object> { ent };
-		if ( constType == "weld" )
-		{
-			var weld = Env.Weld( ent, trace.Entity, (int)trace.PhysicsBone, true );
-			if ( weld != null ) undo.Add( weld );
-		}
-		else if ( constType == "rope" )
-		{
-			var length = Math.Clamp( Num( "ropelength" ), 4, 1024 );
-			var pos1 = ent.GetModel() == "models/maxofs2d/light_tubular.mdl" ? new Vec3( 0, 0, 5 ) : Vec3.Zero;
-			var r = GroupCRope.Make( Env, ent, trace, pos1, length, "cable/rope" );
-			ent.GetPhysicsObject()?.Wake();
-			if ( r is { } rr )
-			{
-				if ( rr.Rope is { IsValid: true } rope ) undo.Add( rope );
-				undo.Add( rr.Constraint );
-			}
-		}
-		else
-			ent.GetPhysicsObject()?.EnableMotion( false ); // freeze
-		Env.Undo( WireClass, undo );
-		Env.AddCleanup( WireClass, ent );
-		return true;
-	}
-}
 
 /// <summary>
 /// wire_latch (lua/wire/stools/latch.lua): three clicks (first entity, second entity, controller). The weld made between the clicks is
@@ -350,30 +297,3 @@ public sealed class PlugTool : WireTool
 
 
 
-/// <summary>wire_rom (lua/wire/stools/rom.lua): a dupeable hard drive flagged as ROM.</summary>
-public sealed class RomTool : WireTool
-{
-	public override string ToolName => "rom";
-	public override string DisplayName => "Memory - ROM";
-	public override string WireClass => "gmod_wire_dhdd";
-	public override string PluralName => "Memory ROMs";
-	public override string Category => "Advanced";
-	public override string MaxLimitName => "wire_dhdds";
-	// the model convar is declared inside `if CLIENT` in the Lua, so the server falls back to the oil drum
-	public override string? FallbackModel => "models/props_c17/oildrum001.mdl";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/jaanus/wiretool/wiretool_gate.mdl",
-	};
-
-	protected override IGameEntity? MakeEnt( string model, Ang ang, TraceResult trace )
-	{
-		var rom = Env.MakeWireEnt( "gmod_wire_dhdd", trace.HitPos, ang, model, GetConVars() );
-		if ( rom is { IsValid: true } && Env.DeviceOf( rom ) is WireEntDevice { Scripted: GmodWireDhdd d } )
-		{
-			d.ROM = true; // rom.ROM = true
-			d.SetOverlayText( "ROM" );
-		}
-		return rom;
-	}
-}

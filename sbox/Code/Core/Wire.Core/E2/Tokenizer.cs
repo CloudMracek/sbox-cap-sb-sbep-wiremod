@@ -380,8 +380,9 @@ public sealed class Tokenizer
 			else
 			{
 				esc = "\\";
-				// string.gsub(char, "%G", " "): LuaJIT has no %g class, so %G is a literal G.
-				var shown = atEnd ? "" : ch == 'G' ? " " : ch.ToString();
+				// string.gsub(char, "%G", " "): LuaJIT's %g is LJ_CHAR_GRAPH (alnum|punct, lj_char_bits), so controls, space,
+				// DEL and every byte >= 128 (ident-only in that table) become a space.
+				var shown = atEnd ? "" : (ch <= ' ' || ch >= '\x7f') ? " " : ch.ToString();
 				Warning( "Invalid escape \\" + shown, new Trace( ln, cl, line, col ),
 					new[] { new QuickFix( "", new Trace( line, col - 1, line, col ) ) } );
 			}

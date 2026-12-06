@@ -10,7 +10,7 @@ using static Wire.Gmod.GmodConst;
 namespace Wire.Cap.Ships;
 
 /// <summary>
-/// lua/entities/puddle_jumper/shared.lua and init.lua (Puddle Jumper V4, RononDex, aVoN, Iziraider): ENT.Type = "vehicle", ENT.Base = "base_anim". The server
+/// lua/entities/puddle_jumper/shared.lua and lua/entities/puddle_jumper/init.lua (Puddle Jumper V4, RononDex, aVoN, Iziraider): ENT.Type = "vehicle", ENT.Base = "base_anim". The server
 /// files server/sv_toggles, sv_drones, sv_spawn, sv_control, sv_physics and sv_damage are the other partial files of this class (PuddleJumperSv*.cs).
 /// GAPS: the seats (prop_vehicle_prisoner_pod), the model sequences and their durations, the cloak (cloaking), the drone (drone), the doors (prop_physics) and the
 /// buttons (jumper_button) are the engine layer's entities: the shim keeps what the Lua sets on them. Resource Distribution does not exist (HasRD is false).

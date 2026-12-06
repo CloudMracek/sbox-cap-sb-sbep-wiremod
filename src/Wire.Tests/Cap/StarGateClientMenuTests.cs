@@ -152,10 +152,12 @@ public class StarGateClientMenuTests
 	}
 
 	[Fact]
-	public void CAP_Outdated_is_the_lua_error_of_the_nil_GetAddonList()
+	public void CAP_Outdated_runs_with_the_GetAddonList_of_a_gmod13()
 	{
+		// a_gmod13.lua defines GetAddonList (the addons folder of GMod 13, none here), so the Lua does not error
 		World();
-		Assert.Throws<LuaError>( () => StarGate.CAP_Outdated() );
+		Assert.NotNull( Wire.Gmod.Gmod.GetAddonList );
+		StarGate.CAP_Outdated();
 	}
 
 	[Fact]

@@ -235,6 +235,28 @@ public class AntiPriorEntity : Entity
 			if ( hook.Call( "CanProperty", ply, "antipriormodify", ent ) is false ) return false;
 			return true;
 		}
+		/// <summary>MenuOpen( self, option, ent, tr ): a submenu of the three modes, the one of the entity's NWInt "Immunity" checked. GAP: the context menu of the engine layer is the client's, the Lua is kept beside the calls.</summary>
+		public static void MenuOpen( object? self, DMenuOption option, Entity ent, object? tr )
+		{
+			var submenu = option.AddSubMenu(); // option:AddSubMenu()
+			var val = ent.GetNWInt( "Immunity", 0 );
+			var opt = submenu.AddOption( SGLanguage.GetMessage( "antiprior_c_1" ), _ => SetImmunity( self, ent, 0 ) );
+			if ( val == 0 ) opt.SetChecked( true );
+			opt = submenu.AddOption( SGLanguage.GetMessage( "antiprior_c_2" ), _ => SetImmunity( self, ent, 1 ) );
+			if ( val == 1 ) opt.SetChecked( true );
+			opt = submenu.AddOption( SGLanguage.GetMessage( "antiprior_c_3" ), _ => SetImmunity( self, ent, -1 ) );
+			if ( val == -1 ) opt.SetChecked( true );
+		}
+
+		/// <summary>SetImmunity( self, ent, i ): self:MsgStart() net.WriteEntity( ent ) net.WriteInt(i,8) self:MsgEnd()</summary>
+		public static void SetImmunity( object? self, Entity ent, int i )
+		{
+			properties.MsgStart( self );
+			net.WriteEntity( ent );
+			net.WriteInt( i, 8 );
+			properties.MsgEnd( self );
+		}
+
 		public static bool Receive( Entity? ent, Entity player, int i )
 		{
 			if ( !Filter( ent, player ) ) return false;

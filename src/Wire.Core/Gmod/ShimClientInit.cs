@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 
 namespace Wire.Gmod;
@@ -24,10 +25,10 @@ public static partial class http
 
 public static partial class Gmod
 {
-	/// <summary>GetAddonList(bool): nil since GMod 13 (the old addons folder list); the Lua checks `GetAddonList!=nil`.</summary>
-	public static Func<bool, IEnumerable<string>>? GetAddonList = null;
-	/// <summary>GetAddonInfo(name): nil since GMod 13, with GetAddonList.</summary>
-	public static Func<string, IEnumerable<KeyValuePair<string, object?>>>? GetAddonInfo = null;
+	/// <summary>GetAddonList(bool): a_gmod13.lua defines it (the old addons folder list, empty in a current GMod); the Lua checks `GetAddonList!=nil`.</summary>
+	public static Func<bool, IEnumerable<string>>? GetAddonList = lower => GetAddonList13( lower );
+	/// <summary>GetAddonInfo(name): a_gmod13.lua defines it, with GetAddonList.</summary>
+	public static Func<string, IEnumerable<KeyValuePair<string, object?>>>? GetAddonInfo = addon => GetAddonInfo13( addon ).Select( kv => new KeyValuePair<string, object?>( kv.Key, kv.Value ) );
 }
 
 public static partial class StarGate

@@ -10,6 +10,8 @@ namespace Wire.Gmod;
 public static partial class StarGate_Group
 {
 	public static bool? Error => false;
+	/// <summary>StarGate_Group.ShowError(ply) of capcheck.lua: sends the install errors (CAP_ERROR) to the player. GAP: Error is never true here, see <see cref="Error"/>.</summary>
+	public static void ShowError( Entity? ply ) { }
 }
 
 public sealed partial class GmodWorld

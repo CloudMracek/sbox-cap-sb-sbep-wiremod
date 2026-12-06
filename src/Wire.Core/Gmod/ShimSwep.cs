@@ -402,6 +402,8 @@ public partial class Entity
 /// <summary>GAMEMODE of the base gamemode.</summary>
 public sealed class GamemodeTable
 {
+	/// <summary>GAMEMODE:OnContextMenuClose() / GAMEMODE:OnSpawnMenuClose() of sandbox (GAP: the engine layer closes the menu when they return) and the __ copies lua/stargate/vgui/init.lua keeps of them.</summary>
+	public Action<GamemodeTable>? OnContextMenuClose, OnSpawnMenuClose, __OnContextMenuClose, __OnSpawnMenuClose;
 	/// <summary>GAMEMODE:SetPlayerSpeed(ply, walk, run).</summary>
 	/// <summary>GAMEMODE:AddDeathNotice(attacker, team1, inflictor, victim, team2): GAP, the engine layer draws the kill feed.</summary>
 	public void AddDeathNotice( string attacker, int team1, string inflictor, string victim, int team2 )

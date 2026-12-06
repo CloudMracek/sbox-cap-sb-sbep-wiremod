@@ -145,9 +145,17 @@ public sealed class CapCreatorTool : StargateBaseTool
 	/// <summary>Spawn_Vehicle(player, vname, tr) of the gamemode. GAP: the vehicle list (list.Get("Vehicles")) is not in the shim.</summary>
 	void Spawn_Vehicle( IGamePlayer player, string name, TraceResult trace ) { }
 
-	/// <summary>CAP_Spawn_NPC(player, NPCClassName, WeaponName, tr) of lua/stargate/server/init.lua. GAP: the NPC list (list.Get("CAP.NPC")) is not in the shim.</summary>
-	void CAP_Spawn_NPC( IGamePlayer player, string NPCClassName, string WeaponName, TraceResult trace ) { }
+	/// <summary>CAP_Spawn_NPC(player, NPCClassName, WeaponName, tr) of lua/stargate/server/init.lua (Cap/Stargate/StargateServerInit.cs).</summary>
+	void CAP_Spawn_NPC( IGamePlayer player, string NPCClassName, string WeaponName, TraceResult trace )
+	{
+		var gw = Wire.Cap.CapSentClasses.Load( Env.World );
+		Wire.Cap.Stargate.StargateServerInit.CAP_Spawn_NPC( gw.Wrap( (IGameEntity)player ), NPCClassName, WeaponName, ToTraceRes( gw, trace ) );
+	}
 
-	/// <summary>CAP_Spawn_Weapon(player, wname, tr) of lua/stargate/server/init.lua. GAP: the weapon list (list.Get("CAP.Weapon")) is not in the shim.</summary>
-	void CAP_Spawn_Weapon( IGamePlayer player, string name, TraceResult trace ) { }
+	/// <summary>CAP_Spawn_Weapon(player, wname, tr) of lua/stargate/server/init.lua (Cap/Stargate/StargateServerInit.cs).</summary>
+	void CAP_Spawn_Weapon( IGamePlayer player, string name, TraceResult trace )
+	{
+		var gw = Wire.Cap.CapSentClasses.Load( Env.World );
+		Wire.Cap.Stargate.StargateServerInit.CAP_Spawn_Weapon( gw.Wrap( (IGameEntity)player ), name, ToTraceRes( gw, trace ) );
+	}
 }

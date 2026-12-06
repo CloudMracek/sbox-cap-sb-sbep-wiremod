@@ -20,7 +20,11 @@ LUA = os.path.join(ROOT, 'sources/RafaelDeJongh_cap/lua')
 CS_DIRS = [os.path.join(ROOT, 'src/Wire.Core'), os.path.join(ROOT, 'sbox/Code')]
 
 # Lua files that are engine side by design (reason is printed in the ledger)
-ENGINE = {}
+ENGINE = {
+    'stargate/shared/capcheck.lua': 'install checker of the Workshop / GitHub addon (is the pack subscribed, mounted, up to date): the addon is not a GMod addon here',
+    'starfall/libs_sv/stargate.lua': 'Starfall library: Starfall is not part of S&box',
+    'starfall/libs_sv/stargate_ex.lua': 'Starfall library: Starfall is not part of S&box',
+}
 
 FUNC_RES = [
     re.compile(r'^\s*(?:local\s+)?function\s+([\w\.:]+)\s*\('),

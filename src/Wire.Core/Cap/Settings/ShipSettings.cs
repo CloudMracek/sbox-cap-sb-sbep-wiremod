@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Wire.Gmod;
 using Wire.Tools;
+using Wire.Cap.Vgui;
 
 namespace Wire.Cap.Settings;
 
@@ -24,16 +25,6 @@ namespace Wire.Cap.Settings;
 	You should have received a copy of the GNU General Public License
 	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
-/// <summary>
-/// GAP: the vgui panel SKeyboardKey (lua/stargate/vgui/skeyboardkey.lua, not translated yet); only the SetData call of the Lua is kept, it
-/// records the layout, the label and the key the panel is given.
-/// </summary>
-public sealed class SKeyboardKey : Panel
-{
-	public string? Layout, Label, Key;
-	public void SetData( string layout, string label, string key ) { Layout = layout; Label = label; Key = key; }
-}
 
 /// <summary>lua/stargate/client/ship_settings.lua: the keybinder controls of the ships (StarGate.DaedalusSettings ... StarGate.TeltakSettings).</summary>
 public static class ShipSettings
@@ -111,7 +102,7 @@ public static class ShipSettings
 			Panel.Help( v.Name );
 			foreach ( var v_ in v.Keys ) // (the inner v shadows the group)
 			{
-				var KEY = new SKeyboardKey(); // vgui.Create("SKeyboardKey",Panel)
+				var KEY = (SKeyboardKey)vgui.Create( "SKeyboardKey" ); // vgui.Create("SKeyboardKey",Panel) (GAP: a ToolPanel is no vgui Panel, the parent is nil)
 				KEY.SetData( LAYOUT, v_[0], v_[1] );
 				Panel.AddPanel( KEY );
 			}
@@ -180,7 +171,7 @@ public static class ShipSettings
 			Panel.Help( v.Name );
 			foreach ( var v_ in v.Keys ) // (the inner v shadows the group)
 			{
-				var KEY = new SKeyboardKey(); // vgui.Create("SKeyboardKey",Panel)
+				var KEY = (SKeyboardKey)vgui.Create( "SKeyboardKey" ); // vgui.Create("SKeyboardKey",Panel) (GAP: a ToolPanel is no vgui Panel, the parent is nil)
 				KEY.SetData( LAYOUT, v_[0], v_[1] );
 				Panel.AddPanel( KEY );
 			}
@@ -259,7 +250,7 @@ public static class ShipSettings
 			Panel.Help( v.Name );
 			foreach ( var v_ in v.Keys ) // (the inner v shadows the group)
 			{
-				var KEY = new SKeyboardKey(); // vgui.Create("SKeyboardKey",Panel)
+				var KEY = (SKeyboardKey)vgui.Create( "SKeyboardKey" ); // vgui.Create("SKeyboardKey",Panel) (GAP: a ToolPanel is no vgui Panel, the parent is nil)
 				KEY.SetData( LAYOUT, v_[0], v_[1] );
 				Panel.AddPanel( KEY );
 			}
@@ -334,7 +325,7 @@ public static class ShipSettings
 			Panel.Help( v.Name );
 			foreach ( var v_ in v.Keys ) // (the inner v shadows the group)
 			{
-				var KEY = new SKeyboardKey(); // vgui.Create("SKeyboardKey",Panel)
+				var KEY = (SKeyboardKey)vgui.Create( "SKeyboardKey" ); // vgui.Create("SKeyboardKey",Panel) (GAP: a ToolPanel is no vgui Panel, the parent is nil)
 				KEY.SetData( LAYOUT, v_[0], v_[1] );
 				Panel.AddPanel( KEY );
 			}
@@ -402,7 +393,7 @@ public static class ShipSettings
 			Panel.Help( v.Name );
 			foreach ( var v_ in v.Keys ) // (the inner v shadows the group)
 			{
-				var KEY = new SKeyboardKey(); // vgui.Create("SKeyboardKey",Panel)
+				var KEY = (SKeyboardKey)vgui.Create( "SKeyboardKey" ); // vgui.Create("SKeyboardKey",Panel) (GAP: a ToolPanel is no vgui Panel, the parent is nil)
 				KEY.SetData( LAYOUT, v_[0], v_[1] );
 				Panel.AddPanel( KEY );
 			}
@@ -488,7 +479,7 @@ public static class ShipSettings
 			Panel.Help( v.Name );
 			foreach ( var v_ in v.Keys ) // (the inner v shadows the group)
 			{
-				var KEY = new SKeyboardKey(); // vgui.Create("SKeyboardKey",Panel)
+				var KEY = (SKeyboardKey)vgui.Create( "SKeyboardKey" ); // vgui.Create("SKeyboardKey",Panel) (GAP: a ToolPanel is no vgui Panel, the parent is nil)
 				KEY.SetData( LAYOUT, v_[0], v_[1] );
 				Panel.AddPanel( KEY );
 			}
@@ -543,7 +534,7 @@ public static class ShipSettings
 			Panel.Help( v.Name );
 			foreach ( var v_ in v.Keys ) // (the inner v shadows the group)
 			{
-				var KEY = new SKeyboardKey(); // vgui.Create("SKeyboardKey",Panel)
+				var KEY = (SKeyboardKey)vgui.Create( "SKeyboardKey" ); // vgui.Create("SKeyboardKey",Panel) (GAP: a ToolPanel is no vgui Panel, the parent is nil)
 				KEY.SetData( LAYOUT, v_[0], v_[1] );
 				Panel.AddPanel( KEY );
 			}
@@ -613,7 +604,7 @@ public static class ShipSettings
 			Panel.Help( v.Name );
 			foreach ( var v_ in v.Keys ) // (the inner v shadows the group)
 			{
-				var KEY = new SKeyboardKey(); // vgui.Create("SKeyboardKey",Panel)
+				var KEY = (SKeyboardKey)vgui.Create( "SKeyboardKey" ); // vgui.Create("SKeyboardKey",Panel) (GAP: a ToolPanel is no vgui Panel, the parent is nil)
 				KEY.SetData( LAYOUT, v_[0], v_[1] );
 				Panel.AddPanel( KEY );
 			}
@@ -683,7 +674,7 @@ public static class ShipSettings
 			Panel.Help( v.Name );
 			foreach ( var v_ in v.Keys ) // (the inner v shadows the group)
 			{
-				var KEY = new SKeyboardKey(); // vgui.Create("SKeyboardKey",Panel)
+				var KEY = (SKeyboardKey)vgui.Create( "SKeyboardKey" ); // vgui.Create("SKeyboardKey",Panel) (GAP: a ToolPanel is no vgui Panel, the parent is nil)
 				KEY.SetData( LAYOUT, v_[0], v_[1] );
 				Panel.AddPanel( KEY );
 			}

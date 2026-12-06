@@ -147,6 +147,11 @@ public partial class Panel
 	}
 	public Action<Panel>? DoRightClick;
 	public string Url = "", Html = "";
+	/// <summary>self.HTML = HTML: the field a script keeps on a panel (the home button of the info page).</summary>
+	public Panel? HTML;
+	/// <summary>DImageButton:SetMaterial(path): the image of the button (DImageButton:SetImage in the engine's panel).</summary>
+	public string? ButtonMaterial;
+	public void SetMaterial( string path ) => ButtonMaterial = path;
 	/// <summary>HTML:OpenURL(url): GAP, no browser panel; the url is recorded.</summary>
 	public void OpenURL( string url ) => Url = url;
 	/// <summary>HTML:SetHTML(html).</summary>
@@ -256,6 +261,10 @@ public static partial class spawnmenu
 	public static void AddToolTab( string name, string label, string? icon = null ) => ToolTabs.Add( (name, label, icon) );
 	public static void AddToolMenuOption( string tab, string category, string cls, string name, string command, string config, Action<Panel> cpanel, Dictionary<string, object?>? table = null )
 		=> ToolMenuOptions.Add( (tab, category, cls, name, command, config, cpanel) );
+	/// <summary>The entries whose cpanelfunction fills the recorded DForm of the tool menu (<see cref="Wire.Tools.ToolPanel"/>): the settings panels of CAP.</summary>
+	public static readonly List<(string Tab, string Category, string Class, string Name, string Command, string Config, Action<Wire.Tools.ToolPanel> CPanel)> ToolPanelOptions = new();
+	public static void AddToolMenuOption( string tab, string category, string cls, string name, string command, string config, Action<Wire.Tools.ToolPanel> cpanel, Dictionary<string, object?>? table = null )
+		=> ToolPanelOptions.Add( (tab, category, cls, name, command, config, cpanel) );
 }
 
 public partial class Panel
@@ -268,6 +277,10 @@ public partial class Panel
 
 public static partial class Gmod
 {
+	/// <summary>SetClipboardText(text): GAP, the engine layer puts it on the clipboard; the last text is kept.</summary>
+	public static string? ClipboardText;
+	public static void SetClipboardText( string text ) => ClipboardText = text;
+
 	/// <summary>
 	/// Wire_Render(ent) (wiremod lua/wire/client/cl_wirelib.lua): draws the wires of an entity. GAP: the client half of wirelib is not ported, the
 	/// global is nil, so the `if (Wire_Render) then Wire_Render(self) end` of the cl_init.lua files does not run. The engine layer sets it.

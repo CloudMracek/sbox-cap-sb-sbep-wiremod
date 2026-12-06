@@ -38,7 +38,7 @@ public class DProperty_CapNumber : DProperty_Generic
 		// -- Set the value
 		SetValueFn = ( val ) => text.SetText( util.TypeToString( val ) );
 
-		// -- Alert row that value changed
+		// -- Alert row that value changed: text.OnValueChange = function( text, newval ) self:ValueChanged( newval ) end
 		text.OnValueChangeFn = ( slf, newval ) => ValueChanged( newval );
 	}
 }

@@ -27,6 +27,7 @@ public static class GateExtrasClasses
 		MobileDhdEntity.Register( w );
 		GravitycontrollerEntity.Register( w );
 		DestinyConsoleEntity.Register( w );
+		DestinyConsoleCl.Load( w ); // lua/entities/destiny_console/cl_init.lua
 		// lua/entities of Cap/Ents
 		Gmod.Gmod.CreateConVar( "CAP_minidrone_max", "2" ); // convars.lua {"MiniDrone Platform", "minidrone", 2}
 		Wire.Cap.Ents.SgAdrenalineThrownEntity.Register( w );

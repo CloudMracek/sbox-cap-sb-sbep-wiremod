@@ -490,6 +490,7 @@ public partial class Entity
 	public Vec3 GetAimVector() => AsPlayer?.GetAimVector() ?? GetForward();
 	/// <summary>Player:SendLua / ChatPrint of a message to the client (notifications); the engine layer shows it.</summary>
 	public void SendLua( string code ) => World.RaiseUmsg( "SendLua", this, new object[] { code } );
+	public bool IsUserGroup( string group ) => World.IsUserGroup?.Invoke( this, group ) ?? (group == "user" || group == "admin" && IsAdmin());
 	public bool IsAdmin() => World.IsAdmin?.Invoke( this ) ?? (Backing is IGamePlayer p && p.IsAdmin());
 	/// <summary>Duck typed ENT:Hit(inflictor, pos, damage, normal, frequency) of the shield entities (the Lua calls it on whatever a trace hit).</summary>
 	public virtual void Hit( Entity? inflictor, Vec3 pos, double damage, Vec3 normal, double frequency ) => World.RaiseHit( this, inflictor, pos, damage, normal, frequency );

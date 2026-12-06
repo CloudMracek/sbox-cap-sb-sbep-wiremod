@@ -9,7 +9,7 @@ namespace Wire.Cap.Stargate;
 // ======================================================================================================================================
 // lua/stargate/vgui/init.lua
 // ======================================================================================================================================
-// SKeyboardKey is in Cap/Settings/ShipSettings.cs, DProperty_CapNumber in Cap/Vgui/DPropertyCapNumber.cs; SHelpButton and SHTMLHelp are below.
+// SKeyboardKey is in Cap/Vgui/SKeyboardKey.cs, DProperty_CapNumber in Cap/Vgui/DPropertyCapNumber.cs; SHelpButton and SHTMLHelp are below.
 
 /*
 	Stargate for GarrysMod10
@@ -45,6 +45,7 @@ public static class StargateVguiInit
 			SG_CUSTOM_TYPES = AsGroups( net.ReadTable() );
 		} );
 		vgui.Register( "SHelpButton", () => new SHelpButton(), "Panel" );
+		Wire.Cap.Vgui.SKeyboardKey.Register(); // vgui.Register("SKeyboardKey",PANEL,"Panel") and hook.Add("Initialize","SKeyboardKey.Initialize",OnInitialize)
 		// PANEL.Data of shtmlhelp.lua is built when the file loads (Width=ScrW()-100, Heigth=ScrH()-100)
 		SHTMLHelp.Data = new SHTMLHelpData { Width = ScrW() - 100, Heigth = ScrH() - 100 };
 		vgui.Register( "SHTMLHelp", () => new SHTMLHelp(), "DFrame" );

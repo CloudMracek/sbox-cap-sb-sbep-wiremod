@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Wire.Cap.Dakara;
 using Wire.Cap.E2;
 using Wire.Cap.Settings;
+using Wire.Cap.Vgui;
 using Wire.Gmod;
 using Wire.Tools;
 using Xunit;
@@ -61,8 +62,8 @@ public class CapLeftoversTests
 		ShipSettings.DaedalusSettings( p );
 		Assert.Equal( 7 + 3 + 1 + 8, p.Panels.Count );
 		var last = (SKeyboardKey)p.Panels[^1];
-		Assert.Equal( "Daedalus", last.Layout );
-		Assert.Equal( "8", last.Key );
+		Assert.Equal( "Daedalus", last.Layout!.Name );
+		Assert.Equal( "8", last.__Key );
 	}
 
 	[Fact]

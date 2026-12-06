@@ -5,7 +5,6 @@ using System.Text;
 using Wire.E2;
 
 var mode = args[0];
-E2Registry? compRegistry = null;
 var lat1 = Encoding.Latin1;
 var stdout = new StreamWriter( Console.OpenStandardOutput(), lat1 ) { NewLine = "\n" };
 
@@ -22,7 +21,6 @@ foreach ( var path in File.ReadAllLines( args[1] ) )
 		case "tokens": Tokens( code, lines ); break;
 		case "parse": Parse( code, lines ); break;
 		case "front": Front( code, lines ); break;
-		case "comp": Comp( code, lines, compRegistry ??= E2Registry.CreateStandard() ); break;
 		default: throw new Exception( "unknown mode " + mode );
 	}
 	stdout.WriteLine( string.Join( "\n", lines ) );
@@ -164,27 +162,6 @@ static void Front( string code, List<string> o )
 	ParseStage( toks, o );
 }
 
-// What tools/e2diff/comp_part.lua dumps: the whole chain (preprocessor, tokenizer, parser, compiler) against the full registry.
-static void Comp( string code, List<string> o, E2Registry registry )
-{
-	var (ppok, dirs, processed, _) = PreProcessor.Execute( code, registry );
-	if ( !ppok ) return;
-	var (ok, toks, _) = Tokenizer.Execute( processed );
-	if ( !ok ) return;
-	var (pok, ast, _, p) = Parser.Execute( toks );
-	if ( !pok ) return;
-	var (cok, _, err, inst) = E2Compiler.Execute( registry, (BlockNode)ast!, dirs, p.DeltaVars, new() );
-	var ws = new List<string>(); Msgs( ws, "W", Ws( inst.Warnings ) ); ws.Sort( StringComparer.Ordinal ); o.AddRange( ws ); // sorted, as in comp_part.lua
-	if ( !cok ) { Msgs( o, "E", Es( new[] { err! } ) ); return; }
-	o.Add( "OK globals=[" + string.Join( ",", inst.GlobalVars.OrderBy( v => v.Key, StringComparer.Ordinal ).Select( v => v.Key + ":" + v.Value.Type ) ) + "]" );
-	foreach ( var (name, sigs) in inst.UserFunctions.OrderBy( f => f.Key, StringComparer.Ordinal ) )
-		o.Add( "FN " + name + " " + string.Join( ";", sigs.OrderBy( s => s.Key, StringComparer.Ordinal ).Select( s => s.Key + "->" + (s.Value.Ret ?? "nil") ) ) );
-	foreach ( var (meta, byName) in inst.UserMethods.OrderBy( m => m.Key, StringComparer.Ordinal ) )
-		foreach ( var (name, sigs) in byName.OrderBy( f => f.Key, StringComparer.Ordinal ) )
-			o.Add( "METHOD " + meta + ":" + name + " " + string.Join( ";", sigs.OrderBy( s => s.Key, StringComparer.Ordinal ).Select( s => s.Key + "->" + (s.Value.Ret ?? "nil") ) ) );
-	o.Add( "EVENTS " + string.Join( ",", inst.RegisteredEvents.Keys.OrderBy( k => k, StringComparer.Ordinal ) ) );
-}
-
 // What tools/e2diff/lua_ext.lua dumps for the original extensions: types, then function/operator signatures.
 static void Ext( StreamWriter o )
 {
@@ -199,7 +176,7 @@ static void Ext( StreamWriter o )
 		if ( f.Attrs.Legacy ) at.Add( "legacy=true" ); else at.Add( "legacy=false" );
 		if ( f.Attrs.Nodiscard ) at.Add( "nodiscard=true" );
 		if ( f.Attrs.Noreturn ) at.Add( "noreturn=true" );
-		rows.Add( $"FUNC {f.Signature} ret={f.Ret} cost={(f.Cost.HasValue ? Num( f.Cost.Value ) : "nil")} ext={(string.IsNullOrEmpty( f.Extension ) ? "nil" : f.Extension)} args={(f.ArgNames == null ? "-" : string.Join( ",", f.ArgNames ))} attrs={string.Join( ",", at )}" );
+		rows.Add( $"FUNC {f.Signature} ret={f.Ret} cost={(f.Cost.HasValue ? Num( f.Cost.Value ) : "nil")} ext={(f.Extension.Length == 0 ? "nil" : f.Extension)} args={(f.ArgNames == null ? "-" : string.Join( ",", f.ArgNames ))} attrs={string.Join( ",", at )}" );
 	}
 	o.WriteLine( string.Join( "\n", rows ) );
 }

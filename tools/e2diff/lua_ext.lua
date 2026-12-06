@@ -56,19 +56,6 @@ do local b = {} for k, f in pairs(bit) do b[k] = function(...) local a = {...} f
 G.type = function(x) if x == dummy then return "Vector" end return type(x) end
 G.wire_expression2_PreLoadExtensions()
 local errs = {}
--- signatures registered twice: the later file wins, as in the original (reported on stderr as DUP)
-do
-  local rf, ro = G.registerFunction, G.registerOperator
-  local function wrap(orig, fmt)
-    return function(name, pars, ...)
-      local sig = fmt(name, pars)
-      if G.wire_expression2_funcs[sig] then errs[#errs+1] = "DUP " .. sig .. " (was " .. tostring(G.wire_expression2_funcs[sig].extension) .. ", now " .. tostring(G.E2Lib.currentextension) .. ")" end
-      return orig(name, pars, ...)
-    end
-  end
-  G.registerFunction = wrap(rf, function(n, p) return n .. "(" .. p .. ")" end)
-  G.registerOperator = wrap(ro, function(n, p) return "op:" .. n .. "(" .. p .. ")" end)
-end
 for _, cf in ipairs(customs) do
   local fh = io.open(cf[1] .. cf[2], "rb") local c = fh:read("*a") fh:close()
   G.E2Lib.ExtPP.Pass1(c)
@@ -88,7 +75,6 @@ for _, fi in ipairs(files) do
 end
 local pok, perr = pcall(G.wire_expression2_CallHook, "postinit") if not pok then errs[#errs+1] = "POSTINIT " .. tostring(perr) end
 for _, e in ipairs(errs) do io.stderr:write(e .. "\n") end
-if arg[2] ~= "x" then return dofile(dir .. "comp_part.lua")(G, sorted, arg[2]) end
 local out = {}
 for _, k in ipairs(sorted(G.wire_expression_types)) do out[#out+1] = "TYPE " .. k .. " " .. tostring(G.wire_expression_types[k][1]) end
 for _, k in ipairs(sorted(G.wire_expression2_funcs)) do

@@ -3,7 +3,8 @@
 -- arg[1] = the wire/gates directory, arg[2] = file list (one name per line, in load order)
 local dummy = {}
 setmetatable(dummy, {__index=function() return dummy end, __call=function() return dummy end})
-local G = setmetatable({}, {__index=function(t,k) local v=_G[k]; if v~=nil then return v end return dummy end})
+-- vec0 / ang0 are never defined in the original files (nil in GMod)
+local G = setmetatable({}, {__index=function(t,k) local v=_G[k]; if v~=nil then return v end if k=="vec0" or k=="ang0" or k=="Ent" then return nil end return dummy end})
 G._G = G
 G.CLIENT=false G.SERVER=true
 G.AddCSLuaFile=function() end
@@ -38,7 +39,13 @@ G.bit = bit
 G.CurTime = function() return 0 end
 G.RealTime = G.CurTime
 G.SysTime = G.CurTime
-G.IsValid = function(x) return x ~= nil and x ~= false and x ~= dummy end
+-- GMod: function IsValid(object) if not object then return false end local isvalid = object.IsValid if not isvalid then return false end return isvalid(object) end
+G.IsValid = function(x)
+  if not x then return false end
+  if type(x) == "number" or x == true then error("attempt to index local 'object' (a " .. type(x) .. " value)") end
+  if type(x) == "table" and rawget(x, "_mock") then return rawget(x, "_valid") end
+  return false
+end
 G.print = function() end
 G.Msg = G.print G.MsgN = G.print
 
@@ -108,8 +115,93 @@ function Amt.Normalize(a) a.p = math.NormalizeAngle(a.p) a.y = math.NormalizeAng
 function Vmt.Rotate(v, a) local f, r, u = basis(a) local x, y, z = v.x, v.y, v.z
   v.x, v.y, v.z = f.x * x - r.x * y + u.x * z, f.y * x - r.y * y + u.y * z, f.z * x - r.z * y + u.z * z end
 G.Vector, G.Angle, G.isvector, G.isangle = Vector, Angle, isvector, isangle
+-- GMod's type(): "Vector" / "Angle" / "Entity" / "Player" for userdata
+G.type = function(v)
+  if isvector(v) then return "Vector" elseif isangle(v) then return "Angle" end
+  if type(v) == "table" and rawget(v, "_mock") then return rawget(v, "_player") and "Player" or "Entity" end
+  return type(v)
+end
 G.WireLib = setmetatable({}, {__index=function() return dummy end})
 G.WireLib.clampForce = function(v) return v end
+-- the real WireLib.Trim / WireLib.UnitConv / WireLib.ConvertUnit, cut out of the original files
+do
+  local function slice(file, a, b)
+    local i = 0 local out = {}
+    for l in io.lines(file) do i = i + 1 if i >= a and i <= b then out[#out+1] = l end end
+    return table.concat(out, "\n")
+  end
+  local root = arg[1] .. "/../"
+  local src = "local string_byte, string_sub = string.byte, string.sub\n" .. slice(root .. "wireshared.lua", 81, 114) .. "\n" .. slice(root .. "server/wirelib.lua", 230, 306)
+  local f = assert(loadstring(src, "@wirelib-slice")); setfenv(f, G); f()
+end
+
+-- Entity mock: every method answers with a value derived from its name and the entity id; GateDump/Program.cs derives the same values
+-- from the return types of IGameEntity. A name missing here is a method the C# interface lacks or the Lua gate calls beyond it.
+local function nameHash(name) local h = 0 for i = 1, #name do h = h + name:byte(i) end return h end
+local mk = {
+  num  = function(h) return (h % 13) * 0.75 + 0.5 end,
+  int  = function(h) return h % 5 end,
+  bool = function(h) return h % 2 == 0 end,
+  str  = function(h) return "s" .. (h % 97) end,
+  vec  = function(h) return Vector(h % 7, h % 5 - 2, h % 3 + 1) end,
+  ang  = function(h) return Angle(h % 90, h % 180, h % 30) end,
+  color = function(h) return {r = h % 256, g = (h * 3) % 256, b = (h * 7) % 256, a = 255} end,
+}
+local ET = {
+  Health="num", WaterLevel="num", BoundingRadius="num", GetSkin="num",
+  GetMoveType="int", LookupAttachment="int", EntIndex="int",
+  IsNPC="bool", IsVehicle="bool", IsWorld="bool", IsWeapon="bool", IsPlayerHolding="bool", IsOnGround="bool", IsOnFire="bool",
+  GetClass="class", GetModel="str", GetMaterial="str",
+  GetPos="vec", GetForward="vec", GetRight="vec", GetUp="vec", GetVelocity="vec", EyePos="vec",
+  LocalToWorld="vecarg", WorldToLocal="vecarg", GetAngles="ang", LocalToWorldAngles="angarg", WorldToLocalAngles="angarg", GetColor="color",
+}
+-- what only a Player has (the mock with id 2 is one)
+local PL = { Armor="num", Frags="num", Deaths="num", TimeConnected="num", Team="int", InVehicle="bool", Crouching="bool", Alive="bool", Nick="str", SteamID="str", GetAimVector="vec" }
+local PT = { GetPos="vec", GetAngles="ang", GetVelocity="vec", GetAngleVelocity="vec", IsMoveable="bool", GetMass="num", GetMassCenter="vec", GetInertia="vec", IsMotionEnabled="bool", LocalToWorld="vecarg", WorldToLocal="vecarg" }
+local function mockval(ty, name, id, a)
+  local h = nameHash(name) + id
+  if ty == "false" then return false end
+  if ty == "class" then return "prop_physics" end
+  if ty == "vecarg" then return a + mk.vec(h) end
+  if ty == "angarg" then return a + mk.ang(h) end
+  return mk[ty](h)
+end
+local phys_of
+local function mkmock(id, valid, isplayer)
+  local M = {_mock = true, _valid = valid, _id = id, _player = isplayer}
+  return setmetatable(M, {__tostring = function() return valid and "ENT" or "[NULL Entity]" end, __index = function(t, k)
+    if k == "IsValid" then return function() return valid end end
+    if k == "GetPhysicsObject" then return function() return phys_of(id) end end
+    if k == "GetChildren" or (isplayer and k == "GetWeapons") then return function() return {} end end
+    if k == "GetAttachments" or k == "GetAttachment" then return function() return nil end end
+    -- GMod answers the NULL entity, never nil
+    if k == "GetDriver" or (isplayer and (k == "GetVehicle" or k == "GetActiveWeapon")) then return function() return G.NULL end end
+    if k == "SetColor" then return function() end end
+    if k == "IsPlayer" then return function() return isplayer == true end end
+    local ty = ET[k] or (isplayer and PL[k])
+    if not ty then return nil end
+    if k == "EntIndex" then return function() return id end end
+    return function(self, a) return mockval(ty, k, id, a) end
+  end})
+end
+function phys_of(id)
+  local P = {_mock = true, _valid = true}
+  return setmetatable(P, {__index = function(t, k)
+    if k == "IsValid" then return function() return true end end
+    if k == "ApplyForceCenter" or k == "ApplyForceOffset" or k:sub(1, 3) == "Set" then return function() end end
+    local ty = PT[k]
+    if not ty then return nil end
+    return function(self, a) return mockval(ty, k, id, a) end
+  end})
+end
+local ents = {mkmock(1, true, false), mkmock(2, true, true), mkmock(0, false, false)}
+G.NULL = ents[3]
+G.Entity = function() return G.NULL end
+G.WireLib.GetOwner = function() return G.NULL end
+G.team = {GetName = function() return "" end}
+G.WireLib.CanPhysgun = function() return false end
+G.WireLib.CanTool = function() return false end
+
 
 local store, order, cur = {}, {}, "DEFAULT"
 G.GateActions = setmetatable({}, {
@@ -128,9 +220,11 @@ for name in io.lines(listf) do
   if not ok then print("LOADERR " .. name .. " " .. tostring(err)) end
 end
 
+
 local nums = {0, 1, -1, 0.5, 2, 3, -2.5, 10, 100, -7.25, 1e10, 1e-5, 255, 65536}
 local vecs = {Vector(0,0,0), Vector(1,0,0), Vector(1,2,3), Vector(-1,-2.5,4), Vector(10,0,-10), Vector(0.5,0.5,0.5), Vector(3,4,0)}
 local angs = {Angle(0,0,0), Angle(90,0,0), Angle(0,90,0), Angle(10,20,30), Angle(-45,180,-90), Angle(0,270,45)}
+local arrs = {{}, {1,2,3}, {"a","bc"}, {Vector(1,2,3), Vector(0,0,0)}, {Angle(1,2,3)}, {ents[1], ents[3]}}
 local strs = {"", "a", "abc", "Hello World", "123", "A,b,C", "  x "}
 local function fmt(v)
   local t = type(v)
@@ -140,6 +234,7 @@ local function fmt(v)
   if t == "boolean" then return tostring(v) end
   if isvector(v) then return "V(" .. tostring(v.x) .. "," .. tostring(v.y) .. "," .. tostring(v.z) .. ")" end
   if isangle(v) then return "A(" .. tostring(v.p) .. "," .. tostring(v.y) .. "," .. tostring(v.r) .. ")" end
+  if t == "table" and rawget(v, "_mock") then return rawget(v, "_valid") and ("E" .. rawget(v, "_id")) or "nil" end
   if t == "table" and v ~= dummy then
     local ks = {} for k in pairs(v) do ks[#ks+1] = k end
     table.sort(ks, function(a, b) return tostring(a) < tostring(b) end)
@@ -159,7 +254,7 @@ end
 local function tuples(ts)
   local pools = {}
   for i, t in ipairs(ts) do
-    if t == "NORMAL" then pools[i] = nums elseif t == "STRING" then pools[i] = strs elseif t == "VECTOR" then pools[i] = vecs elseif t == "ANGLE" then pools[i] = angs else return nil end
+    if t == "NORMAL" then pools[i] = nums elseif t == "STRING" then pools[i] = strs elseif t == "VECTOR" then pools[i] = vecs elseif t == "ANGLE" then pools[i] = angs elseif t == "ENTITY" then pools[i] = ents elseif t == "ARRAY" then pools[i] = arrs else return nil end
   end
   local n, out = #ts, {}
   if n == 0 then return {{}} end
@@ -178,14 +273,14 @@ for _, key in ipairs(order) do
   local gate = store[key]
   local ts = types_of(gate)
   local tps = tuples(ts)
-  if not tps or gate.timed then
+  if not tps then
     print(key .. " SKIP " .. table.concat(ts, ","))
   else
-    local state = {}
+    local state = {GetPlayer = function() return G.NULL end}
     if gate.reset then pcall(gate.reset, state) end
     for _, a0 in ipairs(tps) do
       local a = {}
-      for i = 1, #a0 do local x = a0[i] a[i] = (type(x) == "table" and getmetatable(x)) and setmetatable({_p=x._p,_y=x._y,_r=x._r,_x=x._x,_z=x._z}, getmetatable(x)) or x end
+      for i = 1, #a0 do local x = a0[i] a[i] = (type(x) == "table" and (isvector(x) or isangle(x))) and setmetatable({_p=x._p,_y=x._y,_r=x._r,_x=x._x,_z=x._z}, getmetatable(x)) or x end
       local line = key .. " " .. fmt(a[1])
       for i = 2, #a do line = line .. "," .. fmt(a[i]) end
       local res

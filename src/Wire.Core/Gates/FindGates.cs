@@ -36,10 +36,10 @@ static class FindGates
 	/// </summary>
 	static object?[]? Hold( WireGate gate, double clk )
 	{
-		object?[] current = { gate.Outputs!["Entities"].Value, gate.Outputs["Count"].Value };
-		if ( clk == 0 ) return current;
+		object?[] Current() => new[] { gate.Outputs!["Entities"].Value, gate.Outputs["Count"].Value };
+		if ( clk == 0 ) return Current();
 		double now = gate.World.CurTime;
-		if ( gate["_findNextTime"] is double next && now < next ) return current;
+		if ( gate["_findNextTime"] is double next && now < next ) return Current();
 		gate["_findNextTime"] = now + FindRate;
 		return null;
 	}

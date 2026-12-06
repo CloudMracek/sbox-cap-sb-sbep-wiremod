@@ -6,8 +6,8 @@ cd "$(dirname "$0")/../.."
 VENV=${E2DIFF_VENV:-/tmp/lv}
 mkdir -p /tmp/gatediff
 ls sources/wiremod_wire/lua/wire/gates | LC_ALL=C sort > /tmp/gatediff/list.txt
-"$VENV/bin/python" -I tools/e2diff/run_lua.py tools/gatediff/gates.lua sources/wiremod_wire/lua/wire/gates /tmp/gatediff/list.txt | LC_ALL=C sort > /tmp/gatediff/lua.out
+"$VENV/bin/python" -I tools/e2diff/run_lua.py tools/gatediff/gates.lua sources/wiremod_wire/lua/wire/gates /tmp/gatediff/list.txt | sed -E 's/table: 0x[0-9a-f]+/ENT/g' | LC_ALL=C sort > /tmp/gatediff/lua.out
 dotnet build tools/gatediff/GateDump -c Release -v q -nologo -o /tmp/gatediff/bin > /tmp/gatediff/build.log 2>&1 || { grep error /tmp/gatediff/build.log | head -20; exit 2; }
-dotnet /tmp/gatediff/bin/GateDump.dll | LC_ALL=C sort > /tmp/gatediff/cs.out
+dotnet /tmp/gatediff/bin/GateDump.dll | sed -E 's/(generatedProxy_[0-9]+|table: 0x[0-9a-f]+)/ENT/g' | LC_ALL=C sort > /tmp/gatediff/cs.out
 if cmp -s /tmp/gatediff/lua.out /tmp/gatediff/cs.out; then echo "IDENTICAL: $(wc -l < /tmp/gatediff/lua.out) lines"; else
   diff /tmp/gatediff/lua.out /tmp/gatediff/cs.out | head -${DIFFLINES:-60}; echo "DIFFERENT"; exit 1; fi

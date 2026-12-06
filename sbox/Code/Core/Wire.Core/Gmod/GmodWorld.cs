@@ -137,6 +137,8 @@ public sealed partial class GmodWorld
 
 	/// <summary>Whether scripted_ents.Register knows the class (the client classes are registered as "&lt;class&gt;#cl").</summary>
 	public bool HasClass( string className ) => classes.ContainsKey( className );
+	/// <summary>The factory scripted_ents.Register gave the class; null for an unknown one.</summary>
+	public Func<Entity>? Factory( string className ) => classes.TryGetValue( className, out var f ) ? f : null;
 
 	/// <summary>Whether a class of this name is registered: ents.Create of a class that is not answers NULL in GMod (the shim makes a bare Entity).</summary>
 	public bool IsRegistered( string className ) => classes.ContainsKey( className );

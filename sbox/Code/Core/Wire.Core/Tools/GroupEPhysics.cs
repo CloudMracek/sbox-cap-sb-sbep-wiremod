@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using Wire.Entities;
+using Wire.Gmod;
 
 namespace Wire.Tools;
 
@@ -38,6 +39,9 @@ public sealed class ClutchTool : GroupETool
 	public override string? RightHelp => "Select a clutch controller, then link two entities";
 	public override string? ReloadHelp => "Remove clutch links of the entity";
 
+	/// <summary>The translated gmod_wire_clutch behind the controller entity.</summary>
+	GmodWireClutch? ClutchOf( IGameEntity? e ) => Dev<WireEntDevice>( e )?.Scripted as GmodWireClutch;
+
 	/// <summary>CreateConVar("wire_clutch_maxlinks", 10).</summary>
 	public double MaxLinks { get; set; } = 10;
 	IGameEntity? ent1;
@@ -52,12 +56,12 @@ public sealed class ClutchTool : GroupETool
 		if ( !Valid( Controller ) ) { Owner.PrintMessage( 3, "Select a clutch controller with left click first" ); return false; }
 		var e = trace.Entity;
 		if ( e == null || (!e.IsValid && !e.IsWorld()) || e.IsPlayer() ) return false;
-		var clutch = Dev<WireClutch>( Controller );
+		var clutch = ClutchOf( Controller );
 		if ( clutch == null ) return false;
 		if ( Stage == 0 )
 		{
 			if ( e.IsWorld() ) { Owner.PrintMessage( 3, "Select a valid entity" ); return false; }
-			if ( clutch.Sockets.Count >= MaxLinks )
+			if ( clutch.clutch_ballsockets.Count >= MaxLinks )
 			{
 				Owner.PrintMessage( 3, "A maximum of " + Lua.Num( MaxLinks ) + " links are allowed per clutch controller" );
 				return false;
@@ -66,8 +70,10 @@ public sealed class ClutchTool : GroupETool
 			return true;
 		}
 		if ( e == ent1 ) { Owner.PrintMessage( 3, "Select a different entity" ); return false; }
-		if ( clutch.ClutchExists( ent1!, e ) ) { Owner.PrintMessage( 3, "Entities have already been registered to this controller!" ); return true; }
-		clutch.AddClutch( ent1!, e );
+		var gw = GmodWorld.For( Env.World );
+		gw.Enter();
+		if ( clutch.ClutchExists( gw.Wrap( ent1! ), gw.Wrap( e ) ) ) { Owner.PrintMessage( 3, "Entities have already been registered to this controller!" ); return true; }
+		clutch.AddClutch( gw.Wrap( ent1! ), gw.Wrap( e ) );
 		Owner.AddNotify( "Entities registered with clutch controller", 0, 7 );
 		ent1 = null; Stage = 0;
 		return true;
@@ -80,9 +86,12 @@ public sealed class ClutchTool : GroupETool
 		{
 			var e = trace.Entity;
 			if ( e != null && e.IsWorld() ) { Stage = 0; Controller = null; }
-			else if ( Dev<WireClutch>( Controller ) is { } clutch )
-				foreach ( var s in clutch.Sockets.ToArray() )
-					if ( s.Ent1 == e || s.Ent2 == e ) clutch.RemoveClutch( s.Const );
+			else if ( ClutchOf( Controller ) is { } clutch )
+			{
+				GmodWorld.For( Env.World ).Enter();
+				foreach ( var s in clutch.clutch_ballsockets.ToArray() )
+					if ( s.Ent1.Backing == e || s.Ent2.Backing == e ) clutch.RemoveClutch( s );
+			}
 			SelectController( Controller );
 			return true;
 		}

@@ -76,6 +76,7 @@ public static partial class constraint
 		var c = new Constraint();
 		rel.Obj = c;
 		c.OnRemoved = () => { engine?.Remove(); w.RemoveRelation( rel ); };
+		engine?.CallOnRemove( c.Remove ); // the engine breaking the weld runs the constraint entity's CallOnRemove callbacks too
 		return c;
 	}
 

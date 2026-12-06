@@ -30,16 +30,6 @@ public static class EntityRegistry
 		Add( w => new WireFriendsList( w ) );
 		Add( w => new WireTextScreen( w ) );
 		Add( w => new WireKeyboard( w ) );
-		Add( w => new WireDataPort( w ) );
-		Add( w => new WireDataRate( w ) );
-		Add( w => new WirePlug( w ) );
-		Add( w => new WireSocket( w ) );
-		Add( w => new WireDataPlug( w ) );
-		Add( w => new WireDataSocket( w ) );
-		Add( w => new WireDataStore( w ) );
-		Add( w => new WireDataTransferer( w ) );
-		Add( w => new WireDataSatelliteDish( w ) );
-		Add( w => new WireExtBus( w ) );
 		Add( w => new WireHdd( w ) );
 		Add( w => new WireDhdd( w ) );
 		Add( w => new WirePixel( w ) );

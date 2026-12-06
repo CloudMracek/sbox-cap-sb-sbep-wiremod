@@ -27,7 +27,10 @@ public class Constraint
 	/// <summary>The constraint entity's parent (turnaxis:SetParent(stand)); kept, the engine layer has no constraint entity to parent.</summary>
 	public Entity? Parent;
 	public void SetParent( Entity? p ) { Parent = p; }
-	public void Remove() { if ( !Valid ) return; Valid = false; OnRemoved?.Invoke(); }
+	/// <summary>Entity:CallOnRemove(name, fn) of the constraint entity (the sockets watch their weld): the same name replaces the callback.</summary>
+	readonly List<(string Name, Action Fn)> onRemove = new();
+	public void CallOnRemove( string name, Action fn ) { onRemove.RemoveAll( c => c.Name == name ); onRemove.Add( (name, fn) ); }
+	public void Remove() { if ( !Valid ) return; Valid = false; OnRemoved?.Invoke(); foreach ( var (_, fn) in onRemove.ToArray() ) fn(); }
 }
 
 /// <summary>CTakeDamageInfo as ENT:OnTakeDamage gets it.</summary>

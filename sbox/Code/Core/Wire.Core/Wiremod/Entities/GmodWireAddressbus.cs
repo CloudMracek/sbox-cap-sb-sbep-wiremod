@@ -27,6 +27,9 @@ public class GmodWireAddressbus : BaseWireEntity
 	public double[] MemStart = null!, MemEnd = null!;
 	public double[] MemOffsets = null!;
 
+	/// <summary>deviceEnt.Memory[i] of the extbus' GetDeviceInfo (the entity table's field).</summary>
+	protected override object? TblMember( string key ) => key == "Memory" ? Memory : null;
+
 	public override void Initialize()
 	{
 		PhysicsInit( SOLID_VPHYSICS );

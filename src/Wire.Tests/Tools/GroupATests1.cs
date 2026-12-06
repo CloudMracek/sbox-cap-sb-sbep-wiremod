@@ -133,9 +133,9 @@ public class GroupATests1
 		env.ConVars.Set( "ballontype", "3" );
 		env.ConVars.Set( "force", "750" );
 		env.Tool.LeftClick( GroupAT.OnWorld() );
-		var d = (WireBalloonDeployer)env.DeviceOf( env.Made[0] );
-		Assert.True( d.Weld );
-		Assert.True( d.Popable );
+		var d = Assert.IsType<GmodWireBalloondeployer>( ((WireEntDevice)env.DeviceOf( env.Made[0] )).Scripted );
+		Assert.Equal( true, d.Weld );
+		Assert.Equal( true, d.Popable );
 		Assert.Equal( 750, d.Force );
 		Assert.Equal( 64, d.Length );
 		Assert.Equal( 3, d.BalloonType );
@@ -148,15 +148,15 @@ public class GroupATests1
 		Assert.Equal( "buoyancy", env.Tool.ToolName );
 		env.ConVars.Set( "percent", "2.5" );
 		env.Tool.LeftClick( GroupAT.OnWorld() );
-		var b = (WireBuoyancy)env.DeviceOf( env.Made[0] );
+		var b = Assert.IsType<GmodWireBuoyancy>( ((WireEntDevice)env.DeviceOf( env.Made[0] )).Scripted );
 		Assert.Equal( 2.5, b.Percent );
 		var prop = GroupAT.Prop();
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( env.Made[0], Vec3.Zero, GroupAT.Up ) ) );
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( prop, Vec3.Zero, GroupAT.Up ) ) );
-		Assert.Contains( prop, b.Marks );
+		Assert.Contains( b.Marks, m => m.Backing == prop );
 		// stage 0 again: selecting the buoyancy and reloading on the prop unlinks it
 		env.Tool.RightClick( FakeToolEnv.Hit( env.Made[0], Vec3.Zero, GroupAT.Up ) );
 		Assert.True( env.Tool.Reload( FakeToolEnv.Hit( prop, Vec3.Zero, GroupAT.Up ) ) );
-		Assert.DoesNotContain( prop, b.Marks );
+		Assert.DoesNotContain( b.Marks, m => m.Backing == prop );
 	}
 }

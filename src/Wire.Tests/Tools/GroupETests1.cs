@@ -27,13 +27,13 @@ public class GroupETests1
 		Assert.False( tool.RightClick( FakeToolEnv.Hit( a, Vec3.Zero, GroupE.Up ) ) ); // the same entity twice
 		Assert.Equal( (3, "Select a different entity"), env.Player.Messages[^1] );
 		Assert.True( tool.RightClick( FakeToolEnv.Hit( b, Vec3.Zero, GroupE.Up ) ) );
-		var clutch = (WireClutch)env.DeviceOf( c );
-		Assert.Single( clutch.Sockets );
+		var clutch = Assert.IsType<GmodWireClutch>( ((WireEntDevice)env.DeviceOf( c )).Scripted );
+		Assert.Single( clutch.clutch_ballsockets );
 		Assert.Equal( 0, tool.Stage );
 		Assert.Equal( "Entities registered with clutch controller", env.Player.Notifies[0].Text );
 		// reload on one of them removes its links
 		Assert.True( tool.Reload( FakeToolEnv.Hit( a, Vec3.Zero, GroupE.Up ) ) );
-		Assert.Empty( clutch.Sockets );
+		Assert.Empty( clutch.clutch_ballsockets );
 	}
 
 	[Fact]

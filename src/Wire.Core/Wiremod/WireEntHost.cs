@@ -94,6 +94,7 @@ public sealed class WireEntHost
 		gw.OnSetWire += OnSetWire;
 		gw.OnWirePorts += OnWirePorts;
 		gw.OnEmitSound += OnEmitSound;
+		gw.OnEffect += OnEffect;
 		gw.OnNet += OnNet;
 		w.AddThinkHook( Key, Tick );
 		w.Hooks.OnEntityRemoved( this, g => gw.EngineEntityRemoved( g ) ); // the Lua wrappers of engine entities (marks, targets) run their CallOnRemove callbacks
@@ -338,6 +339,12 @@ public sealed class WireEntHost
 		if ( name != "wire_addnotify" || args.Count < 3 ) return;
 		var to = ply == null ? world.Game?.GetAllPlayers() ?? Array.Empty<IGamePlayer>() : ply.Backing is IGamePlayer p ? new[] { p } : Array.Empty<IGamePlayer>();
 		foreach ( var t in to ) t.AddNotify( Lua.ToStr( args[0] ), Convert.ToInt32( args[1] ), Convert.ToDouble( args[2] ) );
+	}
+
+	/// <summary>util.Effect("balloon_pop", effectdata) of the balloon deployer: the engine plays it at the origin. The other effects belong to the hosts of their own families.</summary>
+	void OnEffect( string name, EffectData ed )
+	{
+		if ( name == "balloon_pop" ) world.Game?.Effect( name, ed.Origin );
 	}
 
 	void OnEmitSound( Entity e, string path, double level, double pitch )

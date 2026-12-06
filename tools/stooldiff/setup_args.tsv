@@ -5,7 +5,7 @@ cloaking_generator	immunity#n,size#n,attached#n,toggle#n,phase_shift#n
 drone_launcher	explode#n,shoot#n,track#n,eye_track#n
 gmod_wire_addressbus	Mem1st#n,Mem2st#n,Mem3st#n,Mem4st#n,Mem1sz#n,Mem2sz#n,Mem3sz#n,Mem4sz#n,Mem1rw#n,Mem2rw#n,Mem3rw#n,Mem4rw#n
 gmod_wire_adv_input	keymore#n,keyless#n,toggle#n,value_min#n,value_max#n,value_start#n,speed#n
-gmod_wire_balloondeployer	Force#n,Length#n,Weld#n,Popable#n,BalloonType#n
+gmod_wire_balloondeployer	Force#n,Length#n,Weld#n,Popable#n,BallonType#n
 gmod_wire_buoyancy	Percent#n
 gmod_wire_button	toggle#n,value_off#n,value_on#n,description,entityout#n
 gmod_wire_cameracontroller	ParentLocal#n,AutoMove#n,FreeMove#n,LocalMove#n,AllowZoom#n,AutoUnclip#n,DrawPlayer#n,AutoUnclip_IgnoreWater#n,DrawParent#n

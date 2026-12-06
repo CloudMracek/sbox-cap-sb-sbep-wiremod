@@ -62,6 +62,20 @@ public static partial class Gmod
 
 public partial class Entity
 {
+	/// <summary>Entity:WorldSpaceAABB(): the world axis aligned box around the (rotated) collision box, mins then maxs.</summary>
+	public (Vec3 Mins, Vec3 Maxs) WorldSpaceAABB()
+	{
+		var lo = new Vec3( double.MaxValue, double.MaxValue, double.MaxValue );
+		var hi = new Vec3( double.MinValue, double.MinValue, double.MinValue );
+		for ( var i = 0; i < 8; i++ )
+		{
+			var c = LocalToWorld( new Vec3( ( i & 1 ) == 0 ? OBBMins().X : OBBMaxs().X, ( i & 2 ) == 0 ? OBBMins().Y : OBBMaxs().Y, ( i & 4 ) == 0 ? OBBMins().Z : OBBMaxs().Z ) );
+			lo = new Vec3( Math.Min( lo.X, c.X ), Math.Min( lo.Y, c.Y ), Math.Min( lo.Z, c.Z ) );
+			hi = new Vec3( Math.Max( hi.X, c.X ), Math.Max( hi.Y, c.Y ), Math.Max( hi.Z, c.Z ) );
+		}
+		return (lo, hi);
+	}
+
 	/// <summary>
 	/// Entity:GetRenderBounds(): mins, maxs. GAP: before SetRenderBounds the engine answers the render bounds of the model; the shim answers the
 	/// collision box of the model (ModelBounds, see SetModel).

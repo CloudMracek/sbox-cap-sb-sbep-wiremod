@@ -16,6 +16,9 @@ public static class EffectClasses
 		PshieldHit.Load( w );
 		ShieldCoreHitAtl.Load( w );
 		AvonEnergyMuzzle.Load( w );
+		JumpIn.Load( w );
+		JumpOut.Load( w );
+		ThrusterRing.Load( w );
 		ShieldHit.Load( w );
 		UnstableZapExplosion.Load( w );
 		StargateKawoosh.Load( w );

@@ -439,9 +439,9 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_expression2/init.lua | 991 | Entities/E2Linkable.cs, E2/E2Chip.cs (the entity is WireDevice based) | by-reading |
 | entities/gmod_wire_expression2/shared.lua | 30 | Entities/E2Linkable.cs, E2/E2Chip.cs (the entity is WireDevice based) | by-reading |
 | autorun/netstream.lua | 434 | - | missing |
-| effects/jump_in.lua | 38 | - | missing |
-| effects/jump_out.lua | 39 | - | missing |
-| effects/thruster_ring.lua | 30 | - | missing |
+| effects/jump_in.lua | 38 | Cap/Effects/JumpIn.cs | translated whole on the shim EffectBase (Entity:WorldSpaceAABB added to the shim; registered by EffectClasses.Load; the legacy Entities/WireEffects.cs stays until the teleporter / jumper entities move; tests in Wire.Tests/Cap/WireEffectsTests.cs) |
+| effects/jump_out.lua | 39 | Cap/Effects/JumpOut.cs | translated whole on the shim EffectBase (Entity:WorldSpaceAABB added to the shim; registered by EffectClasses.Load; the legacy Entities/WireEffects.cs stays until the teleporter / jumper entities move; tests in Wire.Tests/Cap/WireEffectsTests.cs) |
+| effects/thruster_ring.lua | 30 | Cap/Effects/ThrusterRing.cs | translated whole on the shim EffectBase (Entity:WorldSpaceAABB added to the shim; registered by EffectClasses.Load; the legacy Entities/WireEffects.cs stays until the teleporter / jumper entities move; tests in Wire.Tests/Cap/WireEffectsTests.cs) |
 | wire/zvm/tests/benchmarks/benchmark_page_bios.lua | 601 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
 | wire/zvm/tests/benchmarks/benchmark_zasm_assembler.lua | 492 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |
 | wire/zvm/tests/example.lua | 19 | ZVM Lua self tests, not a port target (Wire.Tests covers the C# ZVM) | n/a |

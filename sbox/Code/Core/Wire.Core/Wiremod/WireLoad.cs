@@ -31,6 +31,7 @@ public static class WireLoad
 		WireLib.LoadTimedpairs();
 		WireLib.LoadTimedpairsClient();
 
+		WireLib.LoadWiregates(); // include("wire/wiregates.lua")
 		WireLib.LoadToolLoader(); // include("wire/tool_loader.lua"), the net messages (SERVER)
 		WireLib.LoadToolLoaderClient(); // the CLIENT receiver
 

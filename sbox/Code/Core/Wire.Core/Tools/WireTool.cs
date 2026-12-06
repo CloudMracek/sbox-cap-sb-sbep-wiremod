@@ -110,6 +110,8 @@ public abstract class WireTool
 	public virtual string? PluralName => null;
 	/// <summary>WireToolSetup.setCategory.</summary>
 	public virtual string Category => "Wire";
+	/// <summary>TOOL.Wire_MultiCategories: the extra spawnmenu categories (WireToolSetup.setCategory(cat, ...)).</summary>
+	public virtual IReadOnlyList<string>? MultiCategories => null;
 	/// <summary>WireToolSetup.SetupMax(limit): the sbox_max default; 0 when the tool has no limit.</summary>
 	public virtual int MaxDefault => 20;
 	/// <summary>TOOL.MaxLimitName (SetupMax's second argument, default the class without "gmod_wire_" plus "s").</summary>

@@ -351,6 +351,7 @@ public sealed class WeightTool : WireTool
 	public override string WireClass => "gmod_wire_weight";
 	public override string PluralName => "Adjustable Weights";
 	public override string Category => "Physics";
+	public override IReadOnlyList<string>? MultiCategories => new[] { "Detection" };
 	public override bool ReloadSetsModel => true;
 	public override string? ReloadHelp => "Copy model";
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["model"] = "models/props_interiors/pot01a.mdl" };

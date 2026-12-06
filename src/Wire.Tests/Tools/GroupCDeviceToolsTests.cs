@@ -244,9 +244,9 @@ public class GroupCDeviceToolsTests
 		Assert.Equal( false, s["gpscord"] );
 		Assert.True( env.Tool.LeftClick( Floor() ) );
 		var ctl = env.Made[0];
-		var sensor = Assert.IsType<WireSensor>( env.DeviceOf( ctl ) );
-		Assert.True( sensor.XyzMode );
-		Assert.False( sensor.OutDist );
+		var sensor = Assert.IsType<GmodWireSensor>( Assert.IsType<WireEntDevice>( env.DeviceOf( ctl ) ).Scripted );
+		Assert.True( sensor.xyz_mode );
+		Assert.False( sensor.outdist );
 
 		// a beacon: any device that is an IBeacon (a pod controller here), made by the pod tool
 		var podEnv = env.Devices;
@@ -256,7 +256,7 @@ public class GroupCDeviceToolsTests
 		podEnv[beaconEnt] = beacon;
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( ctl, Vec3.Zero, Up ) ) );
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( beaconEnt, Vec3.Zero, Up ) ) );
-		Assert.Same( beacon, sensor.ToSense );
+		Assert.Same( beacon, Assert.IsType<TypedDeviceEntity>( sensor.ToSense ).Node );
 		Assert.True( env.Tool.Reload( FakeToolEnv.Hit( ctl, Vec3.Zero, Up ) ) );
 		Assert.Null( sensor.ToSense );
 	}

@@ -33,6 +33,7 @@ sealed class DEnv : IToolEnv, IToolEnvGroupD
 	public List<string> Log => Inner.Log;
 	public List<FakeEntity> Made => Inner.Made;
 	public WireDevice DeviceOf( IGameEntity e ) => Inner.DeviceOf( e );
+	public WireDevice? LookupDevice( IGameEntity e ) => Inner.LookupDevice( e );
 
 	// ---- IToolEnv (delegated) ----
 	public IGamePlayer Owner => Inner.Owner;

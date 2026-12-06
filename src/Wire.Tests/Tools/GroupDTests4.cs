@@ -42,28 +42,28 @@ public class GroupDTests4
 		Assert.Equal( 2, env.Made.Count );
 		var a = env.Made[0];
 		var b = env.Made[1];
-		var wa = Assert.IsType<WireWaypoint>( env.DeviceOf( a ) );
-		var wb = Assert.IsType<WireWaypoint>( env.DeviceOf( b ) );
-		Assert.Equal( 99.0, wa.Range );
-		Assert.Null( wa.NextWaypoint ); // alink is 0
+		var wa = Assert.IsType<GmodWireWaypoint>( Assert.IsType<WireEntDevice>( env.DeviceOf( a ) ).Scripted );
+		var wb = Assert.IsType<GmodWireWaypoint>( Assert.IsType<WireEntDevice>( env.DeviceOf( b ) ).Scripted );
+		Assert.Equal( 99.0, wa.range );
+		Assert.False( wa.GetNextWaypoint()?.IsValid() ?? false ); // alink is 0
 
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( a, Vec3.Zero, Up ) ) );
 		Assert.Equal( 1, env.Tool.Stage );
 		Assert.True( env.Tool.LeftClick( FakeToolEnv.Hit( b, Vec3.Zero, Up ) ) );
 		Assert.Equal( 0, env.Tool.Stage );
-		Assert.Same( wb, wa.NextWaypoint );
+		Assert.Same( wb, wa.GetNextWaypoint() );
 
 		// reload at stage 0 on a waypoint clears the link; elsewhere it does nothing
 		Assert.False( env.Tool.Reload( FakeToolEnv.Hit( WorldEnt(), Vec3.Zero, Up ) ) );
 		Assert.True( env.Tool.Reload( FakeToolEnv.Hit( a, Vec3.Zero, Up ) ) );
-		Assert.Null( wa.NextWaypoint );
+		Assert.False( wa.GetNextWaypoint()?.IsValid() ?? false );
 
 		// stage 1 and a click on something that is not a waypoint: back to stage 0, nothing linked
 		env.Tool.RightClick( FakeToolEnv.Hit( a, Vec3.Zero, Up ) );
 		Assert.False( env.Tool.Reload( FakeToolEnv.Hit( a, Vec3.Zero, Up ) ) ); // stage 1
 		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( WorldEnt(), Vec3.Zero, Up ) ) );
 		Assert.Equal( 0, env.Tool.Stage );
-		Assert.Null( wa.NextWaypoint );
+		Assert.False( wa.GetNextWaypoint()?.IsValid() ?? false );
 	}
 
 	[Fact]
@@ -74,12 +74,12 @@ public class GroupDTests4
 		env.Tool.LeftClick( FakeToolEnv.Hit( WorldEnt(), Vec3.Zero, Up ) );
 		env.Tool.LeftClick( FakeToolEnv.Hit( WorldEnt(), new Vec3( 100, 0, 0 ), Up ) );
 		env.Tool.LeftClick( FakeToolEnv.Hit( WorldEnt(), new Vec3( 200, 0, 0 ), Up ) );
-		var w0 = (WireWaypoint)env.DeviceOf( env.Made[0] );
-		var w1 = (WireWaypoint)env.DeviceOf( env.Made[1] );
-		var w2 = (WireWaypoint)env.DeviceOf( env.Made[2] );
-		Assert.Same( w1, w0.NextWaypoint );
-		Assert.Same( w2, w1.NextWaypoint );
-		Assert.Null( w2.NextWaypoint );
+		var w0 = (GmodWireWaypoint)((WireEntDevice)env.DeviceOf( env.Made[0] )).Scripted!;
+		var w1 = (GmodWireWaypoint)((WireEntDevice)env.DeviceOf( env.Made[1] )).Scripted!;
+		var w2 = (GmodWireWaypoint)((WireEntDevice)env.DeviceOf( env.Made[2] )).Scripted!;
+		Assert.Same( w1, w0.GetNextWaypoint() );
+		Assert.Same( w2, w1.GetNextWaypoint() );
+		Assert.False( w2.GetNextWaypoint()?.IsValid() ?? false );
 	}
 
 	[Fact]

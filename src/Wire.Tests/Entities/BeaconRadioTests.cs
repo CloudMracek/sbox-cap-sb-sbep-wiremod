@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Wire.Entities;
+using Wire.Gmod;
 using Xunit;
 
 namespace Wire.Tests.Entities;
@@ -19,45 +20,47 @@ public class BeaconRadioTests
 
 	// ---- locator + sensor ----
 
+	static WireEntDevice Make( WireWorld w, string cls, Dictionary<string, object>? s = null ) => (WireEntDevice)EntityRegistry.Create( w, cls, s )!;
+
 	[Fact]
 	public void SensorReportsTheLinkedLocator()
 	{
 		var (w, f) = Mk();
-		var loc = new WireLocator( w );
+		var loc = Make( w, "gmod_wire_locator" );
 		Assert.Equal( "gmod_wire_locator", loc.ClassName );
 		E( f, loc ).Pos = new Vec3( 3, 4, 0 );
 		E( f, loc ).Velocity = new Vec3( 0, 0, 10 );
-		var s = new WireSensor( w );
-		Assert.Equal( "gmod_wire_sensor", s.ClassName );
-		s.ApplySettings( S( ("xyz_mode", 1.0), ("outdist", 1.0), ("outbrng", 1.0), ("gpscord", 1.0), ("direction_vector", 1.0), ("direction_normalized", 1.0), ("target_velocity", 1.0), ("velocity_normalized", 1.0) ) );
-		Assert.Contains( "model models/props_lab/huladoll.mdl", E( f, s ).Log );
+		var sd = Make( w, "gmod_wire_sensor", S( ("xyz_mode", true), ("outdist", true), ("outbrng", true), ("gpscord", true), ("direction_vector", true), ("direction_normalized", true), ("target_velocity", true), ("velocity_normalized", true) ) );
+		var s = Assert.IsType<GmodWireSensor>( sd.Scripted );
+		Assert.Equal( "gmod_wire_sensor", sd.ClassName );
+		Assert.Contains( "model models/props_lab/huladoll.mdl", E( f, sd ).Log );
 		Assert.Equal( new[] { "Distance", "X", "Y", "Z", "Bearing", "Elevation", "World_X", "World_Y", "World_Z", "Direction_X", "Direction_Y", "Direction_Z", "Velocity_X", "Velocity_Y", "Velocity_Z" }, s.Outputs!.Keys.ToArray() );
 		Dev.Tick( w, 3 );
-		Assert.Equal( 0.0, Dev.N( s, "Distance" ) ); // unlinked: idle
-		Assert.Equal( (true, (string?)null), s.LinkEnt( loc ) );
+		Assert.Equal( 0.0, Dev.N( sd, "Distance" ) ); // unlinked: idle
+		Assert.Equal( (true, (string?)null), s.LinkEnt( loc.Scripted ) );
 		Dev.Tick( w, 20 ); // an idle think waits the default 0.2 s
-		Assert.Equal( 5.0, Dev.N( s, "Distance" ), 4 );
-		Assert.Equal( -4.0, Dev.N( s, "X" ), 4 ); // (-local.y, local.x, local.z)
-		Assert.Equal( 3.0, Dev.N( s, "Y" ), 4 );
-		Assert.Equal( -53.1301, Dev.N( s, "Bearing" ), 3 ); // -yaw of (3,4,0)
-		Assert.Equal( 0.0, Dev.N( s, "Elevation" ), 4 );
-		Assert.Equal( 3.0, Dev.N( s, "World_X" ), 4 );
-		Assert.Equal( 0.6, Dev.N( s, "Direction_X" ), 4 );
-		Assert.Equal( 0.8, Dev.N( s, "Direction_Y" ), 4 );
-		Assert.Equal( 1.0, Dev.N( s, "Velocity_Z" ), 4 );
-		Assert.Equal( "Distance = 5.000\nOffset = -4.000, 3.000, 0.000\nBearing = -53.130, 0.000\nWorldPos = 3.000, 4.000, 0.000\nDirectionVector = 0.600, 0.800, 0.000\nTargetVelocity = 0.000, 0.000, 1.000", s.OverlayText );
+		Assert.Equal( 5.0, Dev.N( sd, "Distance" ), 4 );
+		Assert.Equal( -4.0, Dev.N( sd, "X" ), 4 ); // (-local.y, local.x, local.z)
+		Assert.Equal( 3.0, Dev.N( sd, "Y" ), 4 );
+		Assert.Equal( -53.1301, Dev.N( sd, "Bearing" ), 3 ); // -yaw of (3,4,0)
+		Assert.Equal( 0.0, Dev.N( sd, "Elevation" ), 4 );
+		Assert.Equal( 3.0, Dev.N( sd, "World_X" ), 4 );
+		Assert.Equal( 0.6, Dev.N( sd, "Direction_X" ), 4 );
+		Assert.Equal( 0.8, Dev.N( sd, "Direction_Y" ), 4 );
+		Assert.Equal( 1.0, Dev.N( sd, "Velocity_Z" ), 4 );
+		Assert.Equal( "Distance = 5.000\nOffset = -4.000, 3.000, 0.000\nBearing = -53.130, 0.000\nWorldPos = 3.000, 4.000, 0.000\nDirectionVector = 0.600, 0.800, 0.000\nTargetVelocity = 0.000, 0.000, 1.000", sd.OverlayText );
 	}
 
 	[Fact]
 	public void SensorDefaultsToDistanceAndRejectsNonBeacons()
 	{
 		var (w, f) = Mk();
-		var s = new WireSensor( w );
-		s.ApplySettings( S() );
+		var sd = Make( w, "gmod_wire_sensor", S() );
+		var s = Assert.IsType<GmodWireSensor>( sd.Scripted );
 		Assert.Equal( new[] { "Distance" }, s.Outputs!.Keys.ToArray() );
-		Assert.Equal( "Distance = 0.000", s.OverlayText );
-		var loc = new WireLocator( w );
-		Assert.True( s.LinkEnt( loc ).Ok );
+		Assert.Equal( "Distance = 0.000", sd.OverlayText );
+		var loc = Make( w, "gmod_wire_locator" );
+		Assert.True( s.LinkEnt( loc.Scripted ).Item1 );
 		var (ok, err) = s.LinkEnt( null );
 		Assert.False( ok );
 		Assert.Equal( "Must link to ent that outputs BeaconPos", err );
@@ -66,41 +69,54 @@ public class BeaconRadioTests
 	}
 
 	[Fact]
+	public void SensorLinksATypedBeaconThroughTheProxy()
+	{
+		var (w, f) = Mk();
+		var sd = Make( w, "gmod_wire_sensor", S() );
+		var s = Assert.IsType<GmodWireSensor>( sd.Scripted );
+		var pod = new WirePod( w );
+		var proxy = new TypedDeviceEntity( pod );
+		Assert.True( proxy.Has( "GetBeaconPos" ) );
+		Assert.True( s.LinkEnt( proxy ).Item1 );
+		Assert.Same( proxy, s.ToSense );
+	}
+
+	[Fact]
 	public void WaypointsChainAndHandTheSensorOn()
 	{
 		var (w, f) = Mk();
-		var a = new WireWaypoint( w ); var b = new WireWaypoint( w ); var c = new WireWaypoint( w );
-		Assert.Equal( "gmod_wire_waypoint", a.ClassName );
-		a.ApplySettings( S( ("range", 10.0) ) );
-		b.ApplySettings( S( ("range", 10.0) ) );
-		c.ApplySettings( S() );
-		E( f, a ).Pos = new Vec3( 0, 0, 0 );
-		E( f, b ).Pos = new Vec3( 100, 0, 0 );
+		var ad = Make( w, "gmod_wire_waypoint", S( ("range", 10.0) ) );
+		var bd = Make( w, "gmod_wire_waypoint", S( ("range", 10.0) ) );
+		var cd = Make( w, "gmod_wire_waypoint", S() );
+		var a = Assert.IsType<GmodWireWaypoint>( ad.Scripted ); var b = Assert.IsType<GmodWireWaypoint>( bd.Scripted ); var c = Assert.IsType<GmodWireWaypoint>( cd.Scripted );
+		Assert.Equal( "gmod_wire_waypoint", ad.ClassName );
+		E( f, ad ).Pos = new Vec3( 0, 0, 0 );
+		E( f, bd ).Pos = new Vec3( 100, 0, 0 );
 		a.SetNextWaypoint( b );
-		Assert.Equal( 2, a.Waypoints.Count );
-		Assert.Equal( new object[] { WireEntityRef.Of( a ), WireEntityRef.Of( b ) }, ((List<object>)Dev.Out( b, "Waypoints" )).ToArray() );
+		Assert.Equal( 2, a.waypoints.Count );
+		Assert.Equal( new IWireEntity?[] { E( f, ad ), E( f, bd ) }, ((List<object?>)Dev.Out( bd, "Waypoints" )).Cast<WireEntityRef>().Select( r => r.Target ).ToArray() );
 		b.SetNextWaypoint( c );
-		Assert.Equal( 3, ((List<object>)Dev.Out( a, "Waypoints" )).Count );
-		Assert.Equal( 3, ((List<object>)Dev.Out( c, "Waypoints" )).Count );
+		Assert.Equal( 3, ((List<object?>)Dev.Out( ad, "Waypoints" )).Count );
+		Assert.Equal( 3, ((List<object?>)Dev.Out( cd, "Waypoints" )).Count );
 
-		var s = new WireSensor( w );
-		s.ApplySettings( S() );
-		E( f, s ).Pos = new Vec3( 50, 0, 0 );
+		var sd = Make( w, "gmod_wire_sensor", S() );
+		var s = Assert.IsType<GmodWireSensor>( sd.Scripted );
+		E( f, sd ).Pos = new Vec3( 50, 0, 0 );
 		s.LinkEnt( a );
 		Dev.Tick( w, 20 );
-		Assert.Equal( 50.0, Dev.N( s, "Distance" ), 4 );
+		Assert.Equal( 50.0, Dev.N( sd, "Distance" ), 4 );
 		Assert.Same( a, s.ToSense ); // out of range
-		E( f, s ).Pos = new Vec3( 5, 0, 0 );
+		E( f, sd ).Pos = new Vec3( 5, 0, 0 );
 		Dev.Tick( w, 5 ); // linked: thinks every 0.04 s
 		Assert.Same( b, s.ToSense ); // within 10 of a: next waypoint
 
-		a.Remove(); // the chain falls apart
-		Assert.Equal( 2, ((List<object>)Dev.Out( b, "Waypoints" )).Count );
-		Assert.Null( a.NextWaypoint );
-		Assert.Same( c, b.NextWaypoint );
-		c.Remove();
-		Assert.Equal( 1, ((List<object>)Dev.Out( b, "Waypoints" )).Count );
-		Assert.Null( b.NextWaypoint );
+		ad.Remove(); // the chain falls apart
+		Assert.Equal( 2, ((List<object?>)Dev.Out( bd, "Waypoints" )).Count );
+		Assert.False( a.GetNextWaypoint()?.IsValid() ?? false );
+		Assert.Same( c, b.GetNextWaypoint() );
+		cd.Remove();
+		Assert.Single( (List<object?>)Dev.Out( bd, "Waypoints" ) );
+		Assert.False( b.GetNextWaypoint()?.IsValid() ?? false );
 	}
 
 	// ---- radio ----
@@ -199,7 +215,7 @@ public class BeaconRadioTests
 		a.ApplySettings( S() ); b.ApplySettings( S() );
 		Assert.Equal( "(Not Paired) Transmit: 0, 0, 0, 0", a.OverlayText );
 		Assert.Equal( (false, "Cannot link Two-Way Radio to itself"), a.LinkEnt( a ) );
-		Assert.Equal( (false, "Must link to another Two-Way Radio"), a.LinkEnt( new WireLocator( w ) ) );
+		Assert.Equal( (false, "Must link to another Two-Way Radio"), a.LinkEnt( Make( w, "gmod_wire_locator" ) ) );
 		Assert.Equal( (true, (string?)null), a.LinkEnt( b ) );
 		Assert.Equal( new[] { ("The Radios are now paired. Pair ID is 1.", 0, 7.0) }, me.Notifies.ToArray() );
 		Assert.Equal( (false, (string?)null), a.LinkEnt( b ) );

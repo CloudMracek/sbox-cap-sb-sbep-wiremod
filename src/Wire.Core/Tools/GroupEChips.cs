@@ -68,7 +68,8 @@ public sealed class GpuTool : ZChipToolBase
 	public override string DisplayName => "GPU";
 	public override string WireClass => "gmod_wire_gpu";
 	public override string PluralName => "GPUs";
-	public override string Category => "Visuals/Screens";
+	public override string Category => "Chips, Gates";
+	public override IReadOnlyList<string>? MultiCategories => new[] { "Visuals/Screens", "Advanced" };
 	protected override string NetPrefix => "ZGPU";
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
 	{
@@ -86,7 +87,8 @@ public sealed class SpuTool : ZChipToolBase
 	public override string DisplayName => "SPU";
 	public override string WireClass => "gmod_wire_spu";
 	public override string PluralName => "SPUs";
-	public override string Category => "Other/Sound";
+	public override string Category => "Chips, Gates";
+	public override IReadOnlyList<string>? MultiCategories => new[] { "Other/Sound", "Advanced" };
 	protected override string NetPrefix => "ZSPU";
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
 	{
@@ -104,6 +106,7 @@ public sealed class CpuTool : ChipToolBase
 	public override string WireClass => "gmod_wire_cpu";
 	public override string PluralName => "CPUs";
 	public override string Category => "Chips, Gates";
+	public override IReadOnlyList<string>? MultiCategories => new[] { "Advanced" };
 	public override int MaxDefault => 7;
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
 	{
@@ -175,6 +178,7 @@ public sealed class FpgaTool : ChipToolBase
 	public override string WireClass => "gmod_wire_fpga";
 	public override string PluralName => "FPGAs";
 	public override string Category => "Chips, Gates";
+	public override IReadOnlyList<string>? MultiCategories => new[] { "Advanced" };
 	public override int MaxDefault => 40;
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["model"] = "models/bull/gates/processor.mdl", ["filename"] = "" };
 	public override string? LeftHelp => "Upload program to FPGA";

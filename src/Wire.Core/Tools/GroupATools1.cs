@@ -236,6 +236,7 @@ public sealed class CamTool : WireTool
 	public override string WireClass => "gmod_wire_cameracontroller";
 	public override string PluralName => "Cam Controllers";
 	public override string Category => "Vehicle Control";
+	public override IReadOnlyList<string>? MultiCategories => new[] { "Visuals" };
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
 	{
 		["model"] = "models/jaanus/wiretool/wiretool_siren.mdl", ["parentlocal"] = "0", ["automove"] = "0", ["freemove"] = "0", ["localmove"] = "0",

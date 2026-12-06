@@ -101,6 +101,7 @@ public sealed class KeyboardTool : LinkToolB
 	public override string WireClass => "gmod_wire_keyboard";
 	public override string PluralName => "Keyboards";
 	public override string Category => "Input, Output/Keyboard Interaction";
+	public override IReadOnlyList<string>? MultiCategories => new[] { "Vehicle Control" };
 	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string>
 	{
 		["model"] = "models/jaanus/wiretool/wiretool_input.mdl", ["sync"] = "1", ["layout"] = "American", ["autobuffer"] = "1",

@@ -136,6 +136,16 @@ public class TokenizerTests
 	}
 
 	[Theory]
+	[InlineData( "\"\\ \"", "Invalid escape \\ " )] // %G of LuaJIT: space is not graph
+	[InlineData( "\"\\G\"", "Invalid escape \\G" )] // G is a plain graph char, not a literal %G
+	public void InvalidEscapeShowsGraphCharsOnly( string code, string msg )
+	{
+		var (ok, _, self) = Tokenizer.Execute( code );
+		Assert.True( ok );
+		Assert.Equal( msg, Assert.Single( self.Warnings ).Message );
+	}
+
+	[Theory]
 	[InlineData( "\"\\u{}\"", "Unicode escape cannot be empty" )]
 	[InlineData( "\"\\u48\"", "Unicode escape must begin with {" )]
 	[InlineData( "\"\\u{1234567}\"", "Unicode escape can only contain up to 6 characters" )]

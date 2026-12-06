@@ -9,7 +9,7 @@ public static class ToolsGroupA
 	{
 		
 		() => new CdDiskTool(),
-		() => new CdRayTool(), 
+		
 		() => new DataPlugTool(), 
 	};
 }

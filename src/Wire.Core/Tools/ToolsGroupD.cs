@@ -10,7 +10,7 @@ public static class ToolsGroupD
 	{
 		
 		
-		() => new TargetFinderTool(),
+		
 		
 		() => new TextReceiverTool(),
 		() => new TextScreenTool(),
@@ -18,7 +18,7 @@ public static class ToolsGroupD
 		() => new TrailTool(),
 		() => new TriggerTool(),
 		
-		() => new WaypointTool(),
+		
 		() => new WheelTool(),
 		() => new ValueTool(),
 		() => new HddTool(),
@@ -53,42 +53,6 @@ public abstract class GroupDTool : WireTool
 
 
 
-/// <summary>wire_target_finder (lua/wire/stools/target_finder.lua)</summary>
-public sealed class TargetFinderTool : WireTool
-{
-	public override string ToolName => "target_finder";
-	public override string DisplayName => "Target Finder";
-	public override string WireClass => "gmod_wire_target_finder";
-	public override string PluralName => "Target Finders";
-	public override string Category => "Detection/Beacon";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/beer/wiremod/targetfinder.mdl", ["modelsize"] = "", ["minrange"] = "1", ["maxrange"] = "1000", ["players"] = "0",
-		["npcs"] = "1", ["npcname"] = "", ["beacons"] = "0", ["hoverballs"] = "0", ["thrusters"] = "0", ["props"] = "0", ["propmodel"] = "",
-		["vehicles"] = "0", ["playername"] = "", ["steamname"] = "", ["colorcheck"] = "0", ["colortarget"] = "0", ["pcolR"] = "255",
-		["pcolG"] = "255", ["pcolB"] = "255", ["pcolA"] = "255", ["casesen"] = "0", ["rpgs"] = "0", ["painttarget"] = "1", ["maxtargets"] = "1",
-		["maxbogeys"] = "1", ["notargetowner"] = "0", ["notownersstuff"] = "0", ["entityfil"] = "", ["checkbuddylist"] = "0", ["onbuddylist"] = "0",
-	};
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["range"] = Num( "maxrange" ), ["players"] = Flag( "players" ), ["npcs"] = Flag( "npcs" ), ["npcname"] = Info( "npcname" ),
-		["beacons"] = Flag( "beacons" ), ["hoverballs"] = Flag( "hoverballs" ), ["thrusters"] = Flag( "thrusters" ), ["props"] = Flag( "props" ),
-		["propmodel"] = Info( "propmodel" ), ["vehicles"] = Flag( "vehicles" ), ["playername"] = Info( "playername" ), ["casesen"] = Flag( "casesen" ),
-		["rpgs"] = Flag( "rpgs" ), ["painttarget"] = Flag( "painttarget" ), ["minrange"] = Num( "minrange" ), ["maxtargets"] = Num( "maxtargets" ),
-		["maxbogeys"] = Num( "maxbogeys" ), ["notargetowner"] = Flag( "notargetowner" ), ["entity"] = Info( "entityfil" ),
-		["notownersstuff"] = Flag( "notownersstuff" ), ["steamname"] = Info( "steamname" ), ["colorcheck"] = Flag( "colorcheck" ),
-		["colortarget"] = Flag( "colortarget" ), ["pcolR"] = Num( "pcolR" ), ["pcolG"] = Num( "pcolG" ), ["pcolB"] = Num( "pcolB" ),
-		["pcolA"] = Num( "pcolA" ), ["checkbuddylist"] = Flag( "checkbuddylist" ), ["onbuddylist"] = Flag( "onbuddylist" ),
-	};
-
-	/// <summary>Reload: the entity filter becomes the class of the entity looked at ("" for none).</summary>
-	public override bool Reload( TraceResult trace )
-	{
-		Env.SetConVar( "wire_target_finder_entityfil", trace.Entity is { IsValid: true } e ? e.ClassName : "" );
-		return true;
-	}
-}
 
 
 

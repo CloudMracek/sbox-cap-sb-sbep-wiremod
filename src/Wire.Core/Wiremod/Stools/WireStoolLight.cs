@@ -65,7 +65,7 @@ public static class WireStoolLight
 
 				if ( @const == "weld" )
 				{
-					var weld = ply.Weld( ent, trace.Entity, (int)trace.PhysicsBone, true ); // WireLib.Weld( ent, trace.Entity, trace.PhysicsBone, true )
+					var weld = ply.Weld( ent, trace.Entity, (int)trace.PhysicsBone, false ); // WireLib.Weld( ent, trace.Entity, trace.PhysicsBone, true ): the Lua true is DOR; Env.Weld takes AllowWorldWeld, nil here
 					if ( weld != null ) undo.Add( weld );
 				}
 				else if ( @const == "rope" )

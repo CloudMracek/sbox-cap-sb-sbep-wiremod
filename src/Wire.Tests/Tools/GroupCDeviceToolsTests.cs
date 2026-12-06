@@ -91,8 +91,8 @@ public class GroupCDeviceToolsTests
 		var light = Assert.IsType<GmodWireLight>( Assert.IsType<WireEntDevice>( env.DeviceOf( env.Made[0] ) ).Scripted );
 		Assert.True( light.GetGlow() );
 		Assert.Equal( 300.0, light.GetSize() );
-		// default const is weld
-		Assert.Contains( "weld bone=0 world=True", env.Log );
+		// default const is weld: WireLib.Weld( ent, trace.Entity, bone, true ), the true is DOR and AllowWorldWeld is nil
+		Assert.Contains( "weld bone=0 world=False", env.Log );
 		Assert.Equal( ("gmod_wire_light", 2), env.Undos[0] );
 
 		var r = Mk( "light" );

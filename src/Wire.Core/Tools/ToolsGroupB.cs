@@ -18,10 +18,9 @@ public static class ToolsGroupB
 		
 		
 		
-		() => new IndicatorTool(),
+		
 		
 		() => new KeyboardTool(),
-		() => new KeypadTool(),
 	};
 }
 

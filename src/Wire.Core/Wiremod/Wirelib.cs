@@ -983,7 +983,7 @@ public static partial class WireLib
 		}
 	}
 
-	/// <summary>WireLib.CreateWirelinkOutput(ply, ent, data) / CreateEntityOutput(ply, ent, data) are defined by stools/wire_adv.lua (not translated yet): nil until then.</summary>
+	/// <summary>WireLib.CreateWirelinkOutput(ply, ent, data) / CreateEntityOutput(ply, ent, data) are defined by the SERVER block of stools/wire_adv.lua (Wiremod/WireAdvServer.cs, LoadWireAdvServer).</summary>
 	public static Action<Entity?, Entity, object?>? CreateWirelinkOutput, CreateEntityOutput;
 
 	/// <summary>An entity field the way Lua reads it: the entity table, then the ENT table of its class (the metatable __index).</summary>

@@ -30,6 +30,7 @@ public static class WireLoad
 		WireLib.LoadTimedpairsClient();
 
 		WireLib.LoadWiregates(); // include("wire/wiregates.lua")
+		WireLib.LoadWireAdvServer(); // the SERVER block of weapons/gmod_tool/stools/wire_adv.lua
 		WireLib.LoadToolLoader(); // include("wire/tool_loader.lua"), the net messages (SERVER)
 		WireLib.LoadToolLoaderClient(); // the CLIENT receiver
 

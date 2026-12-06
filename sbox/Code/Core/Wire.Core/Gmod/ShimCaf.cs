@@ -45,6 +45,7 @@ public static class sql
 	sealed class Memory : IBackend
 	{
 		readonly Dictionary<string, (List<string> Cols, List<Dictionary<string, string>> Rows)> tables = new( StringComparer.OrdinalIgnoreCase );
+		readonly Dictionary<string, string> primaryKeys = new( StringComparer.OrdinalIgnoreCase );
 		string last = "";
 		public bool TableExists( string name ) => tables.ContainsKey( name );
 		public string LastError() => last;
@@ -63,6 +64,31 @@ public static class sql
 				}
 				return null;
 			}
+			// CREATE TABLE name ( a TYPE PRIMARY KEY, b TYPE ): an existing table is sqlite's "table name already exists" (false)
+			if ( (m = Regex.Match( q, @"^\s*CREATE TABLE (\w+)\s*\((.*)\);?\s*$", RegexOptions.Singleline | RegexOptions.IgnoreCase )).Success )
+			{
+				if ( tables.ContainsKey( m.Groups[1].Value ) ) { last = "table " + m.Groups[1].Value + " already exists"; return null; }
+				var cols = new List<string>();
+				foreach ( var c in m.Groups[2].Value.Split( ',' ) ) cols.Add( c.Trim().Split( ' ' )[0] );
+				tables[m.Groups[1].Value] = (cols, new());
+				var pk = Regex.Match( m.Groups[2].Value, @"(\w+)\s+\w+(?:\(\d+\))?\s+PRIMARY KEY", RegexOptions.IgnoreCase );
+				if ( pk.Success ) primaryKeys[m.Groups[1].Value] = pk.Groups[1].Value;
+				return null;
+			}
+			// REPLACE INTO name ( a, b ) VALUES ( x, y ): the row with the same primary key is replaced
+			if ( (m = Regex.Match( q, @"^\s*REPLACE INTO (\w+)\s*\(([^)]*)\)\s*VALUES\s*\((.*)\);?\s*$", RegexOptions.Singleline | RegexOptions.IgnoreCase )).Success && tables.TryGetValue( m.Groups[1].Value, out var rep ) )
+			{
+				var names = m.Groups[2].Value.Split( ',' );
+				var vals = Regex.Matches( m.Groups[3].Value, @"'(?:[^']|'')*'|[^,\s][^,]*" );
+				var row = new Dictionary<string, string>();
+				for ( int i = 0; i < names.Length && i < vals.Count; i++ ) row[names[i].Trim()] = Unq( vals[i].Value );
+				if ( primaryKeys.TryGetValue( m.Groups[1].Value, out var key ) && row.TryGetValue( key, out var kv ) )
+					rep.Rows.RemoveAll( r => r.TryGetValue( key, out var k ) && k == kv );
+				rep.Rows.Add( row );
+				return null;
+			}
+			if ( (m = Regex.Match( q, @"^\s*SELECT \* FROM (\w+);?\s*$", RegexOptions.Singleline | RegexOptions.IgnoreCase )).Success && tables.TryGetValue( m.Groups[1].Value, out var all ) )
+				return all.Rows.Count == 0 ? null : all.Rows.ToList();
 			if ( (m = Regex.Match( q, @"^\s*INSERT INTO (\w+)\(([^)]*)\) VALUES\((.*)\);?\s*$", RegexOptions.Singleline | RegexOptions.IgnoreCase )).Success && tables.TryGetValue( m.Groups[1].Value, out var ins ) )
 			{
 				var names = m.Groups[2].Value.Split( ',' );

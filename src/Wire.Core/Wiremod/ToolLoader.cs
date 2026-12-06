@@ -99,6 +99,8 @@ public sealed class WireToolObj : WireTool
 	public Func<WireToolObj, TraceResult, bool>? CheckHitOwnClassFn;
 	/// <summary>function TOOL:GetGhostAngle(trace)</summary>
 	public Func<WireToolObj, TraceResult, Ang?>? GetGhostAngleFn;
+	/// <summary>function TOOL:GetAngle(trace)</summary>
+	public Func<WireToolObj, TraceResult, Ang>? GetAngleFn;
 	/// <summary>function TOOL:GetGhostMin(min, trace)</summary>
 	public Func<WireToolObj, Vec3, TraceResult, double?>? GetGhostMinFn;
 	/// <summary>function TOOL:GetModel()</summary>
@@ -137,6 +139,7 @@ public sealed class WireToolObj : WireTool
 	public override bool Reload( TraceResult trace ) => ReloadFn != null ? ReloadFn( this, trace ) : base.Reload( trace );
 	public override void Think() { if ( ThinkFn != null ) ThinkFn( this ); else base.Think(); }
 	protected override bool CheckHitOwnClass( TraceResult trace ) => CheckHitOwnClassFn != null ? CheckHitOwnClassFn( this, trace ) : base.CheckHitOwnClass( trace );
+	public override Ang GetAngle( TraceResult trace ) => GetAngleFn != null ? GetAngleFn( this, trace ) : base.GetAngle( trace );
 	protected override Ang? GetGhostAngle( TraceResult trace ) => GetGhostAngleFn?.Invoke( this, trace );
 	protected override double? GetGhostMin( Vec3 min, TraceResult trace ) => GetGhostMinFn?.Invoke( this, min, trace );
 	public override string GetModel() => GetModelFn != null ? GetModelFn( this ) : base.GetModel();

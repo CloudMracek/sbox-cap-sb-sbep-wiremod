@@ -28,6 +28,7 @@ public static class WireToolArgs
 			{
 				n = n.Substring( 0, n.Length - 2 );
 				if ( v is string s ) { if ( Lua.ToNumber( s ) is not { } num ) continue; v = num; }
+				else if ( v is int iv ) v = (double)iv; // a Lua number is a double
 			}
 			d[n] = v;
 		}

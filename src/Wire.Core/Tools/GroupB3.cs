@@ -4,24 +4,6 @@ using Wire.Entities;
 
 namespace Wire.Tools;
 
-/// <summary>wire_igniter (lua/wire/stools/igniter.lua)</summary>
-public sealed class IgniterTool : WireTool
-{
-	public override string ToolName => "igniter";
-	public override string DisplayName => "Igniter";
-	public override string WireClass => "gmod_wire_igniter";
-	public override string PluralName => "Igniters";
-	public override string Category => "Physics";
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string>
-	{
-		["trgply"] = "0", ["range"] = "2048", ["model"] = "models/jaanus/wiretool/wiretool_siren.mdl",
-	};
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["TargetPlayers"] = Num( "trgply" ) != 0, ["Range"] = Num( "range" ),
-	};
-}
 
 /// <summary>wire_indicator (lua/wire/stools/indicator.lua)</summary>
 public sealed class IndicatorTool : WireTool

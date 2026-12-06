@@ -8,16 +8,16 @@ public static class ToolsGroupB
 {
 	public static IEnumerable<Func<WireTool>> All => new Func<WireTool>[]
 	{
-		() => new EyePodTool(),
+		
 		
 		() => new FriendsListTool(),
 		() => new FxEmitterTool(),
 		
 		
-		() => new HoloEmitterTool(),
-		() => new HoloGridTool(),
-		() => new HoverballTool(),
-		() => new IgniterTool(),
+		
+		
+		
+		
 		() => new IndicatorTool(),
 		
 		() => new KeyboardTool(),
@@ -43,58 +43,5 @@ static class GB
 
 
 
-/// <summary>wire_eyepod (lua/wire/stools/eyepod.lua)</summary>
-public sealed class EyePodTool : LinkToolB
-{
-	public override string ToolName => "eyepod";
-	public override string DisplayName => "Eye Pod";
-	public override string WireClass => "gmod_wire_eyepod";
-	public override string PluralName => "Eye Pods";
-	public override string Category => "Vehicle Control";
-	public override int MaxDefault => 15;
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string>
-	{
-		["model"] = "models/jaanus/wiretool/wiretool_siren.mdl", ["DefaultToZero"] = "1", ["CumulativeOutput"] = "0",
-		["XMin"] = "0", ["XMax"] = "0", ["YMin"] = "0", ["YMax"] = "0",
-	};
-	public override bool? SingleLink => true;
-	public override string LinkedName => "eyepod";
-
-	static Dictionary<string, object> Values( double dz, double show, double xmin, double xmax, double ymin, double ymax, double cx, double cy ) => new()
-	{
-		["DefaultToZero"] = dz, ["ShowRateOfChange"] = show, ["ClampXMin"] = xmin, ["ClampXMax"] = xmax, ["ClampYMin"] = ymin, ["ClampYMax"] = ymax,
-		["ClampX"] = cx, ["ClampY"] = cy,
-	};
-
-	public override IReadOnlyDictionary<string, object> GetConVars()
-	{
-		double defaultToZero = Num( "DefaultToZero" );
-		double cumulative = Num( "CumulativeOutput" );
-		double showRateOfChange = cumulative != 0 ? 0 : 1;
-		if ( showRateOfChange == 1 ) defaultToZero = 1;
-		double xmin = Num( "XMin" ), xmax = Num( "XMax" ), ymin = Num( "YMin" ), ymax = Num( "YMax" );
-		double clampX, clampY;
-		if ( (xmin != 0 || xmax != 0) && (ymin != 0 || ymax != 0) && xmin != xmax && ymin != ymax && xmin < xmax && ymin < ymax )
-		{
-			clampX = 1; clampY = 1;
-		}
-		else if ( (xmin == 0 && xmax == 0) || (ymin == 0 || ymax == 0) )
-		{
-			if ( xmin == 0 && xmax == 0 && (ymin != 0 || ymax != 0) ) { clampX = 0; clampY = 1; }
-			else if ( ymin == 0 && ymax == 0 && (xmin != 0 || xmax != 0) ) { clampX = 1; clampY = 0; }
-			else { clampX = 0; clampY = 0; }
-		}
-		else
-		{
-			Env.Notify( "Invalid Clamping of Wire EyePod Values!", 1, 5 );
-			return Values( 1, 0, 0, 0, 0, 0, 0, 0 );
-		}
-		return Values( defaultToZero, showRateOfChange, xmin, xmax, ymin, ymax, clampX, clampY );
-	}
-
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => Dev<WireEyePod>( controller )?.LinkEnt( target ) ?? (false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => (Dev<WireEyePod>( controller )?.UnlinkEnt() ?? false, null);
-	protected override void UnlinkAll( IGameEntity controller ) => Dev<WireEyePod>( controller )?.UnlinkEnt();
-}
 
 

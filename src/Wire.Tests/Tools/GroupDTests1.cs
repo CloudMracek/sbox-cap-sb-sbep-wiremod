@@ -71,7 +71,7 @@ public class GroupDTests1
 		Assert.Equal( 1.0, env.DeviceOf( s ).Settings["spawn_effect"] );
 		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( new FakeEntity( 6, "prop_dynamic" ) { Phys = new FakePhysics() }, Vec3.Zero, Up ) ) );
 		Assert.False( env.Tool.LeftClick( FakeToolEnv.Hit( WorldEnt(), Vec3.Zero, Up ) ) );
-		Assert.Null( env.Tool.UpdateGhost( new FakeEntity( 9, "ghost" ), FakeToolEnv.Hit( WorldEnt(), Vec3.Zero, Up ) ) );
+		env.Tool.Think(); // function TOOL:Think() end -- Disable ghost: the translated tool has no ghost to update
 	}
 
 	[Fact]

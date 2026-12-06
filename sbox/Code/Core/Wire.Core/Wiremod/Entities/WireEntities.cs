@@ -15,9 +15,13 @@ public static class WireEntities
 	/// <summary>Class name to the file level of its Lua file, in the order GMod finds the entity files (alphabetical).</summary>
 	public static readonly SortedDictionary<string, Action> Classes = new( StringComparer.Ordinal )
 	{
+		["gmod_wire_addressbus"] = GmodWireAddressbus.Load,
+		["gmod_wire_adv_emarker"] = GmodWireAdvEmarker.Load,
 		["gmod_wire_button"] = GmodWireButton.Load,
 		["gmod_wire_dynamic_button"] = GmodWireDynamicButton.Load,
+		["gmod_wire_emarker"] = GmodWireEmarker.Load,
 		["gmod_wire_gps"] = GmodWireGps.Load,
+		["gmod_wire_hologrid"] = GmodWireHologrid.Load,
 		["gmod_wire_gyroscope"] = GmodWireGyroscope.Load,
 		["gmod_wire_numpad"] = GmodWireNumpad.Load,
 		["gmod_wire_lamp"] = GmodWireLamp.Load,

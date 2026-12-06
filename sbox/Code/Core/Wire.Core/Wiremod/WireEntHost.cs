@@ -12,7 +12,7 @@ namespace Wire;
 /// The engine entity of one translated wire SEnt (lua/entities/gmod_wire_*.lua on <see cref="BaseWireEntity"/>): the wire device the engine
 /// spawns through <see cref="EntityRegistry"/>. <see cref="WireEntHost"/> stands the translated entity on it. It contains no Wiremod logic.
 /// </summary>
-public sealed class WireEntDevice : WireDevice
+public sealed class WireEntDevice : WireDevice, IE2Linkable
 {
 	readonly string className;
 	public WireEntDevice( WireWorld w, string className ) : base( w )
@@ -27,6 +27,17 @@ public sealed class WireEntDevice : WireDevice
 
 	/// <summary>The translated entity standing on the device (null until the host made it).</summary>
 	public BaseWireEntity? Scripted => WireEntHost.For( World ).EntityOf( this );
+
+	/// <summary>The ENT:LinkEnt / UnlinkEnt / ClearEntities of the scripted entity, as the wiring E2 extension and the link stools call them.</summary>
+	public bool? E2Link( IGameEntity ent ) { var (h, r) = WireEntHost.For( World ).CallLua( this, "LinkEnt", ent ); return h ? Lua.Truthy( FirstOf( r ) ) : null; }
+	public bool? E2Unlink( IGameEntity ent ) { var (h, r) = WireEntHost.For( World ).CallLua( this, "UnlinkEnt", ent ); return h ? Lua.Truthy( FirstOf( r ) ) : null; }
+	public bool E2Clear()
+	{
+		var host = WireEntHost.For( World );
+		if ( host.CallLua( this, "ClearEntities" ).Has ) return true;
+		return host.CallLua( this, "UnlinkEnt" ).Has;
+	}
+	static object? FirstOf( object? r ) => r is System.Collections.IList l ? (l.Count > 0 ? l[0] : null) : r;
 
 	/// <summary>The Setup values: given by the tool (MakeWireEnt's arguments) or by a paste (the keys duplicator.RegisterEntityClass named).</summary>
 	internal Dictionary<string, object> Given = new();
@@ -80,6 +91,7 @@ public sealed class WireEntHost
 		gw.OnEmitSound += OnEmitSound;
 		gw.OnNet += OnNet;
 		w.AddThinkHook( Key, Tick );
+		w.Hooks.OnEntityRemoved( this, g => gw.EngineEntityRemoved( g ) ); // the Lua wrappers of engine entities (marks, targets) run their CallOnRemove callbacks
 	}
 
 	public static WireEntHost For( WireWorld w )
@@ -161,7 +173,57 @@ public sealed class WireEntHost
 	{
 		if ( EntityOf( d ) is not { } e ) return;
 		gw.Enter();
-		WireLib.TriggerInput( e, name, value );
+		SyncSrc( d, e, name );
+		WireLib.TriggerInput( e, name, ToLua( value ) );
+	}
+
+	/// <summary>The Entity of a wire entity value (the typed layer carries <see cref="WireEntityRef"/>), the Lua-shaped value of the others; arrays are converted element-wise.</summary>
+	public object? ToLua( object? v )
+	{
+		if ( v is WireEntityRef r ) return EntityOf( r );
+		if ( v is List<object> l && l.Any( x => x is WireEntityRef ) ) return l.Select( x => ToLua( x ) ).ToList();
+		return v;
+	}
+
+	/// <summary>The Lua entity of a typed entity reference: the engine entity's wrapper (a scripted entity standing on it is that wrapper), the proxy of a typed node without one; null is NULL.</summary>
+	public Entity? EntityOf( WireEntityRef r )
+	{
+		gw.Enter();
+		if ( r.Target is IGameEntity g ) return gw.Wrap( g );
+		if ( r.Target is WireNode n )
+		{
+			if ( n.GameEntity is { } ge ) return gw.Wrap( ge );
+			if ( !proxies.TryGetValue( n, out var p ) || !p.IsValid() ) proxies[n] = p = (TypedDeviceEntity)gw.Create( n.ClassName, () => new TypedDeviceEntity( n ) );
+			return p;
+		}
+		return null;
+	}
+
+	/// <summary>ent:Method(args) of the scripted entity of a device by name; entity arguments given as engine entities are wrapped. Null and false when it has no such method.</summary>
+	public (bool Has, object? Result) CallLua( WireEntDevice d, string method, params object?[] args )
+	{
+		if ( EntityOf( d ) is not { } e || !e.Has( method ) ) return (false, null);
+		gw.Enter();
+		return (true, e.Call( method, args.Select( a => a is IGameEntity g ? gw.Wrap( g ) : a ).ToArray() ));
+	}
+
+	readonly Dictionary<WireNode, TypedDeviceEntity> proxies = new();
+
+	/// <summary>The Src of the typed input as the Lua-shaped self.Inputs[name].Src: the translated entity of a translated device, else a proxy of the typed one.</summary>
+	void SyncSrc( WireEntDevice d, BaseWireEntity e, string name )
+	{
+		if ( e.Inputs?.GetValueOrDefault( name ) is not Dictionary<string, object?> port ) return;
+		var typed = d.Inputs != null && d.Inputs.TryGetValue( name, out var ti ) ? ti : null;
+		var src = typed?.Src;
+		if ( src == null || !src.IsValid ) { port["Src"] = null; port["SrcId"] = null; return; }
+		port["SrcId"] = typed!.SrcId;
+		if ( src is WireEntDevice sd && EntityOf( sd ) is { } se ) { port["Src"] = se; return; }
+		if ( !proxies.TryGetValue( src, out var p ) || !p.IsValid() )
+		{
+			p = gw.Create( src.ClassName, () => new TypedDeviceEntity( src ) ) as TypedDeviceEntity;
+			proxies[src] = p!;
+		}
+		port["Src"] = p;
 	}
 
 	/// <summary>ENT:ReadCell(Address): a number, or null for nil (or an entity without one).</summary>
@@ -281,6 +343,11 @@ public sealed class WireEntHost
 	{
 		if ( !owners.TryGetValue( e, out var d ) || d.Outputs?.TryGetValue( name, out var port ) != true ) return;
 		if ( port!.Type == "ENTITY" ) { WireLib.TriggerOutput( d, name, WireEntityRef.Of( (value as Entity)?.Backing ) ); return; } // the device carries the engine entity
+		if ( port.Type == "ARRAY" && value is List<object?> arr ) // a Lua table of entities: the device carries the engine entities
+		{
+			WireLib.TriggerOutput( d, name, arr.Select( x => x is Entity en ? (object)WireEntityRef.Of( en.Backing ) : x! ).ToList() );
+			return;
+		}
 		if ( port.Type is "VECTOR2" or "VECTOR4" && value is System.Collections.IList l ) // the Lua table {x, y[, z, w]}: the device carries double[] (a nil element is 0)
 		{
 			WireLib.TriggerOutput( d, name, l.Cast<object?>().Select( x => x == null ? 0.0 : Convert.ToDouble( x ) ).ToArray() );

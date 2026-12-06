@@ -203,6 +203,9 @@ public class WireExtBus : WireDevice
 		["gmod_wire_oscilloscope"] = 16, ["gmod_wire_soundemitter"] = 17, ["gmod_wire_value"] = 18, ["gmod_wire_dataport"] = 19, ["gmod_wire_gate"] = 20,
 	};
 
+	/// <summary>The typed device behind a Lua-shaped Src entity (a translated device's entity or the proxy of a typed one).</summary>
+	static WireNode? NodeOf( WireWorld w, Wire.Gmod.Entity? e ) => e switch { TypedDeviceEntity t => t.Node, BaseWireEntity b => WireEntHost.For( w ).OwnerOf( b ), _ => null };
+
 	static WireNode? MemorySrc( WireNode? n ) => n?.Inputs != null && n.Inputs.TryGetValue( "Memory", out var i ) ? i.Src : null;
 
 	void GetDeviceInfo( WireNode dev )
@@ -226,8 +229,8 @@ public class WireExtBus : WireDevice
 			{
 				if ( dev is WireExtBus eb )
 					for ( int i = 0; i < 8; i++ ) { if ( eb.Memory[i] is { } m ) GetDeviceInfo( m ); else ControlData.Add( 0 ); }
-				else if ( dev is WireAddressBus ab )
-					for ( int i = 0; i < 8; i++ ) { if ( i < 4 && ab.MemorySource( i ) is { } m ) GetDeviceInfo( m ); else ControlData.Add( 0 ); }
+				else if ( dev is WireEntDevice { Scripted: GmodWireAddressbus ab } )
+					for ( int i = 0; i < 8; i++ ) { if ( i < 4 && NodeOf( dev.World, ab.Memory[i] ) is { } m ) GetDeviceInfo( m ); else ControlData.Add( 0 ); }
 			}
 		}
 	}

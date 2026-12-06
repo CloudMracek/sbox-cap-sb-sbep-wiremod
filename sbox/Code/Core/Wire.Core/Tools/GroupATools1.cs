@@ -120,9 +120,9 @@ public sealed class AdvEmarkerTool : WireTool
 	public override string? RightHelp => "Select a " + DisplayName + " to link";
 	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
 
-	protected override (bool Ok, string? Error) Link( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireAdvEmarker d ? (d.LinkEnt( t ), null) : (false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireAdvEmarker d ? (d.UnlinkEnt( t ), null) : (false, null);
-	protected override bool ClearEntities( IGameEntity c ) { if ( Env.LookupDevice( c ) is not WireAdvEmarker d ) return false; d.ClearEntities(); return true; }
+	protected override (bool Ok, string? Error) Link( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireEntDevice d ? (d.E2Link( t ) ?? false, null) : (false, null);
+	protected override (bool Ok, string? Error) Unlink( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireEntDevice d ? (d.E2Unlink( t ) ?? false, null) : (false, null);
+	protected override bool ClearEntities( IGameEntity c ) { if ( Env.LookupDevice( c ) is not WireEntDevice d ) return false; return d.E2Clear(); }
 }
 
 /// <summary>wire_adv_input (lua/wire/stools/adv_input.lua)</summary>
@@ -176,7 +176,7 @@ public sealed class AddressBusTool : WireTool
 	public override bool RightClick( TraceResult trace )
 	{
 		if ( trace.Entity is { } p && p.IsPlayer() ) return false;
-		if ( trace.Entity is { IsValid: true } e && e.ClassName == WireClass && Env.LookupDevice( e ) is WireAddressBus bus )
+		if ( trace.Entity is { IsValid: true } e && e.ClassName == WireClass && Env.LookupDevice( e ) is WireEntDevice { Scripted: GmodWireAddressbus bus } )
 		{
 			for ( int i = 0; i < 4; i++ )
 			{

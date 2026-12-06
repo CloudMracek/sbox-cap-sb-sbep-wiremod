@@ -63,9 +63,9 @@ public class GroupATests2
 		env.ConVars.Set( "DefaultZero", "1" );
 		env.Tool.LeftClick( GroupAT.OnWorld() );
 		Assert.Contains( "limit wire_cd_rays", env.Log );
-		var ray = (WireCdRay)env.DeviceOf( env.Made[0] );
-		Assert.Equal( 100, ray.BeamLength );
-		Assert.True( ray.DefaultZero );
+		var ray = Assert.IsType<GmodWireCdRay>( ((WireEntDevice)env.DeviceOf( env.Made[0] )).Scripted );
+		Assert.Equal( 100, ray.GetBeamLength() );
+		Assert.True( Lua.Truthy( ray.DefaultZero ) );
 		env.Log.Clear();
 		Assert.True( env.Tool.RightClick( GroupAT.OnWorld() ) );
 		Assert.Equal( "gmod_wire_cd_lock", env.Made[1].ClassName );

@@ -700,10 +700,12 @@ class FakeWorld : IGameWorld
 	public IGameEntity? GetEntity( int index ) => Entities.TryGetValue( index, out var e ) ? e : All.FirstOrDefault( x => x.IsValid && x.EntIndex == index );
 	readonly HashSet<WireNode> attached = new();
 	public void AttachWireNode( WireNode node, IGameEntity entity ) { nodes[node] = (FakeEntity)entity; attached.Add( node ); }
+	/// <summary>When set, makes the entity standing behind a node (a body or box the node needs at its spawn).</summary>
+	public Func<WireNode, FakeEntity?>? MakeNodeEntity;
 	public IGameEntity? EntityOf( WireNode node )
 	{
 		if ( !nodes.TryGetValue( node, out var e ) )
-			nodes[node] = e = new FakeEntity( 100 + nodes.Count, node is Wire.Entities.WireDevice dev ? dev.ClassName : "gmod_wire_gate" );
+			nodes[node] = e = MakeNodeEntity?.Invoke( node ) ?? new FakeEntity( 100 + nodes.Count, node is Wire.Entities.WireDevice dev ? dev.ClassName : "gmod_wire_gate" );
 		if ( !attached.Contains( node ) ) e.Owner = GateOwner; // an entity the test attached keeps the owner the test gave it
 		return e;
 	}

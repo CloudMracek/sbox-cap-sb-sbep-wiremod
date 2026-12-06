@@ -21,6 +21,18 @@ public class PreProcessorTests
 		return self.Errors[0];
 	}
 
+	// Original: "A.B" adds the name A but fails before ParsePorts fills types/columns/lines, so handleIO sees
+	// lines[3] == nil and raises the differing-types error with Trace.new(nil, nil, nil, nil). Found by tools/e2diff.
+	[Fact]
+	public void DuplicateNameWithBrokenDeclarationRaisesErrorWithNilTrace()
+	{
+		var (ok, _, _, self) = PreProcessor.Execute( "@inputs A:number B:string A.B", new FakeRegistry() );
+		Assert.False( ok );
+		Assert.Equal( "Variable declaration (A.B) contains invalid characters", self.Errors[0].Message );
+		var e = self.Errors.Single( x => x.Message == "Directive (@inputs) contains multiple definitions of the same variable with differing types" );
+		Assert.True( e.Trace!.Unset );
+	}
+
 	[Fact]
 	public void DirectivesAreParsedAndBlanked()
 	{

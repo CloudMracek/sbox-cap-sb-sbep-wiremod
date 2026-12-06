@@ -12,6 +12,11 @@ public sealed class Trace
 {
 	public int StartLine, StartCol, EndLine, EndCol;
 
+	/// <summary>True for Trace.new(nil, nil, nil, nil): the Lua table whose four fields are nil (PreProcessor handleIO reads lines[i]/columns[i] past what ParsePorts filled in).</summary>
+	public bool Unset { get; private init; }
+
+	public static Trace NilFields() => new( 0, 0, 0, 0 ) { Unset = true };
+
 	public Trace( int startLine, int startCol, int endLine, int endCol )
 	{
 		StartLine = startLine; StartCol = startCol; EndLine = endLine; EndCol = endCol;
@@ -20,7 +25,7 @@ public sealed class Trace
 	/// <summary>Trace:stitch(other): from this start to the other's end.</summary>
 	public Trace Stitch( Trace other ) => new( StartLine, StartCol, other.EndLine, other.EndCol );
 
-	public override string ToString() => $"Trace {{ start_col: {StartCol}, end_col: {EndCol}, start_line: {StartLine}, end_line: {EndLine} }}";
+	public override string ToString() => Unset ? throw new InvalidOperationException( "bad argument #2 to 'format' (number expected, got nil)" ) : $"Trace {{ start_col: {StartCol}, end_col: {EndCol}, start_line: {StartLine}, end_line: {EndLine} }}";
 
 	public override bool Equals( object? obj ) => obj is Trace t && t.StartLine == StartLine && t.StartCol == StartCol && t.EndLine == EndLine && t.EndCol == EndCol;
 	public override int GetHashCode() => HashCode.Combine( StartLine, StartCol, EndLine, EndCol );

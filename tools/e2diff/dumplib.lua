@@ -2,7 +2,7 @@
 local E2Lib = G.E2Lib
 local V = E2Lib.Tokenizer.Variant
 local function esc(s) return (s:gsub("[^%w%p ]", function(c) return string.format("\\x%02x", c:byte()) end)) end
-local function tr(t) if not t then return "nil" end return string.format("%d:%d-%d:%d", t.start_line, t.start_col, t.end_line, t.end_col) end
+local function tr(t) if not t then return "nil" end if not (t.start_line and t.start_col and t.end_line and t.end_col) then return string.format("partial(%s,%s,%s,%s)", tostring(t.start_line), tostring(t.start_col), tostring(t.end_line), tostring(t.end_col)) end return string.format("%d:%d-%d:%d", t.start_line, t.start_col, t.end_line, t.end_col) end
 local function num(n) if n ~= n then return "nan" elseif n == math.huge then return "inf" elseif n == -math.huge then return "-inf" end return string.format("%.17g", n) end
 local function tokval(tok)
   local v, val = tok.variant, tok.value

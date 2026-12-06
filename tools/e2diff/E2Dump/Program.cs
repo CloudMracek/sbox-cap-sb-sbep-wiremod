@@ -17,6 +17,8 @@ foreach ( var path in File.ReadAllLines( args[1] ) )
 	switch ( mode )
 	{
 		case "tokens": Tokens( code, lines ); break;
+		case "parse": Parse( code, lines ); break;
+		case "front": Front( code, lines ); break;
 		default: throw new Exception( "unknown mode " + mode );
 	}
 	stdout.WriteLine( string.Join( "\n", lines ) );
@@ -31,7 +33,7 @@ static string Esc( string s )
 		else b.Append( $"\\x{(int)c:x2}" );
 	return b.ToString();
 }
-static string Tr( Trace? t ) => t == null ? "nil" : $"{t.StartLine}:{t.StartCol}-{t.EndLine}:{t.EndCol}";
+static string Tr( Trace? t ) => t == null ? "nil" : t.Unset ? "partial(nil,nil,nil,nil)" : $"{t.StartLine}:{t.StartCol}-{t.EndLine}:{t.EndCol}";
 static string Num( double n ) => double.IsNaN( n ) ? "nan" : double.IsPositiveInfinity( n ) ? "inf" : double.IsNegativeInfinity( n ) ? "-inf"
 	: DumpFormat.G17( n );
 static string Qf( IReadOnlyList<QuickFix>? q ) => q == null ? "" : " qf=" + string.Concat( q.Select( f => $"[{Tr( f.At )} -> {Esc( f.Replace )}]" ) );
@@ -57,6 +59,120 @@ static void Tokens( string code, List<string> o )
 	if ( ok ) foreach ( var t in toks ) o.Add( "T " + TokLine( t ) );
 	else foreach ( var e in tk.Errors ) o.Add( $"E {Esc( e.Message )} @{Tr( e.Trace )}" );
 	foreach ( var w in tk.Warnings ) o.Add( $"W {Esc( w.Message )} @{Tr( w.Trace )}{Qf( w.QuickFix )}" );
+}
+
+static string OpName( Operator o ) => "op:" + (E2Lexicon.OperatorName( o ) ?? "?");
+static string Tk( Token? t ) => t == null ? "nil" : "<" + TokLine( t ) + ">";
+static string L( IEnumerable<string> xs ) => "{" + string.Join( ", ", xs ) + "}";
+static string Params( List<Parameter> ps ) => L( ps.Select( p => "{name=" + Tk( p.Name ) + (p.Type != null ? ", type=" + Tk( p.Type ) : "") + ", variadic=" + (p.Variadic ? "true" : "false") + "}" ) );
+static string Idx( List<Wire.E2.Index> ix ) => L( ix.Select( i => $"{{{N( i.Key )}, {Tk( i.Type )}, @{Tr( i.Trace )}}}" ) );
+static string Q( string x ) => "\"" + Esc( x ) + "\"";
+
+static string N( Node? n )
+{
+	if ( n == null ) return "nil";
+	string body = n switch
+	{
+		BlockNode b => L( b.Stmts.Select( N ) ),
+		IfNode i => L( i.Chain.Select( c => $"{{{N( c.Cond )}, {N( c.Block )}}}" ) ),
+		WhileNode w => $"{{{N( w.Cond )}, {N( w.Block )}, {(w.IsDoWhile ? "true" : "false")}}}",
+		ForNode f => $"{{{Tk( f.Var )}, {N( f.Start )}, {N( f.Stop )}, {N( f.Step )}, {N( f.Block )}}}",
+		ForeachNode f => $"{{{Tk( f.Key )}, {Tk( f.KeyType )}, {Tk( f.Value )}, {Tk( f.ValueType )}, {N( f.Table )}, {N( f.Block )}}}",
+		SimpleNode => "nil",
+		ReturnNode r => N( r.Expr ),
+		IncDecNode i => Tk( i.Var ),
+		CompoundArithmeticNode c => $"{{{Tk( c.Var )}, {OpName( c.Op )}, {N( c.Expr )}}}",
+		AssignmentNode a => $"{{{Tk( a.Local )}, {L( a.Targets.Select( t => $"{{{Tk( t.Ident )}, {Idx( t.Indices )}, @{Tr( t.Trace )}}}" ) )}, {N( a.Value )}}}",
+		ConstNode c => $"{{{Tk( c.Name )}, {N( c.Value )}}}",
+		SwitchNode sw => $"{{{N( sw.Expr )}, {L( sw.Cases.Select( c => $"{{{N( c.Expr )}, {N( c.Block )}}}" ) )}, {N( sw.Default )}}}",
+		FunctionNode f => $"{{{Tk( f.ReturnType )}, {Tk( f.MetaType )}, {Tk( f.Name )}, {Params( f.Parameters )}, {N( f.Block )}}}",
+		IncludeNode i => Q( i.Path ),
+		TryNode t => $"{{{N( t.TryBlock )}, {Tk( t.ErrIdent )}, {Tk( t.ErrType )}, {N( t.CatchBlock )}}}",
+		EventNode e => $"{{{Tk( e.Name )}, {Params( e.Parameters )}, {N( e.Block )}}}",
+		TernaryNode t => $"{{{N( t.Cond )}, {N( t.IfTrue )}, {N( t.IfFalse )}}}",
+		DefaultNode d => $"{{{N( d.Cond )}, {N( d.Rhs )}}}",
+		BinaryNode b => $"{{{N( b.Lhs )}, {OpName( b.Op )}, {N( b.Rhs )}}}",
+		UnaryOpNode u => $"{{{OpName( u.Op )}, {N( u.Expr )}}}",
+		MethodCallNode m => $"{{{N( m.Expr )}, {Tk( m.Method )}, {L( m.Args.Select( N ) )}}}",
+		IndexNode i => $"{{{N( i.Expr )}, {Idx( i.Indices )}}}",
+		CallNode c => $"{{{Tk( c.Name )}, {L( c.Args.Select( N ) )}}}",
+		DynCallNode d => $"{{{N( d.Expr )}, {L( d.Args.Select( N ) )}, {Tk( d.ReturnType )}}}",
+		UnaryWireNode u => $"{{{OpName( u.Op )}, {Tk( u.Ident )}}}",
+		CollectionNode c => c.Values != null ? L( c.Values.Select( N ) ) : L( c.Pairs!.Select( p => $"{{{N( p.Key )}, {N( p.Value )}}}" ) ),
+		LambdaNode l => $"{{{Params( l.Parameters )}, {N( l.Block )}}}",
+		LiteralNode l => $"{{{Q( l.Type )}, {(l.Value switch { double d => Num( d ), string str => Q( str ), double[] arr => L( arr.Select( Num ) ), _ => "?" })}}}",
+		IdentNode i => Tk( i.Token ),
+		_ => "?" + n.GetType().Name,
+	};
+	return $"({n.Variant} @{Tr( n.Trace )} {body})";
+}
+
+static void Msgs( List<string> o, string kind, IEnumerable<(string Message, Trace? Trace, IReadOnlyList<QuickFix>? Qf)> ms )
+{
+	foreach ( var m in ms ) o.Add( $"{kind} {Esc( m.Message )} @{Tr( m.Trace )}{Qf( m.Qf )}" );
+}
+static IEnumerable<(string, Trace?, IReadOnlyList<QuickFix>?)> Ws( IEnumerable<E2Warning> w ) => w.Select( x => (x.Message, (Trace?)x.Trace, x.QuickFix) );
+static IEnumerable<(string, Trace?, IReadOnlyList<QuickFix>?)> Es( IEnumerable<E2Error> w ) => w.Select( x => (x.Message, x.Trace, x.QuickFix) );
+
+static void Parse( string code, List<string> o )
+{
+	var (ok, toks, tk) = Tokenizer.Execute( code );
+	if ( !ok ) { o.Add( "tokenizer failed" ); return; }
+	ParseStage( toks, o );
+}
+
+static void ParseStage( List<Token> toks, List<string> o )
+{
+	var (pok, ast, err, p) = Parser.Execute( toks );
+	Msgs( o, "W", Ws( p.Warnings ) );
+	if ( pok )
+	{
+		o.Add( "AST " + N( ast ) );
+		o.Add( "DELTA " + string.Join( ",", p.DeltaVars.OrderBy( x => x, StringComparer.Ordinal ) ) );
+		o.Add( "INCLUDE " + string.Join( ",", p.IncludeFiles ) );
+	}
+	else Msgs( o, "E", Es( new[] { err! } ) );
+}
+
+static void IoDump( string name, IODirective io, List<string> o )
+{
+	var types = io.Types.Select( t => t ?? "nil" );
+	o.Add( $"D {name} names=[{string.Join( ",", io.Names )}] types=[{string.Join( ",", types )}]" );
+	var desc = new List<string>();
+	if ( io.Descriptions != null )
+		for ( int i = 0; i < io.Descriptions.Count; i++ ) if ( io.Descriptions[i] != null ) desc.Add( $"{i + 1}={Esc( io.Descriptions[i]! )}" );
+	o.Add( $"D {name} desc=[{string.Join( ",", desc )}]" );
+	o.Add( $"D {name} lookup=[{string.Join( ",", io.Lookup.OrderBy( k => k.Key, StringComparer.Ordinal ).Select( k => k.Key + "=" + k.Value ) )}]" );
+	o.Add( $"D {name} traces=[{string.Join( ",", io.Traces.OrderBy( k => k.Key, StringComparer.Ordinal ).Select( k => k.Key + "=" + Tr( k.Value ) ) )}]" );
+}
+
+static void Front( string code, List<string> o )
+{
+	var (ppok, dirs, processed, pp) = PreProcessor.Execute( code, new FrontRegistry() );
+	Msgs( o, "W", Ws( pp.Warnings ) );
+	if ( !ppok ) { Msgs( o, "E", Es( pp.Errors ) ); return; }
+	o.Add( $"D name={(dirs.Name == null ? "nil" : Q( dirs.Name ))} model={(dirs.Model == null ? "nil" : Q( dirs.Model ))} strict={(dirs.Strict ? "true" : "false")} autoupdate={(dirs.Autoupdate ? "true" : "false")} trigger={(dirs.TriggerAll == null ? "nil" : dirs.TriggerAll.Value ? "true" : "false")} [{string.Join( ",", dirs.TriggerNames.OrderBy( x => x, StringComparer.Ordinal ) )}]" );
+	IoDump( "inputs", dirs.Inputs, o ); IoDump( "outputs", dirs.Outputs, o ); IoDump( "persist", dirs.Persist, o );
+	o.Add( "CODE " + Esc( processed ) );
+	var (ok, toks, tk) = Tokenizer.Execute( processed );
+	Msgs( o, "W", Ws( tk.Warnings ) );
+	if ( !ok ) { Msgs( o, "E", Es( tk.Errors ) ); return; }
+	ParseStage( toks, o );
+}
+
+sealed class FrontRegistry : IE2Registry
+{
+	static readonly Dictionary<string, string> Types = new()
+	{
+		["NORMAL"] = "n", ["STRING"] = "s", ["ENTITY"] = "e", ["VECTOR"] = "v", ["VECTOR2"] = "xv2", ["VECTOR4"] = "xv4",
+		["ANGLE"] = "a", ["TABLE"] = "t", ["ARRAY"] = "r", ["QUATERNION"] = "q", ["COMPLEX"] = "c", ["MATRIX"] = "m",
+		["MATRIX2"] = "xm2", ["MATRIX4"] = "xm4", ["WIRELINK"] = "xwl", ["RANGER"] = "xrd", ["BONE"] = "b",
+		["DAMAGE"] = "xdm", ["EFFECT"] = "xef", ["GTABLE"] = "xgt", ["EGPOBJECT"] = "xeo", ["USERCMD"] = "xuc",
+		["MOVEDATA"] = "xmv", ["FUNCTION"] = "f", ["COLLISION"] = "xcd",
+	};
+	public string? TypeId( string upperName ) => Types.TryGetValue( upperName, out var id ) ? id : null;
+	public bool HasFunction( string signature ) => signature is "print(...)" or "pos(e:)" or "entity()";
+	public bool IsValidModel( string model ) => false;
 }
 
 static class DumpFormat

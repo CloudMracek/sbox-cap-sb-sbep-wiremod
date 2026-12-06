@@ -38,6 +38,8 @@ public static class WireEntities
 		["gmod_wire_data_transferer"] = GmodWireDataTransferer.Load,
 		["gmod_wire_dataplug"] = GmodWireDataplug.Load,
 		["gmod_wire_dataport"] = GmodWireDataport.Load,
+		["gmod_wire_hdd"] = GmodWireHdd.Load,
+		["gmod_wire_dhdd"] = GmodWireDhdd.Load,
 		["gmod_wire_datarate"] = GmodWireDatarate.Load,
 		["gmod_wire_datasocket"] = GmodWireDatasocket.Load,
 		["gmod_wire_extbus"] = GmodWireExtbus.Load,

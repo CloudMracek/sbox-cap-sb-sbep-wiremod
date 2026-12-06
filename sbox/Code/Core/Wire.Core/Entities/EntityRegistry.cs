@@ -30,8 +30,6 @@ public static class EntityRegistry
 		Add( w => new WireFriendsList( w ) );
 		Add( w => new WireTextScreen( w ) );
 		Add( w => new WireKeyboard( w ) );
-		Add( w => new WireHdd( w ) );
-		Add( w => new WireDhdd( w ) );
 		Add( w => new WirePixel( w ) );
 		Add( w => new WireScreen( w ) );
 		Add( w => new WireOscilloscope( w ) );

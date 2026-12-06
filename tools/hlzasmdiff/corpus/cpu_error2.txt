@@ -1,0 +1,4 @@
+void main() {
+  undefined_function(3);
+  float a = b + 1;
+}

@@ -1,0 +1,14 @@
+#define MAXV 10
+#define ADD(a,b) a
+#ifdef MAXV
+  float big = MAXV * 2;
+#else
+  float big = 0;
+#endif
+#ifndef NOPE
+  float yes = 1;
+#endif
+#pragma set OptimizeLevel 1
+void main() {
+  big = big + MAXV + __LINE__;
+}

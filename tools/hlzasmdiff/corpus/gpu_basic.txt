@@ -1,0 +1,6 @@
+dcolor 255,255,255;
+mov eax,regClk;
+mov #regHWClear,1;
+drect_test:
+  drect eax,eax;
+  dexit;

@@ -1,0 +1,12 @@
+void main() {
+  float a = 3;
+  switch (a) {
+    case 1: a = 10; break;
+    case 2: a = 20; break;
+    case 3: a = 30;
+    default: a = 40;
+  }
+  float b = a * 2;
+  float c = a + b;
+  float d = a & 3;
+}

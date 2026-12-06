@@ -1,0 +1,11 @@
+struct point { float x; float y; };
+point origin;
+float sq(float v) { return v*v; }
+void main() {
+  point p;
+  p.x = 3; p.y = 4;
+  origin = p;
+  origin.y = sq(p.x) + sq(p.y);
+  point* pp = &p;
+  pp->x = 9;
+}

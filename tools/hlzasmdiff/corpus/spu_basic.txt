@@ -1,0 +1,3 @@
+mov eax,1;
+chvolume eax,1;
+chpitch eax,2;

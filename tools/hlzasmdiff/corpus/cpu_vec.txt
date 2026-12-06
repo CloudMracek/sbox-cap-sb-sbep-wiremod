@@ -1,0 +1,8 @@
+vector3f v;
+vector4f w;
+scalar s;
+void main() {
+  s = 2.5;
+  v.x = s;
+  w.w = v.x;
+}

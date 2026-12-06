@@ -1,0 +1,9 @@
+#pragma set OptimizeLevel 2
+void main() {
+  float a = 1; float b = 2;
+  float c = a + b * 3 - (a / 2);
+  mov eax,c; mov eax,c;
+  jmp skip; mov ebx,1;
+  skip:
+  c = c + 0;
+}

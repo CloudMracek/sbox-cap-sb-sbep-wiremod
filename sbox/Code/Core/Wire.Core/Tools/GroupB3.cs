@@ -65,24 +65,6 @@ public sealed class IndicatorTool : WireTool
 	protected override double? GetGhostMin( Vec3 min, TraceResult trace ) => IsClock( GetModel() ) ? min.X : min.Z;
 }
 
-/// <summary>wire_input (lua/wire/stools/input.lua)</summary>
-public sealed class InputTool : WireTool
-{
-	public override string ToolName => "input";
-	public override string DisplayName => "Numpad Input";
-	public override string WireClass => "gmod_wire_input";
-	public override string PluralName => "Numpad Inputs";
-	public override string Category => "Input, Output/Keyboard Interaction";
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string>
-	{
-		["model"] = "models/beer/wiremod/numpad.mdl", ["modelsize"] = "", ["keygroup"] = "7", ["toggle"] = "0", ["value_off"] = "0", ["value_on"] = "1",
-	};
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["keygroup"] = Num( "keygroup" ), ["toggle"] = Num( "toggle" ), ["value_off"] = Num( "value_off" ), ["value_on"] = Num( "value_on" ),
-	};
-}
 
 /// <summary>wire_interactiveprop (lua/wire/stools/interactiveprop.lua); its GetDataTables returns an empty table.</summary>
 public sealed class InteractivePropTool : WireTool

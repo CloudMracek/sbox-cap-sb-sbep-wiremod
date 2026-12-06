@@ -33,6 +33,7 @@ public sealed class WireToolObj : WireTool
 	public override string Category => LuaCategory ?? "Wire";
 	/// <summary>TOOL.Wire_MultiCategories</summary>
 	public List<string>? Wire_MultiCategories;
+	public override IReadOnlyList<string>? MultiCategories => Wire_MultiCategories;
 	/// <summary>TOOL.Name</summary>
 	public string? Name;
 	public override string DisplayName => Name ?? "";
@@ -61,6 +62,15 @@ public sealed class WireToolObj : WireTool
 	public override bool? SingleLink => SingleLinkField;
 	public string LinkedNameField = "entity";
 	public override string LinkedName => LinkedNameField;
+	string? Help( string prefix )
+	{
+		foreach ( var info in Information )
+			if ( info.stage == 0 && (info.name == prefix || info.name == prefix + "_0") ) return info.text ?? (Lang.TryGetValue( "Tool." + Mode + "." + info.name, out var t ) ? t : null);
+		return null;
+	}
+	public override string? LeftHelp => Information.Count == 0 ? base.LeftHelp : Help( "left" );
+	public override string? RightHelp => Information.Count == 0 ? base.RightHelp : Help( "right" );
+	public override string? ReloadHelp => Information.Count == 0 ? base.ReloadHelp : Help( "reload" );
 	/// <summary>TOOL.Information: { name = "left_0", stage = 0 }, ...</summary>
 	public List<(string name, int stage, string? text)> Information = new();
 	/// <summary>The strings of language.Add the client side keeps.</summary>
@@ -74,21 +84,87 @@ public sealed class WireToolObj : WireTool
 		_ => (Lua.Truthy( r ), null),
 	};
 
+	// ---- the functions a stool file assigns to TOOL (function TOOL:Name(...) ... end): null keeps the WireToolObj default ----
+	/// <summary>function TOOL:GetConVars() return ... end: the positional arguments of ENT:Setup, as the Lua returns them.</summary>
+	public Func<WireToolObj, object?[]>? GetConVarsFn;
+	/// <summary>function TOOL:GetDataTables() return {...} end</summary>
+	public Func<WireToolObj, IReadOnlyDictionary<string, object>>? GetDataTablesFn;
+	/// <summary>function TOOL:LeftClick(trace)</summary>
+	public Func<WireToolObj, TraceResult, bool>? LeftClickFn;
+	/// <summary>function TOOL:RightClick(trace)</summary>
+	public Func<WireToolObj, TraceResult, bool>? RightClickFn;
+	/// <summary>function TOOL:Reload(trace)</summary>
+	public Func<WireToolObj, TraceResult, bool>? ReloadFn;
+	/// <summary>function TOOL:Think()</summary>
+	public Action<WireToolObj>? ThinkFn;
+	/// <summary>function TOOL:CheckHitOwnClass(trace)</summary>
+	public Func<WireToolObj, TraceResult, bool>? CheckHitOwnClassFn;
+	/// <summary>function TOOL:GetGhostAngle(trace)</summary>
+	public Func<WireToolObj, TraceResult, Ang?>? GetGhostAngleFn;
+	/// <summary>function TOOL:GetGhostMin(min, trace)</summary>
+	public Func<WireToolObj, Vec3, TraceResult, double?>? GetGhostMinFn;
+	/// <summary>function TOOL:GetModel()</summary>
+	public Func<WireToolObj, string>? GetModelFn;
+	/// <summary>function TOOL:PostMake(ent, trace)</summary>
+	public Action<WireToolObj, IGameEntity, TraceResult>? PostMakeFn;
+	/// <summary>TOOL.NoLeftOnClass / NoGhostOn / ReloadSetsModel / GhostAngle / GhostMin / Model: the fields WireToolObj:LeftClick, GetAngle... read</summary>
+	public bool NoLeftOnClassField, ReloadSetsModelField;
+	public List<string> NoGhostOnField = new();
+	public Ang? GhostAngleField;
+	public char? GhostMinField;
+	public string? ModelField;
+	public override bool NoLeftOnClass => NoLeftOnClassField;
+	public override IReadOnlyList<string> NoGhostOn => NoGhostOnField;
+	public override bool ReloadSetsModel => ReloadSetsModelField;
+	public override Ang? GhostAngle => GhostAngleField;
+	public override char? GhostMin => GhostMinField;
+	public override string? FallbackModel => ModelField;
+	/// <summary>The Setup parameter names of the typed device classes by WireClass (see <see cref="WireToolArgs"/>).</summary>
+	public override IReadOnlyDictionary<string, object> GetConVars() => GetConVarsFn == null ? base.GetConVars() : WireToolArgs.ToSettings( WireClass, GetConVarsFn( this ) );
+	public override IReadOnlyDictionary<string, object> GetDataTables() => GetDataTablesFn == null ? base.GetDataTables() : GetDataTablesFn( this );
+	public override bool LeftClick( TraceResult trace ) => LeftClickFn != null ? LeftClickFn( this, trace ) : base.LeftClick( trace );
+	public override bool RightClick( TraceResult trace ) => RightClickFn != null ? RightClickFn( this, trace ) : base.RightClick( trace );
+	public override bool Reload( TraceResult trace ) => ReloadFn != null ? ReloadFn( this, trace ) : base.Reload( trace );
+	public override void Think() { if ( ThinkFn != null ) ThinkFn( this ); else base.Think(); }
+	protected override bool CheckHitOwnClass( TraceResult trace ) => CheckHitOwnClassFn != null ? CheckHitOwnClassFn( this, trace ) : base.CheckHitOwnClass( trace );
+	protected override Ang? GetGhostAngle( TraceResult trace ) => GetGhostAngleFn?.Invoke( this, trace );
+	protected override double? GetGhostMin( Vec3 min, TraceResult trace ) => GetGhostMinFn?.Invoke( this, min, trace );
+	public override string GetModel() => GetModelFn != null ? GetModelFn( this ) : base.GetModel();
+	protected override void PostMake( IGameEntity ent, TraceResult trace ) { if ( PostMakeFn != null ) PostMakeFn( this, ent, trace ); }
+
+	/// <summary>TOOL:GetClientNumber(name)</summary>
+	public double GetClientNumber( string name ) => Num( name );
+	/// <summary>TOOL:GetClientBool(name)</summary>
+	public bool GetClientBool( string name ) => Num( name ) != 0;
+	/// <summary>TOOL:GetClientInfo(name)</summary>
+	public string GetClientInfo( string name ) => Info( name );
+	/// <summary>TOOL:GetOwner()</summary>
+	public IGamePlayer GetOwner() => Owner;
+	/// <summary>TOOL:GetStage() / SetStage(n)</summary>
+	public int GetStage() => Stage;
+	public void SetStage( int n ) => Stage = n;
+
 	Entity? Shim( IGameEntity g ) => GmodWorld.For( Env.World ).Enter().Wrap( g );
 
+	/// <summary>GAP (typed device layer): ENT:LinkEnt / UnlinkEnt / ClearEntities of a controller that is a typed device, not a shim Entity; the stool file sets them.</summary>
+	public Func<IToolEnv, IGameEntity, IGameEntity, (bool Ok, string? Error)>? LinkFn, UnlinkFn;
+	public Func<IToolEnv, IGameEntity, bool>? ClearEntitiesFn;
+	public Action<IToolEnv, IGameEntity>? UnlinkAllFn;
 	/// <summary>self.Controller:LinkEnt(ent)</summary>
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => Pair( Shim( controller )!.Call( "LinkEnt", Shim( target ) ) );
+	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => LinkFn != null ? LinkFn( Env, controller, target ) : Env.LookupDevice( controller ) is Wire.Entities.IE2Linkable lk ? (lk.E2Link( target ) ?? false, null) : Pair( Shim( controller )!.Call( "LinkEnt", Shim( target ) ) );
 	/// <summary>self.Controller:UnlinkEnt(ent)</summary>
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => Pair( Shim( controller )!.Call( "UnlinkEnt", Shim( target ) ) );
+	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => UnlinkFn != null ? UnlinkFn( Env, controller, target ) : Env.LookupDevice( controller ) is Wire.Entities.IE2Linkable lk ? (lk.E2Unlink( target ) ?? false, null) : Pair( Shim( controller )!.Call( "UnlinkEnt", Shim( target ) ) );
 	/// <summary>if ent.ClearEntities then ent:ClearEntities() ... else ent:UnlinkEnt() end</summary>
 	protected override bool ClearEntities( IGameEntity controller )
 	{
+		if ( ClearEntitiesFn != null ) return ClearEntitiesFn( Env, controller );
+		if ( Env.LookupDevice( controller ) is Wire.Entities.IE2Linkable lk ) return lk.E2Clear();
 		var e = Shim( controller )!;
 		if ( !e.Has( "ClearEntities" ) ) return false;
 		e.Call( "ClearEntities" );
 		return true;
 	}
-	protected override void UnlinkAll( IGameEntity controller ) => Shim( controller )!.Call( "UnlinkEnt" );
+	protected override void UnlinkAll( IGameEntity controller ) { if ( UnlinkAllFn != null ) UnlinkAllFn( Env, controller ); else Shim( controller )!.Call( "UnlinkEnt" ); }
 }
 
 public static class WireToolHelpers
@@ -115,12 +191,16 @@ public static class GmodTools
 
 public static class WireToolSetup
 {
+	/// <summary>CLIENT; the stool files are loaded by the toolgun host (SERVER) with or without a GmodWorld.</summary>
+	public static bool IsClient => ForceClient || (GmodWorld.CurrentOrNull?.IsClient ?? false);
+	/// <summary>Set while WireStools runs a file in the CLIENT realm (the toolgun host takes the toolgun texts from that run).</summary>
+	[ThreadStatic] public static bool ForceClient;
 	/// <summary>The global TOOL of the Lua while a stool file is being set up.</summary>
-	public static WireToolObj? TOOL;
+	[ThreadStatic] public static WireToolObj? TOOL;
 	/// <summary>SWEP.Tool[mode]</summary>
-	public static readonly Dictionary<string, WireToolObj> SWEP_Tool = new();
-	public static string? cat;
-	public static List<string>? Wire_MultiCategories;
+	public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, WireToolObj> SWEP_Tool = new();
+	[ThreadStatic] public static string? cat;
+	[ThreadStatic] public static List<string>? Wire_MultiCategories;
 
 	/// <summary>sets the ToolCategory for every wire tool made fallowing its call</summary>
 	public static void setCategory( string s_cat, params string[] categories )
@@ -132,7 +212,7 @@ public static class WireToolSetup
 	/// <summary>Sets the icon for the current tool</summary>
 	public static void setToolMenuIcon( string icon )
 	{
-		if ( !GmodWorld.Current.IsClient ) return;
+		if ( !WireToolSetup.IsClient ) return;
 		TOOL!.Wire_ToolMenuIcon = icon;
 	}
 
@@ -157,20 +237,22 @@ public static class WireToolSetup
 	}
 
 	/// <summary>closes and saves the open TOOL obj</summary>
-	public static void close()
+	public static WireToolObj close()
 	{
 		// TOOL:CreateConVars(): GAP, the host registers TOOL.ClientConVar (mode_name)
-		if ( hook.Run( "PreRegisterTOOL", TOOL, TOOL!.Mode ) is not false )
+		if ( GmodWorld.CurrentOrNull == null || hook.Run( "PreRegisterTOOL", TOOL, TOOL!.Mode ) is not false ) // the typed host loads the file without a world: no hooks yet
 		{
 			SWEP_Tool[TOOL.Mode] = TOOL;
 		}
+		var closed = TOOL;
 		TOOL = null;
+		return closed;
 	}
 
 	/// <summary>optional function to add the basic language for basic tools</summary>
 	public static void BaseLang()
 	{
-		if ( GmodWorld.Current.IsClient )
+		if ( WireToolSetup.IsClient )
 		{
 			TOOL!.Lang["undone_" + TOOL.WireClass] = "Undone Wire " + TOOL.Name;
 			if ( TOOL.PluralName != null )
@@ -183,14 +265,14 @@ public static class WireToolSetup
 				if ( info.text != null ) TOOL.Lang["Tool." + TOOL.Mode + "." + info.name] = info.text;
 			}
 		}
-		cleanup.Register( TOOL!.WireClass! );
+		if ( GmodWorld.CurrentOrNull != null ) cleanup.Register( TOOL!.WireClass! ); // the typed host registers the cleanup types itself
 	}
 
 	public static void SetupMax( int i_limit, string? s_maxlimitname = null, string? s_warning = null )
 	{
 		TOOL!.MaxLimitNameField = s_maxlimitname ?? TOOL.WireClass!.Substring( 5 ) + "s"; // TOOL.WireClass:sub(6).."s"
 		s_warning ??= "You've hit the Wire " + TOOL.PluralName + " limit!";
-		if ( GmodWorld.Current.IsClient )
+		if ( WireToolSetup.IsClient )
 		{
 			TOOL.Lang["SBoxLimit_" + TOOL.MaxLimitNameField] = s_warning;
 			// AddWireAdminMaxDevice(TOOL.PluralName, TOOL.MaxLimitName): the admin menu (client drawing, GAP)
@@ -213,7 +295,7 @@ public static class WireToolSetup
 		TOOL!.SingleLinkField = SingleLink;
 		linkedname ??= "entity";
 		TOOL.LinkedNameField = linkedname;
-		if ( GmodWorld.Current.IsClient )
+		if ( WireToolSetup.IsClient )
 		{
 			if ( TOOL.Information.Count == 0 )
 			{

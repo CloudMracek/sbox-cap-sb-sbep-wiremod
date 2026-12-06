@@ -15,6 +15,8 @@ public static class ToolRegistry
 	{
 		foreach ( var group in new[] { ToolsGroupA.All, ToolsGroupB.All, ToolsGroupC.All, ToolsGroupD.All, ToolsGroupE.All, ToolsGroupSpace.All } )
 			foreach ( var f in group ) factories[f().ToolName] = f;
+		// the stool files translated whole (Wiremod/Stools): they replace the typed class of the same name
+		foreach ( var load in Wire.WireStools.All ) factories[load().ToolName] = load;
 	}
 
 	public static IReadOnlyList<string> Names => factories.Keys.ToList();

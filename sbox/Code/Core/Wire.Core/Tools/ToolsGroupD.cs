@@ -12,22 +12,15 @@ public static class ToolsGroupD
 	{
 		() => new SoundEmitterTool(),
 		() => new SpawnerTool(),
-		() => new SpeedometerTool(),
 		() => new TargetFinderTool(),
 		() => new TeleporterTool(),
-		() => new TextEntryTool(),
 		() => new TextReceiverTool(),
 		() => new TextScreenTool(),
 		() => new ThrusterTool(),
 		() => new TrailTool(),
 		() => new TriggerTool(),
 		() => new TurretTool(),
-		() => new TwoWayRadioTool(),
-		() => new UserTool(),
-		() => new VehicleTool(),
-		() => new WaterSensorTool(),
 		() => new WaypointTool(),
-		() => new WeightTool(),
 		() => new WheelTool(),
 		() => new ValueTool(),
 		() => new HddTool(),
@@ -77,23 +70,6 @@ public sealed class SoundEmitterTool : WireTool
 	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object> { ["sound"] = Info( "sound" ) };
 }
 
-/// <summary>wire_speedometer (lua/wire/stools/speedometer.lua)</summary>
-public sealed class SpeedometerTool : WireTool
-{
-	public override string ToolName => "speedometer";
-	public override string DisplayName => "Speedometer";
-	public override string WireClass => "gmod_wire_speedometer";
-	public override string PluralName => "Speedometers";
-	public override string Category => "Detection";
-	public override int MaxDefault => 10;
-	public override string FallbackModel => "models/jaanus/wiretool/wiretool_speed.mdl";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["xyz_mode"] = "0", ["angvel"] = "0" };
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		// return tobool(xyz_mode), tobool(angvel): ent:Setup's arguments, keyed by the names duplicator.RegisterEntityClass gives them
-		["z_only"] = Flag( "xyz_mode" ), ["AngVel"] = Flag( "angvel" ),
-	};
-}
 
 /// <summary>wire_target_finder (lua/wire/stools/target_finder.lua)</summary>
 public sealed class TargetFinderTool : WireTool
@@ -159,38 +135,6 @@ public sealed class TeleporterTool : WireTool
 	}
 }
 
-/// <summary>wire_textentry (lua/wire/stools/textentry.lua): links to a vehicle (SetupLinking(true, "vehicle")).</summary>
-public sealed class TextEntryTool : GroupDTool
-{
-	public override string ToolName => "textentry";
-	public override string DisplayName => "Text Entry";
-	public override string WireClass => "gmod_wire_textentry";
-	public override string PluralName => "Text Entries";
-	public override string Category => "Input, Output/Keyboard Interaction";
-	public override bool? SingleLink => true;
-	public override string LinkedName => "vehicle";
-	public override string? RightHelp => "Select a " + DisplayName + " to link";
-	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/beer/wiremod/keyboard.mdl", ["hold"] = "1", ["disableuse"] = "1",
-	};
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["hold"] = Num( "hold" ), ["disableuse"] = Num( "disableuse" ),
-	};
-
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target )
-		=> Node<WireTextEntry>( controller )?.LinkEnt( target ) ?? (false, "That entity cannot be linked");
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target )
-		=> Node<WireTextEntry>( controller )?.UnlinkEnt( target ) ?? (false, null);
-	protected override bool ClearEntities( IGameEntity controller )
-	{
-		if ( Node<WireTextEntry>( controller ) is not { } d ) return false;
-		d.ClearEntities();
-		return true;
-	}
-}
 
 /// <summary>wire_thruster (lua/wire/stools/thruster.lua)</summary>
 public sealed class ThrusterTool : WireTool
@@ -272,90 +216,10 @@ public sealed class TurretTool : WireTool
 	};
 }
 
-/// <summary>wire_twoway_radio (lua/wire/stools/twoway_radio.lua): pairs two radios (SetupLinking(true, "two-way radio")).</summary>
-public sealed class TwoWayRadioTool : GroupDTool
-{
-	public override string ToolName => "twoway_radio";
-	public override string DisplayName => "Two-way Radio";
-	public override string WireClass => "gmod_wire_twoway_radio";
-	public override string PluralName => "Two-way Radios";
-	public override string Category => "Input, Output/Data Transfer";
-	public override bool? SingleLink => true;
-	public override string LinkedName => "two-way radio";
-	public override string? RightHelp => "Select a " + DisplayName + " to link";
-	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["model"] = "models/props_lab/binderblue.mdl" };
 
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target )
-		=> (Env.LookupDevice( controller ) as WireEntDevice)?.CallLink( "LinkEnt", target ) ?? (false, "That entity cannot be linked");
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target )
-		=> ((Env.LookupDevice( controller ) as WireEntDevice)?.CallLink( "UnlinkEnt", null )?.Ok ?? false, null);
-	protected override void UnlinkAll( IGameEntity controller ) => (Env.LookupDevice( controller ) as WireEntDevice)?.CallLink( "UnlinkEnt", null );
-}
 
-/// <summary>wire_user (lua/wire/stools/user.lua)</summary>
-public sealed class UserTool : WireTool
-{
-	public override string ToolName => "user";
-	public override string DisplayName => "User";
-	public override string WireClass => "gmod_wire_user";
-	public override string PluralName => "Users";
-	public override string Category => "Other";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/jaanus/wiretool/wiretool_siren.mdl", ["range"] = "200",
-	};
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object> { ["Range"] = Num( "range" ) };
-}
 
-/// <summary>wire_vehicle (lua/wire/stools/vehicle.lua): links to a vehicle (SetupLinking(true, "vehicle")).</summary>
-public sealed class VehicleTool : GroupDTool
-{
-	public override string ToolName => "vehicle";
-	public override string DisplayName => "Vehicle Controller";
-	public override string WireClass => "gmod_wire_vehicle";
-	public override string PluralName => "Vehicle Controllers";
-	public override string Category => "Vehicle Control";
-	public override bool? SingleLink => true;
-	public override string LinkedName => "vehicle";
-	public override string? RightHelp => "Select a " + DisplayName + " to link";
-	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["model"] = "models/jaanus/wiretool/wiretool_siren.mdl" };
 
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target )
-		=> Node<WireVehicle>( controller )?.LinkEnt( target ) ?? (false, "That entity cannot be linked");
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target )
-		=> (Node<WireVehicle>( controller )?.UnlinkEnt() ?? false, null);
-	protected override void UnlinkAll( IGameEntity controller ) => Node<WireVehicle>( controller )?.UnlinkEnt();
-}
-
-/// <summary>wire_watersensor (lua/wire/stools/watersensor.lua)</summary>
-public sealed class WaterSensorTool : WireTool
-{
-	public override string ToolName => "watersensor";
-	public override string DisplayName => "Water Sensor";
-	public override string WireClass => "gmod_wire_watersensor";
-	public override string PluralName => "Water Sensors";
-	public override string Category => "Detection";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/beer/wiremod/watersensor.mdl", ["modelsize"] = "",
-	};
-}
-
-/// <summary>wire_weight (lua/wire/stools/weight.lua): GetConVars returns nothing; reload copies the model. Lua also lists "Detection" as a second menu category.</summary>
-public sealed class WeightTool : WireTool
-{
-	public override string ToolName => "weight";
-	public override string DisplayName => "Weight (Adjustable)";
-	public override string WireClass => "gmod_wire_weight";
-	public override string PluralName => "Adjustable Weights";
-	public override string Category => "Physics";
-	public override IReadOnlyList<string>? MultiCategories => new[] { "Detection" };
-	public override bool ReloadSetsModel => true;
-	public override string? ReloadHelp => "Copy model";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["model"] = "models/props_interiors/pot01a.mdl" };
-}
 
 /// <summary>wire_hdd (lua/wire/stools/hdd.lua). The upload/download console commands in the file are commented out upstream.</summary>
 public sealed class HddTool : WireTool

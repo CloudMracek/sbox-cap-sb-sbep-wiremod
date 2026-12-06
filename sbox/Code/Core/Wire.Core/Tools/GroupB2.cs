@@ -127,50 +127,8 @@ public sealed class FxEmitterTool : WireTool
 	}
 }
 
-/// <summary>wire_gimbal (lua/wire/stools/gimbal.lua)</summary>
-public sealed class GimbalTool : WireTool
-{
-	public override string ToolName => "gimbal";
-	public override string DisplayName => "Gimbal (Facer)";
-	public override string WireClass => "gmod_wire_gimbal";
-	public override string PluralName => "Gimbals";
-	public override string Category => "Physics";
-	public override int MaxDefault => 8;
-	public override bool ReloadSetsModel => true;
-	public override string? LeftHelp => "Create/Update Gimbal";
-	public override string? ReloadHelp => "Copy model";
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string> { ["model"] = "models/props_c17/canister01a.mdl" };
-}
 
-/// <summary>wire_gps (lua/wire/stools/gps.lua)</summary>
-public sealed class GpsTool : WireTool
-{
-	public override string ToolName => "gps";
-	public override string DisplayName => "GPS";
-	public override string WireClass => "gmod_wire_gps";
-	public override string PluralName => "GPSs";
-	public override string Category => "Detection";
-	public override int MaxDefault => 10;
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string> { ["model"] = "models/beer/wiremod/gps.mdl", ["modelsize"] = "" };
-}
 
-/// <summary>wire_gpulib_switcher (lua/wire/stools/gpulib_switcher.lua)</summary>
-public sealed class GpuLibSwitcherTool : LinkToolB
-{
-	public override string ToolName => "gpulib_switcher";
-	public override string DisplayName => "GPULib Switcher";
-	public override string WireClass => "gmod_wire_gpulib_controller";
-	public override string PluralName => "GPULib Switchers";
-	public override string Category => "Visuals";
-	public override bool NoLeftOnClass => true;
-	public override IReadOnlyDictionary<string, string> ClientConVar => GB.SirenModel;
-	public override bool? SingleLink => true;
-	public override string LinkedName => "screen";
-
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => Dev<WireGpuLibController>( controller )?.LinkEnt( target ) ?? (false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => (Dev<WireGpuLibController>( controller )?.UnlinkEnt() ?? false, null);
-	protected override void UnlinkAll( IGameEntity controller ) => Dev<WireGpuLibController>( controller )?.UnlinkEnt();
-}
 
 /// <summary>wire_grabber (lua/wire/stools/grabber.lua)</summary>
 public sealed class GrabberTool : LinkToolB
@@ -216,19 +174,6 @@ public sealed class GraphicsTabletTool : WireTool
 	};
 }
 
-/// <summary>wire_gyroscope (lua/wire/stools/gyroscope.lua)</summary>
-public sealed class GyroscopeTool : WireTool
-{
-	public override string ToolName => "gyroscope";
-	public override string DisplayName => "Gyroscope";
-	public override string WireClass => "gmod_wire_gyroscope";
-	public override string PluralName => "Gyroscopes";
-	public override string Category => "Detection";
-	public override int MaxDefault => 10;
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string> { ["model"] = "models/bull/various/gyroscope.mdl", ["out180"] = "0" };
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object> { ["out180"] = Num( "out180" ) != 0 };
-}
 
 /// <summary>wire_holoemitter (lua/wire/stools/holoemitter.lua)</summary>
 public sealed class HoloEmitterTool : WireTool

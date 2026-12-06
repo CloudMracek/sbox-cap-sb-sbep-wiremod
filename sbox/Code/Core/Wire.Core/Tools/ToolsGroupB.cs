@@ -10,27 +10,17 @@ public static class ToolsGroupB
 {
 	public static IEnumerable<Func<WireTool>> All => new Func<WireTool>[]
 	{
-		() => new EmarkerTool(),
-		() => new ExitPointTool(),
-		() => new ExplosiveTool(),
-		() => new ExtBusTool(),
 		() => new EyePodTool(),
 		() => new ForcerTool(),
-		() => new FreezerTool(),
 		() => new FriendsListTool(),
 		() => new FxEmitterTool(),
-		() => new GimbalTool(),
-		() => new GpsTool(),
-		() => new GpuLibSwitcherTool(),
 		() => new GrabberTool(),
 		() => new GraphicsTabletTool(),
-		() => new GyroscopeTool(),
 		() => new HoloEmitterTool(),
 		() => new HoloGridTool(),
 		() => new HoverballTool(),
 		() => new IgniterTool(),
 		() => new IndicatorTool(),
-		() => new InputTool(),
 		() => new InteractivePropTool(),
 		() => new KeyboardTool(),
 		() => new KeypadTool(),
@@ -51,93 +41,9 @@ static class GB
 	public static readonly IReadOnlyDictionary<string, string> SirenModel = new Dictionary<string, string> { ["model"] = "models/jaanus/wiretool/wiretool_siren.mdl" };
 }
 
-/// <summary>wire_emarker (lua/wire/stools/emarker.lua)</summary>
-public sealed class EmarkerTool : LinkToolB
-{
-	public override string ToolName => "emarker";
-	public override string DisplayName => "Entity Marker";
-	public override string WireClass => "gmod_wire_emarker";
-	public override string PluralName => "Entity Markers";
-	public override string Category => "Detection";
-	public override int MaxDefault => 30;
-	public override IReadOnlyDictionary<string, string> ClientConVar => GB.SirenModel;
-	public override bool? SingleLink => true;
 
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => (Dev<WireEntDevice>( controller )?.E2Link( target ) ?? false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => (Dev<WireEntDevice>( controller )?.E2Unlink( target ) ?? false, null);
-	protected override void UnlinkAll( IGameEntity controller ) => Dev<WireEntDevice>( controller )?.E2Clear();
-}
 
-/// <summary>wire_exit_point (lua/wire/stools/exit_point.lua)</summary>
-public sealed class ExitPointTool : LinkToolB
-{
-	public override string ToolName => "exit_point";
-	public override string DisplayName => "Vehicle Exit Point";
-	public override string WireClass => "gmod_wire_exit_point";
-	public override string PluralName => "Exit Points";
-	public override string Category => "Vehicle Control";
-	public override int MaxDefault => 6;
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string> { ["model"] = "models/jaanus/wiretool/wiretool_range.mdl" };
-	public override bool? SingleLink => false;
-	public override string LinkedName => "vehicle";
 
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target )
-	{
-		// ENT:LinkEnt returns nothing when the vehicle is already linked: not a success and no message
-		var r = Dev<WireExitPoint>( controller )?.LinkEnt( target );
-		return r is { } t ? t : (false, null);
-	}
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => (Dev<WireExitPoint>( controller )?.UnlinkEnt( target ) ?? false, null);
-	protected override bool ClearEntities( IGameEntity controller )
-	{
-		var d = Dev<WireExitPoint>( controller );
-		if ( d == null ) return false;
-		d.ClearEntities();
-		return true;
-	}
-}
-
-/// <summary>wire_explosive (lua/wire/stools/explosive.lua)</summary>
-public sealed class ExplosiveTool : WireTool
-{
-	public override string ToolName => "explosive";
-	public override string DisplayName => "Explosive";
-	public override string WireClass => "gmod_wire_explosive";
-	public override string PluralName => "Explosives";
-	public override string Category => "Physics";
-	public override int MaxDefault => 10;
-	public override bool ReloadSetsModel => true;
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string>
-	{
-		["model"] = "models/props_c17/oildrum001_explosive.mdl", ["effect"] = "Explosion", ["trigger"] = "1", ["damage"] = "200", ["radius"] = "300",
-		["removeafter"] = "0", ["affectother"] = "0", ["notaffected"] = "0", ["delaytime"] = "0", ["delayreloadtime"] = "0", ["maxhealth"] = "100",
-		["bulletproof"] = "0", ["explosionproof"] = "0", ["explodeatzero"] = "1", ["resetatexplode"] = "1", ["fireeffect"] = "1", ["coloreffect"] = "1",
-		["invisibleatzero"] = "0",
-	};
-
-	// "fallproof" is read by the Lua but has no ClientConVar: GetInfoNum of an unknown convar is 0
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["key"] = Num( "trigger" ), ["damage"] = Num( "damage" ), ["delaytime"] = Num( "delaytime" ), ["removeafter"] = Num( "removeafter" ) != 0,
-		["radius"] = Num( "radius" ), ["affectother"] = Num( "affectother" ) != 0, ["notaffected"] = Num( "notaffected" ) != 0,
-		["delayreloadtime"] = Num( "delayreloadtime" ), ["maxhealth"] = Num( "maxhealth" ), ["bulletproof"] = Num( "bulletproof" ) != 0,
-		["explosionproof"] = Num( "explosionproof" ) != 0, ["fallproof"] = Num( "fallproof" ) != 0, ["explodeatzero"] = Num( "explodeatzero" ) != 0,
-		["resetatexplode"] = Num( "resetatexplode" ) != 0, ["fireeffect"] = Num( "fireeffect" ) != 0, ["coloreffect"] = Num( "coloreffect" ) != 0,
-		["invisibleatzero"] = Num( "invisibleatzero" ) != 0,
-	};
-}
-
-/// <summary>wire_extbus (lua/wire/stools/extbus.lua)</summary>
-public sealed class ExtBusTool : WireTool
-{
-	public override string ToolName => "extbus";
-	public override string DisplayName => "Data - Extended Bus";
-	public override string WireClass => "gmod_wire_extbus";
-	public override string PluralName => "Extended Buses";
-	public override string Category => "Advanced";
-	public override string? LeftHelp => "Create/Update extended bus";
-	public override IReadOnlyDictionary<string, string> ClientConVar { get; } = new Dictionary<string, string> { ["model"] = "models/jaanus/wiretool/wiretool_gate.mdl" };
-}
 
 /// <summary>wire_eyepod (lua/wire/stools/eyepod.lua)</summary>
 public sealed class EyePodTool : LinkToolB
@@ -215,25 +121,3 @@ public sealed class ForcerTool : WireTool
 		=> GetModel() == "models/jaanus/wiretool/wiretool_grabber_forcer.mdl" ? min.Z + 20 : min.Z;
 }
 
-/// <summary>wire_freezer (lua/wire/stools/freezer.lua)</summary>
-public sealed class FreezerTool : LinkToolB
-{
-	public override string ToolName => "freezer";
-	public override string DisplayName => "Freezer";
-	public override string WireClass => "gmod_wire_freezer";
-	public override string PluralName => "Freezers";
-	public override string Category => "Physics/Constraints";
-	public override int MaxDefault => 10;
-	public override IReadOnlyDictionary<string, string> ClientConVar => GB.SirenModel;
-	public override bool? SingleLink => false;
-
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => (Dev<WireFreezer>( controller )?.LinkEnt( target ) ?? false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => (Dev<WireFreezer>( controller )?.UnlinkEnt( target ) ?? false, null);
-	protected override bool ClearEntities( IGameEntity controller )
-	{
-		var d = Dev<WireFreezer>( controller );
-		if ( d == null ) return false;
-		d.ClearEntities();
-		return true;
-	}
-}

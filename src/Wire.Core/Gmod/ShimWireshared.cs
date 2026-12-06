@@ -283,8 +283,10 @@ public sealed partial class GmodWorld
 	public Func<int, string?>? KeyBindingProvider;
 	/// <summary>The messages GAMEMODE:AddNotify was given (text, type, length), the newest last; the engine layer shows them.</summary>
 	public readonly List<(string Text, int Type, double Length)> GamemodeNotices = new();
-	/// <summary>E2Lib.getOwner({}, ent): e2lib.lua is not translated yet, the function it will provide.</summary>
+	/// <summary>E2Lib.getOwner({}, ent): set by E2Lib.Load() (Wiremod/E2Lib.cs), the function e2lib.lua provides.</summary>
 	public Func<Entity, Entity?>? E2LibGetOwner;
+	/// <summary>The file locals of e2lib.lua of this world (Wiremod/E2Lib.cs).</summary>
+	public Wire.E2Lib.State? E2LibState;
 	/// <summary>The file locals and tables of wireshared.lua of this world.</summary>
 	public WireSharedState? WireSharedState;
 	/// <summary>WireLib.Debugger (wire/server/debuggerlib.lua): nil until that file is loaded.</summary>

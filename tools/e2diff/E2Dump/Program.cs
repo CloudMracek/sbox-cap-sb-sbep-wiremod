@@ -8,6 +8,8 @@ var mode = args[0];
 var lat1 = Encoding.Latin1;
 var stdout = new StreamWriter( Console.OpenStandardOutput(), lat1 ) { NewLine = "\n" };
 
+if ( mode == "ext" ) { Ext( stdout ); stdout.Flush(); return; }
+
 foreach ( var path in File.ReadAllLines( args[1] ) )
 {
 	if ( path.Length == 0 ) continue;
@@ -160,6 +162,25 @@ static void Front( string code, List<string> o )
 	ParseStage( toks, o );
 }
 
+// What tools/e2diff/lua_ext.lua dumps for the original extensions: types, then function/operator signatures.
+static void Ext( StreamWriter o )
+{
+	var r = E2Registry.CreateStandard();
+	var rows = new List<string>();
+	foreach ( var t in r.Types.OrderBy( t => t.Name.ToUpperInvariant(), StringComparer.Ordinal ) )
+		rows.Add( $"TYPE {t.Name.ToUpperInvariant()} {t.Id}" );
+	foreach ( var f in r.Funcs.Values.OrderBy( f => f.Signature, StringComparer.Ordinal ) )
+	{
+		var at = new List<string>();
+		if ( f.Attrs.Deprecated != null ) at.Add( "deprecated=" + (f.Attrs.Deprecated is string ds ? ds : "true") );
+		if ( f.Attrs.Legacy ) at.Add( "legacy=true" ); else at.Add( "legacy=false" );
+		if ( f.Attrs.Nodiscard ) at.Add( "nodiscard=true" );
+		if ( f.Attrs.Noreturn ) at.Add( "noreturn=true" );
+		rows.Add( $"FUNC {f.Signature} ret={f.Ret} cost={(f.Cost.HasValue ? Num( f.Cost.Value ) : "nil")} ext={(f.Extension.Length == 0 ? "nil" : f.Extension)} args={(f.ArgNames == null ? "-" : string.Join( ",", f.ArgNames ))} attrs={string.Join( ",", at )}" );
+	}
+	o.WriteLine( string.Join( "\n", rows ) );
+}
+
 sealed class FrontRegistry : IE2Registry
 {
 	static readonly Dictionary<string, string> Types = new()
@@ -193,3 +214,4 @@ static class DumpFormat
 		return f;
 	}
 }
+

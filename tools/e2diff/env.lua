@@ -22,10 +22,18 @@ for k, v in pairs{NORMAL="n", STRING="s", ENTITY="e", VECTOR="v", VECTOR2="xv2",
   EFFECT="xef", GTABLE="xgt", EGPOBJECT="xeo", USERCMD="xuc", MOVEDATA="xmv", FUNCTION="f", COLLISION="xcd"} do G.wire_expression_types[k] = {v} end
 G.wire_expression2_funcs = {["print(...)"]=true, ["pos(e:)"]=true, ["entity()"]=true}
 G.util = setmetatable({IsValidModel=function() return false end}, {__index=function() return dummy end})
+G.string.Explode = function(sep, s)
+  if sep == "" then local r = {} for i = 1, #s do r[i] = s:sub(i, i) end return r end
+  local r, i = {}, 1
+  while true do local a, b = s:find(sep, i, true) if not a then r[#r+1] = s:sub(i) break end r[#r+1] = s:sub(i, a-1) i = b + 1 end
+  return r
+end
 G.string.Replace = function(s, a, b) local r, i = {}, 1 while true do local x, y = s:find(a, i, true) if not x then r[#r+1] = s:sub(i) break end r[#r+1] = s:sub(i, x-1) r[#r+1] = b i = y + 1 end return table.concat(r) end
 local base = E2_BASE
+glua = dofile((arg[0]:match("^(.*/)") or "") .. "glua.lua")
 function loadf(path)
-  local f = assert(loadfile(base..path)); setfenv(f, G); return f()
+  local fh = assert(io.open(base..path, "rb")) local src = fh:read("*a") fh:close()
+  local f = assert(loadstring(glua(src), "@"..path)); setfenv(f, G); return f()
 end
 -- WireLib.Trim/TrimLeft/TrimRight are taken from the original wireshared.lua
 do
@@ -36,6 +44,14 @@ do
   local chunk = assert(loadstring(src:sub(a, b + 4)))
   setfenv(chunk, env) chunk()
   G.WireLib = setmetatable(env.WireLib, {__index=function() return dummy end})
+end
+-- the extra table iterators of the original wireshared.lua (pairs_sortkeys ... pairs_map)
+do
+  local f = assert(io.open(E2_BASE .. "../../wire/wireshared.lua", "rb")) local src = f:read("*a") f:close()
+  local a = src:find("function pairs_sortkeys(", 1, true)
+  local b = src:find("\nend\n", src:find("function pairs_map(", 1, true), true)
+  local chunk = assert(loadstring(src:sub(a, b + 4)))
+  setfenv(chunk, G) chunk()
 end
 loadf("base/debug.lua") loadf("core/e2lib.lua")
 loadf("base/tokenizer.lua") loadf("base/parser.lua") loadf("base/preprocessor.lua")

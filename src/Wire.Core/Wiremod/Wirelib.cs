@@ -1796,7 +1796,7 @@ public static partial class WireLib
 	/// <summary>function WireLib.GetOwner(ent): `return E2Lib.getOwner({}, ent)`.</summary>
 	public static Entity? GetOwner( Entity ent )
 	{
-		// GAP: E2Lib.getOwner of e2lib.lua is not translated yet; GmodWorld.E2LibGetOwner is what it will be.
+		E2Lib.Load(); // include("entities/gmod_wire_expression2/core/e2lib.lua") has run: GmodWorld.E2LibGetOwner is E2Lib.getOwner
 		return GmodWorld.Current.E2LibGetOwner?.Invoke( ent );
 	}
 }

@@ -348,65 +348,7 @@ public sealed class PlugTool : WireTool
 	}
 }
 
-/// <summary>wire_pod (lua/wire/stools/pod.lua): links a pod controller to one vehicle.</summary>
-public sealed class PodTool : WireTool
-{
-	public override string ToolName => "pod";
-	public override string DisplayName => "Pod Controller";
-	public override string WireClass => "gmod_wire_pod";
-	public override string PluralName => "Pod Controllers";
-	public override string Category => "Vehicle Control";
-	public override bool NoLeftOnClass => true;
-	public override bool? SingleLink => true;
-	public override string LinkedName => "pod";
-	public override string? RightHelp => "Select a " + DisplayName + " to link";
-	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/jaanus/wiretool/wiretool_siren.mdl",
-	};
 
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target )
-		=> Env.DeviceOf( controller ) is WirePod p ? p.LinkEnt( target ) : (false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target )
-		=> Env.DeviceOf( controller ) is WirePod p ? (p.UnlinkEnt(), null) : (false, null);
-	protected override void UnlinkAll( IGameEntity controller ) => (Env.DeviceOf( controller ) as WirePod)?.UnlinkEnt();
-}
-
-/// <summary>wire_sensor (lua/wire/stools/sensor.lua): links a beacon sensor to one beacon.</summary>
-public sealed class SensorTool : WireTool
-{
-	public override string ToolName => "sensor";
-	public override string DisplayName => "Beacon Sensor";
-	public override string WireClass => "gmod_wire_sensor";
-	public override string PluralName => "Beacon Sensors";
-	public override string Category => "Detection/Beacon";
-	public override string? FallbackModel => "models/props_lab/huladoll.mdl";
-	public override bool? SingleLink => true;
-	public override string LinkedName => "beacon";
-	public override string? RightHelp => "Select a " + DisplayName + " to link";
-	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["xyz_mode"] = "0", ["outdist"] = "1", ["outbrng"] = "0", ["gpscord"] = "0", ["direction_vector"] = "0",
-		["direction_normalized"] = "0", ["target_velocity"] = "0", ["velocity_normalized"] = "0",
-	};
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["xyz_mode"] = Num( "xyz_mode" ) != 0, ["outdist"] = Num( "outdist" ) != 0, ["outbrng"] = Num( "outbrng" ) != 0,
-		["gpscord"] = Num( "gpscord" ) != 0, ["direction_vector"] = Num( "direction_vector" ) != 0,
-		["direction_normalized"] = Num( "direction_normalized" ) != 0, ["target_velocity"] = Num( "target_velocity" ) != 0,
-		["velocity_normalized"] = Num( "velocity_normalized" ) != 0,
-	};
-
-	/// <summary>self.Controller:LinkEnt(ent) / UnlinkEnt(ent): the entity's multiple results (success, message).</summary>
-	(bool Ok, string? Error) CallSensor( IGameEntity c, string fn, IGameEntity? t )
-		=> (Env.LookupDevice( c ) as WireEntDevice)?.CallLink( fn, t ) ?? (false, null);
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => CallSensor( controller, "LinkEnt", target );
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => CallSensor( controller, "UnlinkEnt", target );
-	protected override void UnlinkAll( IGameEntity controller ) => CallSensor( controller, "UnlinkEnt", null );
-}
 
 /// <summary>wire_rom (lua/wire/stools/rom.lua): a dupeable hard drive flagged as ROM.</summary>
 public sealed class RomTool : WireTool

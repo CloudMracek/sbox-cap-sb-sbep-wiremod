@@ -93,7 +93,7 @@ public class GroupATests3
 	public void DhddBadModelFallsBackToOilDrum()
 	{
 		var env = Mk( "dhdd" );
-		Assert.Equal( "models/props_c17/oildrum001.mdl", env.Tool.FallbackModel );
+		Assert.Null( env.Tool.FallbackModel ); // dhdd.lua has no fallback model; WireTool.GetModel falls back to the oildrum itself
 	}
 
 	[Fact]

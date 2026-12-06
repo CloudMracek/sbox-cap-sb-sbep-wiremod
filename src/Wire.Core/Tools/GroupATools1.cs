@@ -104,45 +104,7 @@ public sealed class SevenSegTool : WireTool
 	}
 }
 
-/// <summary>wire_adv_emarker (lua/wire/stools/adv_emarker.lua)</summary>
-public sealed class AdvEmarkerTool : WireTool
-{
-	public override string ToolName => "adv_emarker";
-	public override string DisplayName => "Adv Entity Marker";
-	public override string WireClass => "gmod_wire_adv_emarker";
-	public override string PluralName => "Adv Entity Markers";
-	public override string Category => "Detection";
-	public override int MaxDefault => 10;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["model"] = "models/jaanus/wiretool/wiretool_siren.mdl" };
-	public override bool? SingleLink => false;
-	public override string? RightHelp => "Select a " + DisplayName + " to link";
-	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
 
-	protected override (bool Ok, string? Error) Link( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireEntDevice d ? (d.E2Link( t ) ?? false, null) : (false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireEntDevice d ? (d.E2Unlink( t ) ?? false, null) : (false, null);
-	protected override bool ClearEntities( IGameEntity c ) { if ( Env.LookupDevice( c ) is not WireEntDevice d ) return false; return d.E2Clear(); }
-}
-
-/// <summary>wire_adv_input (lua/wire/stools/adv_input.lua)</summary>
-public sealed class AdvInputTool : WireTool
-{
-	public override string ToolName => "adv_input";
-	public override string DisplayName => "Adv. Input";
-	public override string WireClass => "gmod_wire_adv_input";
-	public override string PluralName => "Adv. Inputs";
-	public override string Category => "Input, Output/Keyboard Interaction";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/beer/wiremod/numpad.mdl", ["modelsize"] = "", ["keymore"] = "3", ["keyless"] = "1", ["toggle"] = "0",
-		["value_min"] = "0", ["value_max"] = "10", ["value_start"] = "5", ["speed"] = "1",
-	};
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["keymore"] = Num( "keymore" ), ["keyless"] = Num( "keyless" ), ["toggle"] = Num( "toggle" ), ["value_min"] = Num( "value_min" ),
-		["value_max"] = Num( "value_max" ), ["value_start"] = Num( "value_start" ), ["speed"] = Num( "speed" ),
-	};
-}
 
 /// <summary>wire_addressbus (lua/wire/stools/addressbus.lua)</summary>
 public sealed class AddressBusTool : WireTool
@@ -207,57 +169,6 @@ public sealed class BalloonDeployerTool : WireTool
 	};
 }
 
-/// <summary>wire_buoyancy (lua/wire/stools/buoyancy.lua)</summary>
-public sealed class BuoyancyTool : WireTool
-{
-	public override string ToolName => "buoyancy";
-	public override string DisplayName => "Buoyancy";
-	public override string WireClass => "gmod_wire_buoyancy";
-	public override string PluralName => "Buoyancys";
-	public override string Category => "Physics/Force";
-	public override int MaxDefault => 10;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["percent"] = "1", ["model"] = "models/jaanus/wiretool/wiretool_siren.mdl" };
-	public override bool? SingleLink => false;
-	public override string? RightHelp => "Select a " + DisplayName + " to link";
-	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object> { ["Percent"] = Num( "percent" ) };
-
-	protected override (bool Ok, string? Error) Link( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireBuoyancy d ? (d.LinkEnt( t ), null) : (false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireBuoyancy d ? (d.UnlinkEnt( t ), null) : (false, null);
-	protected override bool ClearEntities( IGameEntity c ) { if ( Env.LookupDevice( c ) is not WireBuoyancy d ) return false; d.ClearEntities(); return true; }
-}
-
-/// <summary>wire_cam (lua/wire/stools/cam.lua; the secondary category "Visuals" is not kept)</summary>
-public sealed class CamTool : WireTool
-{
-	public override string ToolName => "cam";
-	public override string DisplayName => "Cam Controller";
-	public override string WireClass => "gmod_wire_cameracontroller";
-	public override string PluralName => "Cam Controllers";
-	public override string Category => "Vehicle Control";
-	public override IReadOnlyList<string>? MultiCategories => new[] { "Visuals" };
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/jaanus/wiretool/wiretool_siren.mdl", ["parentlocal"] = "0", ["automove"] = "0", ["freemove"] = "0", ["localmove"] = "0",
-		["allowzoom"] = "0", ["autounclip"] = "0", ["autounclip_ignorewater"] = "0", ["drawplayer"] = "1", ["drawparent"] = "1", ["smooth_amount"] = "18",
-	};
-	public override bool? SingleLink => false;
-	public override string LinkedName => "pod";
-	public override string? RightHelp => "Select a " + DisplayName + " to link";
-	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["ParentLocal"] = Num( "parentlocal" ), ["AutoMove"] = Num( "automove" ), ["FreeMove"] = Num( "freemove" ), ["LocalMove"] = Num( "localmove" ),
-		["AllowZoom"] = Num( "allowzoom" ), ["AutoUnclip"] = Num( "autounclip" ), ["DrawPlayer"] = Num( "drawplayer" ),
-		["AutoUnclip_IgnoreWater"] = Num( "autounclip_ignorewater" ), ["DrawParent"] = Num( "drawparent" ),
-	};
-
-	protected override (bool Ok, string? Error) Link( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireCameraController d ? d.LinkEnt( t ) : (false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireCameraController d ? (d.UnlinkEnt( t ), null) : (false, null);
-	protected override bool ClearEntities( IGameEntity c ) { if ( Env.LookupDevice( c ) is not WireCameraController d ) return false; d.ClearEntities(); return true; }
-}
 
 /// <summary>wire_cd_disk (lua/wire/stools/cd_disk.lua)</summary>
 public sealed class CdDiskTool : WireTool
@@ -331,85 +242,6 @@ public sealed class CdRayTool : WireTool
 	}
 }
 
-/// <summary>wire_characterlcd (lua/wire/stools/characterlcd.lua)</summary>
-public sealed class CharacterLcdTool : WireTool
-{
-	public override string ToolName => "characterlcd";
-	public override string DisplayName => "Character LCD";
-	public override string WireClass => "gmod_wire_characterlcd";
-	public override string PluralName => "Character LCDs";
-	public override string Category => "Visuals/Screens";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/props_lab/monitor01b.mdl", ["width"] = "16", ["height"] = "2", ["createflat"] = "0",
-		["bgred"] = "148", ["bggreen"] = "178", ["bgblue"] = "15", ["fgred"] = "45", ["fggreen"] = "91", ["fgblue"] = "45", ["interactive"] = "1",
-	};
 
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["ScreenWidth"] = Info( "width" ), ["ScreenHeight"] = Info( "height" ),
-		["bgred"] = GroupAHelp.Clamp( Num( "bgred" ), 0, 255 ), ["bggreen"] = GroupAHelp.Clamp( Num( "bggreen" ), 0, 255 ), ["bgblue"] = GroupAHelp.Clamp( Num( "bgblue" ), 0, 255 ),
-		["fgred"] = GroupAHelp.Clamp( Num( "fgred" ), 0, 255 ), ["fggreen"] = GroupAHelp.Clamp( Num( "fggreen" ), 0, 255 ), ["fgblue"] = GroupAHelp.Clamp( Num( "fgblue" ), 0, 255 ),
-		["IsInteractive"] = Num( "interactive" ),
-	};
-}
 
-/// <summary>wire_colorer (lua/wire/stools/colorer.lua); its model convar is spelled "Model" (convar names are case-insensitive)</summary>
-public sealed class ColorerTool : WireTool
-{
-	public override string ToolName => "colorer";
-	public override string DisplayName => "Colorer";
-	public override string WireClass => "gmod_wire_colorer";
-	public override string PluralName => "Colorers";
-	public override string Category => "Visuals";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["Model"] = "models/jaanus/wiretool/wiretool_siren.mdl", ["outColor"] = "0", ["range"] = "2000",
-	};
 
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["outColor"] = Num( "outColor" ) != 0, ["Range"] = Num( "range" ),
-	};
-}
-
-/// <summary>wire_consolescreen (lua/wire/stools/consolescreen.lua)</summary>
-public sealed class ConsoleScreenTool : WireTool
-{
-	public override string ToolName => "consolescreen";
-	public override string DisplayName => "Console Screen";
-	public override string WireClass => "gmod_wire_consolescreen";
-	public override string PluralName => "Screens";
-	public override string Category => "Visuals/Screens";
-	public override string? LeftHelp => "Create " + DisplayName;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/props_lab/monitor01b.mdl", ["createflat"] = "0", ["interactive"] = "1",
-	};
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object> { ["IsInteractive"] = Num( "interactive" ) };
-}
-
-/// <summary>wire_damage_detector (lua/wire/stools/damage_detector.lua)</summary>
-public sealed class DamageDetectorTool : WireTool
-{
-	public override string ToolName => "damage_detector";
-	public override string DisplayName => "Damage Detector";
-	public override string WireClass => "gmod_wire_damage_detector";
-	public override string PluralName => "Damage Detectors";
-	public override string Category => "Detection";
-	public override int MaxDefault => 10;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/jaanus/wiretool/wiretool_siren.mdl", ["includeconstrained"] = "0",
-	};
-	public override bool? SingleLink => false;
-	public override string? RightHelp => "Select a " + DisplayName + " to link";
-	public override string? ReloadHelp => "Unlink everything from a " + DisplayName;
-
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object> { ["includeconstrained"] = Num( "includeconstrained" ) };
-
-	protected override (bool Ok, string? Error) Link( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireDamageDetector d ? (d.LinkEnt( t ), null) : (false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity c, IGameEntity t ) => Env.LookupDevice( c ) is WireDamageDetector d ? (d.UnlinkEnt( t ), null) : (false, null);
-	protected override bool ClearEntities( IGameEntity c ) { if ( Env.LookupDevice( c ) is not WireDamageDetector d ) return false; d.ClearEntities(); return true; }
-}

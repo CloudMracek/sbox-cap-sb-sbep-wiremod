@@ -58,7 +58,7 @@ public class GroupCSettingsToolsTests
 		Assert.Equal( "output", o.Tool.ToolName );
 		o.ConVars.Set( "keygroup", "5" );
 		Assert.Equal( 5.0, o.Tool.GetConVars()["key"] );
-		Assert.IsType<WireOutputKey>( Spawn( o ).Dev );
+		Assert.IsType<GmodWireOutput>( Assert.IsType<WireEntDevice>( Spawn( o ).Dev ).Scripted );
 	}
 
 	[Fact]
@@ -151,9 +151,9 @@ public class GroupCSettingsToolsTests
 		Assert.Equal( true, s["toggle"] );
 		Assert.Equal( true, s["nokey"] );
 		Assert.Equal( 2.0, s["poles"] );
-		var relay = Assert.IsType<WireRelay>( Spawn( env ).Dev );
-		Assert.Equal( 2, relay.Poles );
-		Assert.Equal( 2, relay.Throws );
+		var relay = Assert.IsType<GmodWireRelay>( Assert.IsType<WireEntDevice>( Spawn( env ).Dev ).Scripted );
+		Assert.Equal( 2.0, relay.poles );
+		Assert.Equal( 2.0, relay.throws );
 	}
 
 	[Fact]

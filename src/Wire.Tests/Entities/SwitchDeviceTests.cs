@@ -8,18 +8,26 @@ namespace Wire.Tests.Entities;
 
 public class WireRelayTests
 {
-	static WireRelay Make( WireWorld w, double poles, double throws, bool toggle = false, bool nokey = true, double normclose = 0, double?[]? keys = null )
+	static Dictionary<string, object> Settings( double?[] keys, double? off, bool toggle, double normclose, double poles, double throws, bool nokey )
 	{
-		var r = new WireRelay( w );
-		r.Setup( keys ?? new double?[5], null, toggle, normclose, poles, throws, nokey );
-		return r;
+		var d = new Dictionary<string, object> { ["toggle"] = toggle, ["normclose"] = normclose, ["poles"] = poles, ["throws"] = throws, ["nokey"] = nokey };
+		for ( int k = 0; k < 5; k++ ) if ( keys[k] is { } v ) d["keygroup" + (k + 1)] = v;
+		if ( off is { } o ) d["keygroupoff"] = o;
+		return d;
+	}
+
+	static (WireEntDevice D, GmodWireRelay E) Make( WireWorld w, double poles, double throws, bool toggle = false, bool nokey = true, double normclose = 0, double?[]? keys = null, double? off = null, IGamePlayer? p = null )
+	{
+		var d = (WireEntDevice)EntityRegistry.Create( w, "gmod_wire_relay", Settings( keys ?? new double?[5], off, toggle, normclose, poles, throws, nokey ), p )!;
+		return (d, Assert.IsType<GmodWireRelay>( d.Scripted ));
 	}
 
 	[Fact]
 	public void PortsAndOverlayFollowPolesAndThrows()
 	{
 		var w = new WireWorld();
-		var r = Make( w, 2, 3 );
+		var (r, _) = Make( w, 2, 3 );
+		Dev.Tick( w );
 		Assert.Equal( "gmod_wire_relay", r.ClassName );
 		Assert.Equal( new[] { "1A", "2A", "3A", "1B", "2B", "3B", "Switch" }, r.Inputs!.Values.OrderBy( i => i.Num ).Select( i => i.Name ).ToArray() );
 		Assert.Equal( new[] { "A", "B" }, r.Outputs!.Values.OrderBy( o => o.Num ).Select( o => o.Name ).ToArray() );
@@ -29,7 +37,9 @@ public class WireRelayTests
 	[Fact]
 	public void PolesAndThrowsAreClamped()
 	{
-		var r = Make( new WireWorld(), 12, 99 );
+		var w = new WireWorld();
+		var (r, _) = Make( w, 12, 99 );
+		Dev.Tick( w );
 		Assert.Equal( 8, r.Outputs!.Count );
 		Assert.Equal( 81, r.Inputs!.Count );
 		Assert.StartsWith( "8P10T Sel: off", r.OverlayText );
@@ -39,20 +49,23 @@ public class WireRelayTests
 	public void SwitchSelectsThrow()
 	{
 		var w = new WireWorld();
-		var r = Make( w, 2, 3 );
+		var (r, _) = Make( w, 2, 3 );
 		var b2 = Dev.Drive( r, "2B" );
 		var sw = Dev.Drive( r, "Switch" );
 		Dev.Set( b2, 7.0 );
 		Assert.Equal( 0.0, Dev.N( r, "B" ) ); // throw 0 (off) selected
 		Dev.Set( sw, 2.0 );
 		Assert.Equal( 7.0, Dev.N( r, "B" ) );
+		Dev.Tick( w );
 		Assert.Equal( "2P3T Sel: 2\nA: 0\nB: 7", r.OverlayText );
 		Dev.Set( sw, 4.0 ); // above the throws: ignored
 		Assert.Equal( 7.0, Dev.N( r, "B" ) );
 		Dev.Set( sw, -1.0 ); // abs
 		Assert.Equal( 0.0, Dev.N( r, "B" ) );
+		Dev.Tick( w );
 		Assert.StartsWith( "2P3T Sel: 1\n", r.OverlayText );
 		Dev.Set( sw, 1.5 ); // no input called 1.5B
+		Dev.Tick( w );
 		Assert.StartsWith( "2P3T Sel: 1.5\n", r.OverlayText );
 	}
 
@@ -60,7 +73,8 @@ public class WireRelayTests
 	public void ChangingTheSelectedInputUpdatesOutput()
 	{
 		var w = new WireWorld();
-		var r = Make( w, 1, 2, normclose: 2 );
+		var (r, _) = Make( w, 1, 2, normclose: 2 );
+		Dev.Tick( w );
 		Assert.StartsWith( "1P2T Sel: 2", r.OverlayText );
 		Dev.Set( Dev.Drive( r, "2A" ), 9.0 );
 		Assert.Equal( 9.0, Dev.N( r, "A" ) );
@@ -73,17 +87,16 @@ public class WireRelayTests
 	{
 		var w = new WireWorld();
 		var p = Dev.Player();
-		var r = Dev.Own( new WireRelay( w ), p );
-		r.Setup( new double?[] { 10, 11, null, null, null }, null, false, 0, 1, 2, false );
+		var (r, e) = Make( w, 1, 2, nokey: false, keys: new double?[] { 10, 11, null, null, null }, p: p );
 		Dev.Set( Dev.Drive( r, "2A" ), 6.0 );
 		w.Numpad.Press( p, 11 );
 		Assert.Equal( 6.0, Dev.N( r, "A" ) );
-		Assert.Equal( 2.0, r.SelInput );
+		Assert.Equal( 2.0, e.selinput );
 		w.Numpad.Release( p, 11 );
 		Assert.Equal( 0.0, Dev.N( r, "A" ) );
-		Assert.Equal( 0.0, r.SelInput );
+		Assert.Equal( 0.0, e.selinput );
 		w.Numpad.Press( new FakePlayer( 9, "Other" ), 11 );
-		Assert.Equal( 0.0, r.SelInput );
+		Assert.Equal( 0.0, e.selinput );
 	}
 
 	[Fact]
@@ -91,14 +104,13 @@ public class WireRelayTests
 	{
 		var w = new WireWorld();
 		var p = Dev.Player();
-		var r = Dev.Own( new WireRelay( w ), p );
-		r.Setup( new double?[] { 10, 11, null, null, null }, null, true, 0, 1, 2, false );
+		var (_, e) = Make( w, 1, 2, toggle: true, nokey: false, keys: new double?[] { 10, 11, null, null, null }, p: p );
 		w.Numpad.Press( p, 10 ); w.Numpad.Release( p, 10 );
-		Assert.Equal( 1.0, r.SelInput );
+		Assert.Equal( 1.0, e.selinput );
 		w.Numpad.Press( p, 11 ); w.Numpad.Release( p, 11 );
-		Assert.Equal( 2.0, r.SelInput );
+		Assert.Equal( 2.0, e.selinput );
 		w.Numpad.Press( p, 11 );
-		Assert.Equal( 0.0, r.SelInput );
+		Assert.Equal( 0.0, e.selinput );
 	}
 
 	[Fact]
@@ -106,13 +118,12 @@ public class WireRelayTests
 	{
 		var w = new WireWorld();
 		var p = Dev.Player();
-		var r = Dev.Own( new WireRelay( w ), p );
-		r.Setup( new double?[5], 20, false, 1, 1, 2, false );
-		Assert.Equal( 1.0, r.SelInput );
+		var (_, e) = Make( w, 1, 2, nokey: false, normclose: 1, off: 20, p: p );
+		Assert.Equal( 1.0, e.selinput );
 		w.Numpad.Press( p, 20 );
-		Assert.Equal( 0.0, r.SelInput );
+		Assert.Equal( 0.0, e.selinput );
 		w.Numpad.Release( p, 20 ); // not toggle: back to normclose
-		Assert.Equal( 1.0, r.SelInput );
+		Assert.Equal( 1.0, e.selinput );
 	}
 }
 

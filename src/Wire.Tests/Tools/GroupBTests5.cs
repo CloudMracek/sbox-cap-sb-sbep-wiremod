@@ -22,11 +22,11 @@ public class GroupBTests5
 		env.ConVars.Set( "value_off", "-2" );
 		env.ConVars.Set( "value_on", "9" );
 		var e = GBT.Spawn( env );
-		var inp = (WireInputKey)env.DeviceOf( e );
-		Assert.Equal( 3, inp.Keygroup );
-		Assert.True( inp.Toggle );
-		Assert.Equal( -2, inp.ValueOff );
-		Assert.Equal( 9, inp.ValueOn );
+		var inp = (GmodWireInput)((WireEntDevice)env.DeviceOf( e )).Scripted!;
+		Assert.Equal( 3.0, inp.keygroup );
+		Assert.Equal( true, inp.toggle );
+		Assert.Equal( -2.0, inp.value_off );
+		Assert.Equal( 9.0, inp.value_on );
 	}
 
 	[Fact]

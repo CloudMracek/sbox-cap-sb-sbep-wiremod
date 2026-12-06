@@ -18,7 +18,13 @@ public static class player_manager
 /// <summary>gamemode.Call(name, ...): the hook (GAMEMODE functions are the hooks of the base gamemode, which the shim does not have).</summary>
 public static class gamemode
 {
-	public static object? Call( string name, params object?[] args ) => hook.Call( name, args );
+	public static object? Call( string name, params object?[] args )
+	{
+		var r = hook.Call( name, args );
+		// the gamemode's own methods answer when no hook did: GM:PlayerUse(ply, ent) return true end (gamemodes/base/gamemode/player.lua)
+		if ( r == null && name == "PlayerUse" ) return true;
+		return r;
+	}
 }
 
 public static partial class game

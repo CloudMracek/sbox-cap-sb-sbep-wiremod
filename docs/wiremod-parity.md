@@ -14,7 +14,7 @@ parity/wire.csv holds the older item matrix (entity / stool / gate / e2func rows
 
 ## Decision: E2 internals
 
-The E2 compiler, parser, tokenizer, preprocessor and the E2 extension libraries (entities/gmod_wire_expression2/base and core, 56k Lua lines counting the libs) are an intentional engine-free reimplementation: E2 runs in Wire.Core against `IGameWorld` fakes, with 2069 e2func rows covered by Wire.Tests (including the corpus tests, parity/e2-corpus-coverage.txt). The Lua compiles E2 to Lua source and evals it; C# has no eval, so a 1:1 translation of base/compiler.lua is not possible and the compiler stays a C# compiler. The extension libs are registered by `e2function` declarations over the Lua runtime and are a plain translation target only after the entity layer (E2 chip, wirelink, entity/player libs) sits on the shim; until then they are left as they are. They are marked by-reading in the table so nothing hides, and are not scheduled. The tokenizer, parser and preprocessor are kept as C# but are checked against the original: tools/e2diff runs the Lua files under LuaJIT and diffs a text dump (tokens, AST, directives, messages with traces) against E2Dump over the corpus and random/mutated snippets; rerun with `tools/e2diff/run.sh <tokens|front> [list]` (needs a venv with lupa at /tmp/lv, E2DIFF_VENV).
+The E2 compiler, parser, tokenizer, preprocessor and the E2 extension libraries (entities/gmod_wire_expression2/base and core, 56k Lua lines counting the libs) are an intentional engine-free reimplementation: E2 runs in Wire.Core against `IGameWorld` fakes, with 2069 e2func rows covered by Wire.Tests (including the corpus tests, parity/e2-corpus-coverage.txt). CORRECTION (checked in base/compiler.lua, 2127 lines): the original does NOT emit Lua source or eval anything (no CompileString/loadstring/RunString in it; CompileString appears only in core/extloader.lua:96 and core/e2tests.lua:68). It builds a tree of closures `function(state) ... end` (RuntimeOperator) and calls registered functions as `op(state, lhs(state), rhs(state))`, so the earlier 'C# has no eval' reason was wrong and a closure-for-closure translation is not ruled out by it. The compiler stays the typed E2Compiler.cs for now because its operators and functions come from the typed C# registry, not from wire_expression2_funcs; whether that is a real exception or work to be done is being decided in the compiler.lua row below. The extension libs are registered by `e2function` declarations over the Lua runtime and are a plain translation target only after the entity layer (E2 chip, wirelink, entity/player libs) sits on the shim; until then they are left as they are. They are marked by-reading in the table so nothing hides, and are not scheduled. The tokenizer, parser and preprocessor are kept as C# but are checked against the original: tools/e2diff runs the Lua files under LuaJIT and diffs a text dump (tokens, AST, directives, messages with traces) against E2Dump over the corpus and random/mutated snippets; rerun with `tools/e2diff/run.sh <tokens|front> [list]` (needs a venv with lupa at /tmp/lv, E2DIFF_VENV).
 
 ## Order of work
 
@@ -40,7 +40,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | wire/wireshared.lua | 1626 | Wiremod/WireShared.cs, Gmod/ShimWireshared.cs | translated whole (Lua-shaped Inputs/Outputs tables beside the typed WireTypes; WireLib.DT is the Lua-shaped parallel). Gaps: E2Lib.Function recognition in e2t_infer_tp, E2Lib.getOwner (GmodWorld.E2LibGetOwner until e2lib.lua is translated), the shim net is value-based so BytesWritten counts values, the Debugger field is nil until wire_debugger.lua |
 | entities/gmod_wire_addressbus.lua | 103 | Wiremod/Entities/GmodWireAddressbus.cs | translated whole on BaseWireEntity (Initialize, Setup, Think data rate, ReadCell / WriteCell over the four Memory inputs, TriggerInput, RegisterEntityClass); legacy WireAddressBus removed; tests in Wire.Tests/Entities/DataDeviceTests.cs. Inputs[].Src of a typed device reaches it as a TypedDeviceEntity proxy (GAP, goes with the last typed device) |
 | entities/gmod_wire_adv_emarker.lua | 161 | Wiremod/Entities/GmodWireAdvEmarker.cs | translated whole on BaseWireEntity (CheckEnt, LinkEnt, UnlinkEnt with CallOnRemove, ClearEntities, UpdateOutputs, WireLib.SendMarks, BuildDupeInfo / ApplyDupeInfo, RegisterEntityClass); legacy WireAdvEmarker removed; tests in Wire.Tests/Entities/MarkerTests.cs |
-| entities/gmod_wire_adv_input.lua | 105 | Entities/NumpadDevices.cs | by-reading |
+| entities/gmod_wire_adv_input.lua | 105 | Wiremod/Entities/GmodWireAdvInput.cs | translated whole |
 | entities/gmod_wire_balloondeployer.lua | 148 | Entities/Linked.cs | by-reading |
 | entities/gmod_wire_buoyancy.lua | 153 | Entities/Linked.cs | by-reading |
 | entities/gmod_wire_button.lua | 184 | Wiremod/Entities/GmodWireButton.cs | translated whole on BaseWireEntity (NetworkVar On, CLIENT Initialize / Think with gmod_button's UpdateLever (Gmod/ShimWireEntities.cs, from the sandbox gamemode), Draw and the PreDrawHalos hook; the anims table, Initialize, TriggerInput, Use with the pod caller, Think, Setup, Switch, ShowOutput, RegisterEntityClass); legacy WireButton removed; tests in Wire.Tests/Entities/WireButtonTests.cs. ENT:Setup does not keep the description, so a copy has none (the legacy class kept it). GAPs: the lever pose parameter is stored only; SetSequence keeps the id |
@@ -73,7 +73,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_digitalscreen/cl_init.lua | 352 | client half folded into Entities/Screens.cs | by-reading |
 | entities/gmod_wire_digitalscreen/init.lua | 432 | Entities/Screens.cs | by-reading |
 | entities/gmod_wire_digitalscreen/shared.lua | 10 | Entities/Screens.cs | by-reading |
-| entities/gmod_wire_dual_input.lua | 92 | Entities/NumpadDevices.cs | by-reading |
+| entities/gmod_wire_dual_input.lua | 92 | Wiremod/Entities/GmodWireDualInput.cs | translated whole |
 | entities/gmod_wire_dynamic_button.lua | 174 | Wiremod/Entities/GmodWireDynamicButton.cs | translated whole on BaseWireEntity (NetworkVar On, CLIENT Draw and PreDrawHalos hook, Initialize, TriggerInput, Use, Think, Setup with the materials and colours, Switch, ShowOutput, RegisterEntityClass); legacy WireDynamicButton removed |
 | entities/gmod_wire_egp/cl_init.lua | 54 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
 | entities/gmod_wire_egp/init.lua | 52 | Egp/EgpObject.cs, Egp/EgpOps.cs, Entities/Egp.cs | by-reading |
@@ -142,7 +142,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_hydraulic.lua | 228 | Entities/Constrained.cs | by-reading |
 | entities/gmod_wire_igniter.lua | 70 | Entities/Weapons.cs | by-reading |
 | entities/gmod_wire_indicator.lua | 240 | Entities/NumpadDevices.cs | by-reading |
-| entities/gmod_wire_input.lua | 100 | Entities/NumpadDevices.cs | by-reading |
+| entities/gmod_wire_input.lua | 100 | Wiremod/Entities/GmodWireInput.cs | translated whole |
 | entities/gmod_wire_interactiveprop.lua | 499 | Entities/Displays.cs | by-reading |
 | entities/gmod_wire_keyboard/cl_init.lua | 65 | client half folded into Entities/Keyboard.cs | by-reading |
 | entities/gmod_wire_keyboard/init.lua | 444 | Entities/Keyboard.cs | by-reading |
@@ -160,14 +160,14 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_nailer.lua | 110 | Entities/Tools.cs | by-reading |
 | entities/gmod_wire_numpad.lua | 125 | Wiremod/Entities/GmodWireNumpad.cs | translated whole on BaseWireEntity (keynames / keyenums / nametoenum, Initialize, ReadCell, WriteCell, TriggerInput through numpad.Activate / Deactivate, Setup with its impulses, NumpadActivate / NumpadDeactivate, Switch, ShowOutput, OnRemove, the WireNumpad_On / Off functions, RegisterEntityClass); legacy WireNumpadDevice removed; tests in Wire.Tests/Entities/SwitchDeviceTests.cs. The numpad module it calls is Gmod/ShimNumpad.cs, translated from GMod's lua/includes/modules/numpad.lua over the world's WireNumpad impulses (the engine's wire_numpad command presses them): impulse arguments plus the player index, removal when the function returns false, Activate's keystate check, FromButton. As in the Lua, a second Setup on the same entity registers a second set of impulses. GAP: the `all` impulses of an invalid player fire only for an invalid presser |
 | entities/gmod_wire_oscilloscope.lua | 306 | Entities/Displays.cs | by-reading |
-| entities/gmod_wire_output.lua | 66 | Entities/NumpadDevices.cs | by-reading |
+| entities/gmod_wire_output.lua | 66 | Wiremod/Entities/GmodWireOutput.cs | translated whole |
 | entities/gmod_wire_painter.lua | 43 | Entities/Tools.cs | by-reading |
 | entities/gmod_wire_pixel.lua | 63 | Entities/Displays.cs | by-reading |
 | entities/gmod_wire_plug.lua | 200 | Entities/PlugSocket.cs | by-reading |
 | entities/gmod_wire_pod.lua | 726 | Entities/Pod.cs | by-reading |
 | entities/gmod_wire_radio.lua | 210 | Entities/Radios.cs | by-reading |
 | entities/gmod_wire_ranger.lua | 344 | Entities/Ranger.cs | by-reading |
-| entities/gmod_wire_relay.lua | 163 | Entities/Switches.cs | by-reading |
+| entities/gmod_wire_relay.lua | 163 | Wiremod/Entities/GmodWireRelay.cs | translated whole |
 | entities/gmod_wire_rt_camera.lua | 224 | Entities/Media.cs | by-reading |
 | entities/gmod_wire_rt_screen.lua | 325 | Entities/Media.cs | by-reading |
 | entities/gmod_wire_screen.lua | 162 | Entities/Displays.cs | by-reading |

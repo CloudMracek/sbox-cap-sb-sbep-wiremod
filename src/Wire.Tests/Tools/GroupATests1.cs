@@ -92,12 +92,12 @@ public class GroupATests1
 		env.ConVars.Set( "toggle", "1" );
 		env.ConVars.Set( "speed", "2.5" );
 		env.Tool.LeftClick( GroupAT.OnWorld() );
-		var d = (WireAdvInput)env.DeviceOf( env.Made[0] );
-		Assert.Equal( 9, d.KeyMore );
-		Assert.Equal( 1, d.KeyLess );
-		Assert.True( d.Toggle );
-		Assert.Equal( 10, d.ValueMax );
-		Assert.Equal( 2.5, d.Speed );
+		var d = (GmodWireAdvInput)((WireEntDevice)env.DeviceOf( env.Made[0] )).Scripted!;
+		Assert.Equal( 9.0, d.keymore );
+		Assert.Equal( 1.0, d.keyless );
+		Assert.Equal( true, d.toggle );
+		Assert.Equal( 10.0, d.value_max );
+		Assert.Equal( 2.5, d.speed );
 		Assert.Equal( "models/beer/wiremod/numpad.mdl", env.Made[0].Model );
 	}
 

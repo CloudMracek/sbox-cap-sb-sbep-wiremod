@@ -71,7 +71,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_datarate.lua | 90 | Wiremod/Entities/GmodWireDatarate.cs | translated whole on BaseWireEntity (smoothed data rates, ReadCell / WriteCell through the Memory entity, LatchStore of typed gates reached with TblMember); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
 | entities/gmod_wire_datasocket.lua | 135 | Wiremod/Entities/GmodWireDatasocket.cs | translated whole on BaseWireEntity extending gmod_wire_socket (SetMemory, ReadCell / WriteCell with the infloop guard, own client block); legacy class removed; tests in Wire.Tests/Entities (DataDeviceTests, DataStorageTests) |
 | entities/gmod_wire_detonator.lua | 67 | Entities/Mechanics.cs | by-reading |
-| entities/gmod_wire_dhdd.lua | 144 | Entities/Drives.cs | by-reading |
+| entities/gmod_wire_dhdd.lua | 144 | Wiremod/Entities/GmodWireDhdd.cs | translated whole on BaseWireEntity (Memory table, Size rules, AllowWrite, Think-deferred outputs, BuildDupeInfo / ApplyDupeInfo, ROM); legacy class removed; GAP: the array wire value is a list so table key 0 is not carried through the Data input; tests in Wire.Tests/Entities/DataStorageTests |
 | entities/gmod_wire_digitalscreen/cl_init.lua | 352 | client half folded into Entities/Screens.cs | by-reading |
 | entities/gmod_wire_digitalscreen/init.lua | 432 | Entities/Screens.cs | by-reading |
 | entities/gmod_wire_digitalscreen/shared.lua | 10 | Entities/Screens.cs | by-reading |
@@ -133,7 +133,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_grabber.lua | 196 | Entities/Tools.cs | by-reading |
 | entities/gmod_wire_graphics_tablet.lua | 182 | Entities/Displays.cs | by-reading |
 | entities/gmod_wire_gyroscope.lua | 79 | Wiremod/Entities/GmodWireGyroscope.cs | translated whole on BaseWireEntity (NetworkVar Out180, CLIENT Think with the rot_yaw / rot_roll pose parameters and the overlay, Setup, Think, RegisterEntityClass "Data", "out180"); legacy WireGyroscope removed. GAP: SetPoseParameter is stored by the shim, the engine layer does not pose the model by it yet |
-| entities/gmod_wire_hdd.lua | 330 | Entities/Drives.cs | by-reading |
+| entities/gmod_wire_hdd.lua | 330 | Wiremod/Entities/GmodWireHdd.cs | translated whole on BaseWireEntity (block cache, FLASH1 / legacy drive format, write-back from Think and OnRemove); legacy class removed; GAP: file.CreateDir and file.* run on the in-memory data folder; tests in Wire.Tests/Entities/DataStorageTests |
 | entities/gmod_wire_holoemitter.lua | 430 | Entities/Holo.cs | by-reading |
 | entities/gmod_wire_hologram.lua | 445 | Entities/Holo.cs | by-reading |
 | entities/gmod_wire_hologrid.lua | 74 | Wiremod/Entities/GmodWireHologrid.cs | translated whole on BaseWireEntity (Initialize, Setup, TriggerInput, Use, BuildDupeInfo / ApplyDupeInfo, RegisterEntityClass "Data","usegps"); legacy WireHoloGrid removed; tests in Wire.Tests/Entities/MarkerTests.cs. GAP: the client reads NWEntity "reference" (the holoemitter draw), not drawn here |

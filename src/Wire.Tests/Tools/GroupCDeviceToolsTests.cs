@@ -269,7 +269,7 @@ public class GroupCDeviceToolsTests
 		Assert.Equal( "gmod_wire_dhdd", env.Tool.WireClass );
 		Assert.Equal( "wire_dhdds", env.Tool.MaxLimitName );
 		Assert.True( env.Tool.LeftClick( Floor() ) );
-		var dhdd = Assert.IsType<WireDhdd>( env.DeviceOf( env.Made[0] ) );
+		var dhdd = Assert.IsType<GmodWireDhdd>( Assert.IsType<WireEntDevice>( env.DeviceOf( env.Made[0] ) ).Scripted );
 		Assert.True( dhdd.ROM );
 		Assert.Contains( "limit wire_dhdds", env.Log );
 		Assert.Equal( "models/props_c17/oildrum001.mdl", env.Tool.FallbackModel );

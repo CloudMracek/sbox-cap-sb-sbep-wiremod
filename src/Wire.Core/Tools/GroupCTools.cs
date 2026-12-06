@@ -426,9 +426,9 @@ public sealed class RomTool : WireTool
 	protected override IGameEntity? MakeEnt( string model, Ang ang, TraceResult trace )
 	{
 		var rom = Env.MakeWireEnt( "gmod_wire_dhdd", trace.HitPos, ang, model, GetConVars() );
-		if ( rom is { IsValid: true } && Env.DeviceOf( rom ) is WireDhdd d )
+		if ( rom is { IsValid: true } && Env.DeviceOf( rom ) is WireEntDevice { Scripted: GmodWireDhdd d } )
 		{
-			d.ROM = true;
+			d.ROM = true; // rom.ROM = true
 			d.SetOverlayText( "ROM" );
 		}
 		return rom;

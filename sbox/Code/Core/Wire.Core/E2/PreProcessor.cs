@@ -243,7 +243,7 @@ public sealed class PreProcessor
 		{
 			var key = names[i];
 			string? type = i < types.Count ? types[i] : null;
-			var tr = new Trace( At( lines, i ), At( columns, i ), At( lines, i ), At( columns, i ) );
+			var tr = i < lines.Count && i < columns.Count ? new Trace( lines[i], columns[i], lines[i], columns[i] ) : Trace.NilFields();
 			if ( ports.Lookup.TryGetValue( key, out var existing ) )
 			{
 				if ( existing != type ) Error( "Directive (@" + name + ") contains multiple definitions of the same variable with differing types", tr );
@@ -260,7 +260,6 @@ public sealed class PreProcessor
 	}
 
 	// columns[i] / lines[i]; nil (0 here) for names whose type failed, which only happens alongside an error.
-	static int At( List<int> l, int i ) => i < l.Count ? l[i] : 0;
 
 	void HandleDirective( string name, string value, Trace trace )
 	{
@@ -311,7 +310,7 @@ public sealed class PreProcessor
 					for ( int i = 0; i < names.Count; i++ )
 					{
 						if ( !directives.TriggerNames.Add( names[i] ) )
-							Error( "Directive (@trigger) contains multiple definitions of the same variable", new Trace( At( lines, i ), At( columns, i ), At( lines, i ), At( columns, i ) ) );
+							Error( "Directive (@trigger) contains multiple definitions of the same variable", (i < lines.Count && i < columns.Count ? new Trace( lines[i], columns[i], lines[i], columns[i] ) : Trace.NilFields()) );
 					}
 				}
 				break;

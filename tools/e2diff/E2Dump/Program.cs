@@ -5,10 +5,12 @@ using System.Text;
 using Wire.E2;
 
 var mode = args[0];
+E2Registry? compRegistry = null;
 var lat1 = Encoding.Latin1;
 var stdout = new StreamWriter( Console.OpenStandardOutput(), lat1 ) { NewLine = "\n" };
 
 if ( mode == "ext" ) { Ext( stdout ); stdout.Flush(); return; }
+if ( mode == "call" ) { Call( stdout, args[1] ); stdout.Flush(); return; }
 
 foreach ( var path in File.ReadAllLines( args[1] ) )
 {
@@ -21,6 +23,7 @@ foreach ( var path in File.ReadAllLines( args[1] ) )
 		case "tokens": Tokens( code, lines ); break;
 		case "parse": Parse( code, lines ); break;
 		case "front": Front( code, lines ); break;
+		case "comp": Comp( code, lines, compRegistry ??= E2Registry.CreateStandard() ); break;
 		default: throw new Exception( "unknown mode " + mode );
 	}
 	stdout.WriteLine( string.Join( "\n", lines ) );
@@ -162,6 +165,27 @@ static void Front( string code, List<string> o )
 	ParseStage( toks, o );
 }
 
+// What tools/e2diff/comp_part.lua dumps: the whole chain (preprocessor, tokenizer, parser, compiler) against the full registry.
+static void Comp( string code, List<string> o, E2Registry registry )
+{
+	var (ppok, dirs, processed, _) = PreProcessor.Execute( code, registry );
+	if ( !ppok ) return;
+	var (ok, toks, _) = Tokenizer.Execute( processed );
+	if ( !ok ) return;
+	var (pok, ast, _, p) = Parser.Execute( toks );
+	if ( !pok ) return;
+	var (cok, _, err, inst) = E2Compiler.Execute( registry, (BlockNode)ast!, dirs, p.DeltaVars, new() );
+	var ws = new List<string>(); Msgs( ws, "W", Ws( inst.Warnings ) ); ws.Sort( StringComparer.Ordinal ); o.AddRange( ws ); // sorted, as in comp_part.lua
+	if ( !cok ) { Msgs( o, "E", Es( new[] { err! } ) ); return; }
+	o.Add( "OK globals=[" + string.Join( ",", inst.GlobalVars.OrderBy( v => v.Key, StringComparer.Ordinal ).Select( v => v.Key + ":" + v.Value.Type ) ) + "]" );
+	foreach ( var (name, sigs) in inst.UserFunctions.OrderBy( f => f.Key, StringComparer.Ordinal ) )
+		o.Add( "FN " + name + " " + string.Join( ";", sigs.OrderBy( s => s.Key, StringComparer.Ordinal ).Select( s => s.Key + "->" + (s.Value.Ret ?? "nil") ) ) );
+	foreach ( var (meta, byName) in inst.UserMethods.OrderBy( m => m.Key, StringComparer.Ordinal ) )
+		foreach ( var (name, sigs) in byName.OrderBy( f => f.Key, StringComparer.Ordinal ) )
+			o.Add( "METHOD " + meta + ":" + name + " " + string.Join( ";", sigs.OrderBy( s => s.Key, StringComparer.Ordinal ).Select( s => s.Key + "->" + (s.Value.Ret ?? "nil") ) ) );
+	o.Add( "EVENTS " + string.Join( ",", inst.RegisteredEvents.Keys.OrderBy( k => k, StringComparer.Ordinal ) ) );
+}
+
 // What tools/e2diff/lua_ext.lua dumps for the original extensions: types, then function/operator signatures.
 static void Ext( StreamWriter o )
 {
@@ -176,9 +200,91 @@ static void Ext( StreamWriter o )
 		if ( f.Attrs.Legacy ) at.Add( "legacy=true" ); else at.Add( "legacy=false" );
 		if ( f.Attrs.Nodiscard ) at.Add( "nodiscard=true" );
 		if ( f.Attrs.Noreturn ) at.Add( "noreturn=true" );
-		rows.Add( $"FUNC {f.Signature} ret={f.Ret} cost={(f.Cost.HasValue ? Num( f.Cost.Value ) : "nil")} ext={(f.Extension.Length == 0 ? "nil" : f.Extension)} args={(f.ArgNames == null ? "-" : string.Join( ",", f.ArgNames ))} attrs={string.Join( ",", at )}" );
+		rows.Add( $"FUNC {f.Signature} ret={f.Ret} cost={(f.Cost.HasValue ? Num( f.Cost.Value ) : "nil")} ext={(string.IsNullOrEmpty( f.Extension ) ? "nil" : f.Extension)} args={(f.ArgNames == null ? "-" : string.Join( ",", f.ArgNames ))} attrs={string.Join( ",", at )}" );
 	}
 	o.WriteLine( string.Join( "\n", rows ) );
+}
+
+// The C# side of tools/e2diff/call_part.lua: runs the cases of gen_cases.py through the registry and prints the same line format.
+static void Call( StreamWriter o, string casefile )
+{
+	var reg = E2Registry.CreateStandard();
+	static string NumFmt( double x )
+	{
+		if ( double.IsNaN( x ) ) return "nan";
+		if ( double.IsPositiveInfinity( x ) ) return "inf";
+		if ( double.IsNegativeInfinity( x ) ) return "-inf";
+		var e = x.ToString( "E11", CultureInfo.InvariantCulture ); // d.ddddddddddddE+XXX
+		var i = e.IndexOf( 'E' );
+		int ex = int.Parse( e[(i + 1)..], CultureInfo.InvariantCulture );
+		var m = e[..i];
+		if ( x == 0 && double.IsNegative( x ) && !m.StartsWith( "-" ) ) m = "-" + m;
+		return $"{m}e{(ex < 0 ? '-' : '+')}{Math.Abs( ex ):00}";
+	}
+	static string Hex( string s ) => string.Concat( s.Select( c => ((int)c & 255).ToString( "x2" ) ) );
+	static string Fmt( string ty, object? v )
+	{
+		switch ( ty )
+		{
+			case "n": return v is double d ? NumFmt( d ) : "!" + v?.GetType().Name;
+			case "s": return v is string s ? "x" + Hex( s ) : "!" + v?.GetType().Name;
+			case "v": return v is Wire.Vec3 vv ? $"v[{NumFmt( vv.X )},{NumFmt( vv.Y )},{NumFmt( vv.Z )}]" : "!" + v?.GetType().Name;
+			case "a": return v is Wire.Ang aa ? $"a[{NumFmt( aa.P )},{NumFmt( aa.Y )},{NumFmt( aa.R )}]" : "!" + v?.GetType().Name;
+			case "r":
+				if ( v is not List<object?> l ) return "!" + v?.GetType().Name;
+				if ( l.Count > 10000 ) return "r[too long: " + l.Count + "]";
+				return "r[" + string.Join( ",", l.Select( e => e is double ed ? "n" + NumFmt( ed ) : e is string es ? "s" + Hex( es ) : e == null ? "?nil" : e is double[] ? "?table" : e is Wire.Vec3 ? "?Vector" : e is Wire.Ang ? "?Angle" : "?" + e.GetType().Name ) ) + "]";
+			default:
+				if ( v is not double[] arr ) return "!" + v?.GetType().Name;
+				return "[" + string.Join( ",", arr.Select( NumFmt ) ) + "]";
+		}
+	}
+	static List<string> Tokens( string p )
+	{
+		var r = new List<string>();
+		for ( int i = 0; i < p.Length; ) { if ( p[i] == 'x' ) { r.Add( p.Substring( i, 3 ) ); i += 3; } else { r.Add( p[i].ToString() ); i++; } }
+		return r;
+	}
+	static double[] Nums( string t ) => t.Split( ',', StringSplitOptions.RemoveEmptyEntries ).Select( x => x switch { "nan" => double.NaN, "inf" => double.PositiveInfinity, "-inf" => double.NegativeInfinity, _ => double.Parse( x, CultureInfo.InvariantCulture ) } ).ToArray();
+	static string Unhex( string h ) { var sb = new StringBuilder(); for ( int i = 0; i + 1 < h.Length; i += 2 ) sb.Append( (char)Convert.ToInt32( h.Substring( i, 2 ), 16 ) ); return sb.ToString(); }
+	static object? Parse( string a )
+	{
+		switch ( a[0] )
+		{
+			case 'x': return Unhex( a[1..] );
+			case 'v': { var n = Nums( a[2..^1] ); return new Wire.Vec3( (float)n[0], (float)n[1], (float)n[2] ); } // GMod Vector/Angle hold 32-bit floats
+			case 'a': { var n = Nums( a[2..^1] ); return new Wire.Ang( (float)n[0], (float)n[1], (float)n[2] ); }
+			case '[': return Nums( a[1..^1] );
+			case 'r':
+				var l = new List<object?>();
+				foreach ( var item in a[2..^1].Split( ',', StringSplitOptions.RemoveEmptyEntries ) ) l.Add( item[0] == 's' ? Unhex( item[1..] ) : Nums( item[1..] )[0] );
+				return l;
+			default: return Nums( a )[0];
+		}
+	}
+	foreach ( var line in File.ReadAllLines( casefile, Encoding.Latin1 ) )
+	{
+		var tab = line.IndexOf( '\t' );
+		if ( tab < 0 ) continue;
+		var sig = line[..tab]; var argstr = line[(tab + 1)..];
+		var f = reg.Funcs[sig];
+		var ps = sig[(sig.IndexOf( '(' ) + 1)..^1];
+		var colon = ps.IndexOf( ':' );
+		var types = Tokens( colon >= 0 ? ps[..colon] + ps[(colon + 1)..] : ps );
+		var raw = types.Count == 0 ? new string[0] : argstr.Split( ';' );
+		var args = raw.Select( Parse ).ToArray();
+		string status, res = "";
+		try
+		{
+			var ctx = new E2Context( reg ) { Strict = Environment.GetEnvironmentVariable( "E2DIFF_STRICT" ) == "1" };
+			try { reg.CallHook( "construct", ctx ); } catch ( Exception ) { }
+			try { reg.CallHook( "preexecute", ctx ); } catch ( Exception ) { }
+			object? r = f.Op != null ? f.Op( ctx, args, types.ToArray() ) : "NOOP";
+			status = "OK"; res = string.IsNullOrEmpty( f.Ret ) ? "void" : Fmt( f.Ret, r );
+		}
+		catch ( Exception ex ) { status = "ERR"; res = ex.Message.Split( '\n' )[0]; }
+		o.WriteLine( string.Join( "\t", sig, argstr, status, res, string.Join( ";", args.Select( ( a, i ) => Fmt( types[i], a ) ) ) ) );
+	}
 }
 
 sealed class FrontRegistry : IE2Registry

@@ -53,5 +53,7 @@ do
   local chunk = assert(loadstring(src:sub(a, b + 4)))
   setfenv(chunk, G) chunk()
 end
+-- the call differential (call_part.lua) needs real Vector/Angle and the GMod math/table helpers before e2lib.lua captures them as upvalues
+if (arg[2] or ""):sub(1, 5) == "call:" then dofile((arg[0]:match("^(.*/)") or "") .. "gmodvec.lua")(G) end
 loadf("base/debug.lua") loadf("core/e2lib.lua")
 loadf("base/tokenizer.lua") loadf("base/parser.lua") loadf("base/preprocessor.lua")

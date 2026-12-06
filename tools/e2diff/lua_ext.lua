@@ -53,9 +53,22 @@ G.FCVAR_ARCHIVE = 128 G.FCVAR_REPLICATED = 8192 G.FCVAR_NOTIFY = 256 G.FCVAR_UNL
 G.TEXFILTER = {NONE = 0, POINT = 1, LINEAR = 2, ANISOTROPIC = 3}
 G.math = setmetatable({ease = setmetatable({}, {__index = function() return function(x) return x end end})}, {__index = math})
 do local b = {} for k, f in pairs(bit) do b[k] = function(...) local a = {...} for i = 1, select("#", ...) do if type(a[i]) ~= "number" then a[i] = 0 end end return f(unpack(a, 1, select("#", ...))) end end G.bit = b end
-G.type = function(x) if x == dummy then return "Vector" end return type(x) end
+if (arg[2] or ""):sub(1, 5) ~= "call:" then G.type = function(x) if x == dummy then return "Vector" end return type(x) end end
 G.wire_expression2_PreLoadExtensions()
 local errs = {}
+-- signatures registered twice: the later file wins, as in the original (reported on stderr as DUP)
+do
+  local rf, ro = G.registerFunction, G.registerOperator
+  local function wrap(orig, fmt)
+    return function(name, pars, ...)
+      local sig = fmt(name, pars)
+      if G.wire_expression2_funcs[sig] then errs[#errs+1] = "DUP " .. sig .. " (was " .. tostring(G.wire_expression2_funcs[sig].extension) .. ", now " .. tostring(G.E2Lib.currentextension) .. ")" end
+      return orig(name, pars, ...)
+    end
+  end
+  G.registerFunction = wrap(rf, function(n, p) return n .. "(" .. p .. ")" end)
+  G.registerOperator = wrap(ro, function(n, p) return "op:" .. n .. "(" .. p .. ")" end)
+end
 for _, cf in ipairs(customs) do
   local fh = io.open(cf[1] .. cf[2], "rb") local c = fh:read("*a") fh:close()
   G.E2Lib.ExtPP.Pass1(c)
@@ -75,6 +88,8 @@ for _, fi in ipairs(files) do
 end
 local pok, perr = pcall(G.wire_expression2_CallHook, "postinit") if not pok then errs[#errs+1] = "POSTINIT " .. tostring(perr) end
 for _, e in ipairs(errs) do io.stderr:write(e .. "\n") end
+if (arg[2] or ""):sub(1, 5) == "call:" then return dofile(dir .. "call_part.lua")(G, arg[2]:sub(6)) end
+if arg[2] ~= "x" then return dofile(dir .. "comp_part.lua")(G, sorted, arg[2]) end
 local out = {}
 for _, k in ipairs(sorted(G.wire_expression_types)) do out[#out+1] = "TYPE " .. k .. " " .. tostring(G.wire_expression_types[k][1]) end
 for _, k in ipairs(sorted(G.wire_expression2_funcs)) do

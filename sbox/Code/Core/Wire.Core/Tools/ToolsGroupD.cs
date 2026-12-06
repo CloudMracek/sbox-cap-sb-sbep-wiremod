@@ -287,10 +287,10 @@ public sealed class TwoWayRadioTool : GroupDTool
 	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string> { ["model"] = "models/props_lab/binderblue.mdl" };
 
 	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target )
-		=> Node<WireTwoWayRadio>( controller )?.LinkEnt( Node<WireNode>( target ) ) ?? (false, "That entity cannot be linked");
+		=> (Env.LookupDevice( controller ) as WireEntDevice)?.CallLink( "LinkEnt", target ) ?? (false, "That entity cannot be linked");
 	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target )
-		=> (Node<WireTwoWayRadio>( controller )?.UnlinkEnt() ?? false, null);
-	protected override void UnlinkAll( IGameEntity controller ) => Node<WireTwoWayRadio>( controller )?.UnlinkEnt();
+		=> ((Env.LookupDevice( controller ) as WireEntDevice)?.CallLink( "UnlinkEnt", null )?.Ok ?? false, null);
+	protected override void UnlinkAll( IGameEntity controller ) => (Env.LookupDevice( controller ) as WireEntDevice)?.CallLink( "UnlinkEnt", null );
 }
 
 /// <summary>wire_user (lua/wire/stools/user.lua)</summary>

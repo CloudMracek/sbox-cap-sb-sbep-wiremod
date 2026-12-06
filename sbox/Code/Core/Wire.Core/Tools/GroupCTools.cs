@@ -404,12 +404,7 @@ public sealed class SensorTool : WireTool
 
 	/// <summary>self.Controller:LinkEnt(ent) / UnlinkEnt(ent): the entity's multiple results (success, message).</summary>
 	(bool Ok, string? Error) CallSensor( IGameEntity c, string fn, IGameEntity? t )
-	{
-		if ( Env.LookupDevice( c ) is not WireEntDevice d ) return (false, null);
-		var (has, r) = WireEntHost.For( d.World ).CallLua( d, fn, t );
-		if ( !has ) return (false, null);
-		return r is System.Collections.IList l ? (Lua.Truthy( l.Count > 0 ? l[0] : null ), l.Count > 1 ? l[1] as string : null) : (Lua.Truthy( r ), null);
-	}
+		=> (Env.LookupDevice( c ) as WireEntDevice)?.CallLink( fn, t ) ?? (false, null);
 	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => CallSensor( controller, "LinkEnt", target );
 	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => CallSensor( controller, "UnlinkEnt", target );
 	protected override void UnlinkAll( IGameEntity controller ) => CallSensor( controller, "UnlinkEnt", null );

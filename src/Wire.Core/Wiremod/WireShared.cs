@@ -1699,7 +1699,7 @@ public static partial class WireLib
 				{
 					return "t";
 				}
-				// GAP: E2Lib.Function (the metatable of E2 closures, e2lib.lua) is not translated yet; its tables are not recognised here.
+				// elseif E2Lib and mt == E2Lib.Function: e2lib.lua exports its closure metatable as E2Lib.Lambda and nothing in sources/ ever sets E2Lib.Function (grep), so in the original this compares mt with nil and is never true. Closures are not recognised here either; that is the original's behaviour, not a gap.
 			}
 			return null;
 		}

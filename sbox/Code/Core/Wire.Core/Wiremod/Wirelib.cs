@@ -165,6 +165,11 @@ public static partial class WireLib
 			Validator = v => istable( v ),
 			BiDir = true,
 		},
+		// E2 core init.lua registerType adds the types that are not in WireLib.DT: "ranger" (core/ranger.lua: registerType("ranger", "xrd", nil, ...)) has a nil default and no is_invalid
+		["RANGER"] = new DataType
+		{
+			Zero = () => null,
+		},
 	};
 
 	// WireLib.UnitConv and WireLib.ConvertUnit: UnitConv.cs

@@ -68,7 +68,6 @@ public static class EntityRegistry
 		Add( w => new WireColorer( w ) );
 		Add( w => new WirePainter( w ) );
 		Add( w => new WireMaterializer( w ) );
-		Add( w => new WireCameraController( w ) );
 		Add( w => new WireRtCamera( w ) );
 		Add( w => new WireRtScreen( w ) );
 		Add( w => new WireTrail( w ) );

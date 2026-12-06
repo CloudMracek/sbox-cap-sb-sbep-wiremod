@@ -159,8 +159,18 @@ public static partial class util
 		var r = w.Game.TraceLine( data );
 		return new TraceRes { StartPos = t.start, Hit = r.Hit, HitWorld = r.HitWorld, HitNonWorld = r.Hit && !r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction, Normal = SourceMath.Normalized( t.endpos - t.start ) };
 	}
-	/// <summary>util.TraceHull(tracedata): GAP: the engine layer's trace is a line (the hull has no extents in the shim), so the hull is traced as the line of the same start and end.</summary>
-	public static TraceRes TraceHull( Trace t ) => TraceLine( t );
+	/// <summary>
+	/// util.TraceHull(tracedata): the engine layer sweeps the box from mins to maxs (IGameWorld.TraceHull). GAP: a world with a test tracer (<see cref="GmodWorld.Tracer"/>)
+	/// answers a hull as the line of the same start and end, and the collision group of the table is not passed on.
+	/// </summary>
+	public static TraceRes TraceHull( Trace t )
+	{
+		var w = GmodWorld.Current;
+		if ( w.Tracer != null ) return TraceLine( t );
+		var data = new TraceData { Start = t.start, EndPos = t.endpos, Mins = t.mins, Maxs = t.maxs, Filter = t.filter.Where( e => e?.Backing != null ).Select( e => e.Backing! ).ToList(), IgnoreWorld = t.ignoreworld, Mask = t.mask != 0 ? t.mask : null };
+		var r = w.Game.TraceHull( data );
+		return new TraceRes { StartPos = t.start, Hit = r.Hit, HitWorld = r.HitWorld, HitNonWorld = r.Hit && !r.HitWorld, HitPos = r.HitPos, HitNormal = r.HitNormal, Entity = w.WrapOrNull( r.Entity ), Fraction = r.Fraction, Normal = SourceMath.Normalized( t.endpos - t.start ) };
+	}
 	public static void Effect( string name, EffectData d ) => GmodWorld.Current.RaiseEffect( name, d.Clone() );
 	public static void PrecacheModel( string model ) { }
 	public static void BlastDamage( Entity? inflictor, Entity? attacker, Vec3 pos, double radius, double damage ) => GmodWorld.Current.RaiseBlast( inflictor, attacker, pos, radius, damage );

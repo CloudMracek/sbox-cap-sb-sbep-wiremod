@@ -100,6 +100,9 @@ public sealed class WireEntHost
 		gw.OnNet += OnNet;
 		w.AddThinkHook( Key, Tick );
 		w.Hooks.OnEntityRemoved( this, g => gw.EngineEntityRemoved( g ) ); // the Lua wrappers of engine entities (marks, targets) run their CallOnRemove callbacks
+		// hook.Run("PlayerEnteredVehicle", ply, vehicle) / hook.Run("PlayerLeaveVehicle", ply, vehicle) for the scripted entities (the camera controller)
+		w.Hooks.OnEnterVehicle( this, ( ply, veh ) => { gw.Enter(); Gmod.hook.Call( "PlayerEnteredVehicle", gw.Wrap( ply ), gw.Wrap( veh ) ); } );
+		w.Hooks.OnLeaveVehicle( this, ( ply, veh ) => { gw.Enter(); Gmod.hook.Call( "PlayerLeaveVehicle", gw.Wrap( ply ), gw.Wrap( veh ) ); } );
 	}
 
 	public static WireEntHost For( WireWorld w )
@@ -338,9 +341,51 @@ public sealed class WireEntHost
 	/// </summary>
 	void OnNet( string name, Entity? ply, IReadOnlyList<object?> args )
 	{
+		if ( name is "wire_camera_controller_toggle" or "wire_camera_controller_sync" ) { CameraNet( name, ply, args ); return; }
 		if ( name != "wire_addnotify" || args.Count < 3 ) return;
 		var to = ply == null ? world.Game?.GetAllPlayers() ?? Array.Empty<IGamePlayer>() : ply.Backing is IGamePlayer p ? new[] { p } : Array.Empty<IGamePlayer>();
 		foreach ( var t in to ) t.AddNotify( Lua.ToStr( args[0] ), Convert.ToInt32( args[1] ), Convert.ToDouble( args[2] ) );
+	}
+
+	/// <summary>
+	/// The camera controller's net messages (SyncSettings, SyncPositions) reach the player: the engine layer's camera (IGameWorld.CameraSettings / CameraPositions)
+	/// is the client half. The values come in the order the Lua writes them.
+	/// </summary>
+	void CameraNet( string name, Entity? ply, IReadOnlyList<object?> args )
+	{
+		if ( ply?.Backing is not IGamePlayer p ) return;
+		var i = 0;
+		bool Bit() => args[i++] is true;
+		double Num() => Convert.ToDouble( args[i++] );
+		GameCameraState Positions( GameCameraState st )
+		{
+			st.Position = new Vec3( Num(), Num(), Num() );
+			st.Angle = new Ang( Num(), Num(), Num() );
+			st.UnRoll = Bit();
+			st.Distance = Math.Clamp( Num(), -16000, 16000 );
+			st.MaxDistance = Num();
+			var id = Convert.ToInt32( args[i++] );
+			st.Parent = id != -1 ? world.Game?.GetEntity( id ) : null;
+			return st;
+		}
+		if ( name == "wire_camera_controller_toggle" )
+		{
+			var enable = Bit();
+			if ( args[i++] is not Entity { Backing: { } cam } ) return;
+			GameCameraState? st = null;
+			if ( args.Count > i )
+				st = Positions( new GameCameraState
+				{
+					ParentLocal = Bit(), AutoMove = Bit(), FreeMove = Bit(), LocalMove = Bit(), AllowZoom = Bit(), AutoUnclip = Bit(),
+					AutoUnclipIgnoreWater = Bit(), DrawPlayer = Bit(), DrawParent = Bit(),
+				} );
+			world.Game?.CameraSettings( new[] { p }, cam, enable, st );
+		}
+		else
+		{
+			if ( args[i++] is not Entity { Backing: { } cam } ) return;
+			world.Game?.CameraPositions( new[] { p }, cam, Positions( new GameCameraState() ) );
+		}
 	}
 
 	/// <summary>util.Effect("balloon_pop", effectdata) of the balloon deployer: the engine plays it at the origin. The other effects belong to the hosts of their own families.</summary>

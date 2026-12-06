@@ -176,7 +176,7 @@ static void Ext( StreamWriter o )
 		if ( f.Attrs.Legacy ) at.Add( "legacy=true" ); else at.Add( "legacy=false" );
 		if ( f.Attrs.Nodiscard ) at.Add( "nodiscard=true" );
 		if ( f.Attrs.Noreturn ) at.Add( "noreturn=true" );
-		rows.Add( $"FUNC {f.Signature} ret={f.Ret} cost={(f.Cost.HasValue ? Num( f.Cost.Value ) : "nil")} ext={(f.Extension.Length == 0 ? "nil" : f.Extension)} args={(f.ArgNames == null ? "-" : string.Join( ",", f.ArgNames ))} attrs={string.Join( ",", at )}" );
+		rows.Add( $"FUNC {f.Signature} ret={f.Ret} cost={(f.Cost.HasValue ? Num( f.Cost.Value ) : "nil")} ext={(string.IsNullOrEmpty( f.Extension ) ? "nil" : f.Extension)} args={(f.ArgNames == null ? "-" : string.Join( ",", f.ArgNames ))} attrs={string.Join( ",", at )}" );
 	}
 	o.WriteLine( string.Join( "\n", rows ) );
 }

@@ -28,13 +28,13 @@ public sealed class E2Function
 	public E2Fn? Op { get; init; }
 	public E2LazyFn? Lazy { get; init; }
 	/// <summary>fn[4]; null for an operator registered without a cost.</summary>
-	public double? Cost { get; init; }
+	public double? Cost { get; set; }
 	public E2Attrs Attrs { get; init; } = new();
 	public string[]? ArgNames { get; init; }
 	/// <summary>The e2function header this was declared with (extpp), whitespace collapsed; null for plain registrations.</summary>
 	public string? Header { get; init; }
 	/// <summary>The extension that was being registered when this was declared (E2Lib.currentextension), what the E2Helper's From column shows.</summary>
-	public string Extension { get; init; } = "";
+	public string? Extension { get; init; }
 }
 
 /// <summary>An entry of wire_expression_types: name (upper), id, default and the optional hooks.</summary>
@@ -118,12 +118,12 @@ public sealed class E2Registry : IE2Registry
 	public void SetCost( double? cost ) => tempcost = cost;
 
 	/// <summary>registerOperator(name, pars, rets, func, cost, argnames, attributes); legacy unless attributes say otherwise.</summary>
-	public E2Function RegisterOperator( string name, string pars, string rets, E2Fn? fn, double? cost = null, E2Attrs? attrs = null, E2LazyFn? lazy = null, string? header = null )
+	public E2Function RegisterOperator( string name, string pars, string rets, E2Fn? fn, double? cost = null, E2Attrs? attrs = null, E2LazyFn? lazy = null, string? header = null, string[]? argNames = null )
 	{
 		attrs ??= E2Attrs.LegacyAttrs();
 		if ( name == "is" && rets != "n" ) throw new ArgumentException( "Registering invalid operator '" + name + "' (must return type n)" );
 		var sig = "op:" + name + "(" + pars + ")";
-		var f = new E2Function { Signature = sig, Name = name, Params = pars, Ret = rets, Op = fn, Lazy = lazy, Cost = cost ?? tempcost, Attrs = attrs, Header = header, Extension = CurrentExtension };
+		var f = new E2Function { Signature = sig, Name = name, Params = pars, Ret = rets, Op = fn, Lazy = lazy, Cost = cost ?? tempcost, Attrs = attrs, ArgNames = argNames, Header = header, Extension = null /* registerOperator sets no extension */ };
 		Funcs[sig] = f;
 		return f;
 	}
@@ -181,7 +181,7 @@ public sealed class E2Registry : IE2Registry
 	}
 
 	/// <summary>The extension registered last: functions declared after it belong to it.</summary>
-	public string CurrentExtension { get; private set; } = "core";
+	public string CurrentExtension { get; set; } = "core";
 
 	/// <summary>E2Lib.GetExtensionStatus(name): null (nil) for an unknown extension.</summary>
 	public bool? GetExtensionStatus( string name )
@@ -289,6 +289,52 @@ public sealed class E2Registry : IE2Registry
 
 	E2Function DefCore( string header, E2Fn? fn, E2LazyFn? lazy, string? attributes )
 	{
+		var (isOperator, name, pars, retId, names, aliasOf) = ParseHeader( header );
+		var attrs = ParseAttributes( attributes );
+
+		// extpp: the cost of a function is the tempcost when its body is defined (tempcosts[mangled]); an alias "A = e2function B" registers A with the
+		// cost B had where B was defined. A nil cost is read again by the footer, where tempcost is the last __e2setcost of the file.
+		var key = (isOperator ? "op:" : "") + name + "(" + pars + ")";
+		double? cost = tempcost;
+		bool alias = aliasOf != null;
+		if ( alias ) defCosts.TryGetValue( aliasOf!, out cost );
+		else defCosts[key] = cost;
+
+		var f = isOperator
+			? RegisterOperator( name, pars, retId, fn, cost, attrs, lazy, header, names.ToArray() )
+			: RegisterFunction( name, pars, retId, fn, cost, names, attrs, lazy, header );
+		if ( cost == null ) pendingCost.Add( f );
+		return f;
+	}
+
+	readonly Dictionary<string, double?> defCosts = new();
+	readonly List<E2Function> pendingCost = new();
+
+	/// <summary>
+	/// The start of an extension file of extloader.lua: E2Lib.currentextension is its name and tempcost is reset (e2_include_pass2 calls
+	/// __e2setcost(nil) after every file).
+	/// </summary>
+	public void BeginFile( string extension )
+	{
+		CurrentExtension = extension;
+		tempcost = null;
+		defCosts.Clear();
+	}
+
+	/// <summary>
+	/// The footer of an extpp file runs after the whole file: every function declared with the cost nil registers with the tempcost the
+	/// file ended with (registerFunction: cost or tempcost or 15, plus 10 when legacy; registerOperator: cost or tempcost).
+	/// </summary>
+	public void EndFile()
+	{
+		foreach ( var f in pendingCost )
+			f.Cost = f.Signature.StartsWith( "op:" ) ? tempcost : (tempcost ?? 15) + (f.Attrs.Legacy ? 10 : 0);
+		pendingCost.Clear();
+		tempcost = null;
+	}
+
+	(bool IsOperator, string Name, string Pars, string RetId, string[] Names, string? AliasOf) ParseHeader( string header )
+	{
 		// extpp alias "e2function A = e2function B": A is registered with B's body (fn here); the header keeps both.
 		// a trailing Lua comment on the header line ("e2function ... -- note") is not part of it
 		var comment = CommentRx.Match( header );
@@ -343,12 +389,16 @@ public sealed class E2Registry : IE2Registry
 		}
 
 		string retId = ret == "void" ? "" : GetTypeId( ret ) ?? throw new ArgumentException( "PP syntax error: Invalid return type: '" + ret + "' " + header );
-		var attrs = ParseAttributes( attributes );
 		var pars = sig + (vararg ? "..." : "");
-
-		return isOperator
-			? RegisterOperator( name, pars, retId, fn, tempcost, attrs, lazy, header )
-			: RegisterFunction( name, pars, retId, fn, tempcost, names.ToArray(), attrs, lazy, header );
+		string? aliasOf = null;
+		if ( alias.Success )
+		{
+			var rhs = Regex.Replace( bare.Substring( alias.Groups[1].Length ), @"^\s*=\s*e2function\s+", "" );
+			var (rOp, rName, rPars, _, rNames, _) = ParseHeader( rhs );
+			aliasOf = (rOp ? "op:" : "") + rName + "(" + rPars + ")";
+			names = rNames.ToList(); // extpp registers the alias with the argument names of the function it aliases
+		}
+		return (isOperator, name, pars, retId, names.ToArray(), aliasOf);
 	}
 
 	// ---- the stock environment ----
@@ -365,68 +415,67 @@ public sealed class E2Registry : IE2Registry
 	{
 		var r = new E2Registry();
 		Lib.E2Types.Register( r );
-		Lib.CoreLib.Register( r );
-		Lib.NumberLib.Register( r );
-		Lib.StringLib.Register( r );
-		Lib.BitwiseLib.Register( r );
-		Lib.VectorLib.Register( r );
-		Lib.AngleLib.Register( r );
-		Lib.Vector2Lib.Register( r );
-		Lib.ArrayLib.Register( r );
-		Lib.TableLib.Register( r );
-		Lib.ColorLib.Register( r );
-		Lib.UnitConvLib.Register( r );
-		Lib.ComplexLib.Register( r );
-		Lib.MatrixLib.Register( r );
-		Lib.QuaternionLib.Register( r );
-		Lib.GlobalVarsLib.Register( r );
-		Lib.SteamIdConvLib.Register( r );
-		Lib.FunctionsLib.Register( r );
-		Lib.DebugLib.Register( r );
-		Lib.SerializationLib.Register( r );
-		Lib.TimerLib.Register( r );
-		Lib.SignalLib.Register( r );
-		Lib.DataSignalLib.Register( r );
-		Lib.GameTickLib.Register( r );
-		Lib.EntityLib.Register( r );
-		Lib.SelfAwareLib.Register( r );
-		Lib.PlayerLib.Register( r, cppiFriends );
-		Lib.WeaponLib.Register( r );
-		Lib.StargateLib.Register( r );
-		Lib.NpcLib.Register( r );
-		Lib.ServerInfoLib.Register( r );
-		Lib.FindLib.Register( r );
-		Lib.RangerLib.Register( r );
-		Lib.BoneLib.Register( r );
-		Lib.PropLib.Register( r );
-		Lib.PropExtraLib.Register( r );
-		Lib.ConstraintCoreLib.Register( r );
-		Lib.WiringLib.Register( r );
-		Lib.RemoteUploadLib.Register( r );
-		Lib.EffectsLib.Register( r );
-		Lib.ConstraintLib.Register( r );
-		Lib.DamageLib.Register( r );
-		Lib.ChatLib.Register( r );
-		Lib.ConsoleLib.Register( r );
-		Lib.WirelinkLib.Register( r );
-		Lib.CompatLib.Register( r );
-		Lib.SoundLib.Register( r );
-		Lib.RemoteLib.Register( r );
-		Lib.HttpLib.Register( r );
-		Lib.FilesLib.Register( r );
-		Lib.HologramLib.Register( r );
-		Lib.EgpObjectLib.Register( r );
-		Lib.EgpLib.Register( r );
+		r.BeginFile( "core" ); Lib.CoreLib.Register( r ); r.EndFile();
+		r.BeginFile( "number" ); Lib.NumberLib.Register( r ); r.EndFile();
+		r.BeginFile( "string" ); Lib.StringLib.Register( r ); r.EndFile();
+		r.BeginFile( "bitwise" ); Lib.BitwiseLib.Register( r ); r.EndFile();
+		r.BeginFile( "vector" ); Lib.VectorLib.Register( r ); r.EndFile();
+		r.BeginFile( "angle" ); Lib.AngleLib.Register( r ); r.EndFile();
+		r.BeginFile( "vector2" ); Lib.Vector2Lib.Register( r ); r.EndFile();
+		r.BeginFile( "array" ); Lib.ArrayLib.Register( r ); r.EndFile();
+		r.BeginFile( "table" ); Lib.TableLib.Register( r ); r.EndFile();
+		r.BeginFile( "color" ); Lib.ColorLib.Register( r ); r.EndFile();
+		r.BeginFile( "easings" ); Lib.EasingsLib.Register( r ); r.EndFile(); r.BeginFile( "unitconv" ); Lib.UnitConvLib.Register( r ); r.EndFile();
+		r.BeginFile( "complex" ); Lib.ComplexLib.Register( r ); r.EndFile();
+		r.BeginFile( "matrix" ); Lib.MatrixLib.Register( r ); r.EndFile();
+		r.BeginFile( "quaternion" ); Lib.QuaternionLib.Register( r ); r.EndFile();
+		r.BeginFile( "globalvars" ); Lib.GlobalVarsLib.Register( r ); r.EndFile();
+		r.BeginFile( "steamidconv" ); Lib.SteamIdConvLib.Register( r ); r.EndFile();
+		r.BeginFile( "functions" ); Lib.FunctionsLib.Register( r ); r.EndFile();
+		r.BeginFile( "debug" ); Lib.DebugLib.Register( r ); r.EndFile();
+		r.BeginFile( "serialization" ); Lib.SerializationLib.Register( r ); r.EndFile();
+		r.BeginFile( "timer" ); Lib.TimerLib.Register( r ); r.EndFile();
+		r.BeginFile( "signal" ); Lib.SignalLib.Register( r ); r.EndFile();
+		r.BeginFile( "datasignal" ); Lib.DataSignalLib.Register( r ); r.EndFile();
+		r.BeginFile( "gametick" ); Lib.GameTickLib.Register( r ); r.EndFile();
+		r.BeginFile( "entity" ); Lib.EntityLib.Register( r ); r.EndFile();
+		r.BeginFile( "selfaware" ); Lib.SelfAwareLib.Register( r ); r.EndFile();
+		r.BeginFile( "player" ); Lib.PlayerLib.Register( r, cppiFriends ); r.EndFile();
+		r.BeginFile( "weapon" ); Lib.WeaponLib.Register( r ); r.EndFile();
+		r.BeginFile( "stargate" ); Lib.StargateLib.Register( r ); r.EndFile();
+		r.BeginFile( "npc" ); Lib.NpcLib.Register( r ); r.EndFile();
+		r.BeginFile( "serverinfo" ); Lib.ServerInfoLib.Register( r ); r.EndFile();
+		r.BeginFile( "find" ); Lib.FindLib.Register( r ); r.EndFile();
+		r.BeginFile( "ranger" ); Lib.RangerLib.Register( r ); r.EndFile();
+		r.BeginFile( "bone" ); Lib.BoneLib.Register( r ); r.EndFile();
+		r.BeginFile( "prop" ); Lib.PropLib.Register( r ); Lib.PropExtraLib.Register( r ); r.EndFile();
+		r.BeginFile( "constraintcore" ); Lib.ConstraintCoreLib.Register( r ); r.EndFile();
+		r.BeginFile( "wiring" ); Lib.WiringLib.Register( r ); r.EndFile();
+		r.BeginFile( "remoteupload" ); Lib.RemoteUploadLib.Register( r ); r.EndFile();
+		r.BeginFile( "effects" ); Lib.EffectsLib.Register( r ); r.EndFile();
+		r.BeginFile( "constraint" ); Lib.ConstraintLib.Register( r ); r.EndFile();
+		r.BeginFile( "damage" ); Lib.DamageLib.Register( r ); r.EndFile();
+		r.BeginFile( "chat" ); Lib.ChatLib.Register( r ); r.EndFile();
+		r.BeginFile( "console" ); Lib.ConsoleLib.Register( r ); r.EndFile();
+		r.BeginFile( "wirelink" ); Lib.WirelinkLib.Register( r ); r.EndFile();
+		r.BeginFile( "compat" ); Lib.CompatLib.Register( r ); r.EndFile();
+		r.BeginFile( "sound" ); Lib.SoundLib.Register( r ); r.EndFile();
+		r.BeginFile( "remote" ); Lib.RemoteLib.Register( r ); r.EndFile();
+		r.BeginFile( "http" ); Lib.HttpLib.Register( r ); r.EndFile();
+		r.BeginFile( "files" ); Lib.FilesLib.Register( r ); r.EndFile();
+		r.BeginFile( "hologram" ); Lib.HologramLib.Register( r ); r.EndFile();
+		r.BeginFile( "egpobjects" ); Lib.EgpObjectLib.Register( r ); r.EndFile();
+		r.BeginFile( "egpfunctions" ); Lib.EgpLib.Register( r ); r.EndFile();
 		// "postinit" callbacks: loops over every registered type
-		Lib.ArrayLib.PostInit( r );
-		Lib.TableLib.PostInit( r );
-		Lib.CoreLib.PostInit( r );
-		Lib.GlobalVarsLib.PostInit( r );
-		Lib.DataSignalLib.PostInit( r );
-		Lib.EntityLib.PostInit( r );
-		Lib.SelfAwareLib.PostInit( r );
-		Lib.WirelinkLib.PostInit( r );
-		Lib.EgpObjectLib.PostInit( r );
+		r.CurrentExtension = "array"; Lib.ArrayLib.PostInit( r );
+		r.CurrentExtension = "table"; Lib.TableLib.PostInit( r );
+		r.CurrentExtension = "core"; Lib.CoreLib.PostInit( r );
+		r.CurrentExtension = "gtable"; Lib.GlobalVarsLib.PostInit( r );
+		r.CurrentExtension = "datasignal"; Lib.DataSignalLib.PostInit( r );
+		r.CurrentExtension = "entity"; Lib.EntityLib.PostInit( r );
+		r.CurrentExtension = "selfaware"; Lib.SelfAwareLib.PostInit( r );
+		r.CurrentExtension = "wirelink"; Lib.WirelinkLib.PostInit( r );
+		r.CurrentExtension = "egpobjects"; Lib.EgpObjectLib.PostInit( r );
 		// wire_expression2_PostLoadExtensions: table.sort(extensions.list)
 		r.Extensions.Sort( string.CompareOrdinal );
 		return r;

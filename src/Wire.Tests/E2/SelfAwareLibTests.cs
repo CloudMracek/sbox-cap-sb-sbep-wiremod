@@ -205,7 +205,8 @@ public class SelfAwareLibTests
 		Assert.Null( r.GetFunction( "changed(r)" ) );
 		Assert.Null( r.GetFunction( "changed(t)" ) );
 		Assert.Equal( 5, r.GetFunction( "changed(n)" )!.Cost );
-		Assert.Equal( 15, r.GetFunction( "selfDestruct()" )!.Cost );
+		// __e2setcost(nil) before it: the footer resolves a nil cost to the file's last __e2setcost (5, selfaware.lua:353), measured under LuaJIT (tools/e2diff)
+		Assert.Equal( 5, r.GetFunction( "selfDestruct()" )!.Cost );
 	}
 
 	[Fact]

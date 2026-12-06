@@ -29,7 +29,7 @@ public static class E2Helper
 			if ( f.Name.Length == 0 || !( char.IsLetter( f.Name[0] ) || f.Name[0] == '_' ) ) continue;
 			var sig = Describe( f.Name, f.Params );
 			E2Descriptions.All.TryGetValue( f.Signature, out var desc );
-			list.Add( new E2HelperRow( f.Name, f.Extension, sig, f.Params, f.Ret, desc ?? "", f.Cost ?? 0 ) );
+			list.Add( new E2HelperRow( f.Name, f.Extension ?? "", sig, f.Params, f.Ret, desc ?? "", f.Cost ?? 0 ) );
 		}
 		return list.OrderBy( r => r.Name, StringComparer.OrdinalIgnoreCase ).ThenBy( r => r.Params, StringComparer.Ordinal ).ToList();
 	}

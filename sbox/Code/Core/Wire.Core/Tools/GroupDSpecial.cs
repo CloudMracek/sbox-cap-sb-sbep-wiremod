@@ -6,60 +6,6 @@ using Wire.Entities;
 
 namespace Wire.Tools;
 
-/// <summary>wire_spawner (lua/wire/stools/spawner.lua): turns a prop into a Prop Spawner; no ghost.</summary>
-public sealed class SpawnerTool : GroupDTool
-{
-	public override string ToolName => "spawner";
-	public override string DisplayName => "Prop Spawner";
-	public override string WireClass => "gmod_wire_spawner";
-	public override string PluralName => "Prop Spawners";
-	public override string Category => "Physics";
-	public override int MaxDefault => 10;
-	public override string? LeftHelp => "Click a prop to turn it into a " + DisplayName;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["delay"] = "0", ["undo_delay"] = "0", ["spawn_effect"] = "0",
-	};
-
-	/// <summary>TOOL:Think() end: the ghost is disabled.</summary>
-	public override (Ang Angle, Vec3 Pos)? UpdateGhost( IGameEntity ghost, TraceResult trace ) => null;
-
-	public override bool LeftClick( TraceResult trace )
-	{
-		var ent = trace.Entity;
-		if ( ent is not { IsValid: true } ) return false;
-		if ( ent.ClassName != "prop_physics" && ent.ClassName != "gmod_wire_spawner" ) return false;
-
-		var delay = Num( "delay" );
-		var undoDelay = Num( "undo_delay" );
-		var spawnEffect = Num( "spawn_effect" );
-		// In multiplayer the delay is clamped
-		if ( !Env.World.GameOrEmpty.SinglePlayer() && delay < 0.1 ) delay = 0.1;
-		if ( ent.ClassName == "gmod_wire_spawner" )
-		{
-			Env.Setup( ent, new Dictionary<string, object> { ["delay"] = delay, ["undo_delay"] = undoDelay, ["spawn_effect"] = spawnEffect } );
-			return true;
-		}
-
-		if ( !Env.CheckLimit( "wire_spawners" ) ) return false;
-		var phys = ent.GetPhysicsObject();
-		if ( phys is not { IsValid: true } ) return false;
-
-		var c = ent.GetColor();
-		var preserveMotion = phys.IsMotionEnabled();
-		var spawner = Env.MakeWireEnt( WireClass, ent.GetPos(), ent.GetAngles(), ent.GetModel(), new Dictionary<string, object>
-		{
-			["delay"] = delay, ["undo_delay"] = undoDelay, ["spawn_effect"] = spawnEffect, ["mat"] = ent.GetMaterial(),
-			["r"] = c.R, ["g"] = c.G, ["b"] = c.B, ["a"] = c.A, ["skin"] = ent.GetSkin(),
-		} );
-		if ( spawner is not { IsValid: true } ) return false;
-
-		if ( spawner.GetPhysicsObject() is { IsValid: true } po ) po.EnableMotion( preserveMotion );
-		ent.Remove();
-		Env.Undo( "gmod_wire_spawner", new List<object> { spawner } );
-		return true;
-	}
-}
 
 /// <summary>
 /// wire_wheel (lua/wire/stools/wheel.lua). approximation: the motor constraint, DeleteOnRemove and the cleanup of constraints are host

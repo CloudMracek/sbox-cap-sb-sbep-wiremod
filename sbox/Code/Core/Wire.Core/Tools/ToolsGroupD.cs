@@ -11,9 +11,9 @@ public static class ToolsGroupD
 	public static IEnumerable<Func<WireTool>> All => new Func<WireTool>[]
 	{
 		
-		() => new SpawnerTool(),
+		
 		() => new TargetFinderTool(),
-		() => new TeleporterTool(),
+		
 		() => new TextReceiverTool(),
 		() => new TextScreenTool(),
 		() => new ThrusterTool(),
@@ -92,32 +92,6 @@ public sealed class TargetFinderTool : WireTool
 	}
 }
 
-/// <summary>wire_teleporter (lua/wire/stools/teleporter.lua)</summary>
-public sealed class TeleporterTool : WireTool
-{
-	public override string ToolName => "teleporter";
-	public override string DisplayName => "Teleporter";
-	public override string WireClass => "gmod_wire_teleporter";
-	public override string PluralName => "Teleporters";
-	public override string Category => "Physics";
-	public override int MaxDefault => 3;
-	public override string? ReloadHelp => "Copy model";
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["model"] = "models/props_c17/utilityconducter001.mdl", ["sounds"] = "1", ["effects"] = "1",
-	};
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["UseSounds"] = Flag( "sounds" ), ["UseEffects"] = Flag( "effects" ),
-	};
-
-	public override bool Reload( TraceResult trace )
-	{
-		if ( trace.Entity is not { IsValid: true } e ) return false;
-		Owner.ChatPrint( "Teleporter model set to: " + e.GetModel() );
-		return true;
-	}
-}
 
 
 /// <summary>wire_thruster (lua/wire/stools/thruster.lua)</summary>

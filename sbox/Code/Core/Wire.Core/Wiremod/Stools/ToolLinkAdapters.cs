@@ -36,6 +36,11 @@ public static class ToolLinkAdapters
 				t.UnlinkFn = ( env, c, e ) => (Dev<WireExitPoint>( env, c )?.UnlinkEnt( e ) ?? false, null);
 				t.ClearEntitiesFn = ( env, c ) => { var d = Dev<WireExitPoint>( env, c ); if ( d == null ) return false; d.ClearEntities(); return true; };
 				break;
+			case "eyepod": // self.Controller:LinkEnt(ent) / UnlinkEnt()
+				t.LinkFn = ( env, c, e ) => Dev<WireEyePod>( env, c )?.LinkEnt( e ) ?? (false, null);
+				t.UnlinkFn = ( env, c, e ) => (Dev<WireEyePod>( env, c )?.UnlinkEnt() ?? false, null);
+				t.UnlinkAllFn = ( env, c ) => Dev<WireEyePod>( env, c )?.UnlinkEnt();
+				break;
 			case "cam":
 				t.LinkFn = ( env, c, e ) => env.LookupDevice( c ) is WireCameraController d ? d.LinkEnt( e ) : (false, null);
 				t.UnlinkFn = ( env, c, e ) => env.LookupDevice( c ) is WireCameraController d ? (d.UnlinkEnt( e ), null) : (false, null);

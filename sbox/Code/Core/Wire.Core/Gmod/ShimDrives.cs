@@ -33,3 +33,9 @@ public static partial class gmstring
 		return i < 0 ? "" : path.Substring( 0, i + 1 );
 	}
 }
+
+public static partial class gmstring
+{
+	/// <summary>string.Right(str, num) of lua/includes/extensions/string.lua: string.sub( str, -num ).</summary>
+	public static string Right( string str, double num ) => Lua.Sub( str, -(int)num );
+}

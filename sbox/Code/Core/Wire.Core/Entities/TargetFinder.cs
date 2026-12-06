@@ -121,20 +121,20 @@ public class WireTargetFinder : WireDevice, IBeacon
 			SelectorNext( ch );
 	}
 
-	int? SrcChannel( WireSensor sensor )
+	int? SrcChannel( Gmod.Entity? sensor )
 	{
 		int? ch = 1;
-		if ( sensor.Inputs != null && sensor.Inputs.TryGetValue( "Target", out var t ) && t.SrcId != null )
+		if ( sensor?.Inputs?.GetValueOrDefault( "Target" ) is Dictionary<string, object?> t && t.GetValueOrDefault( "SrcId" ) is { } srcId )
 		{
-			var n = Lua.ToNumber( t.SrcId );
+			var n = Lua.ToNumber( srcId );
 			ch = n != null && n == Math.Floor( n.Value ) ? (int)n.Value : null;
 		}
 		return ch;
 	}
 
-	Vec3 BeaconLookup( WireSensor sensor, Func<IGameEntity, Vec3> of, Func<IGameEntity?, Vec3> fallback )
+	Vec3 BeaconLookup( Gmod.Entity? sensor, Func<IGameEntity, Vec3> of, Func<Gmod.Entity?, Vec3> fallback )
 	{
-		var me = sensor.GameEntity;
+		var me = sensor;
 		if ( SrcChannel( sensor ) is int ch && selected.TryGetValue( ch, out var sel ) && sel != null )
 		{
 			if ( !sel.IsValid )
@@ -148,8 +148,8 @@ public class WireTargetFinder : WireDevice, IBeacon
 		return fallback( me );
 	}
 
-	public Vec3 GetBeaconPos( WireSensor sensor ) => BeaconLookup( sensor, e => e.GetPos(), e => e?.GetPos() ?? default );
-	public Vec3 GetBeaconVelocity( WireSensor sensor ) => BeaconLookup( sensor, e => e.GetVelocity(), e => e?.GetVelocity() ?? default );
+	public Vec3 GetBeaconPos( Gmod.Entity? sensor ) => BeaconLookup( sensor, e => e.GetPos(), e => e?.GetPos() ?? default );
+	public Vec3 GetBeaconVelocity( Gmod.Entity? sensor ) => BeaconLookup( sensor, e => e.GetVelocity(), e => e?.GetVelocity() ?? default );
 
 	void SelectorNext( int ch )
 	{

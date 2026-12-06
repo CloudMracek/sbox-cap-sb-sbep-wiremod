@@ -447,8 +447,8 @@ public class WirePod : WireDevice, IBeacon
 		SetPly( null );
 	}
 
-	public Vec3 GetBeaconPos( WireSensor sensor ) => VPos;
-	public Vec3 GetBeaconVelocity( WireSensor sensor ) => GetPod()?.GetVelocity() ?? GameEntity?.GetVelocity() ?? default;
+	public Vec3 GetBeaconPos( Gmod.Entity? sensor ) => VPos;
+	public Vec3 GetBeaconVelocity( Gmod.Entity? sensor ) => GetPod()?.GetVelocity() ?? GameEntity?.GetVelocity() ?? default;
 
 	public override void Use( IGamePlayer? user, IGameEntity? caller )
 	{

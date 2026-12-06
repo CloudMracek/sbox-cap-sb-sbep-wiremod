@@ -359,8 +359,8 @@ public class WireLasReceiver : WireDevice, IBeacon
 	/// <summary>receiver.VPos: set by the laser pointer weapon (the receiver's GetBeaconPos itself returns the zero vector).</summary>
 	public Vec3 VPos;
 
-	public Vec3 GetBeaconPos( WireSensor sensor ) => default;
-	public Vec3 GetBeaconVelocity( WireSensor sensor ) => default;
+	public Vec3 GetBeaconPos( Gmod.Entity? sensor ) => default;
+	public Vec3 GetBeaconVelocity( Gmod.Entity? sensor ) => default;
 
 	public override void Use( IGamePlayer? user, IGameEntity? caller )
 	{

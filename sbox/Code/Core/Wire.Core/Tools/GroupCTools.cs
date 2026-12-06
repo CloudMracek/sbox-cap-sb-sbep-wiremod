@@ -402,11 +402,17 @@ public sealed class SensorTool : WireTool
 		["velocity_normalized"] = Num( "velocity_normalized" ) != 0,
 	};
 
-	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target )
-		=> Env.DeviceOf( controller ) is WireSensor s ? s.LinkEnt( Env.DeviceOf( target ) as IBeacon ) : (false, null);
-	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target )
-		=> Env.DeviceOf( controller ) is WireSensor s ? (s.UnlinkEnt(), null) : (false, null);
-	protected override void UnlinkAll( IGameEntity controller ) => (Env.DeviceOf( controller ) as WireSensor)?.UnlinkEnt();
+	/// <summary>self.Controller:LinkEnt(ent) / UnlinkEnt(ent): the entity's multiple results (success, message).</summary>
+	(bool Ok, string? Error) CallSensor( IGameEntity c, string fn, IGameEntity? t )
+	{
+		if ( Env.LookupDevice( c ) is not WireEntDevice d ) return (false, null);
+		var (has, r) = WireEntHost.For( d.World ).CallLua( d, fn, t );
+		if ( !has ) return (false, null);
+		return r is System.Collections.IList l ? (Lua.Truthy( l.Count > 0 ? l[0] : null ), l.Count > 1 ? l[1] as string : null) : (Lua.Truthy( r ), null);
+	}
+	protected override (bool Ok, string? Error) Link( IGameEntity controller, IGameEntity target ) => CallSensor( controller, "LinkEnt", target );
+	protected override (bool Ok, string? Error) Unlink( IGameEntity controller, IGameEntity target ) => CallSensor( controller, "UnlinkEnt", target );
+	protected override void UnlinkAll( IGameEntity controller ) => CallSensor( controller, "UnlinkEnt", null );
 }
 
 /// <summary>wire_rom (lua/wire/stools/rom.lua): a dupeable hard drive flagged as ROM.</summary>

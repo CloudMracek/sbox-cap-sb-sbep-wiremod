@@ -23,12 +23,15 @@ public sealed class TypedDeviceEntity : Entity
 	protected override object? TblMember( string key ) => key == "LatchStore" && Node is Wire.Gates.WireGate g ? g["LatchStore"] as Dictionary<double, object> : null;
 
 	public override bool Has( string name )
-		=> (name == "ReadCell" && Dev?.HasReadCell == true) || (name == "WriteCell" && Dev?.HasWriteCell == true) || base.Has( name );
+		=> (name == "ReadCell" && Dev?.HasReadCell == true) || (name == "WriteCell" && Dev?.HasWriteCell == true) || (name is "GetBeaconPos" or "GetBeaconVelocity" && Node is IBeacon) || base.Has( name );
 
 	public override object? Call( string name, params object?[] args )
 	{
 		if ( name == "ReadCell" && Dev?.HasReadCell == true ) return Dev.ReadCell( System.Convert.ToDouble( args[0] ) );
 		if ( name == "WriteCell" && Dev?.HasWriteCell == true ) return Dev.WriteCell( System.Convert.ToDouble( args[0] ), System.Convert.ToDouble( args[1] ) );
+		// ENT:GetBeaconPos(sensor) / GetBeaconVelocity(sensor) of the beacons not translated yet (pod, laser receiver, target finder)
+		if ( name == "GetBeaconPos" && Node is IBeacon b ) return b.GetBeaconPos( args.Length > 0 ? args[0] as Entity : null );
+		if ( name == "GetBeaconVelocity" && Node is IBeacon bv ) return bv.GetBeaconVelocity( args.Length > 0 ? args[0] as Entity : null );
 		return base.Call( name, args );
 	}
 }

@@ -193,8 +193,7 @@ public sealed class WireEntHost
 		if ( r.Target is WireNode n )
 		{
 			if ( n.GameEntity is { } ge ) return gw.Wrap( ge );
-			if ( !proxies.TryGetValue( n, out var p ) || !p.IsValid() ) proxies[n] = p = (TypedDeviceEntity)gw.Create( n.ClassName, () => new TypedDeviceEntity( n ) );
-			return p;
+			return ProxyOf( n );
 		}
 		return null;
 	}
@@ -204,10 +203,20 @@ public sealed class WireEntHost
 	{
 		if ( EntityOf( d ) is not { } e || !e.Has( method ) ) return (false, null);
 		gw.Enter();
-		return (true, e.Call( method, args.Select( a => a is IGameEntity g ? gw.Wrap( g ) : a ).ToArray() ));
+		return (true, e.Call( method, args.Select( a => a is IGameEntity g ? ArgEntity( g ) : a ).ToArray() ));
 	}
 
+	/// <summary>An engine entity given to a Lua method: the wrapper, or the proxy when a typed device not yet translated stands on it (a beacon the sensor links to).</summary>
+	Entity ArgEntity( IGameEntity g )
+		=> world.Game?.NodeOf( g ) is WireNode n && n is not WireEntDevice ? ProxyOf( n ) : gw.Wrap( g );
+
 	readonly Dictionary<WireNode, TypedDeviceEntity> proxies = new();
+
+	TypedDeviceEntity ProxyOf( WireNode n )
+	{
+		if ( !proxies.TryGetValue( n, out var p ) || !p.IsValid() ) proxies[n] = p = (TypedDeviceEntity)gw.Create( n.ClassName, () => new TypedDeviceEntity( n ) );
+		return p;
+	}
 
 	/// <summary>The Src of the typed input as the Lua-shaped self.Inputs[name].Src: the translated entity of a translated device, else a proxy of the typed one.</summary>
 	void SyncSrc( WireEntDevice d, BaseWireEntity e, string name )

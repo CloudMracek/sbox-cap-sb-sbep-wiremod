@@ -202,8 +202,11 @@ public sealed class ValueTool : GroupDTool
 /// <summary>wire_waypoint (lua/wire/stools/waypoint.lua): a two stage tool; right click picks the waypoint to link from.</summary>
 public sealed class WaypointTool : GroupDTool
 {
-	WireWaypoint? srcWaypoint;
+	GmodWireWaypoint? srcWaypoint;
 	IGameEntity? oldWaypoint;
+
+	/// <summary>The translated waypoint standing on the engine entity.</summary>
+	GmodWireWaypoint? Wp( IGameEntity? e ) => e != null && Env.LookupDevice( e ) is WireEntDevice { Scripted: GmodWireWaypoint w } ? w : null;
 
 	public override string ToolName => "waypoint";
 	public override string DisplayName => "Waypoint";
@@ -230,9 +233,9 @@ public sealed class WaypointTool : GroupDTool
 			Stage = 0;
 			var src = srcWaypoint;
 			srcWaypoint = null;
-			if ( IsClass( trace.Entity, "gmod_wire_waypoint" ) && src is { IsValid: true } )
+			if ( IsClass( trace.Entity, "gmod_wire_waypoint" ) && src is { } && src.IsValid() )
 			{
-				src.SetNextWaypoint( Node<WireWaypoint>( trace.Entity ) );
+				src!.SetNextWaypoint( Wp( trace.Entity ) );
 				return true;
 			}
 			return false;
@@ -244,7 +247,7 @@ public sealed class WaypointTool : GroupDTool
 
 		// Auto-link (itsbth)
 		if ( oldWaypoint is { IsValid: true } && Num( "alink" ) == 1 )
-			Node<WireWaypoint>( oldWaypoint )?.SetNextWaypoint( Node<WireWaypoint>( made.Entity ) );
+			Wp( oldWaypoint )?.SetNextWaypoint( Wp( made.Entity ) );
 		oldWaypoint = made.Entity;
 		return ret;
 	}
@@ -253,7 +256,7 @@ public sealed class WaypointTool : GroupDTool
 	{
 		if ( Stage == 0 && IsClass( trace.Entity, "gmod_wire_waypoint" ) )
 		{
-			srcWaypoint = Node<WireWaypoint>( trace.Entity );
+			srcWaypoint = Wp( trace.Entity );
 			Stage = 1;
 			return true;
 		}
@@ -265,7 +268,7 @@ public sealed class WaypointTool : GroupDTool
 		if ( Stage != 0 ) return false;
 		if ( IsClass( trace.Entity, "gmod_wire_waypoint" ) )
 		{
-			Node<WireWaypoint>( trace.Entity )?.SetNextWaypoint( null );
+			Wp( trace.Entity )?.SetNextWaypoint( null );
 			return true;
 		}
 		return false;

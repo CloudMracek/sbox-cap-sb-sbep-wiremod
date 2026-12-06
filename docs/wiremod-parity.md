@@ -183,7 +183,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | entities/gmod_wire_spu/cl_spuvm.lua | 466 | client VM not ported | missing |
 | entities/gmod_wire_spu/init.lua | 354 | Entities/ZvmDevices.cs, Zvm/ (server half only) | by-reading |
 | entities/gmod_wire_spu/shared.lua | 10 | Entities/ZvmDevices.cs, Zvm/ (server half only) | by-reading |
-| entities/gmod_wire_target_finder.lua | 518 | Entities/TargetFinder.cs | by-reading |
+| entities/gmod_wire_target_finder.lua | 518 | Wiremod/Entities/GmodWireTargetFinder.cs | translated whole on BaseWireEntity (Setup with the 29 duplicator keys, Think scan, IsTargeted / IsOnHold, SelectorNext, TargetPainter, GetBeaconPos / GetBeaconVelocity; shim: Entity.IsEFlagSet (GAP: no eflags, always false), EFL_SERVER_ONLY, Player:SteamID64, Player:GetName is Nick; the two max ConVars are also made in Load) |
 | entities/gmod_wire_teleporter.lua | 338 | Entities/Teleporter.cs | by-reading |
 | entities/gmod_wire_textentry.lua | 300 | Entities/TextDevices.cs | by-reading |
 | entities/gmod_wire_textreceiver.lua | 160 | Entities/TextDevices.cs | by-reading |

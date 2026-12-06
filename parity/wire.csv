@@ -93,7 +93,7 @@ wire:entity:gmod_wire_soundemitter,wire,entity,gmod_wire_soundemitter,lua/entiti
 wire:entity:gmod_wire_spawner,wire,entity,gmod_wire_spawner,lua/entities/gmod_wire_spawner.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_speedometer,wire,entity,gmod_wire_speedometer,lua/entities/gmod_wire_speedometer.lua,tested,src/Wire.Core/Wiremod/Entities,
 wire:entity:gmod_wire_spu,wire,entity,gmod_wire_spu,lua/entities/gmod_wire_spu,tested,src/Wire.Core/Entities,
-wire:entity:gmod_wire_target_finder,wire,entity,gmod_wire_target_finder,lua/entities/gmod_wire_target_finder.lua,tested,src/Wire.Core/Entities,
+wire:entity:gmod_wire_target_finder,wire,entity,gmod_wire_target_finder,lua/entities/gmod_wire_target_finder.lua,tested,src/Wire.Core/Wiremod/Entities,
 wire:entity:gmod_wire_teleporter,wire,entity,gmod_wire_teleporter,lua/entities/gmod_wire_teleporter.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_textentry,wire,entity,gmod_wire_textentry,lua/entities/gmod_wire_textentry.lua,tested,src/Wire.Core/Entities,
 wire:entity:gmod_wire_textreceiver,wire,entity,gmod_wire_textreceiver,lua/entities/gmod_wire_textreceiver.lua,tested,src/Wire.Core/Entities,

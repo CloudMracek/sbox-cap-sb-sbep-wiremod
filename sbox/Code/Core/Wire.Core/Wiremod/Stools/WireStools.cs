@@ -107,6 +107,8 @@ public static class WireStools
 		WireStoolTargetFinder.Load,
 		WireStoolTeleporter.Load,
 		WireStoolTextentry.Load,
+		WireStoolTextreceiver.Load,
+		WireStoolThruster.Load,
 		WireStoolTurret.Load,
 		WireStoolTwowayRadio.Load,
 		WireStoolUser.Load,

@@ -33,7 +33,7 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | wire/client/cl_wirelib.lua | 295 | Wiremod/ClWirelib.cs | translated whole (Wire_Render and Wire_UpdateRenderBounds now set; gaps in Gmod/ShimWirelib.cs: PrintName provider, ITracerBeam for the entsTbl getters) |
 | wire/server/sents_registry.lua | 1328 | Wiremod/SentsRegistry.cs | translated whole (WireLib.SentSpawn.Register / Unregister, the 108 register calls in Lua order (gmod_wire_socket twice, the second replaces the first as in GMod), every _preFactory / _postFactory as SentPreFactory / SentPostFactory; run by WireLoad after debuggerlib. Gaps: MakeWireMotor / MakeWireHydraulic (WireLib.MakeWireMotorFn / MakeWireHydraulicFn, set when stools/motor.lua and hydraulic.lua are translated), ComboBox_Wire_FX_Emitter_Options (set by gmod_wire_fx_emitter.lua), constraint.Motor (Gmod/ShimSents.cs, nil until the engine layer has a motor), entity methods of the sents (AddClutch, SetWheelBase...) go through GmodWorld.EntityCall; the E2 side still reads the typed IGameWorld.SentRegistry) |
 | wire/server/wirelib.lua | 1757 | Wiremod/Wirelib.cs (head: DataType, PortComparator, TriggerInput, GetDefaultForType, ClearPorts, Remove, Wire_Unlink, Link_Clear), WireLib.cs, WireNode.cs, Entities/WireDevice.cs | partial: head + ParsePortName, AdjustSpecialInputs/Outputs, DisconnectOutput, RetypeInputs/Outputs, Restored, Wire_Link, Link_Start/Node/End/Cancel, WireAll, Weld, BuildDupeInfo/ApplyDupeInfo (+ the Wire_AddWirelink hook), CalcElasticConsts, AddInputAlias/AddOutputAlias, GetVersion + wireversion, IsValidMaterial, CanEditVariable, SetColor, ClampSoundLevel/SoundExists/CheckFont, server Notify/NotifyGroup/NotifyAll translated on Entity overloads (the client notify is now WireLib.ClientNotify; gmstring.GetNormalizedFilepath fixed; game file system, soundscripts and user groups are engine-layer providers on GmodWorld; CreateOutputIterator (LuaOutputIterator: Wire.OutputIterator is the typed one), NumModelSkins, CanModel, MakeWireEnt, CanTool/CanPhysgun/CanPickup/CanPunt/CanUse/CanDamage/CanDrive/CanProperty (no CPPI, so the hook branches), the PatchedDuplicator block and the WireDupeInfo modifier, in Lua order in LoadWirelib; gaps: WireMapInterfaceLookup until wire_map_interface.lua, CreateWirelinkOutput/CreateEntityOutput until stools/wire_adv.lua, duplicator.DoGenericPhysics is a no-op, model validity and skin count are engine providers; CreateSpecialInputs/Outputs, TriggerOutput, RefreshSpecialOutputs, Create/AdjustInputs/Outputs and the Wire_* compat globals (Gmod/ShimWirelib.cs) translated; the shim entities (CAP, Spacebuild, SBEP) are migrated onto them, the legacy Entity bridge (ShimWireLibEntity.cs, the Spacebuild/railgun/stargate-tool stand-ins) is gone; engine layer: _SetInputs/_SetOutputs mirror the port names to WireInputNames/WireOutputNames + OnWirePorts, TriggerOutput raises OnSetWire, the hosts deliver inputs through WireLib.TriggerInput; Entity SetWire/GetWire/CreateWire* are stargate/server/wire_rd.lua), the rest by-reading, the typed wire entities still on the typed layer |
-| wire/tool_loader.lua | 753 | Tools/WireTool.cs, Tools/ToolRegistry.cs | by-reading |
+| wire/tool_loader.lua | 753 | Tools/WireTool.cs, Tools/ToolRegistry.cs, Wiremod/ToolLoader.cs, Wiremod/ToolLoaderMarks.cs | translated except host/client parts (WireToolObj fields and Link/Unlink/ClearEntities against the shim entity, WireToolSetup TOOL/open/close/setCategory/setToolMenuIcon/BaseLang/SetupMax/SetupLinking, net WireLinkedEntsRequest + wire_singleplayer_tool_wtfgarry, SendMarks. Gaps: CreateConVars is the toolgun host, DrawToolScreen/surface fonts/spawnmenu option/vgui ControlPresets/DrawHUD lines are client drawing, debug.getinfo SourceFile, SetupSingleplayerClickHacks stub) |
 | wire/wire_paths.lua | 111 | Wiremod/WirePaths.cs | translated whole |
 | wire/wiregates.lua | 57 | Gates/GateAction.cs, Gates/WireGate.cs | by-reading |
 | wire/wirenet.lua | 215 | Wiremod/WireNet.cs | translated whole (server and client Lua states are WireLib.Net and WireLib.NetClient; util.Compress / net streams are identity gaps in the shim) |
@@ -232,24 +232,24 @@ Staging note: wire/server/wirelib.lua (the port core: Inputs/Outputs tables, Wir
 | wire/fpga_gates/io.lua | 183 | Fpga/FpgaGates.cs | by-reading |
 | wire/fpgagates.lua | 38 | Fpga/FpgaGates.cs | by-reading |
 | wire/fx_emitter_default.lua | 101 | - | missing |
-| wire/gates/angle.lua | 346 | Gates/AngleGates.cs | by-reading |
-| wire/gates/arithmetic.lua | 431 | Gates/ArithmeticGates.cs | by-reading |
+| wire/gates/angle.lua | 346 | Gates/AngleGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
+| wire/gates/arithmetic.lua | 431 | Gates/ArithmeticGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
 | wire/gates/array.lua | 153 | Gates/ArrayGates.cs | by-reading |
-| wire/gates/bitwise.lua | 73 | Gates/BitwiseGates.cs | by-reading |
-| wire/gates/comparison.lua | 113 | Gates/ComparisonGates.cs | by-reading |
+| wire/gates/bitwise.lua | 73 | Gates/BitwiseGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
+| wire/gates/comparison.lua | 113 | Gates/ComparisonGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
 | wire/gates/entity.lua | 1277 | Gates/EntityGates.cs | by-reading |
 | wire/gates/find.lua | 145 | Gates/FindGates.cs | by-reading |
 | wire/gates/highspeed.lua | 44 | Gates/HighspeedGates.cs | by-reading |
-| wire/gates/logic.lua | 141 | Gates/LogicGates.cs | by-reading |
-| wire/gates/memory.lua | 453 | Gates/MemoryGates.cs | by-reading |
+| wire/gates/logic.lua | 141 | Gates/LogicGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
+| wire/gates/memory.lua | 453 | Gates/MemoryGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
 | wire/gates/rangerdata.lua | 215 | Gates/RangerGates.cs | by-reading |
-| wire/gates/selection.lua | 157 | Gates/SelectionGates.cs | by-reading |
+| wire/gates/selection.lua | 157 | Gates/SelectionGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
 | wire/gates/serverinfo.lua | 117 | Gates/ServerInfoGates.cs | by-reading |
-| wire/gates/string.lua | 423 | Gates/StringGates.cs | by-reading |
+| wire/gates/string.lua | 423 | Gates/StringGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
 | wire/gates/time.lua | 344 | Gates/TimeGates.cs | by-reading |
-| wire/gates/trig.lua | 208 | Gates/TrigGates.cs | by-reading |
-| wire/gates/unitconv.lua | 60 | Gates/UnitConvGates.cs | by-reading |
-| wire/gates/vector.lua | 718 | Gates/VectorGates.cs | by-reading |
+| wire/gates/trig.lua | 208 | Gates/TrigGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
+| wire/gates/unitconv.lua | 60 | Gates/UnitConvGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
+| wire/gates/vector.lua | 718 | Gates/VectorGates.cs | by-reading, diff-tested (tools/gatediff: every gate output + label over value pools, LuaJIT vs C#, identical bar harness artefacts) |
 | wire/gpulib.lua | 869 | - | missing |
 | wire/server/debuggerlib.lua | 161 | Wiremod/Debuggerlib.cs | translated whole (WireLib.Debugger.formatPort with its __index default, registerDebuggerFormat; loaded by WireLoad after wirelib; formatPort.BONE is nil at load as in GMod, e2_tostring_bone is a world global nil until core/bone.lua is translated; the debugger stool still formats through its own copies in Tools/WireDebuggerHud.cs and Tools/GroupEWire.cs until wire_debugger.lua is translated) |
 | wire/server/wire_map_interface.lua | 63 | Wiremod/WireMapInterface.cs | translated whole (WireMapInterfaceValidateId, the WireMapInterfaceLookup table with add/remove/getBy*, set by WireLoad, read by wirelib's ApplyDupeInfo lookup; the Lua remove() leaves entsBySpawnID in place, kept; Entity:RemoveCallOnRemove added to the shim; nothing calls add until entities/info_wiremapinterface is translated, its C# Entities/MapInterface.cs is on the typed layer) |

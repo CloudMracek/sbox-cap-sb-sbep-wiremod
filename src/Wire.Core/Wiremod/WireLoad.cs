@@ -29,6 +29,9 @@ public static class WireLoad
 		WireLib.LoadTimedpairs();
 		WireLib.LoadTimedpairsClient();
 
+		WireLib.LoadToolLoader(); // include("wire/tool_loader.lua"), the net messages (SERVER)
+		WireLib.LoadToolLoaderClient(); // the CLIENT receiver
+
 		// client includes
 		ClWirelib.LoadClient(); // include("wire/client/cl_wirelib.lua")
 		ModelPlug.LoadClient(); // include("wire/client/cl_modelplug.lua")

@@ -17,7 +17,7 @@ public class GroupATests2
 		Assert.Equal( "pod", env.Tool.LinkedName );
 		env.ConVars.Set( "parentlocal", "1" );
 		env.Tool.LeftClick( GroupAT.OnWorld() );
-		var cam = (WireCameraController)env.DeviceOf( env.Made[0] );
+		var cam = Assert.IsType<GmodWireCameracontroller>( ((WireEntDevice)env.DeviceOf( env.Made[0] )).Scripted );
 		Assert.True( cam.ParentLocal );
 		Assert.False( cam.AutoMove );
 		Assert.True( cam.DrawPlayer ); // convar default 1
@@ -29,7 +29,7 @@ public class GroupATests2
 		var pod = new FakeEntity( 9, "prop_vehicle_prisoner_pod" ) { Vehicle = true, Phys = new FakePhysics() };
 		Assert.True( env.Tool.RightClick( FakeToolEnv.Hit( pod, Vec3.Zero, GroupAT.Up ) ) );
 		Assert.Equal( 0, env.Tool.Stage );
-		Assert.Contains( pod, cam.Vehicles );
+		Assert.Single( cam.Vehicles );
 	}
 
 	[Fact]

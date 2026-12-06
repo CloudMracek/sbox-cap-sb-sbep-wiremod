@@ -171,6 +171,8 @@ public sealed partial class TraceRes
 {
 	/// <summary>trace.Normal: the unit direction of the trace.</summary>
 	public Vec3 Normal;
+	/// <summary>trace.RealStartPos: a field the camera controller sets on its own trace result.</summary>
+	public Vec3 RealStartPos;
 	public bool HitNoDraw, HitSky, HitShield;
 	public int HitBox, HitGroup, MatType, PhysicsBone;
 	/// <summary>table.Copy of the trace result (field by field: MemberwiseClone is not on the S&box whitelist).</summary>

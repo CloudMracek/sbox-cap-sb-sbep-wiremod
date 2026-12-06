@@ -40,9 +40,9 @@ public static class ToolLinkAdapters
 				t.UnlinkAllFn = ( env, c ) => Dev<WireEyePod>( env, c )?.UnlinkEnt();
 				break;
 			case "cam":
-				t.LinkFn = ( env, c, e ) => env.LookupDevice( c ) is WireCameraController d ? d.LinkEnt( e ) : (false, null);
-				t.UnlinkFn = ( env, c, e ) => env.LookupDevice( c ) is WireCameraController d ? (d.UnlinkEnt( e ), null) : (false, null);
-				t.ClearEntitiesFn = ( env, c ) => { if ( env.LookupDevice( c ) is not WireCameraController d ) return false; d.ClearEntities(); return true; };
+				t.LinkFn = ( env, c, e ) => (env.LookupDevice( c ) as WireEntDevice)?.CallLink( "LinkEnt", e ) ?? (false, null);
+				t.UnlinkFn = ( env, c, e ) => ((env.LookupDevice( c ) as WireEntDevice)?.CallLink( "UnlinkEnt", e )?.Ok ?? false, null);
+				t.ClearEntitiesFn = ( env, c ) => (env.LookupDevice( c ) as WireEntDevice)?.CallLink( "ClearEntities", null ) != null;
 				break;
 			case "gpulib_switcher":
 				t.LinkFn = ( env, c, e ) => Dev<WireGpuLibController>( env, c )?.LinkEnt( e ) ?? (false, null);

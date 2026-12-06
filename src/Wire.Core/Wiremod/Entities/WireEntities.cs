@@ -46,6 +46,7 @@ public static class WireEntities
 		["gmod_wire_buoyancy"] = GmodWireBuoyancy.Load,
 		["gmod_wire_clutch"] = GmodWireClutch.Load,
 		["gmod_wire_balloondeployer"] = GmodWireBalloondeployer.Load,
+		["gmod_wire_cameracontroller"] = GmodWireCameracontroller.Load,
 		["gmod_wire_cd_disk"] = GmodWireCdDisk.Load,
 		["gmod_wire_cd_lock"] = GmodWireCdLock.Load,
 		["gmod_wire_cd_ray"] = GmodWireCdRay.Load,

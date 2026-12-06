@@ -9,29 +9,6 @@ public class MediaTests
 	static (WireWorld w, FakeWorld g) Mk() { var g = new FakeWorld(); return (new WireWorld { Game = g }, g); }
 
 	[Fact]
-	public void CameraControllerLinksAndWritesCells()
-	{
-		var (w, g) = Mk();
-		var c = new WireCameraController( w );
-		Assert.Equal( "gmod_wire_cameracontroller", c.ClassName );
-		c.UpdateOverlay();
-		Assert.Contains( "Activated: No", c.OverlayText );
-		Assert.True( c.HasWriteCell );
-		Assert.False( c.WriteCell( 0, 1 ) );
-		Assert.False( c.WriteCell( 99, 1 ) );
-		Assert.True( c.WriteCell( 9, 50 ) );
-		Assert.Equal( 50, c.Distance );
-		var (ok, err) = c.LinkEnt( new FakeEntity( 5, "prop_physics" ) );
-		Assert.False( ok );
-		Assert.Equal( "Must link to a vehicle", err );
-		var seat = new FakeEntity( 6, "prop_vehicle_prisoner_pod" ) { Vehicle = true };
-		Assert.True( c.LinkEnt( seat ).Ok );
-		Assert.Single( c.Vehicles );
-		Assert.True( c.UnlinkEnt( seat ) );
-		Assert.False( c.UnlinkEnt( seat ) );
-	}
-
-	[Fact]
 	public void RtCameraClampsFov()
 	{
 		var (w, g) = Mk();

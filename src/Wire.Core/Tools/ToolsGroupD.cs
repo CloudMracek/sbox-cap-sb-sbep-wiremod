@@ -12,9 +12,9 @@ public static class ToolsGroupD
 		
 		
 		
-		() => new TextReceiverTool(),
+		
 		() => new TextScreenTool(),
-		() => new ThrusterTool(),
+		
 		() => new TrailTool(),
 		() => new TriggerTool(),
 		
@@ -56,27 +56,6 @@ public abstract class GroupDTool : WireTool
 
 
 
-/// <summary>wire_thruster (lua/wire/stools/thruster.lua)</summary>
-public sealed class ThrusterTool : WireTool
-{
-	public override string ToolName => "thruster";
-	public override string DisplayName => "Thruster";
-	public override string WireClass => "gmod_wire_thruster";
-	public override string PluralName => "Thrusters";
-	public override string Category => "Physics/Force";
-	public override int MaxDefault => 10;
-	public override IReadOnlyDictionary<string, string> ClientConVar => new Dictionary<string, string>
-	{
-		["force"] = "1500", ["force_min"] = "0", ["force_max"] = "10000", ["model"] = "models/props_c17/lampShade001a.mdl", ["bidir"] = "1",
-		["soundname"] = "", ["oweffect"] = "fire", ["uweffect"] = "same", ["owater"] = "1", ["uwater"] = "1",
-	};
-	public override IReadOnlyDictionary<string, object> GetConVars() => new Dictionary<string, object>
-	{
-		["force"] = Num( "force" ), ["force_min"] = Num( "force_min" ), ["force_max"] = Num( "force_max" ), ["oweffect"] = Info( "oweffect" ),
-		["uweffect"] = Info( "uweffect" ), ["owater"] = Flag( "owater" ), ["uwater"] = Flag( "uwater" ), ["bidir"] = Flag( "bidir" ),
-		["soundname"] = Info( "soundname" ),
-	};
-}
 
 /// <summary>wire_trail (lua/wire/stools/trail.lua)</summary>
 public sealed class TrailTool : WireTool

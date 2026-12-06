@@ -15,7 +15,6 @@ public static class ToolsGroupC
 		
 		() => new PlugTool(),
 		
-		
 	};
 }
 
